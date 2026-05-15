@@ -15,7 +15,7 @@ from tests.scenarios.login.unauthenticated_profile_access import (
 )
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_authentication_failure_modes_suite(

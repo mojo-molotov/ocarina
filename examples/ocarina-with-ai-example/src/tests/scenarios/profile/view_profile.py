@@ -29,11 +29,12 @@ from pages.profile import ProfilePage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> TestChain:
     """Verify the profile page is accessible to an authenticated user."""
     on_profile = ProfilePage(driver=driver)
 

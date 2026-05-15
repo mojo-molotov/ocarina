@@ -714,6 +714,25 @@ against the actual module's public API rather than copy-pasting from a similar-l
 
 Example: in this project, `ILogger` lives at `ocarina.ports.ilogger`, not at `ocarina.custom_types.logger` (that module does not exist).
 
+### ChainRunner collections — `Sequence` by default, `list` only when you mutate
+
+A scenario / fragment / step builder _produces_ an ordered run of chain runners; the consumer iterates. That is exactly what
+`Sequence[ChainRunner[Any]]` says. `list` carries an extra mutability promise we don't deliver and consumers don't need; `tuple[X, X]` claims a fixed
+arity that nothing downstream relies on (the runner just flattens it). Both narrow the type past the actual contract and read as accidental.
+
+Defaults:
+
+- **Function return types, parameter annotations, struct fields:** `Sequence[ChainRunner[Any]]`. The pre-existing `TestChain` alias
+  (`ocarina.custom_types.test_components.TestChain = Sequence[ChainRunner[Any]]`) is the same shape — use it where convenient.
+- **Local buffers you actually mutate** (`.append`, `.extend`, in-place sort): `list[ChainRunner[Any]]`. mypy will tell you when you've lied —
+  `Sequence` has no `.append`, so the annotation _is_ the check.
+- **Never** `tuple[ChainRunner[Any], ChainRunner[Any]]` to mean "two chain runners I'm about to flatten". The pair-ness carries no meaning at the
+  call site; write a list, annotate `Sequence`.
+
+Example: [`saturation_booking._book`](src/tests/scenarios/appointment/saturation_booking.py) returns `Sequence[ChainRunner[Any]]` (caller iterates);
+[`post_logout_frenetic_navigation`](src/tests/scenarios/login/post_logout_frenetic_navigation.py) declares `steps: list[ChainRunner[Any]] = [...]`
+because it then `.extend()`s the list inside a loop.
+
 ### Alias imports that shadow a kwarg or local name
 
 When the same identifier is both a kwarg of a function you call and the name of a function/symbol you import, the import shadows the kwarg in your

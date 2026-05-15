@@ -38,11 +38,14 @@ from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_enter_on_visit_date_no_submit(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_enter_on_visit_date_no_submit(
+    driver: WebDriver, logger: ILogger
+) -> TestChain:
     """Press Enter on the visit date field and verify the form is not submitted."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

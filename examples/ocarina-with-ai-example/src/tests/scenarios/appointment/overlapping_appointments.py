@@ -47,13 +47,14 @@ from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 _OVERLAPPING_DATE = in_days(60)
 
 
-def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book Tokyo then Seoul on the same date, assert the second is rejected."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

@@ -23,15 +23,16 @@ from tests.campaigns.profile import create_profile_campaign
 from tests.campaigns.user_journeys import create_user_journeys_campaign
 
 if TYPE_CHECKING:
-    from lib.ext.ocarina.infra.selenium.create_drivers_pool import (
+    from ocarina.custom_types.selenium.web_drivers_pool import (
         SeleniumWebDriversPool,
     )
+    from selenium.webdriver.remote.webdriver import WebDriver
 
 
 E2E_CYCLE_NAME = "CURA E2E"
 
 
-def create_e2e_test_cycle(drivers_pool: SeleniumWebDriversPool) -> TestCycle:
+def create_e2e_test_cycle(drivers_pool: SeleniumWebDriversPool) -> TestCycle[WebDriver]:
     """Create the CURA e2e test cycle."""
     return TestCycle(
         name=E2E_CYCLE_NAME,

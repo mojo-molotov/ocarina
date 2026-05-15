@@ -18,9 +18,9 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
     from ocarina.custom_types.thunk import Thunk
     from ocarina.dsl.testing.oc_test import Test
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 

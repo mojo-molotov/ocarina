@@ -13,7 +13,7 @@ from tests.scenarios.journey.sidebar_login_navigation import (
 from tests.scenarios.journey.sidebar_navigation import test_sidebar_navigation
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_user_journeys_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:

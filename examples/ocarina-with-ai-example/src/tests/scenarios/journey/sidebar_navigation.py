@@ -42,11 +42,12 @@ from pages.profile import ProfilePage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_sidebar_navigation(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_sidebar_navigation(driver: WebDriver, logger: ILogger) -> TestChain:
     """Drive each authenticated sidebar link and verify it lands on its page."""
     on_sidebar = Sidebar(driver=driver)
     on_history = HistoryPage(driver=driver)

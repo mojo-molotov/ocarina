@@ -38,11 +38,12 @@ from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_server_side_date_bypass(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_server_side_date_bypass(driver: WebDriver, logger: ILogger) -> TestChain:
     """Strip the client-side required attribute and assert server rejects empty date."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

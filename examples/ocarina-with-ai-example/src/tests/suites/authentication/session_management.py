@@ -17,7 +17,7 @@ from tests.scenarios.login.post_logout_server_invalidation import (
 from tests.scenarios.login.rapid_logout_relogin import test_rapid_logout_relogin
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_session_management_suite(

@@ -45,6 +45,7 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -54,7 +55,7 @@ _VISIT_DATE = in_days(45)
 _COMMENT = "Journey test - book and verify in history"
 
 
-def _scenario_book_and_verify_history(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_book_and_verify_history(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book an appointment then verify it persisted in history."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

@@ -33,11 +33,12 @@ from pages.home import HomePage
 from pages.login import LoginPage
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_sidebar_login_navigation(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_sidebar_login_navigation(driver: WebDriver, logger: ILogger) -> TestChain:
     """Drive the logged-out sidebar Login link and verify it lands on login."""
     on_home = HomePage(driver=driver)
     on_sidebar = Sidebar(driver=driver)

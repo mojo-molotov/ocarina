@@ -28,13 +28,14 @@ from lib.ext.ocarina.adapters.selenium.logs import (
 from pages.appointment import AppointmentPage
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
 def _scenario_unauthenticated_appointment_access(
     driver: WebDriver, logger: ILogger
-) -> list:
+) -> TestChain:
     """Build the unauthenticated appointment access test chain."""
     on_appointment = AppointmentPage(driver=driver, url=APPOINTMENT_PHP_URL)
 

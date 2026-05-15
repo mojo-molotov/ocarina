@@ -16,7 +16,7 @@ Pre-fragments: login_as_demo_user, _saturate_bookings
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -46,6 +46,8 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
@@ -57,7 +59,9 @@ _FIRST_VISIT_OFFSET_DAYS = 90
 _VISIT_DATES = [in_days(_FIRST_VISIT_OFFSET_DAYS + n) for n in range(_SATURATION_COUNT)]
 
 
-def _saturate_bookings(driver: WebDriver, logger: ILogger) -> list[ChainRunner]:
+def _saturate_bookings(
+    driver: WebDriver, logger: ILogger
+) -> Sequence[ChainRunner[Any]]:
     """Pre-fragment: book one appointment per distinct date in `_VISIT_DATES`."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)
@@ -65,9 +69,9 @@ def _saturate_bookings(driver: WebDriver, logger: ILogger) -> list[ChainRunner]:
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)
 
-    def _book(visit_date: str) -> tuple[ChainRunner, ChainRunner]:
+    def _book(visit_date: str) -> Sequence[ChainRunner[Any]]:
         """Build the two drive_pages that book and confirm one appointment."""
-        return (
+        return [
             drive_page(
                 act(on_appointment, open_appointment_page)
                 .failure(log_error(f"Failed to open appointment form ({visit_date})"))
@@ -92,14 +96,14 @@ def _saturate_bookings(driver: WebDriver, logger: ILogger) -> list[ChainRunner]:
                 .failure(log_error(f"Booking not confirmed ({visit_date})"))
                 .success(log_success(f"Booking confirmed ({visit_date})")),
             ),
-        )
+        ]
 
     return [page for visit_date in _VISIT_DATES for page in _book(visit_date)]
 
 
 def _scenario_saturation_booking(
     driver: WebDriver, logger: ILogger
-) -> list[ChainRunner]:
+) -> Sequence[ChainRunner[Any]]:
     """Open history and verify every saturation booking was recorded."""
     on_history = HistoryPage(driver=driver)
 

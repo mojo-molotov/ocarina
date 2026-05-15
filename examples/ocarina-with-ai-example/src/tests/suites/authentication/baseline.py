@@ -9,7 +9,7 @@ from lib.ext.ocarina.adapters.selenium.test_suite import TestSuite
 from tests.scenarios.login.valid_login import test_valid_login
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_authentication_baseline_suite(

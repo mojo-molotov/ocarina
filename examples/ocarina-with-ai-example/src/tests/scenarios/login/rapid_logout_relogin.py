@@ -14,7 +14,7 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -54,6 +54,8 @@ from pages.login import LoginPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
+    from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -64,7 +66,7 @@ _VISIT_DATE = in_days(45)
 _COMMENT = "Session rotation probe — initial booking"
 
 
-def _scenario_rapid_logout_relogin(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_rapid_logout_relogin(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book once, then cycle logout/relogin and check history stays empty."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)
@@ -78,7 +80,7 @@ def _scenario_rapid_logout_relogin(driver: WebDriver, logger: ILogger) -> list:
         driver=driver, logger=logger
     )
 
-    steps: list = [
+    steps: list[ChainRunner[Any]] = [
         # Establish visible session state: book one appointment.
         drive_page(
             act(on_appointment, open_appointment_page)

@@ -21,7 +21,7 @@ from tests.scenarios.appointment.server_side_date_bypass import (
 )
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_booking_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:

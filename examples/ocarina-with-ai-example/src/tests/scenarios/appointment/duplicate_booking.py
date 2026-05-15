@@ -53,6 +53,7 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -61,7 +62,7 @@ _DATE = in_days(30)
 _PROGRAM = "Medicare"
 
 
-def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book the same appointment twice and assert the second is rejected."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

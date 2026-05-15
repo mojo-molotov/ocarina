@@ -36,11 +36,12 @@ from pages.home import HomePage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_empty_history(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_empty_history(driver: WebDriver, logger: ILogger) -> TestChain:
     """Verify empty-state history and 'Go to Homepage' navigation (REQ-HIST-4)."""
     on_history = HistoryPage(driver=driver)
     on_home = HomePage(driver=driver)

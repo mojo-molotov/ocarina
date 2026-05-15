@@ -37,11 +37,12 @@ from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
-def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChain:
     """Submit appointment form without a visit date and assert no confirmation."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

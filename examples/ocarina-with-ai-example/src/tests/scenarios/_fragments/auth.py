@@ -18,6 +18,8 @@ from lib.ext.ocarina.adapters.selenium.logs import (
 from pages.login import LoginPage
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
@@ -25,7 +27,7 @@ if TYPE_CHECKING:
 
 def login_as_demo_user(
     driver: WebDriver, logger: ILogger
-) -> list[ChainRunner[LoginPage]]:
+) -> Sequence[ChainRunner[LoginPage]]:
     """Authenticate as the demo user. Use as a pre_test_scenarios_fragment.
 
     No screenshot on the verify step — login here is setup, not the focus

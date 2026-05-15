@@ -16,7 +16,7 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -46,6 +46,8 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
@@ -58,7 +60,9 @@ _COMMENT_A = "Ordering test - earlier date"
 _COMMENT_B = "Ordering test - later date"
 
 
-def _scenario_history_ordering(driver: WebDriver, logger: ILogger) -> list[ChainRunner]:
+def _scenario_history_ordering(
+    driver: WebDriver, logger: ILogger
+) -> Sequence[ChainRunner[Any]]:
     """Book two appointments on different dates; verify most-recent date first."""
     on_appointment = AppointmentPage(driver=driver)
     on_confirmation = ConfirmationPage(driver=driver)

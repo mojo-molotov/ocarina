@@ -17,44 +17,53 @@ if TYPE_CHECKING:
 
 def get_timeout() -> int:
     """Get timeout in seconds from CLI."""
-    return SeleniumCliStoreSingleton().get("wait_timeout")
+    timeout: int = SeleniumCliStoreSingleton().get("wait_timeout")
+    return timeout
 
 
 def get_logger_mode() -> SupportedLogger:
     """Get logger mode from CLI."""
-    return SeleniumCliStoreSingleton().get("logger")
+    logger_mode: SupportedLogger = SeleniumCliStoreSingleton().get("logger")
+    return logger_mode
 
 
 def get_max_workers() -> int:
     """Get max workers amount from CLI."""
-    return SeleniumCliStoreSingleton().get("workers")
+    max_workers: int = SeleniumCliStoreSingleton().get("workers")
+    return max_workers
 
 
 def get_only() -> list[str]:
     """Get only test ids from CLI."""
-    return SeleniumCliStoreSingleton().get("only")
+    only: list[str] = SeleniumCliStoreSingleton().get("only")
+    return only
 
 
 def get_exclude() -> list[str]:
     """Get excluded test ids from CLI."""
-    return SeleniumCliStoreSingleton().get("exclude")
+    exclude: list[str] = SeleniumCliStoreSingleton().get("exclude")
+    return exclude
 
 
 def get_browser() -> SupportedSeleniumBrowser:
     """Get browser from CLI."""
-    return SeleniumCliStoreSingleton().get("browser")
+    browser: SupportedSeleniumBrowser = SeleniumCliStoreSingleton().get("browser")
+    return browser
 
 
 def get_driver_path() -> str:
     """Get driver path from CLI."""
-    return SeleniumCliStoreSingleton().get("driver_path")
+    driver_path: str = SeleniumCliStoreSingleton().get("driver_path")
+    return driver_path
 
 
 def get_profile_path() -> str | None:
     """Get browser profile path from CLI (None when --profile-path is omitted)."""
-    return SeleniumCliStoreSingleton().get("profile_path")
+    profile_path: str | None = SeleniumCliStoreSingleton().get("profile_path")
+    return profile_path
 
 
 def get_headless() -> bool:
     """Get headless flag from CLI."""
-    return SeleniumCliStoreSingleton().get("headless")
+    headless: bool = SeleniumCliStoreSingleton().get("headless")
+    return headless

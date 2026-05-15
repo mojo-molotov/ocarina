@@ -6,7 +6,7 @@ from lib.ext.ocarina.adapters.selenium.test_suite import TestSuite
 from tests.scenarios.profile.view_profile import test_view_profile
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_profile_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:

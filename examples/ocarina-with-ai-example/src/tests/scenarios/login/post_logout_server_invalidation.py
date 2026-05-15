@@ -39,13 +39,14 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
 def _scenario_post_logout_server_invalidation(
     driver: WebDriver, logger: ILogger
-) -> list:
+) -> TestChain:
     """Verify the server redirects a forced reload of history after logout.
 
     A reload always reaches the server, unlike back-navigation, which a

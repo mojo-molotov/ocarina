@@ -17,7 +17,7 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -43,13 +43,15 @@ from pages.history import HistoryPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
+    from ocarina.custom_types.test_components import TestChain
+    from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 _N_CYCLES = 3
 
 
-def _scenario_frenetic_navigation(driver: WebDriver, logger: ILogger) -> list:
+def _scenario_frenetic_navigation(driver: WebDriver, logger: ILogger) -> TestChain:
     """Log out, then stress back/forward against the history page N times."""
     on_sidebar = Sidebar(driver=driver)
     on_history = HistoryPage(driver=driver)
@@ -60,7 +62,7 @@ def _scenario_frenetic_navigation(driver: WebDriver, logger: ILogger) -> list:
         driver=driver, logger=logger
     )
 
-    steps: list = [
+    steps: list[ChainRunner[Any]] = [
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))

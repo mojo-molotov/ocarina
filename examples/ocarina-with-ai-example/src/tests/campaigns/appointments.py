@@ -7,7 +7,7 @@ from tests.suites.appointments.booking import create_booking_suite
 from tests.suites.appointments.history import create_history_suite
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_appointments_campaign(

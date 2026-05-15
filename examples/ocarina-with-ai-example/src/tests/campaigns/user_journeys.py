@@ -6,7 +6,7 @@ from lib.ext.ocarina.adapters.selenium.test_campaign import TestCampaign
 from tests.suites.user_journeys import create_user_journeys_suite
 
 if TYPE_CHECKING:
-    from ocarina.infra.selenium.create_drivers_pool import SeleniumWebDriversPool
+    from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
 
 
 def create_user_journeys_campaign(

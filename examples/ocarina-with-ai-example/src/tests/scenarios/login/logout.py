@@ -57,7 +57,7 @@ logout_cases: Sequence[LogoutCase] = (
 def _create_logout_scenario(case: LogoutCase) -> SeleniumTestScenario:
     """Build a scenario factory bound to a specific logout mechanism."""
 
-    def _scenario(driver: WebDriver, logger: ILogger) -> Scenario:
+    def _scenario(driver: WebDriver, logger: ILogger) -> Scenario[WebDriver]:
         on_sidebar = Sidebar(driver=driver)
         on_home = HomePage(driver=driver)
 
