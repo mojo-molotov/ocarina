@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.12
+    hooks:
+      - id: ruff-format
+        files: ^src/
+      - id: ruff-check
+        files: ^src/
+        args: [--fix]
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: mypy src/ --config-file pyproject.toml
+        language: system
+        types: [python]
+        pass_filenames: false
+        files: ^src/

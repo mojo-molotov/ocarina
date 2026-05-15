@@ -1,0 +1,47 @@
+[project]
+name = "cura-tests"
+version = "0.0.0"
+description = "CURA Healthcare Service test suite (Ocarina)"
+requires-python = ">=3.14"
+dependencies = [
+    "ocarina>=1.0.3",
+    "selenium>=4.40.0",
+]
+
+# `src/` is a source directory on sys.path, not a Python package — `pip install .`
+# must install dependencies without setuptools auto-discovering the subdirs of
+# src/ (each has its own __init__.py) as top-level packages on the venv.
+[tool.setuptools]
+packages = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.0",
+    "mypy>=1.17.0",
+    "mypy-extensions>=1.1.0",
+    "typing-extensions>=4.14.0",
+    "pre-commit>=4.5.1",
+]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    # "B008",  # NEVER ignore without understanding: https://docs.astral.sh/ruff/rules/function-call-in-default-argument/
+    "ANN002",
+    "ANN003",
+    "ANN201",
+    "ANN202",
+    "TRY003",
+    "C901",
+    "D203",   # conflicts with D211
+    "D213",   # conflicts with D212
+    "COM812", # conflicts with ruff formatter
+]
+
+[tool.ruff]
+exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__"]
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+exclude = [".venv"]

@@ -1,0 +1,146 @@
+name: ai_proof e2e
+
+on:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  e2e:
+    name: e2e (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      WAIT_TIMEOUT: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            driver: geckodriver
+          - browser: chrome
+            driver: chromedriver
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          allow-prereleases: true
+
+      - name: Cache virtual environment
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-
+
+      - name: Install dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install . ruff mypy mypy-extensions typing-extensions pre-commit
+
+      # --- Firefox ---
+
+      - name: Install geckodriver
+        if: matrix.browser == 'firefox'
+        run: |
+          GECKO_VERSION=0.36.0
+          wget -q https://github.com/mozilla/geckodriver/releases/download/v$GECKO_VERSION/geckodriver-v$GECKO_VERSION-linux64.tar.gz
+          tar -xzf geckodriver-v$GECKO_VERSION-linux64.tar.gz
+          chmod +x geckodriver
+
+      - name: Setup Firefox
+        if: matrix.browser == 'firefox'
+        uses: browser-actions/setup-firefox@fcf821c621167805dd63a29662bd7cb5676c81a8
+
+      # --- Chrome ---
+      # ubuntu-latest ships google-chrome-stable; no setup action needed.
+      # Download chromedriver matched to the installed Chrome version.
+
+      - name: Install chromedriver
+        if: matrix.browser == 'chrome'
+        run: |
+          CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
+          wget -q -O chromedriver.zip \
+            "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
+          unzip -q chromedriver.zip
+          mv chromedriver-linux64/chromedriver ./chromedriver
+          chmod +x ./chromedriver
+
+      # --- Run ---
+
+      - name: Warm up Heroku dyno
+        run: |
+          # CURA runs on a Heroku dyno that sleeps after inactivity.
+          # Tests hitting a cold dyno produce timeouts (false fails) and slow
+          # confirmations (false passes on gap tests). Wake it explicitly
+          # before any browser opens.
+          curl -sf --retry 6 --retry-delay 5 --retry-all-errors \
+            --max-time 30 https://katalon-demo-cura.herokuapp.com/ > /dev/null
+          echo "Dyno is warm"
+
+      - name: Run e2e cycle
+        run: |
+          # ChromeDriver release builds ship without debug symbols. On errors it
+          # dumps raw C++ stack frames ("#N 0x<addr> <unknown>") into the WebDriver
+          # response, which Selenium surfaces as the exception message — polluting
+          # both the live log and the pretty-print summary with unreadable hex noise.
+          # No Python-side fix exists. Strip the frames with sed before they land.
+          # pipefail preserves Python's exit code through the pipe.
+          set -o pipefail
+          .venv/bin/python -u src/main.py \
+            --driver-path ./${{ matrix.driver }} \
+            --browser ${{ matrix.browser }} \
+            --workers 3 \
+            --wait-timeout ${{ env.WAIT_TIMEOUT }} \
+            --logger terminal+file \
+            2>&1 | sed -u \
+              -e '/Stacktrace:/{N;/\n#[0-9][0-9]* 0x[0-9a-f][0-9a-f]* <unknown>/{s/Stacktrace:\n[^\n]*/HIDDEN/;b};P;D}' \
+              -e '/^#[0-9][0-9]* 0x[0-9a-f][0-9a-f]* <unknown>/d'
+
+      - name: Enumerate traces
+        if: always()
+        run: |
+          sync
+          find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
+          find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+          find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: .screenshots/
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.browser }}
+          path: .ocarina_logs/
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ matrix.browser }}
+          path: .reports/
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: ignore
