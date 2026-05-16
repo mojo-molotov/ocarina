@@ -200,6 +200,27 @@ Rules:
 With `--workers N`, Ocarina duplicates single-test suites up to N times to flush concurrency hazards (race conditions, session cleanup, driver reuse).
 The `[COPY N]` annotations are not noise — they confirm the saturation framework is active. Expect them on small smoke suites; this is a feature.
 
+### Worker count — leave RAM headroom, scale horizontally
+
+A worker is a full browser process; the suite's RAM ceiling is `peak_per_worker × N`, not `average × N`. Pages are not uniform — a heavier scenario
+(long history list, datepicker overlay, post-submit confirmation rendered alongside the form) spikes well above the average. Size workers against the
+**peak**, not the average. If the host has no headroom, the first scenario to spike pushes the others into swap, every wait then races GC instead of
+the network, and a green suite turns into cascading `TimeoutException`s with no real defect behind them. The failure mode is indistinguishable from a
+flaky test, which is the worst kind — it sends you tuning waits when the problem is memory.
+
+Rules:
+
+- **Size against peak-per-worker with a comfort margin** — target steady-state usage well below the host's available RAM (rule of thumb: leave ≥ 25 %
+  free at peak). "It fit last time" is not a margin; one heavier page added later eats the slack silently.
+- **Prefer horizontal scaling over vertical saturation.** Two hosts at `--workers 3` each, comfortably under their RAM ceiling, beat one host at
+  `--workers 6` riding the limit. Two relaxed machines fail independently and informatively; one saturated machine fails _everything_ at once for a
+  reason that has nothing to do with the SUT.
+- **CI is the reference, not the maximum.** `ai_proof_e2e.yml` runs `--workers 3` on GitHub-hosted runners sized for it. Don't raise local workers
+  past CI to "go faster" on a beefier laptop — you diverge from the canonical reference (see "Never `--workers 1`") and trade margin for noise.
+- **Diagnose suspected RAM-pressure failures _before_ tuning waits.** Symptoms: timeouts that cluster across unrelated tests in the same run, get
+  worse late in the cycle, and disappear at lower `--workers`. Check host memory (`vm_stat` / `Activity Monitor` / `htop`) during a run; if swap is
+  active, lower N or scale out — don't lengthen `--wait-timeout`.
+
 ## Running tests
 
 ```bash
