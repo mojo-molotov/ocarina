@@ -36,12 +36,12 @@ A red cell in this suite usually _means_ something. See [Reading the results](#r
 
 ## Key documents
 
-| Document                                         | What it is                                                                                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| [`CLAUDE.md`](CLAUDE.md)                         | Contributor context: conventions, architecture, and the hard-won rules behind every choice.       |
+| Document                                         | What it is                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [`CLAUDE.md`](CLAUDE.md)                         | Contributor context: conventions, architecture, and the hard-won rules behind every choice.     |
 | [`CURA_FRD.md`](CURA_FRD.md)                     | Reconstructed functional requirements: pages, element IDs, URL map, business rules, known bugs. |
-| [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) | Test strategy: cycle structure, test taxonomy, coverage tables, expected pass/fail.               |
-| [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md)       | Source-cited technical inventory of CURA's gaps — symptom paired with the PHP evidence.            |
+| [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) | Test strategy: cycle structure, test taxonomy, coverage tables, expected pass/fail.             |
+| [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md)       | Source-cited technical inventory of CURA's gaps — symptom paired with the PHP evidence.         |
 
 > **About `CURA_FRD.md`.** CURA is a public demo app — **no functional requirements document for it exists anywhere.** `CURA_FRD.md` was written
 > from scratch, entirely by AI, by exploring the live application and reading its open-source PHP. It is a _reconstructed_ spec — the AI's
@@ -89,16 +89,16 @@ python -u src/main.py \
 
 `src/` is a source directory, not a Python package — run `main.py` directly so Python puts `src/` on `sys.path` and the bare `from constants.urls import …` / `from pages.login import …` imports resolve. Key flags (all optional with defaults):
 
-| Flag                      | Purpose                                                |
-| ------------------------- | ------------------------------------------------------ |
+| Flag                      | Purpose                                                           |
+| ------------------------- | ----------------------------------------------------------------- |
 | `--browser`               | `chrome` / `firefox` always; `edge` on Windows; `safari` on macOS |
-| `--driver-path`           | Path to the matching driver binary                    |
-| `--profile-path`          | Browser profile directory to start from (optional)    |
-| `--workers N`             | Parallelism — always use `3` or more, never `1` (see CLAUDE.md) |
-| `--wait-timeout`          | Per-operation wait, seconds                            |
-| `--not-headless`          | Show the browser UI                                    |
-| `--only` / `--exclude ID` | Filter tests by id                                    |
-| `--logger`                | `mute` \| `terminal` \| `file` \| `terminal+file`      |
+| `--driver-path`           | Path to the matching driver binary                                |
+| `--profile-path`          | Browser profile directory to start from (optional)                |
+| `--workers N`             | Parallelism — always use `3` or more, never `1` (see CLAUDE.md)   |
+| `--wait-timeout`          | Per-operation wait, seconds                                       |
+| `--not-headless`          | Show the browser UI                                               |
+| `--only` / `--exclude ID` | Filter tests by id                                                |
+| `--logger`                | `mute` \| `terminal` \| `file` \| `terminal+file`                 |
 
 ## Reading the results
 
@@ -124,7 +124,16 @@ Every run with `--logger terminal+file` generates, into `.reports/` (gitignored)
 
 ## CI
 
-| Workflow            | Trigger                  | What it does                                                                       |
-| ------------------- | ------------------------ | ---------------------------------------------------------------------------------- |
-| `ai_proof_ci.yml`   | every PR + pushes to `main`     | Lint + typecheck (`ruff format`, `ruff check`, `mypy`). Fast; gates merges. |
-| `ai_proof_e2e.yml`  | manual (`workflow_dispatch`)    | Full cycle on the Firefox + Chrome matrix, `--workers 3`, uploads artifacts. |
+| Workflow           | Trigger                      | What it does                                                                 |
+| ------------------ | ---------------------------- | ---------------------------------------------------------------------------- |
+| `ai_proof_ci.yml`  | every PR + pushes to `main`  | Lint + typecheck (`ruff format`, `ruff check`, `mypy`). Fast; gates merges.  |
+| `ai_proof_e2e.yml` | manual (`workflow_dispatch`) | Full cycle on the Firefox + Chrome matrix, `--workers 3`, uploads artifacts. |
+
+## License
+
+MIT — Igor Casanova.
+
+---
+
+Built by [@mojo-molotov](https://github.com/mojo-molotov)  
+Fueled by figatellu and Квас.
