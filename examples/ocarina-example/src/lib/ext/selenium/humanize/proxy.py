@@ -34,6 +34,7 @@ from lib.ext.selenium.humanize.keyboard import (
 )
 
 if TYPE_CHECKING:
+    from selenium.webdriver.common.by import By
     from selenium.webdriver.support.relative_locator import RelativeBy
 
 
@@ -114,7 +115,7 @@ class HumanizedDriver(WebDriver):
 
     def find_element(
         self,
-        by: str | RelativeBy = "id",
+        by: str | By | RelativeBy = "id",
         value: str | None = None,
     ) -> _HumanizedWebElement:
         """Find a single element and return it wrapped in HumanizedWebElement.
@@ -132,7 +133,7 @@ class HumanizedDriver(WebDriver):
 
     def find_elements(
         self,
-        by: str | RelativeBy = "id",
+        by: str | By | RelativeBy = "id",
         value: str | None = None,
     ) -> list[WebElement]:
         """Find all matching elements and return them wrapped in HumanizedWebElement.
