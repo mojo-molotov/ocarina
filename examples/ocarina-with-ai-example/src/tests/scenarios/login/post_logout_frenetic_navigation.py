@@ -17,7 +17,7 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -62,7 +62,7 @@ def _scenario_frenetic_navigation(driver: WebDriver, logger: ILogger) -> TestCha
         driver=driver, logger=logger
     )
 
-    steps: list[ChainRunner[Any]] = [
+    steps: list[ChainRunner[HistoryPage] | ChainRunner[Sidebar]] = [
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))

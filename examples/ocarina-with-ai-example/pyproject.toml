@@ -5,7 +5,7 @@ description = "CURA Healthcare Service test suite (Ocarina)"
 requires-python = ">=3.14"
 dependencies = [
     "ocarina>=1.1.0",
-    "selenium>=4.40.0",
+    "selenium>=4.47.0",
 ]
 
 # `src/` is a source directory on sys.path, not a Python package — `pip install .`
@@ -16,10 +16,10 @@ packages = []
 
 [dependency-groups]
 dev = [
-    "ruff>=0.15.0",
-    "mypy>=1.17.0",
+    "ruff>=0.16.3",
+    "mypy>=2.3.1",
     "mypy-extensions>=1.1.0",
-    "typing-extensions>=4.14.0",
+    "typing-extensions>=4.16.0",
     "pre-commit>=4.5.1",
 ]
 
@@ -27,6 +27,7 @@ dev = [
 select = ["ALL"]
 ignore = [
     # "B008",  # NEVER ignore without understanding: https://docs.astral.sh/ruff/rules/function-call-in-default-argument/
+    "CPY001",
     "ANN002",
     "ANN003",
     "ANN201",

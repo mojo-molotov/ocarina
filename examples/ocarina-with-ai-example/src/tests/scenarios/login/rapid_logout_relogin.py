@@ -14,7 +14,7 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -80,7 +80,13 @@ def _scenario_rapid_logout_relogin(driver: WebDriver, logger: ILogger) -> TestCh
         driver=driver, logger=logger
     )
 
-    steps: list[ChainRunner[Any]] = [
+    steps: list[
+        ChainRunner[AppointmentPage]
+        | ChainRunner[ConfirmationPage]
+        | ChainRunner[HistoryPage]
+        | ChainRunner[Sidebar]
+        | ChainRunner[LoginPage]
+    ] = [
         # Establish visible session state: book one appointment.
         drive_page(
             act(on_appointment, open_appointment_page)

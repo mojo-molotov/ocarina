@@ -350,8 +350,7 @@ rather than duplicating the `pre_url` capture + `driver.back()` / `driver.forwar
 the MRO:
 
 ```python
-class MyPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POMBase):
-    ...
+class MyPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POMBase): ...
 ```
 
 `navigate_back()` captures the current URL, calls `driver.back()`, waits with `ec.url_changes(pre_url)`. `navigate_forward()` does the same with
@@ -616,9 +615,16 @@ def _scenario_a(driver, logger): ...
 def _scenario_b(driver, logger): ...
 def _scenario_c(driver, logger): ...
 
-test_a = create_selenium_test(name="...", test_scenario=..., pre_test_scenarios_fragments=[...])
-test_b = create_selenium_test(name="...", test_scenario=..., pre_test_scenarios_fragments=[...])
-test_c = create_selenium_test(name="...", test_scenario=..., pre_test_scenarios_fragments=[...])
+
+test_a = create_selenium_test(
+    name="...", test_scenario=..., pre_test_scenarios_fragments=[...]
+)
+test_b = create_selenium_test(
+    name="...", test_scenario=..., pre_test_scenarios_fragments=[...]
+)
+test_c = create_selenium_test(
+    name="...", test_scenario=..., pre_test_scenarios_fragments=[...]
+)
 ```
 
 ### POM selectors live at the top of the class
@@ -637,8 +643,7 @@ class HistoryPage(...):
     _empty_message = (By.XPATH, "//*[normalize-space()='No appointment.']")
     _btn_go_homepage = (By.XPATH, "//a[normalize-space()='Go to Homepage']")
 
-    def __init__(self, *, driver: WebDriver, url: str = HISTORY_URL) -> None:
-        ...
+    def __init__(self, *, driver: WebDriver, url: str = HISTORY_URL) -> None: ...
 ```
 
 ### Always use WebDriverWait — never raw find_element
@@ -735,22 +740,31 @@ against the actual module's public API rather than copy-pasting from a similar-l
 
 Example: in this project, `ILogger` lives at `ocarina.ports.ilogger`, not at `ocarina.custom_types.logger` (that module does not exist).
 
-### ChainRunner collections — `Sequence` by default, `list` only when you mutate
+### ChainRunner collections — `TestChain` by default, `list` only when you mutate
 
-A scenario / fragment / step builder _produces_ an ordered run of chain runners; the consumer iterates. That is exactly what
-`Sequence[ChainRunner[Any]]` says. `list` carries an extra mutability promise we don't deliver and consumers don't need; `tuple[X, X]` claims a fixed
-arity that nothing downstream relies on (the runner just flattens it). Both narrow the type past the actual contract and read as accidental.
+A scenario / fragment / step builder _produces_ an ordered run of chain runners; the consumer iterates. That is exactly what `TestChain`
+(`ocarina.custom_types.test_components.TestChain = Sequence[ChainRunner[Any]]`) says. `list` carries an extra mutability promise we don't deliver and
+consumers don't need; `tuple[X, X]` claims a fixed arity that nothing downstream relies on (the runner just flattens it). Both narrow the type past
+the actual contract and read as accidental.
 
 Defaults:
 
-- **Function return types, parameter annotations, struct fields:** `Sequence[ChainRunner[Any]]`. The pre-existing `TestChain` alias
-  (`ocarina.custom_types.test_components.TestChain = Sequence[ChainRunner[Any]]`) is the same shape — use it where convenient.
-- **Local buffers you actually mutate** (`.append`, `.extend`, in-place sort): `list[ChainRunner[Any]]`. mypy will tell you when you've lied —
-  `Sequence` has no `.append`, so the annotation _is_ the check.
-- **Never** `tuple[ChainRunner[Any], ChainRunner[Any]]` to mean "two chain runners I'm about to flatten". The pair-ness carries no meaning at the
-  call site; write a list, annotate `Sequence`.
+- **Function return types, parameter annotations, struct fields:** import and use `TestChain`, never spell out `Sequence[ChainRunner[Any]]` inline.
 
-Example: [`saturation_booking._book`](src/tests/scenarios/appointment/saturation_booking.py) returns `Sequence[ChainRunner[Any]]` (caller iterates);
+```python
+  from ocarina.custom_types.test_components import TestChain
+
+  def _book(...) -> TestChain: ...
+```
+
+  One name, one place to update if the underlying shape ever changes — spelling out `Sequence[ChainRunner[Any]]` at each call site duplicates the
+  alias's own definition and drifts silently if `TestChain` is ever redefined.
+- **Local buffers you actually mutate** (`.append`, `.extend`, in-place sort): `list[ChainRunner[Any]]`. mypy will tell you when you've lied —
+  `Sequence` (and so `TestChain`) has no `.append`, so the annotation _is_ the check.
+- **Never** `tuple[ChainRunner[Any], ChainRunner[Any]]` to mean "two chain runners I'm about to flatten". The pair-ness carries no meaning at the
+  call site; write a list, annotate `TestChain`.
+
+Example: [`saturation_booking._book`](src/tests/scenarios/appointment/saturation_booking.py) returns `TestChain` (caller iterates);
 [`post_logout_frenetic_navigation`](src/tests/scenarios/login/post_logout_frenetic_navigation.py) declares `steps: list[ChainRunner[Any]] = [...]`
 because it then `.extend()`s the list inside a loop.
 
