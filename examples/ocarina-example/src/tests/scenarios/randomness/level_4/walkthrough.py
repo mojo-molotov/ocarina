@@ -1,6 +1,6 @@
 """Walkthrough, traversing random pages."""
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
@@ -50,9 +50,6 @@ from pages.madness.matchers import MadnessPageMatchers
 from pages.madness.this_is_bastia import ThisIsBastiaPage
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
-    from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -94,7 +91,7 @@ def traverse_random_pages(driver: WebDriver, logger: ILogger):
         .success(just_log_success("Opened the madness page!")),
     )
 
-    go_from_cors_page_to_homepage: Sequence[ChainRunner[Any]] = [
+    go_from_cors_page_to_homepage = (
         drive_page(
             act(on_cors_page, verify_cors_page)
             .failure(log_error_with_current_url("Failed to verify the CORS page..."))
@@ -147,9 +144,9 @@ def traverse_random_pages(driver: WebDriver, logger: ILogger):
                 )
             )
         ),
-    ]
+    )
 
-    go_from_ids_bypassed_page_to_homepage: Sequence[ChainRunner[Any]] = [
+    go_from_ids_bypassed_page_to_homepage = (
         drive_page(
             act(
                 on_ids_bypassed_page,
@@ -186,7 +183,7 @@ def traverse_random_pages(driver: WebDriver, logger: ILogger):
                 )
             )
         ),
-    ]
+    )
 
     go_from_this_is_bastia_page_to_random_dsed_page = drive_page(
         act(on_this_is_bastia_page, verify_this_is_bastia_page)
