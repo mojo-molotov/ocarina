@@ -179,7 +179,7 @@ def _human_delay(base: float, burst_rate: float, hesitation_rate: float) -> None
     time.sleep(delay)
 
 
-def humanized_send_keys(  # noqa: PLR0912, PLR0913, PLR0915
+def humanized_send_keys(  # noqa: PLR0912, PLR0913, PLR0915, PLR0917
     element: WebElement,
     text: str,
     wpm: int = 80,
