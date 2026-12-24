@@ -4,6 +4,7 @@ import type { Plugin } from 'vitepress';
 
 import { optimizeImages } from 'vitepress-plugin-image-optimize';
 import { defineConfig } from 'vitepress';
+import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
 
@@ -23,6 +24,28 @@ function createWebpDirs(assetsDir: string, webpDir: string): Plugin {
     },
     name: 'create-webp-dirs'
   };
+}
+
+// sharp belongs to the image plugin: resolve it from there, pnpm does not hoist it.
+const sharp = createRequire(fs.realpathSync('node_modules/vitepress-plugin-image-optimize/src/index.mjs'))('sharp');
+
+// The image plugin queues its conversions and nothing waits for them: Vite can copy
+// a file that is still empty, or still the PNG. Convert again into the build output.
+export async function convertWebpImages(outDir: string): Promise<void> {
+  const webpDir = 'docs/public/webp';
+  for (const file of fs.readdirSync(webpDir, { encoding: 'utf-8', recursive: true })) {
+    const [, image, quality] = /^(.+)-(\d+)-\d+\.webp$/.exec(file) ?? [];
+    if (!image) continue;
+
+    const source = path.join('docs/public', image);
+    if (!fs.existsSync(source)) continue;
+
+    const destination = path.join(outDir, 'webp', file);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    await sharp(source)
+      .webp({ quality: Number(quality) })
+      .toFile(destination);
+  }
 }
 
 export default defineConfig({

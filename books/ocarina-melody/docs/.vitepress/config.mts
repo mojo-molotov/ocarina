@@ -2,13 +2,13 @@ import { defineConfig } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
+import webpConfig, { convertWebpImages } from './plugins/webp.ts';
 import { generateWellKnown } from './plugins/well-known.ts';
 import { generateSkills } from './plugins/skills.ts';
 import { generateManual } from './plugins/manual.ts';
 import { generateLlms } from './plugins/llm.ts';
 import { generatePub } from './plugins/pub.ts';
 import { blogTheme } from './blog-theme.ts';
-import webpConfig from './plugins/webp.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/';
 
@@ -118,7 +118,6 @@ export default defineConfig({
     }
     return head;
   },
-
   sitemap: {
     // VitePress emits xhtml:link alternates for en/fr but no x-default
     // fallback. Google recommends an x-default hreflang pointing at the
@@ -133,6 +132,7 @@ export default defineConfig({
       }),
     hostname: 'https://mojo-molotov.github.io/ocarina-holy-book/'
   },
+
   themeConfig: {
     socialLinks: [
       {
@@ -150,6 +150,9 @@ export default defineConfig({
     config: (md) => {
       webpConfig.markdown!.config!(md); // ← délègue à webp.ts
     }
+  },
+  async buildEnd({ outDir }) {
+    await convertWebpImages(outDir);
   },
   head: [['link', { href: `${base}favicon.ico`, rel: 'icon' }]],
   extends: blogTheme,
