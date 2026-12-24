@@ -67,7 +67,7 @@ Le Holy Book formalise pourquoi le nivellement par DSL n'est pas neutre&nbsp;:
 
 > Pourtant, ce qu'il nous reste à présent, c'est le besoin d'un code de test **lisible, traçable et flexible**, sous sa forme la plus **brute**.
 
-Le mot _brute_ est important&nbsp;: il revient ailleurs («&nbsp;_données brutes_&nbsp;», «&nbsp;_la donnée brute_&nbsp;»), et c'est l'axe sur lequel le projet se prolonge vers l'IA. Voir [`05-political-stance.md`](05-political-stance.md), section «&nbsp;_Anti No-Code_&nbsp;».
+Le mot _brute_ est important&nbsp;: il revient ailleurs («&nbsp;_données brutes_&nbsp;», «&nbsp;_la donnée brute_&nbsp;»), et c'est l'axe sur lequel le projet se prolonge vers l'IA. Voir [`04-political-stance.md`](04-political-stance.md), section «&nbsp;_Anti No-Code_&nbsp;».
 
 ## Conséquences sur l'architecture d'Ocarina
 

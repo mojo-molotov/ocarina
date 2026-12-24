@@ -47,4 +47,4 @@ Vercel scaffold default, kept as-is.
 ## Related reading
 
 - How Igoristan calls these endpoints: [`../05-igoristan/03-use-auth.md`](../05-igoristan/03-use-auth.md), [`../05-igoristan/02-routes.md`](../05-igoristan/02-routes.md) (Corsicamon).
-- How Ocarina retrieves the OTP: [`../07-ocarina-example/`](../07-ocarina-example/)
+- How Ocarina retrieves the OTP: [`../07-ocarina-example/`](../07-ocarina-example/README.md)

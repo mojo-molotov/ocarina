@@ -70,16 +70,16 @@ omit = [
 
 ### 3. Selenium and Playwright layers (e2e only)
 
-| Path                                       | Justification                                                                                |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `src/ocarina/infra/selenium/*`             | Real Selenium code (`Chrome()`, `Firefox()`). Only runs with a real browser.                 |
-| `src/ocarina/dsl/testing/selenium/*`       | `create_selenium_test`, `create_selenium_watcher` (trivial factories on `Test` / `Watcher`). |
-| `src/ocarina/opinionated/cli/selenium/*`   | `create_selenium_*_cli_store` (reads `platform.system`, instantiates).                       |
-| `src/ocarina/pom/selenium/muted.py`        | Utility `MutedPOM` (nearly empty).                                                           |
+| Path                                       | Justification                                                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/ocarina/infra/selenium/*`             | Real Selenium code (`Chrome()`, `Firefox()`). Only runs with a real browser.                                                                                 |
+| `src/ocarina/dsl/testing/selenium/*`       | `create_selenium_test`, `create_selenium_watcher` (trivial factories on `Test` / `Watcher`).                                                                 |
+| `src/ocarina/opinionated/cli/selenium/*`   | `create_selenium_*_cli_store` (reads `platform.system`, instantiates).                                                                                       |
+| `src/ocarina/pom/selenium/muted.py`        | Utility `MutedPOM` (nearly empty).                                                                                                                           |
 | `src/ocarina/infra/playwright/*`           | Real Playwright code + the [`PlaywrightDriver` actor](../02-ocarina/10-infra/06-playwright-actor.md). The end-to-end only proves out against a real browser. |
-| `src/ocarina/dsl/testing/playwright/*`     | `create_playwright_test`, `create_playwright_watcher` (same trivial factories).              |
-| `src/ocarina/opinionated/cli/playwright/*` | `create_playwright_cli_store` (Playwright CLI).                                              |
-| `src/ocarina/pom/playwright/*`             | `MutedPlaywrightPOM` + `mixins` (Null Object, nearly empty).                                |
+| `src/ocarina/dsl/testing/playwright/*`     | `create_playwright_test`, `create_playwright_watcher` (same trivial factories).                                                                              |
+| `src/ocarina/opinionated/cli/playwright/*` | `create_playwright_cli_store` (Playwright CLI).                                                                                                              |
+| `src/ocarina/pom/playwright/*`             | `MutedPlaywrightPOM` + `mixins` (Null Object, nearly empty).                                                                                                 |
 
 These files are **covered** by:
 

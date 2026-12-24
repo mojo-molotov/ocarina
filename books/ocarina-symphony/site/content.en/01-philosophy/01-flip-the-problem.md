@@ -67,7 +67,7 @@ The Holy Book spells out why DSL leveling isn't neutral:
 
 > Yet what remains is the need for test code that is **readable, traceable and flexible** in its most **raw** form.
 
-The word _raw_ matters. It comes back elsewhere ("raw data", "the raw data"), and it's the axis Ocarina extends along toward AI. See [`05-political-stance.md`](05-political-stance.md), "Anti No-Code" section.
+The word _raw_ matters. It comes back elsewhere ("raw data", "the raw data"), and it's the axis Ocarina extends along toward AI. See [`04-political-stance.md`](04-political-stance.md), "Anti No-Code" section.
 
 ## What it means for Ocarina's architecture
 

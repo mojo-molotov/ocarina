@@ -129,10 +129,10 @@ Note: this test produces real `.docx` files validated by `python-docx`.
 
 The [Playwright actor](../02-ocarina/10-infra/06-playwright-actor.md) is the riskiest piece of the adapter: cross-thread marshalling, liveness timeouts, driver death. So it is covered at **two levels**, which need different environments.
 
-| File                               | Real browser? | What it guards                                                                  |
-| ---------------------------------- | ------------- | ------------------------------------------------------------------------------- |
-| `test_playwright_driver_actor.py`  | **No** (mock) | The owner-thread marshalling logic, in isolation.                               |
-| `test_playwright_adapter.py`       | **Yes** (Chromium) | The real end-to-end: warmup, pool, mixin, screenshotter, watcher.          |
+| File                              | Real browser?      | What it guards                                                    |
+| --------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| `test_playwright_driver_actor.py` | **No** (mock)      | The owner-thread marshalling logic, in isolation.                 |
+| `test_playwright_adapter.py`      | **Yes** (Chromium) | The real end-to-end: warmup, pool, mixin, screenshotter, watcher. |
 
 ### `test_playwright_driver_actor.py`&nbsp;—&nbsp;the actor without a browser
 

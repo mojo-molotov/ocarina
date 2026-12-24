@@ -14,14 +14,14 @@ tags: ["holy-book"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                          | Target                                                             |
-| ------------------------------ | ------------------------------------------------------------------ |
-| `diagnose-root-cause`          | Structured RCA for a **deterministic** red: re-derive, the synthetic-to-real ladder, root cause sorted into five buckets |
+| Skill                          | Target                                                                                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `diagnose-root-cause`          | Structured RCA for a **deterministic** red: re-derive, the synthetic-to-real ladder, root cause sorted into five buckets                 |
 | `diagnose-flake-root-cause`    | Structured RCA for an **intermittent** failure (a flake): failure rate, signature, correlation; orchestrates the `analyse-*` experiments |
-| `analyse-flakiness`            | Widens the `transient_errors` net; chronic deaths are real flakes  |
-| `analyse-fixture-flakiness`    | Instruments setup/teardown; surfaces cross-test contaminations     |
-| `analyse-watcher-flakiness`    | Analyzes watcher reliability (volume, dedup, false positives)      |
-| `analyse-screenshot-flakiness` | Groups screenshots by `(test, step, browser)`, detects differences |
+| `analyse-flakiness`            | Widens the `transient_errors` net; chronic deaths are real flakes                                                                        |
+| `analyse-fixture-flakiness`    | Instruments setup/teardown; surfaces cross-test contaminations                                                                           |
+| `analyse-watcher-flakiness`    | Analyzes watcher reliability (volume, dedup, false positives)                                                                            |
+| `analyse-screenshot-flakiness` | Groups screenshots by `(test, step, browser)`, detects differences                                                                       |
 
 ## `diagnose-root-cause`
 

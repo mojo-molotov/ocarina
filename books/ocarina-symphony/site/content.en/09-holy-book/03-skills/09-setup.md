@@ -97,15 +97,15 @@ The whole skill battery has a silent default answer&nbsp;—&nbsp;**"maximum"**.
 
 `profile-environment` runs a profiling interview across **seven latitude dimensions**, resolved _with the human_ (stakeholder decisions, not code-derivable facts):
 
-| Dimension                     | Question                                            |
-| ----------------------------- | --------------------------------------------------- |
-| Source access                 | Can the LLM read the SUT's source?                  |
+| Dimension                     | Question                                             |
+| ----------------------------- | ---------------------------------------------------- |
+| Source access                 | Can the LLM read the SUT's source?                   |
 | Live-system probing           | Can it drive a throwaway probe against the live app? |
-| Data sensitivity              | Demo data, or real / regulated PII?                 |
-| Egress & confidentiality      | Is open-web research allowed? Is there an NDA?      |
-| Security-testing ceiling      | Where is the active-testing hard line?              |
-| Autonomy & approval cadence   | Sign-off before runs?                               |
-| Repo / CI / PR change surface | What may it touch?                                  |
+| Data sensitivity              | Demo data, or real / regulated PII?                  |
+| Egress & confidentiality      | Is open-web research allowed? Is there an NDA?       |
+| Security-testing ceiling      | Where is the active-testing hard line?               |
+| Autonomy & approval cadence   | Sign-off before runs?                                |
+| Repo / CI / PR change surface | What may it touch?                                   |
 
 It emits a tracked **`CLAUDE.profile.md`** appendix that `setup-environment` concatenates into the suite's `CLAUDE.md`. It is a **ratchet toward restriction**&nbsp;—&nbsp;it only ever _tightens_ the max-latitude defaults and the security hard line, never loosens them.
 

@@ -27,9 +27,3 @@ sidebar:
 ## Why a dedicated chapter
 
 Ocarina's code is small but **embodies** a serious number of FP patterns. This chapter names them, justifies them, and points to where they live in the code.
-
-Holy Book quote (chapter "First feedbacks"):
-
-> _Twisting Ocarina's ROP (Railway Oriented Programming) implementation until it lost all meaning, since they didn't even know what ROP is,_ …
-> _Forcing their clueless take on lazy evaluation and IoC down my throat like it's gospel,_ …
-> _"Explaining" imperative vs. declarative programming to me while spewing complete nonsense,_ …

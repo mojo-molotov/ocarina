@@ -105,11 +105,11 @@ So Ocarina swaps the executor for an `_OwnerThread`: a single **daemon** thread 
 
 The difference is in how thread death is handled:
 
-| `ThreadPoolExecutor(max_workers=1)`                       | `_OwnerThread` (daemon)                                                    |
-| --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Non-daemon worker, joined at `atexit`                     | Daemon: **abandoned** at process exit                                     |
-| Worker wedged on a dead pipe&nbsp;→&nbsp;`join` hangs exit    | Worker wedged&nbsp;→&nbsp;never joined, the process exits anyway          |
-| No control over the `join`                                | We **never** join ourselves (a running future is not cancellable)         |
+| `ThreadPoolExecutor(max_workers=1)`                        | `_OwnerThread` (daemon)                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Non-daemon worker, joined at `atexit`                      | Daemon: **abandoned** at process exit                             |
+| Worker wedged on a dead pipe&nbsp;→&nbsp;`join` hangs exit | Worker wedged&nbsp;→&nbsp;never joined, the process exits anyway  |
+| No control over the `join`                                 | We **never** join ourselves (a running future is not cancellable) |
 
 The accepted cost: a _per-death leak_. When a driver dies wedged, its thread, the stuck call, and its closure stay referenced until process exit. That is the deliberate trade against hanging the whole run. Better to leak a dead thread than to never finish. At process exit the leaked thread is reaped anyway, since the daemon is torn down with the process.
 
@@ -147,10 +147,10 @@ Note: such a call can usually be split into several `submit`s instead, which rem
 
 ## `is_dead` ≠ `is_closed`
 
-| Property    | Meaning                                                                  | The driver is…           |
-| ----------- | ------------------------------------------------------------------------ | ------------------------ |
-| `is_closed` | `quit()` was called: **voluntary** disposal.                             | disposed normally |
-| `is_dead`   | a call exceeded `call_timeout`: the owner thread is **stuck**.           | to be **replaced** |
+| Property    | Meaning                                                        | The driver is…     |
+| ----------- | -------------------------------------------------------------- | ------------------ |
+| `is_closed` | `quit()` was called: **voluntary** disposal.                   | disposed normally  |
+| `is_dead`   | a call exceeded `call_timeout`: the owner thread is **stuck**. | to be **replaced** |
 
 `driver_healthcheck` leans on this:
 
@@ -239,10 +239,10 @@ def watch_banner(watcher: PlaywrightWatcher) -> None:
 
 ## Video and trace
 
-| Option             | Effect                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `record_video_dir` | Records a session video (must be set at context creation: Playwright cannot enable it afterwards).           |
-| `trace_dir`        | Captures a Playwright trace (`trace_<id>.zip`, open with `playwright show-trace`).                           |
+| Option             | Effect                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| `record_video_dir` | Records a session video (must be set at context creation: Playwright cannot enable it afterwards). |
+| `trace_dir`        | Captures a Playwright trace (`trace_<id>.zip`, open with `playwright show-trace`).                 |
 
 ## Conclusion
 

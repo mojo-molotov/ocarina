@@ -130,10 +130,6 @@ Citation&nbsp;:
 
 ## λ-calcul
 
-Cf. [`../01-philosophy/04-citations-and-influences.md`](../01-philosophy/04-citations-and-influences.md)&nbsp;:
-
-> Ce que l'on pensait depuis les années 1930, **depuis l'invention du λ-calcul**, est enfin scalable à l'échelle que l'on aurait toujours voulu lui donner.
-
 Le λ-calcul est l'exemple ultime de grammaire souveraine&nbsp;: cœur extrêmement minimal (`λx.M`), règles strictes (β-réduction, α-conversion, η-conversion), tout le reste se compose. Aucun «&nbsp;_plugin λ_&nbsp;».
 
 Ocarina suit la même posture.

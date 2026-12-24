@@ -114,8 +114,6 @@ Trois indentations, trois niveaux&nbsp;: campagne, suite, cas. Le _step_ est men
 
 ## Lien avec l'évolution du système de types Python
 
-Le Holy Book trace une dépendance fine&nbsp;: ce vocabulaire ne pouvait pas être incarné aussi rigoureusement avant les _generics_ PEP 695, parce qu'il faut pouvoir paramétrer `TestSuite[Driver]` avec un type de driver précis&nbsp;:
-
-> Les récentes évolutions du _système de types_ de Python, sur lequel Ocarina s'appuie profondément, font partie de la raison-même de sa faisabilité.
+Ce vocabulaire ne pouvait pas être incarné aussi rigoureusement avant les _generics_ PEP 695, parce qu'il faut pouvoir paramétrer `TestSuite[Driver]` avec un type de driver précis.
 
 C'est aussi pour cette raison que le framework est en `requires-python = ">=3.14"` (cf. [`../00-big-picture/02-stack-matrix.md`](../00-big-picture/02-stack-matrix.md)).

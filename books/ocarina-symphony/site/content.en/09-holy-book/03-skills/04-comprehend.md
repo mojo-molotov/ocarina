@@ -14,12 +14,12 @@ tags: ["holy-book"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                        | Target                                                      |
-| ---------------------------- | ----------------------------------------------------------- |
-| `assess-test-base`           | Catalogs the existing test base                             |
-| `assess-ecosystem`           | Bounded public research, capped by a token budget           |
-| `assess-impact`              | Forward impact analysis: a change's blast radius through the dependency graph |
-| `understand-sut-constraints` | Understands the SUT's "boundaries" so as not to exceed them |
+| Skill                        | Target                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assess-test-base`           | Catalogs the existing test base                                                                                                                       |
+| `assess-ecosystem`           | Bounded public research, capped by a token budget                                                                                                     |
+| `assess-impact`              | Forward impact analysis: a change's blast radius through the dependency graph                                                                         |
+| `understand-sut-constraints` | Understands the SUT's "boundaries" so as not to exceed them                                                                                           |
 | `understand-ocarina`         | Routes by question class: Holy Book for reference, the from-ocarina-to-igor book for intent; then Ocarina source + the adapter-matched worked example |
 
 ## `understand-ocarina`

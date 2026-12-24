@@ -28,8 +28,6 @@ sidebar:
 
 L'inspiration directe est le **Railway Oriented Programming** popularisé par Scott Wlaschin (F#).
 
-> Tordre l'implémentation de ROP (_Railway Oriented Programming_) d'Ocarina jusqu'à lui en faire perdre tout son sens, puisqu'ils ne savaient même pas ce que signifie ROP.
-
 L'implémentation Python d'Ocarina est **faite respectueusement**&nbsp;:&nbsp;elle ajoute la _machine à états du builder_ (_Typestate Pattern_), le _rail d'échec neutralisé_, et la _composition paresseuse_ via `ChainRunner`. Voir [`02-action-chain-states.md`](02-action-chain-states.md) pour la mécanique complète.
 
 ## Métaphore reprise du module

@@ -235,11 +235,11 @@ src/ocarina/
 
 This **strict stratification** rules out _import cycles_ and lets you swap any upper layer without touching the ones below:
 
-| Replace               | Consequence                                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **`opinionated/`**    | You keep the DSL and the orchestration. No loss. See [`11-opinionated/`](11-opinionated/README.md).                              |
+| Replace               | Consequence                                                                                                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`opinionated/`**    | You keep the DSL and the orchestration. No loss. See [`11-opinionated/`](11-opinionated/README.md).                                                                                           |
 | **`infra/selenium/`** | Ocarina now ships **both** `infra/selenium/` and `infra/playwright/`. Pick one, or add Puppeteer / a fake driver: the signature to honor is `BuiltWebDriver[Driver] = tuple[Driver, Effect]`. |
-| **`pom/selenium/`**   | Same: `POMBase` is agnostic. A `pom/playwright/` ships alongside it.                                                                                                     |
+| **`pom/selenium/`**   | Same: `POMBase` is agnostic. A `pom/playwright/` ships alongside it.                                                                                                                          |
 
 ## Import relationships
 

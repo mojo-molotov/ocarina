@@ -134,8 +134,8 @@ jobs:
         uses: actions/deploy-pages@v5
 ```
 
-| Job      | Effet                                                                                                                                           |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job      | Effet                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `build`  | `pnpm install --frozen-lockfile`&nbsp;→&nbsp;`pnpm build` (= `wireit build` = `lint → typecheck → vike build`) →&nbsp;upload `dist/client` |
 | `deploy` | `actions/deploy-pages@v5`&nbsp;→&nbsp;publie l'artifact →&nbsp;URL = https://mojo-molotov.github.io/igoristan/                             |
 

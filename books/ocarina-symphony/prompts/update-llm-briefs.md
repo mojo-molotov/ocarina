@@ -23,7 +23,7 @@ site/static/llms/ch08-ai-example.md
 site/static/llms/ch09-holy-book.md
 site/static/llms/ch10-cicd.md
 site/static/llms/ch11-independence.md
-site/static/llms/ch12-manifesto.md
+site/static/llms/ch12-context.md
 site/static/llms/ch99-references.md
 ```
 

@@ -14,14 +14,14 @@ tags: ["holy-book"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                          | Cible                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `diagnose-root-cause`          | Analyse de cause racine d'un rouge **déterministe**&nbsp;: repart de zéro, remonte du synthétique vers le réel, cause triée en cinq familles |
+| Skill                          | Cible                                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `diagnose-root-cause`          | Analyse de cause racine d'un rouge **déterministe**&nbsp;: repart de zéro, remonte du synthétique vers le réel, cause triée en cinq familles            |
 | `diagnose-flake-root-cause`    | Analyse de cause racine d'un échec **intermittent** (un flake)&nbsp;: taux d'échec, signature, corrélation&nbsp;; orchestre les expériences `analyse-*` |
-| `analyse-flakiness`            | Élargit le filet des `transient_errors`&nbsp;; les morts chroniques sont de vraies flakes |
-| `analyse-fixture-flakiness`    | Instrumente setup/teardown&nbsp;; rend visibles les contaminations entre tests            |
-| `analyse-watcher-flakiness`    | Analyse la fiabilité des watchers (volume, dedupe, faux positifs)                         |
-| `analyse-screenshot-flakiness` | Regroupe les captures d'écran par `(test, étape, navigateur)`, détecte les différences    |
+| `analyse-flakiness`            | Élargit le filet des `transient_errors`&nbsp;; les morts chroniques sont de vraies flakes                                                               |
+| `analyse-fixture-flakiness`    | Instrumente setup/teardown&nbsp;; rend visibles les contaminations entre tests                                                                          |
+| `analyse-watcher-flakiness`    | Analyse la fiabilité des watchers (volume, dedupe, faux positifs)                                                                                       |
+| `analyse-screenshot-flakiness` | Regroupe les captures d'écran par `(test, étape, navigateur)`, détecte les différences                                                                  |
 
 ## `diagnose-root-cause`
 

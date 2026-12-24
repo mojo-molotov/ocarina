@@ -17,7 +17,6 @@ KEYWORDS = {
     "skills-ia": ["skill", "claude", "llm"],
     "invariants": ["invariant", "validate(", "assert_that"],
     "parallelisation": ["saturation", "parallélis", "thread pool"],
-    "manifeste": ["lulzsec", "hacker", "ytcracker", "nerdcore", "antisec"],
 }
 
 

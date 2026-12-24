@@ -60,7 +60,7 @@ GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
             ▼
    ┌──────────────────────────────┐
    │  [DOCS]  ocarina-holy-book   │
-   │  VitePress FR + EN + RU      │
+   │  VitePress FR + EN           │
    │  Skills IA, PDF, llms.txt    │
    │  GitHub Pages                │
    └──────────────────────────────┘
@@ -72,13 +72,13 @@ GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
 
 ## Responsabilités
 
-| Rôle                    | Contrat                                                                                            | Besoin                                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Framework               | _Donner_ le DSL, l'orchestration, la pool de drivers, les reporters                                | Doit être petit, auditable, sans dépendances cachées                                                                          |
-| SUT public              | _Offrir_ un terrain de jeu volontairement chaotique (random errors, OTP, formulaires capricieux)   | Hébergé en permanence sur GitHub Pages, sans backend lourd                                                                    |
-| Backend de coordination | _Coordonner_ les workers sur l'OTP, fournir des données pour les tests parallèles                  | Stateless côté code, l'état vit dans Redis (Upstash)                                                                          |
-| Exemples                | _Démontrer_ comment on utilise réellement Ocarina, à la fois sans IA (canonique) et avec IA (CURA) | Doivent être publics, exécutables, complets, suivis en CI                                                                     |
-| Documentation           | _Transmettre_ le pourquoi, le comment, et l'usage IA                                               | Doit exister en EN + FR + RU (tradition corso-russe), exposer des fichiers adaptés aux LLMs comme `llms.txt`, générer des PDF |
+| Rôle                    | Contrat                                                                                            | Besoin                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Framework               | _Donner_ le DSL, l'orchestration, la pool de drivers, les reporters                                | Doit être petit, auditable, sans dépendances cachées                                             |
+| SUT public              | _Offrir_ un terrain de jeu volontairement chaotique (random errors, OTP, formulaires capricieux)   | Hébergé en permanence sur GitHub Pages, sans backend lourd                                       |
+| Backend de coordination | _Coordonner_ les workers sur l'OTP, fournir des données pour les tests parallèles                  | Stateless côté code, l'état vit dans Redis (Upstash)                                             |
+| Exemples                | _Démontrer_ comment on utilise réellement Ocarina, à la fois sans IA (canonique) et avec IA (CURA) | Doivent être publics, exécutables, complets, suivis en CI                                        |
+| Documentation           | _Transmettre_ le pourquoi, le comment, et l'usage IA                                               | Doit exister en EN + FR, exposer des fichiers adaptés aux LLMs comme `llms.txt`, générer des PDF |
 
 ## Trois licences
 

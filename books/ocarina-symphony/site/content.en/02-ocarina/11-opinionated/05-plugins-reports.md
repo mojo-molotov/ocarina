@@ -182,7 +182,7 @@ the US layout, so existing call sites are untouched.
 - **Case-insensitive name uniqueness**: campaign, suite and case names are now
   deduplicated under `unicodedata.normalize("NFC", name).casefold()`, so
   `Login` and `login` collide as they should (`names must be unique
-  (case-insensitive)`). Original names are preserved in the model — only the
+(case-insensitive)`). Original names are preserved in the model — only the
   uniqueness key is folded.
 
 ### Screenshot detection

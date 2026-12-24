@@ -152,10 +152,6 @@ def enter_xxx_key_with_retries(
 
 ## Why
 
-The Holy Book (chapter "First feedbacks"):
-
-> _Forcing their clueless take on lazy evaluation and IoC down my throat like it's gospel._
-
 Ocarina's IoC is **explicit, local, typed**. No magic.
 
 | Benefit               | Comparison                                                                                   |
@@ -166,9 +162,5 @@ Ocarina's IoC is **explicit, local, typed**. No magic.
 | **Refactor-friendly** | Renaming a parameter cleanly cascades through the whole call graph.                          |
 
 ## Data → functions
-
-The Holy Book puts it differently in the chapter "First feedbacks":
-
-> Raw data.
 
 In Ocarina, "_raw data_" includes **functions** as first-class values. An `Effect` is data. A `Thunk[T]` is data. A closure is enriched data. We pass them, compose them, store them. Algebraic.

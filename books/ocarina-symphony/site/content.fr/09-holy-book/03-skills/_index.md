@@ -36,19 +36,19 @@ Le plugin `docs/.vitepress/plugins/skills.ts` traverse ce dossier et les copie p
 
 ## Familles (liste non exhaustive)
 
-|  #  | Famille                        | Sujet                                                                                |
-| :-: | ------------------------------ | ------------------------------------------------------------------------------------ |
-| 01  | [Review](01-review.md)         | Lectures statiques, remontent des constats                                           |
-| 02  | [Analyse](02-analyse.md)       | Dynamique&nbsp;: flakiness, fixture, watcher, screenshot                             |
-| 03  | [Black-hat](03-black-hat.md)   | Idéations de vulnérabilités de logique métier                                                          |
-| 04  | [Comprehend](04-comprehend.md) | Catalogue, écosystème, contraintes SUT, indexation d'Ocarina dans le contexte du LLM |
-| 05  | [Pick](05-pick.md)             | Utilisation des artefacts (screenshots, logs, reports)                               |
-| 06  | [Author](06-author.md)         | Délègue la production de livrables au LLM                                            |
-| 07  | [Refactor](07-refactor.md)     | Refactor, DRY, introduction de retries dans les POM                                  |
-| 08  | [State](08-state.md)           | Questionne les états dans le SUT (bouchons, persistance des données...)              |
+|  #  | Famille                        | Sujet                                                                                                                       |
+| :-: | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [Review](01-review.md)         | Lectures statiques, remontent des constats                                                                                  |
+| 02  | [Analyse](02-analyse.md)       | Dynamique&nbsp;: flakiness, fixture, watcher, screenshot                                                                    |
+| 03  | [Black-hat](03-black-hat.md)   | Idéations de vulnérabilités de logique métier                                                                               |
+| 04  | [Comprehend](04-comprehend.md) | Catalogue, écosystème, contraintes SUT, indexation d'Ocarina dans le contexte du LLM                                        |
+| 05  | [Pick](05-pick.md)             | Utilisation des artefacts (screenshots, logs, reports)                                                                      |
+| 06  | [Author](06-author.md)         | Délègue la production de livrables au LLM                                                                                   |
+| 07  | [Refactor](07-refactor.md)     | Refactor, DRY, introduction de retries dans les POM                                                                         |
+| 08  | [State](08-state.md)           | Questionne les états dans le SUT (bouchons, persistance des données...)                                                     |
 | 09  | [Setup](09-setup.md)           | Préparer l'environnement (`setup-environment`) + cadrer la latitude laissée à l'IA pour une mission (`profile-environment`) |
-| 10  | [Run](10-run.md)               | Choix d'avant-exécution (fenêtré vs headless) avant un lancement local               |
-| ... | ...                            | ...                                                                                  |
+| 10  | [Run](10-run.md)               | Choix d'avant-exécution (fenêtré vs headless) avant un lancement local                                                      |
+| ... | ...                            | ...                                                                                                                         |
 
 ## «&nbsp;_Remonter, ne pas appliquer_&nbsp;»
 

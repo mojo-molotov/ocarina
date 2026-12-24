@@ -14,8 +14,8 @@ tags: ["holy-book"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                   | Cible                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------- |
+| Skill                   | Cible                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
 | `propose-visual-review` | Propose fenêtré (`--not-headless`) vs headless (façon CI) avant une exécution, puis compose la commande |
 
 ## `propose-visual-review`

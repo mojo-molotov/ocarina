@@ -185,7 +185,10 @@ export default {
       { name: "Test defects", matchers: { statuses: ["broken"] } },
       {
         name: "Invariant violations",
-        matchers: { statuses: ["failed"], message: /.*InvariantViolationError.*/ },
+        matchers: {
+          statuses: ["failed"],
+          message: /.*InvariantViolationError.*/,
+        },
       },
       {
         name: "Assertion errors",

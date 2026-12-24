@@ -55,6 +55,6 @@ Operational promise. Install via pip (or copy Ocarina into your project by hand)
 
 ## Related reading
 
-- Underlying philosophy: [`../01-philosophy/`](../01-philosophy/)
-- Material refusals: [`../01-philosophy/05-political-stance.md`](../01-philosophy/05-political-stance.md)
-- Technical embodiment: [`../02-ocarina/`](../02-ocarina/) (the whole layered architecture).
+- Underlying philosophy: [`../01-philosophy/`](../01-philosophy/README.md)
+- Material refusals: [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)
+- Technical embodiment: [`../02-ocarina/`](../02-ocarina/README.md) (the whole layered architecture).

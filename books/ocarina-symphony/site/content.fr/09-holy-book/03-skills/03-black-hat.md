@@ -14,14 +14,14 @@ tags: ["holy-book"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                              | Cible                                                                                                                                    |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `business-logic-vulnerability-ideation`         | Faire tomber le produit via des chemins d'usage légitimes mais malicieux                                                                 |
-| `incoherence-attack-ideation`      | Chaque étape prise isolément a l'air innocente&nbsp;; mais des combinaisons de ces étapes peuvent causer une incohérence dans le système |
-| `persistence-attack-ideation`      | Tentatives répétées sur une action bloquée                                                                                               |
-| `permission-appropriateness-audit` | Le modèle d'accès est-il lui-même approprié&nbsp;?                                                                                       |
-| `bfcache-exposure-ideation`        | Attaques BFCache                                                                                                                         |
-| `lateral-resource-ideation`        | IDOR via la barre d'adresse uniquement                                                                                                   |
+| Skill                                   | Cible                                                                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `business-logic-vulnerability-ideation` | Faire tomber le produit via des chemins d'usage légitimes mais malicieux                                                                 |
+| `incoherence-attack-ideation`           | Chaque étape prise isolément a l'air innocente&nbsp;; mais des combinaisons de ces étapes peuvent causer une incohérence dans le système |
+| `persistence-attack-ideation`           | Tentatives répétées sur une action bloquée                                                                                               |
+| `permission-appropriateness-audit`      | Le modèle d'accès est-il lui-même approprié&nbsp;?                                                                                       |
+| `bfcache-exposure-ideation`             | Attaques BFCache                                                                                                                         |
+| `lateral-resource-ideation`             | IDOR via la barre d'adresse uniquement                                                                                                   |
 
 ## Périmètre
 

@@ -14,17 +14,16 @@ sidebar:
 
 ## Fichiers du chapitre
 
-|  #  | Fichier                                                            | Contenu                                                                                                                                                                                                                |
-| :-: | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-flip-the-problem.md`](01-flip-the-problem.md)                 | Le pari opposé à Robot Framework /&nbsp;Cucumber&nbsp;: la barrière techniques /&nbsp;non-techniques disparaît, l'IA fait le pont, pas un DSL.                                                                         |
-| 02  | [`02-istqb-vs-pytest.md`](02-istqb-vs-pytest.md)                   | La méthodologie ISTQB est la grille de lecture&nbsp;; pytest /&nbsp;Jest /&nbsp;Mocha sont hybrides. Conséquence&nbsp;: `Test → TestSuite → TestCampaign → TestCycle`.                                                 |
-| 03  | [`03-kiss-and-complexity.md`](03-kiss-and-complexity.md)           | KISS bien compris&nbsp;; refus de la complexité ostentatoire&nbsp;; refus de l'«&nbsp;_orienté objet déclaratif_&nbsp;»&nbsp;; refus de réécrire en Rust.                                                              |
-| 04  | [`04-citations-and-influences.md`](04-citations-and-influences.md) | Tableau complet des références (Wlaschin, λ-calcul, Lessig, DHH, Paul Graham, Bugayenko, Terry Davis, Lao-Tseu, Saint-Exupéry, Proust, Watts, Rilke, YTCracker, Lulzsec, Lee Robinson, Cluely) + cohérence d'ensemble. |
-| 05  | [`05-political-stance.md`](05-political-stance.md)                 | Incorruptibilité, Anti-hype, Anti-slipologues, Anti-No-Code, Sécession, _Code is Law_, refus d'`async`/`await`.                                                                                                        |
+|  #  | Fichier                                                  | Contenu                                                                                                                                                                      |
+| :-: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [`01-flip-the-problem.md`](01-flip-the-problem.md)       | Le pari opposé à Robot Framework /&nbsp;Cucumber&nbsp;: la barrière techniques /&nbsp;non-techniques disparaît, l'IA fait le pont, pas un DSL.                               |
+| 02  | [`02-istqb-vs-pytest.md`](02-istqb-vs-pytest.md)         | La méthodologie ISTQB est la grille de lecture&nbsp;; pytest /&nbsp;Jest /&nbsp;Mocha sont hybrides. Conséquence&nbsp;: `Test → TestSuite → TestCampaign → TestCycle`.       |
+| 03  | [`03-kiss-and-complexity.md`](03-kiss-and-complexity.md) | KISS bien compris&nbsp;: la simplicité est le fruit d'un travail de conception. Ce qu'Ocarina laisse de côté, et pourquoi un échec documenté vaut mieux qu'un vert forcé.    |
+| 04  | [`04-political-stance.md`](04-political-stance.md)       | La conduite du dépôt&nbsp;: une direction assumée, anti-hype, la pratique avant la théorie, anti-No-Code, _Code is Law_, refus d'`async`/`await`, pas d'entreprise derrière. |
 
 ## Lectures connexes
 
 - Le pari technique traduit en code&nbsp;→&nbsp;[`../02-ocarina/03-railway/`](../02-ocarina/03-railway/README.md), [`../03-functional/`](../03-functional/README.md)
 - L'incarnation hiérarchique de l'ISTQB&nbsp;→&nbsp;[`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md)
 - L'auditabilité concrète&nbsp;→&nbsp;[`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)
-- Les chapitres correspondants du Holy Book&nbsp;→&nbsp;«&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;», «&nbsp;_Premiers retours_&nbsp;», «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»
+- Les chapitres correspondants du Holy Book&nbsp;→&nbsp;«&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;», «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»

@@ -127,10 +127,6 @@ Quote:
 
 ## λ-calculus
 
-See [`../01-philosophy/04-citations-and-influences.md`](../01-philosophy/04-citations-and-influences.md):
-
-> What was thought since the 1930s, **since the invention of λ-calculus**, is finally scalable at the scale we always wanted to give it.
-
 λ-calculus is the ultimate example of sovereign grammar: extremely minimal core (`λx.M`), strict rules (β-reduction, α-conversion, η-conversion), everything else composes. No "_λ plugin_".
 
 Ocarina takes the same stance.

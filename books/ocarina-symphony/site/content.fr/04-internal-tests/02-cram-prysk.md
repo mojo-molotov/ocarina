@@ -116,13 +116,13 @@ for key in ("browser", "profile_path", "headless", "workers", "wait_timeout",
 
 Cinq fichiers `.t` dédiés, qui reflètent la surface Selenium **en retirant** `--driver-path` (Playwright est livré avec ses propres navigateurs directement) et **en ajoutant** `--video-dir` /&nbsp;`--trace-dir`&nbsp;:
 
-| Fichier                         | Vérifie                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| `pw_cli_defaults.t`             | Defaults Playwright parsés (`workers=5`, `wait_timeout=10`, `video_dir=None`) |
+| Fichier                         | Vérifie                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pw_cli_defaults.t`             | Defaults Playwright parsés (`workers=5`, `wait_timeout=10`, `video_dir=None`)                       |
 | `pw_cli_help.t`                 | `--help` liste les flags&nbsp;: **pas** de `--driver-path`, mais `--video-dir` /&nbsp;`--trace-dir` |
-| `pw_cli_invalid_browser.t`      | `--browser=banana` lève (seuls `chromium`/`firefox`/`webkit` sont valides)                 |
-| `pw_cli_invalid_wait_timeout.t` | `--wait-timeout=0` lève                                                        |
-| `pw_cli_only_exclude_mutex.t`   | `--only` et `--exclude` ensemble lève                                          |
+| `pw_cli_invalid_browser.t`      | `--browser=banana` lève (seuls `chromium`/`firefox`/`webkit` sont valides)                          |
+| `pw_cli_invalid_wait_timeout.t` | `--wait-timeout=0` lève                                                                             |
+| `pw_cli_only_exclude_mutex.t`   | `--only` et `--exclude` ensemble lève                                                               |
 
 Même philosophie que côté Selenium&nbsp;: on `grep` les flags, on `sort -u`, on ne teste pas la sortie complète d'argparse. La CLI est une surface utilisateur donc cram est l'outil naturel, quel que soit le backend.
 

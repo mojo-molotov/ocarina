@@ -14,21 +14,21 @@ tags: ["holy-book", "watcher"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                               | Target                                                                                                                 |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `review-spec-gaps`                  | Clarification questions on the FRDs                                                                                    |
-| `review-watcher-misuse`             | Verifies the "_negative-only_" principle of `watcher.report(...)`                                                      |
-| `review-compartmentalisation-leaks` | Detects URLs, selectors, magic numbers in wrong places                                                                 |
-| `review-dead-code`                  | Detects unused connectors / POMs / scenarios / suites / fragments / constants                                          |
-| `review-report`                     | Classifies each FAIL / SKIP of an execution                                                                            |
-| `review-type-ignore`                | Audits `# type: ignore`s (are they justified?)                                                                         |
-| `review-match-candidates`           | Spots places where a `match` (Python, _pattern matching_) could be used instead of `if` `elif` `elif` `if` `if` `elif` |
-| `review-unverified-transitions`     | Verifies that every _page transition_ has a `verify`                                                                   |
-| `review-submit-dispatchers`         | Audits input-confirmation methods (click vs enter key...)                                                              |
-| `review-comment-drift`              | Detects comments that have drifted from the code                                                                       |
-| `review-suite-stability`            | Evaluates a suite's stability (proportion of retries, transient_errors hits)                                           |
-| `review-intent-collisions`          | Detects tests that overwrite each other (conflicting intents) and asks/proposes clarifications                         |
-| `review-watcher-emissions`          | Audits watcher emissions (volume, dedup, relevance)                                                                    |
+| Skill                               | Target                                                                                                                                                         |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `review-spec-gaps`                  | Clarification questions on the FRDs                                                                                                                            |
+| `review-watcher-misuse`             | Verifies the "_negative-only_" principle of `watcher.report(...)`                                                                                              |
+| `review-compartmentalisation-leaks` | Detects URLs, selectors, magic numbers in wrong places                                                                                                         |
+| `review-dead-code`                  | Detects unused connectors / POMs / scenarios / suites / fragments / constants                                                                                  |
+| `review-report`                     | Classifies each FAIL / SKIP of an execution                                                                                                                    |
+| `review-type-ignore`                | Audits `# type: ignore`s (are they justified?)                                                                                                                 |
+| `review-match-candidates`           | Spots places where a `match` (Python, _pattern matching_) could be used instead of `if` `elif` `elif` `if` `if` `elif`                                         |
+| `review-unverified-transitions`     | Verifies that every _page transition_ has a `verify`                                                                                                           |
+| `review-submit-dispatchers`         | Audits input-confirmation methods (click vs enter key...)                                                                                                      |
+| `review-comment-drift`              | Detects comments that have drifted from the code                                                                                                               |
+| `review-suite-stability`            | Evaluates a suite's stability (proportion of retries, transient_errors hits)                                                                                   |
+| `review-intent-collisions`          | Detects tests that overwrite each other (conflicting intents) and asks/proposes clarifications                                                                 |
+| `review-watcher-emissions`          | Audits watcher emissions (volume, dedup, relevance)                                                                                                            |
 | `review-hierarchy-naming`           | Audits the test-hierarchy naming (`TestCycle` / `TestCampaign` / `TestSuite` / `Test`) for the lazy-naming antipattern where a child carries the parent's name |
 
 ## `review-dead-code`

@@ -116,13 +116,13 @@ for key in ("browser", "profile_path", "headless", "workers", "wait_timeout",
 
 Five dedicated `.t` files, mirroring the Selenium surface by **dropping** `--driver-path` (Playwright ships its own browsers directly) and **adding** `--video-dir` /&nbsp;`--trace-dir`:
 
-| File                            | Checks                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `pw_cli_defaults.t`             | Playwright defaults parsed (`workers=5`, `wait_timeout=10`, `video_dir=None`)   |
+| File                            | Checks                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `pw_cli_defaults.t`             | Playwright defaults parsed (`workers=5`, `wait_timeout=10`, `video_dir=None`)            |
 | `pw_cli_help.t`                 | `--help` lists the flags: **no** `--driver-path`, but `--video-dir` /&nbsp;`--trace-dir` |
-| `pw_cli_invalid_browser.t`      | `--browser=banana` raises (only `chromium`/`firefox`/`webkit` are valid)        |
-| `pw_cli_invalid_wait_timeout.t` | `--wait-timeout=0` raises                                                        |
-| `pw_cli_only_exclude_mutex.t`   | `--only` and `--exclude` together raises                                        |
+| `pw_cli_invalid_browser.t`      | `--browser=banana` raises (only `chromium`/`firefox`/`webkit` are valid)                 |
+| `pw_cli_invalid_wait_timeout.t` | `--wait-timeout=0` raises                                                                |
+| `pw_cli_only_exclude_mutex.t`   | `--only` and `--exclude` together raises                                                 |
 
 Same philosophy as the Selenium side: `grep` the flags, `sort -u`, never test argparse's full output. The CLI is a user surface, so cram is the natural tool, whatever the backend.
 

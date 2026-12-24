@@ -1,6 +1,6 @@
 ---
 title: "Chapitre 99 — Références"
-description: "Les références du précis Ocarina : glossaire, index des fichiers source et personnes citées, pour retrouver un terme ou un fichier précis."
+description: "Les références du précis Ocarina : glossaire et index des fichiers source, pour retrouver un terme ou un fichier précis."
 weight: 99
 date: 2026-05-20
 tags: ["references"]
@@ -10,7 +10,7 @@ sidebar:
 
 # Chapitre 99&nbsp;—&nbsp;Références
 
-> Glossaire, index des fichiers cités, personnes citées. Pour les lecteurs qui cherchent un terme précis ou un fichier source.
+> Glossaire et index des fichiers cités. Pour les lecteurs qui cherchent un terme précis ou un fichier source.
 
 ## Plan
 

@@ -238,8 +238,4 @@ class HumanizedDriver(WebDriver):
 
 ## Consistency with the philosophy
 
-From the Holy Book (chapter "First feedbacks"):
-
-> The recent evolution of Python's _type system_, which Ocarina leans deeply on, is part of the very reason it's feasible at all.
-
 Without PEP 695 + PEP 647 + PEP 673 + PEP 661 + PEP 692 + PEP 544 + PEP 586 + PEP 591, Ocarina's DSL would be **shaky**. Python's typing ecosystem is what makes the DSL **possible**.

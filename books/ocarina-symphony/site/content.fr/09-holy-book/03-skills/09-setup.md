@@ -98,15 +98,15 @@ Par défaut, toute la batterie de skills répond implicitement&nbsp;: **le maxim
 
 `profile-environment` mène un entretien de cadrage sur **sept dimensions**, tranchées _avec l'humain_ (ce sont des décisions de parties prenantes, pas des faits qu'on déduit du code)&nbsp;:
 
-| Dimension | Question |
-| --- | --- |
-| Accès à la source | L'IA peut-elle lire la source du SUT&nbsp;? |
-| Sondage du système en fonctionnement | Peut-elle lancer une sonde jetable sur l'application réelle&nbsp;? |
-| Sensibilité des données | Données de démo, ou vraies données personnelles /&nbsp;réglementées&nbsp;? |
-| Sortie de données & confidentialité | Recherche web autorisée&nbsp;? NDA en place&nbsp;? |
-| Seuil des tests de sécurité | Où passe la ligne des tests actifs&nbsp;? |
-| Autonomie & validation | Faut-il une validation avant chaque exécution&nbsp;? |
-| Surface de modification (repo, CI, PR) | À quoi l'IA a-t-elle le droit de toucher&nbsp;? |
+| Dimension                              | Question                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| Accès à la source                      | L'IA peut-elle lire la source du SUT&nbsp;?                                |
+| Sondage du système en fonctionnement   | Peut-elle lancer une sonde jetable sur l'application réelle&nbsp;?         |
+| Sensibilité des données                | Données de démo, ou vraies données personnelles /&nbsp;réglementées&nbsp;? |
+| Sortie de données & confidentialité    | Recherche web autorisée&nbsp;? NDA en place&nbsp;?                         |
+| Seuil des tests de sécurité            | Où passe la ligne des tests actifs&nbsp;?                                  |
+| Autonomie & validation                 | Faut-il une validation avant chaque exécution&nbsp;?                       |
+| Surface de modification (repo, CI, PR) | À quoi l'IA a-t-elle le droit de toucher&nbsp;?                            |
 
 Il produit un appendice **`CLAUDE.profile.md`** versionné que `setup-environment` concatène dans le `CLAUDE.md` de la suite. C'est un **cliquet vers la restriction**&nbsp;: il ne fait que _resserrer_ les règles par défaut (réglées au maximum) et la ligne de sécurité, jamais les desserrer.
 

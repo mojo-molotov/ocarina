@@ -137,10 +137,6 @@ multi_login_tests = [
 
 ## The imperative vs declarative distinction, applied
 
-The Holy Book mentions it (chapter "First feedbacks"):
-
-> _"Explaining" imperative vs. declarative programming to me while spewing complete nonsense_
-
 | Imperative                                   | Declarative                                      |
 | -------------------------------------------- | ------------------------------------------------ |
 | Sequence of instructions with state mutation | Description of _what you want_                   |
@@ -150,7 +146,7 @@ The Holy Book mentions it (chapter "First feedbacks"):
 
 Ocarina's DSL is strictly declarative at the scenario level. Execution is **a separate event** (`runner.run()` or `chain_runner.run()` called by `TestExecutor`).
 
-Also from the Holy Book (chapter "First scenarios"):
+From the Holy Book (chapter "First scenarios"):
 
 > **The priority of test scenarios is their uniformity and simplicity. That's all.**
 
@@ -158,9 +154,7 @@ You **don't nest** `try/except` in a scenario. You **don't store** state between
 
 ## Link with AI
 
-This property is central to AI collaboration. The Holy Book (chapter "First feedbacks") keeps coming back to the same line:
-
-> Code is raw data. Auditable. Inspectable. **A white box.** Exactly what AI has known how to work with since its very beginnings.
+This property is central to AI collaboration.
 
 A declarative scenario is _raw data_&nbsp;—&nbsp;it describes, no hidden logic. That's what AI consumes and produces best.
 

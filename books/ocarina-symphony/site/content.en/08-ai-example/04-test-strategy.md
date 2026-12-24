@@ -14,14 +14,14 @@ tags: ["parallelisation"]
 
 ## Test types
 
-| Type                                                                                              | Expected status                                       | Authoritative source                                                             |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Happy path**                                                                                    | PASS                                                  | Nominal flows described from the FRDs                                            |
-| **Unhappy path**                                                                                  | PASS (the test passes when the app correctly refuses) | Existing validations work                                                        |
-| **Edge case / boundary**                                                                          | PASS or FAIL                                          | Depending on the test, often accompanied by a note added to the FRDs             |
+| Type                                                                                                           | Expected status                                       | Authoritative source                                                             |
+| -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Happy path**                                                                                                 | PASS                                                  | Nominal flows described from the FRDs                                            |
+| **Unhappy path**                                                                                               | PASS (the test passes when the app correctly refuses) | Existing validations work                                                        |
+| **Edge case / boundary**                                                                                       | PASS or FAIL                                          | Depending on the test, often accompanied by a note added to the FRDs             |
 | **Business logic vulnerability / gap test** (functional tests trying to "break" the product and identify gaps) | **Intentional FAIL**                                  | Behaviors a system should prevent but CURA doesn't                               |
-| **Exploratory / observed-behaviour**                                                              | PASS                                                  | Documents current behavior when the spec doesn't cover it                        |
-| **Permanent security regression fixture**                                                         | PASS (= security holds)                               | Verifies a security fix holds (fixes that stay permanently in the test heritage) |
+| **Exploratory / observed-behaviour**                                                                           | PASS                                                  | Documents current behavior when the spec doesn't cover it                        |
+| **Permanent security regression fixture**                                                                      | PASS (= security holds)                               | Verifies a security fix holds (fixes that stay permanently in the test heritage) |
 
 ## Happy path
 

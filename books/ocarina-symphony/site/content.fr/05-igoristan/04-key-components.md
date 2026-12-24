@@ -156,7 +156,7 @@ Composants visuels d'erreur. Affichent typiquement «&nbsp;_500 Internal Server 
 
 ## `RandomBibleVerse.tsx`
 
-Composant cosmétique&nbsp;: affiche un verset aléatoire. Utile afin que le _Spam God_ veille sur l'Igoristan.
+Composant cosmétique&nbsp;: affiche un verset aléatoire.
 
 ## `BackToHome.tsx` /&nbsp;`BackToSicily.tsx`
 

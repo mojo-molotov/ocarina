@@ -92,7 +92,7 @@ https://tests-workers.vercel.app/api/otp-history
 https://tests-workers.vercel.app/api/corsicadex?id=<n>
 ```
 
-See [`../06-tests-workers/`](../06-tests-workers/)
+See [`../06-tests-workers/`](../06-tests-workers/README.md)
 
 ## Contrast with the other deployments
 

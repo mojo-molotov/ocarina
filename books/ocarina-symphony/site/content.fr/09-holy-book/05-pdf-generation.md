@@ -1,6 +1,6 @@
 ---
 title: "09.05 — Génération de PDF (generate-books)"
-description: "La génération des PDF publics du Holy Book : des livres FR, EN et RU produits par IA à partir du dossier docs, d'un script Python et d'un prompt."
+description: "La génération des PDF publics du Holy Book : des livres FR et EN produits par IA à partir du dossier docs, d'un script Python et d'un prompt."
 weight: 5
 date: 2026-05-20
 series: ["holy-book"]
@@ -9,7 +9,7 @@ series_order: 5
 
 # 09.05&nbsp;—&nbsp;Génération de PDF (`generate-books`)
 
-> Les PDFs publics (`ocarina-ru.pdf`, `ocarina-en.pdf`, `ocarina-fr.pdf`...) sont **générés par IA** à partir du dossier `docs/`, d'un script Python et d'un prompt Markdown.
+> Les PDFs publics (`ocarina-en.pdf`, `ocarina-fr.pdf`) sont **générés par IA** à partir du dossier `docs/`, d'un script Python et d'un prompt Markdown.
 
 ## Arborescence
 
@@ -36,7 +36,7 @@ prompts/generate-books/
 >
 > ## What this is
 >
-> A system that turns a VitePress `docs/` folder (Markdown + images) into three polished A4 PDFs&nbsp;—&nbsp;one Russian, one English, one French. The system is two files: this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
+> A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs&nbsp;—&nbsp;one English and one French. The system is two files: this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
 >
 > ## How to run it
 >
@@ -56,8 +56,7 @@ Pas de glyphes ratés (boites vides).
 
 Critique pour une doc qui mélange&nbsp;:
 
-- Français + anglais + russe + arabe (plusieurs alphabets, _reshaper_ spécifique pour l'arabe).
-- Russe (cyrillique&nbsp;: «&nbsp;Игорь Казанова&nbsp;»).
+- Français + anglais + arabe (plusieurs alphabets, _reshaper_ spécifique pour l'arabe).
 - Arabe («&nbsp;الجبر&nbsp;»).
 - Symboles mathématiques.
 - Émojis («&nbsp;🎶&nbsp;», «&nbsp;📖&nbsp;», «&nbsp;✈️&nbsp;»).
@@ -122,19 +121,18 @@ Character rendering philosophy:
 """
 ```
 
-| Type                                              | Stratégie                                                                                 |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Text characters (juste du texte)                  | Vector glyph natif ReportLab                                                              |
+| Type                                              | Stratégie                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Text characters (juste du texte)                  | Vector glyph natif ReportLab                                                         |
 | Color emoji ("vrai" émoji)                        | Extract SVG du font&nbsp;→&nbsp;rasterize via cairosvg →&nbsp;insert PNG dans le PDF |
-| Supplementary plane symbols (rare mais important) | Fallback PNG, l'émoji avion est important pour dire aux slipologues de déguerpir          |
+| Supplementary plane symbols (rare mais important) | Fallback PNG, l'émoji avion est important pour dire aux slipologues de déguerpir     |
 
 ### 5. Output
 
 ```
 pub/
 ├── ocarina-en.pdf
-├── ocarina-fr.pdf
-└── ocarina-ru.pdf
+└── ocarina-fr.pdf
 ```
 
 Le plugin `pub.ts` côté VitePress expose ensuite ces fichiers.
@@ -185,4 +183,3 @@ URLs canoniques&nbsp;:
 
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
-- https://mojo-molotov.github.io/ocarina-holy-book/ocarina-ru.pdf

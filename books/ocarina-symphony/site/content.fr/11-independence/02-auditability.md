@@ -53,10 +53,6 @@ Pas de&nbsp;:
 
 ## Code is Law
 
-Cf. [`../01-philosophy/04-citations-and-influences.md`](../01-philosophy/04-citations-and-influences.md)
-
-> Le code se _substitue_ à la Loi. Lessig, 1999, un cri d'alerte. Puis repris par Ethereum, 2015, à l'inverse comme idéal politique.
-
 Pour que «&nbsp;_le code soit la loi_&nbsp;», il faut qu'il soit _lisible_.  
 Sinon c'est juste «&nbsp;_la loi est ce qu'on ne comprend pas, mais qui s'exécute_&nbsp;».
 
@@ -119,23 +115,13 @@ Par hygiène, on peut retirer l'appel au plugin DOCX de son fichier `main.py` en
 
 ## Anti No-Code
 
-Cf. Holy Book (chapitre «&nbsp;_Premiers retours_&nbsp;», section «&nbsp;_Anti No-Code_&nbsp;»)&nbsp;:
-
-> Le code est une donnée brute. Auditable. Consultable. **Une boîte blanche.**
-> Très exactement ce avec quoi l'IA sait travailler depuis ses débuts.
-
-→ «&nbsp;_Boîte blanche_&nbsp;»&nbsp;: on _voit_ tout. Pas de boîte noire propriétaire.
+Le code est une _boîte blanche_&nbsp;: on y _voit_ tout. Pas de boîte noire propriétaire.
 
 L'opposition au No-Code n'est pas idéologiquement gratuite&nbsp;:&nbsp;c'est une revendication d'**auditabilité**. Un workflow No-Code est par définition non-auditable.
 
 ## Anti dévs
 
-Holy Book&nbsp;:
-
-> contrairement aux _Chercheurs_, les ingénieurs et leurs amis d'école de commerce s'appuient sur des _vues de l'esprit_.
-> Les écoles les plus "prestigieuses" leur ont appris une chose&nbsp;: faire passer le melon pour de "l'ingénierie", là où ceux qui savent qualifient ce travail d'_astrologie de la programmation_.
-
-→ Ocarina rejette le _melon_. Le code est _ce qu'il est_, vérifiable. Pas de «&nbsp;_patterns_&nbsp;» ésotériques qui justifient une complexité stupide.
+Ocarina rejette le _melon_. Le code est _ce qu'il est_, vérifiable. Pas de «&nbsp;_patterns_&nbsp;» ésotériques qui justifient une complexité stupide.
 
 ## Conséquence pour les équipes _bloquées par les politiques de sécurité_
 

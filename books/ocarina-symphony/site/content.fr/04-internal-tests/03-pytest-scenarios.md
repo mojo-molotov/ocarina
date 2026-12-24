@@ -129,10 +129,10 @@ Note&nbsp;: ce test produit de vrais `.docx` que `python-docx` valide.
 
 L'[acteur Playwright](../02-ocarina/10-infra/06-playwright-actor.md) est le choix d'implémentation le plus sensible de l'adapter&nbsp;: de la marshallisation cross-thread, des timeouts de liveness, de la gestion de crashs de drivers. Il est donc couvert à **deux niveaux&nbsp;:**
 
-| Fichier                            | Navigateur réel&nbsp;? | Ce qu'il garde                                                                                       |
-| ---------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| `test_playwright_driver_actor.py`  | **Non** (mock)         | La logique de marshallisation du thread propriétaire, isolée.                                            |
-| `test_playwright_adapter.py`       | **Oui** (Chromium)     | Test de bout en bout&nbsp;: warmup, pool, mixin, screenshotter, watcher.                              |
+| Fichier                           | Navigateur réel&nbsp;? | Ce qu'il garde                                                           |
+| --------------------------------- | ---------------------- | ------------------------------------------------------------------------ |
+| `test_playwright_driver_actor.py` | **Non** (mock)         | La logique de marshallisation du thread propriétaire, isolée.            |
+| `test_playwright_adapter.py`      | **Oui** (Chromium)     | Test de bout en bout&nbsp;: warmup, pool, mixin, screenshotter, watcher. |
 
 ### `test_playwright_driver_actor.py`&nbsp;—&nbsp;l'acteur sans navigateur
 

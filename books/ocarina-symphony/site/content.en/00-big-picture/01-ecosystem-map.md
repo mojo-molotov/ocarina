@@ -12,13 +12,13 @@ tags: ["otp"]
 
 The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https://github.com/mojo-molotov) GitHub account. They cover **five distinct roles**:
 
-| Role                               | Repo                                                          | Form                                           |
-| ---------------------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
-| **Framework**                      | `ocarina`                                                     | Python library on PyPI                         |
-| **Public System Under Test (SUT)** | `igoristan`                                                   | React + Vike SPA, GitHub Pages                 |
-| **Coordination backend**           | `tests-workers`                                               | Vercel Edge API + Upstash Redis                |
-| **Example suites**                 | `ocarina-example` (canonical), `ocarina-with-ai-example` (AI) | Python e2e suites driving Igoristan / CURA     |
-| **Public documentation**           | `ocarina-holy-book`                                           | VitePress site (EN + FR + RU), PDFs, AI skills |
+| Role                               | Repo                                                          | Form                                       |
+| ---------------------------------- | ------------------------------------------------------------- | ------------------------------------------ |
+| **Framework**                      | `ocarina`                                                     | Python library on PyPI                     |
+| **Public System Under Test (SUT)** | `igoristan`                                                   | React + Vike SPA, GitHub Pages             |
+| **Coordination backend**           | `tests-workers`                                               | Vercel Edge API + Upstash Redis            |
+| **Example suites**                 | `ocarina-example` (canonical), `ocarina-with-ai-example` (AI) | Python e2e suites driving Igoristan / CURA |
+| **Public documentation**           | `ocarina-holy-book`                                           | VitePress site (EN + FR), PDFs, AI skills  |
 
 ## The big picture
 
@@ -58,7 +58,7 @@ The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https:/
             ▼
    ┌──────────────────────────────┐
    │  [DOCS]  ocarina-holy-book   │
-   │  VitePress EN + FR + RU      │
+   │  VitePress EN + FR           │
    │  AI skills, PDFs, llms.txt   │
    │  GitHub Pages                │
    └──────────────────────────────┘
@@ -70,13 +70,13 @@ The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https:/
 
 ## Responsibilities
 
-| Role                 | Contract                                                                                  | Constraint                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Framework            | Ships the DSL, the orchestration, the driver pool, the reporters                          | Stays small, auditable, no hidden deps                                                |
-| Public SUT           | A deliberately chaotic playground (random errors, OTP, finicky forms)                     | Lives on GitHub Pages forever, no heavy backend                                       |
-| Coordination backend | Coordinates workers on OTP, surfaces data for parallel tests                              | Stateless code, state in Redis (Upstash)                                              |
-| Example suites       | Show how Ocarina actually gets used&nbsp;—&nbsp;without AI (canonical) and with AI (CURA) | Public, runnable, complete, in CI                                                     |
-| Documentation        | The why, the how, and the AI part                                                         | EN + FR + RU (Corso-Russian tradition), LLM-friendly files like `llms.txt`, plus PDFs |
+| Role                 | Contract                                                                                  | Constraint                                             |
+| -------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Framework            | Ships the DSL, the orchestration, the driver pool, the reporters                          | Stays small, auditable, no hidden deps                 |
+| Public SUT           | A deliberately chaotic playground (random errors, OTP, finicky forms)                     | Lives on GitHub Pages forever, no heavy backend        |
+| Coordination backend | Coordinates workers on OTP, surfaces data for parallel tests                              | Stateless code, state in Redis (Upstash)               |
+| Example suites       | Show how Ocarina actually gets used&nbsp;—&nbsp;without AI (canonical) and with AI (CURA) | Public, runnable, complete, in CI                      |
+| Documentation        | The why, the how, and the AI part                                                         | EN + FR, LLM-friendly files like `llms.txt`, plus PDFs |
 
 ## Three licenses
 

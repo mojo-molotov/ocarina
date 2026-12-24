@@ -56,5 +56,5 @@ Rappel du Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp
 ## Lectures connexes
 
 - La philosophie sous-jacente&nbsp;: [`../01-philosophy/`](../01-philosophy/README.md)
-- Les refus matériels&nbsp;: [`../01-philosophy/05-political-stance.md`](../01-philosophy/05-political-stance.md)
+- Les refus matériels&nbsp;: [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)
 - L'incarnation technique&nbsp;: [`../02-ocarina/`](../02-ocarina/README.md) (toute l'architecture en couches).

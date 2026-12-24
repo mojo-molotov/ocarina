@@ -229,7 +229,6 @@ series_order: 2
 
 - [`docs/index.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/index.md)
 - [`docs/what-is-it.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/what-is-it.md)
-- [`docs/first-feedbacks.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/first-feedbacks.md)
 - [`docs/setup.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/setup.md)
 - [`docs/scenarios-composability.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/scenarios-composability.md)
 - [`docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md)

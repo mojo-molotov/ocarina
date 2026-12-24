@@ -7,7 +7,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/08-ai-exampl
 | File | Description |
 | --- | --- |
 | `_index.md` | Chapter landing page. "Success story" (Code 99% Claude / 1% human; Intelligence 50/50). "Holy Book reminder": the four things this project is NOT (no autonomous test generation, no patching hallucinations in CI, no rewriting the spec, never runs active security tests). "Singularity": reading PHP source to find real defects, business-logic vulnerability tests, cross-browser divergence as a finding. |
-| `01-ai-manifesto.md` | The repo README: "Code: 99% Claude / Intelligence: 50-50" headline, the AI co-authorship manifesto. |
+| `01-readme-and-rules.md` | The repo README: "Code: 99% Claude / Intelligence: 50-50" headline, an honest statement of AI co-authorship. |
 | `02-sut-cura.md` | CURA Healthcare: external open-source PHP SUT hosted on Heroku eco-dyno (cold starts). |
 | `03-canonical-documents.md` | The 4 canonical documents: `CLAUDE.md` (AI instructions), `CURA_FRD.md` (functional requirements), `CURA_TEST_STRATEGY.md`, `IDENTIFIED_GAPS.md`. |
 | `04-test-strategy.md` | Test types: happy path, unhappy path, edge cases, business logic vulnerability, exploratory, regression. |
@@ -34,7 +34,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/08-ai-exampl
 - Framework used → Ch 02
 - Philosophy of "AI as bridge" → Ch 01 (`01-flip-the-problem.md`)
 - Canonical suite for comparison → Ch 07
-- AI use in Ocarina deciphered → Ch 12 (`14-real-ai-in-ocarina.md`, `15-typing-ai-rl-probes.md`)
+- AI use in Ocarina deciphered → Ch 12 (`05-real-ai-in-ocarina.md`, `06-typing-ai-rl-probes.md`)
 - CI workflows → Ch 10
 
 ## Not covered here

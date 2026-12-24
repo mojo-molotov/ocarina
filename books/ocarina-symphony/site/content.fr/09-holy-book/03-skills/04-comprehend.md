@@ -14,12 +14,12 @@ tags: ["holy-book"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                        | Cible                                                     |
-| ---------------------------- | --------------------------------------------------------- |
-| `assess-test-base`           | Catalogue la base de test existante                       |
-| `assess-ecosystem`           | Recherche publique bornée, plafonnée par budget de tokens |
-| `assess-impact`              | Analyse d'impact : ce qu'un changement touche en aval, à travers le graphe de dépendances |
-| `understand-sut-constraints` | Comprend les "bornes" du SUT pour ne pas les dépasser     |
+| Skill                        | Cible                                                                                                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assess-test-base`           | Catalogue la base de test existante                                                                                                                                                                |
+| `assess-ecosystem`           | Recherche publique bornée, plafonnée par budget de tokens                                                                                                                                          |
+| `assess-impact`              | Analyse d'impact : ce qu'un changement touche en aval, à travers le graphe de dépendances                                                                                                          |
+| `understand-sut-constraints` | Comprend les "bornes" du SUT pour ne pas les dépasser                                                                                                                                              |
 | `understand-ocarina`         | Aiguille selon la classe de question : le Holy Book pour la référence, le livre from-ocarina-to-igor pour l'intention ; puis la source d'Ocarina + l'exemple correspondant à l'adaptateur en place |
 
 ## `understand-ocarina`

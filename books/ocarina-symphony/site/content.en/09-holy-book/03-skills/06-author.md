@@ -14,16 +14,16 @@ tags: ["holy-book"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                       | Target                                                                |
-| --------------------------- | --------------------------------------------------------------------- |
-| `empiricism`                | Verify before encoding; don't crush an intentionally failing gap test |
-| `write-a-probe`             | Throwaway "probe" script, gitignored                                  |
-| `write-test-strategy`       | Generates the test strategy document from the suite                   |
-| `extend-coverage`           | Extends coverage from existing heritage                               |
-| `update-frd-and-tests`      | Propagates a spec update                                              |
-| `manual-reproduction-guide` | Writes a step-by-step reproduction scenario executable by a human     |
-| `manage-backlog`            | `BACKLOG.md`                                                          |
-| `pr-report`                 | PR report adapted to context                                          |
+| Skill                       | Target                                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `empiricism`                | Verify before encoding; don't crush an intentionally failing gap test                                                            |
+| `write-a-probe`             | Throwaway "probe" script, gitignored                                                                                             |
+| `write-test-strategy`       | Generates the test strategy document from the suite                                                                              |
+| `extend-coverage`           | Extends coverage from existing heritage                                                                                          |
+| `update-frd-and-tests`      | Propagates a spec update                                                                                                         |
+| `manual-reproduction-guide` | Writes a step-by-step reproduction scenario executable by a human                                                                |
+| `manage-backlog`            | `BACKLOG.md`                                                                                                                     |
+| `pr-report`                 | PR report adapted to context                                                                                                     |
 | `plan-test-effort`          | First-pass test-effort plan: graded requirements, lightweight risk register, relative effort weights (S / M / L), open questions |
 
 ## `empiricism`

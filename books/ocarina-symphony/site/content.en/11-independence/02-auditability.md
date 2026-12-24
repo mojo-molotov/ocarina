@@ -53,10 +53,6 @@ No:
 
 ## Code is Law
 
-See [`../01-philosophy/04-citations-and-influences.md`](../01-philosophy/04-citations-and-influences.md)
-
-> Code _substitutes for_ the Law. Lessig, 1999, a wake-up cry. Then picked up by Ethereum, 2015, conversely as political ideal.
-
 For "_code to be the law_", it must be readable. Otherwise it's just "_the law is what we don't understand, but which executes_".
 
 Ocarina is explicitly _auditable_, hence _legislative_ in the noble sense.
@@ -117,20 +113,11 @@ Only the DOCX will be missing. You can remove the DOCX plugin call from your `ma
 
 ## Anti No-Code
 
-See the Holy Book (chapter "_First feedbacks_", "_Anti No-Code_" section):
-
-> Code is raw data. Auditable. Inspectable. **A white box.**  
-> Exactly what AI has known how to work with since its very beginnings.
-
-"_White box_": we see everything. No proprietary black box.
+Code is a _white box_: we see everything. No proprietary black box.
 
 The opposition to No-Code isn't ideological posturing&nbsp;—&nbsp;it's a demand for **auditability**. A No-Code workflow is, by definition, non-auditable.
 
 ## Anti dev-bros
-
-Holy Book:
-
-> Unlike _researchers_, engineers and their business-school friends rely on _mental models_. The most "prestigious" schools have taught them one thing: passing big-talk off as "engineering", whereas those who know call this work _programming astrology_.
 
 Ocarina rejects the big-talk. The code is what it is, verifiable. No esoteric "_patterns_" justifying pointless complexity.
 

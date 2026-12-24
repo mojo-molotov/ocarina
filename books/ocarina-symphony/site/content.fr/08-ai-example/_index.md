@@ -16,10 +16,10 @@ sidebar:
 
 |  #  | Fichier                                                  | Sujet                                                                                                                        |
 | :-: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-ai-manifesto.md`](01-ai-manifesto.md)               | Le README et son constat «&nbsp;_Code&nbsp;: 99% Claude /&nbsp;Intelligence&nbsp;: 50-50_&nbsp;».                            |
+| 01  | [`01-readme-and-rules.md`](01-readme-and-rules.md)       | Le README et son constat «&nbsp;_Code&nbsp;: 99% Claude /&nbsp;Intelligence&nbsp;: 50-50_&nbsp;».                            |
 | 02  | [`02-sut-cura.md`](02-sut-cura.md)                       | CURA Healthcare&nbsp;: SUT externe, PHP open source, Heroku eco-dyno.                                                        |
 | 03  | [`03-canonical-documents.md`](03-canonical-documents.md) | Les 4 documents&nbsp;: `CLAUDE.md`, `CURA_FRD.md`, `CURA_TEST_STRATEGY.md`, `IDENTIFIED_GAPS.md`.                            |
-| 04  | [`04-test-strategy.md`](04-test-strategy.md)             | Types de tests (happy /&nbsp;unhappy /&nbsp;edge /&nbsp;business logic vulnerability /&nbsp;exploratory /&nbsp;regression).               |
+| 04  | [`04-test-strategy.md`](04-test-strategy.md)             | Types de tests (happy /&nbsp;unhappy /&nbsp;edge /&nbsp;business logic vulnerability /&nbsp;exploratory /&nbsp;regression).  |
 | 05  | [`05-security-gaps.md`](05-security-gaps.md)             | Gaps sécurité&nbsp;: CSRF, session, rate-limit (G-SEC-1 à G-SEC-3).                                                          |
 | 06  | [`06-data-gaps.md`](06-data-gaps.md)                     | Gaps data&nbsp;: visit_date sans validation, doublons (G-DATA-1 à G-DATA-2).                                                 |
 | 07  | [`07-spec-gaps.md`](07-spec-gaps.md)                     | Gaps spec&nbsp;: ordre history, profile placeholder, redirects (G-SPEC-1 à G-SPEC-3).                                        |

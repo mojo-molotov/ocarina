@@ -27,9 +27,3 @@ sidebar:
 ## Pourquoi un chapitre dédié
 
 Le code d'Ocarina est petit, mais il **incarne** un nombre considérable de patterns FP. Ce chapitre est l'occasion de les nommer, de les justifier, et de pointer où est-ce qu'ils se manifestent dans le code.
-
-Citation du Holy Book&nbsp;:
-
-> _Tordre l'implémentation de ROP (Railway Oriented Programming) d'Ocarina jusqu'à lui en faire perdre tout son sens, puisqu'ils ne savaient même pas ce que signifie ROP_, …
-> _M'imposer leur incompréhension de l'évaluation paresseuse et de l'IoC comme des vérités absolues_, …
-> _M'expliquer ce que sont la programmation impérative et déclarative en racontant n'importe quoi_, …

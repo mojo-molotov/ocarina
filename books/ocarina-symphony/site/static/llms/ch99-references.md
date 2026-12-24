@@ -6,8 +6,8 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/99-reference
 
 | File | Description |
 | --- | --- |
-| `_index.md` | Chapter landing page. Framing: glossary, file index and cited people — the lookup chapter for a precise term or source file. |
-| `01-glossary.md` | Full glossary: ROP, ISTQB, Ocarina-specific terms, functional programming concepts, security terminology. |
+| `_index.md` | Chapter landing page. Framing: glossary and file index — the lookup chapter for a precise term or source file. |
+| `01-glossary.md` | Full glossary: ROP, ISTQB, Ocarina-specific terms, functional programming, industry and AI terms. |
 | `02-file-index.md` | Per-repo index of every source file cited in the primer, with the article(s) that cite it. |
 
 ## Key concepts
@@ -15,7 +15,6 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/99-reference
 - **Glossary**: the authoritative definition of every term used in the primer. If a term appears without explanation in another chapter, this is the lookup point.
 - **Key glossary entries**: `Result[T]`, `Ok[T]`, `Fail`, `ActionChain`, `Thunk[T]`, `Effect`, `TestCycle`, `TestCampaign`, `TestSuite`, `Test`, `Scenario`, `Watcher`, `POMBase`, `DriversPool`, `ROP`, `ISTQB`, `SUT`, `Corsicadex`, `HumanizedDriver`, `EnvGetters`, `skill` (LLM procedure), `llms.txt`.
 - **File index**: maps source files in each of the six repos to the primer articles that discuss them. Use this to find which primer article covers a specific file you're looking at in the source.
-- **Cited people**: the glossary section on cited people gives brief identifications for every person named in the primer (Wlaschin, Church, Wadler, Moggi, DHH, Paul Graham, YTCracker, Yung Innanet, Roberto Preatoni, Terry Davis, etc.).
 
 ## Connections
 

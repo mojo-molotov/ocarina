@@ -27,13 +27,13 @@ sidebar:
 
 ## Tableau récapitulatif
 
-| Famille         | Outil                      | Quantité                                    | Sujet                                               | Cible                               |
-| --------------- | -------------------------- | ------------------------------------------- | --------------------------------------------------- | ----------------------------------- |
-| Scénarios       | `pytest` + `allure-pytest` | ~15 fichiers `test_*.py`                    | DSL, orchestration, acteur Playwright               | Couvre le _comportement_            |
+| Famille         | Outil                      | Quantité                                    | Sujet                                                           | Cible                               |
+| --------------- | -------------------------- | ------------------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
+| Scénarios       | `pytest` + `allure-pytest` | ~15 fichiers `test_*.py`                    | DSL, orchestration, acteur Playwright                           | Couvre le _comportement_            |
 | Cram            | `prysk`                    | 15 fichiers `.t`                            | CLI Selenium + Playwright&nbsp;: parsing, validations, defaults | Couvre la _surface utilisateur CLI_ |
-| Types statiques | `pytest-mypy-plugins`      | ~5 fichiers `*test_types.yml`               | Inférences de type, narrowing, erreurs attendues    | Couvre le _typage_                  |
-| Snapshots       | `syrupy`                   | 2 fichiers `.ambr`                          | Sortie de `pretty_print_results`, `results_to_json` | Couvre le _format de sortie_        |
-| Property-based  | `hypothesis`               | 1 fichier (`test_invariants_properties.py`) | Comportement sur valeurs aléatoires                 | Couvre la _robustesse aux inputs_   |
+| Types statiques | `pytest-mypy-plugins`      | ~5 fichiers `*test_types.yml`               | Inférences de type, narrowing, erreurs attendues                | Couvre le _typage_                  |
+| Snapshots       | `syrupy`                   | 2 fichiers `.ambr`                          | Sortie de `pretty_print_results`, `results_to_json`             | Couvre le _format de sortie_        |
+| Property-based  | `hypothesis`               | 1 fichier (`test_invariants_properties.py`) | Comportement sur valeurs aléatoires                             | Couvre la _robustesse aux inputs_   |
 
 ## Approche
 

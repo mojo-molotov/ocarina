@@ -238,8 +238,4 @@ class HumanizedDriver(WebDriver):
 
 ## La cohérence avec la philosophie
 
-Tiré du Holy Book (chapitre «&nbsp;_Premiers retours_&nbsp;»)&nbsp;:
-
-> Les récentes évolutions du _système de types_ de Python, sur lequel Ocarina s'appuie profondément, font partie de la raison-même de sa faisabilité.
-
 Sans PEP 695 + PEP 647 + PEP 673 + PEP 661 + PEP 692 + PEP 544 + PEP 586 + PEP 591, le DSL d'Ocarina serait **bancal**. L'écosystème de typage Python rend le DSL **possible**.

@@ -25,7 +25,7 @@ series_order: 3
 
 ## 1. Refusal of `async`/`await`
 
-Central quote:
+The Holy Book (chapter "First jutsus"):
 
 > Ocarina doesn't support `async`/`await` and never will.
 
@@ -106,21 +106,7 @@ If a hack is **really** necessary: document why.
 
 ## 6. Refusal of "_stylish_" contributions
 
-Holy Book (chapter "_First feedbacks_", "_Incorruptibles_" section):
-
-> "_Handing over Ocarina means handing over a car I've maintained entirely myself, for myself, hence very carefully. That said, it is and will remain handed over as-is. It's my car._"
-
-And:
-
-> "_Contributing to an open-source project because it's "stylish" is a totally immature view, and tolerance for this phenomenon causes havoc._"
-
 Contribution acceptance criterion: **alignment** with the direction. Not "_does it work_" but "_does it respect the project's philosophy?_".
-
-The author quotes DHH:
-
-> [My response will be supplemented with a David Heinemeier Hansson (DHH) quote: "Fuck You".](https://world.hey.com/dhh/i-won-t-let-you-pay-me-for-my-open-source-d7cf4568)
-
-[![Fuck you](/assets/img/dhh-fuck-you-vendoritis-2006.jpg)](https://world.hey.com/dhh/i-won-t-let-you-pay-me-for-my-open-source-d7cf4568)
 
 ## 7. Refusal of active/offensive security tests
 

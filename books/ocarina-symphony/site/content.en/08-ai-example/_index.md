@@ -16,10 +16,10 @@ sidebar:
 
 |  #  | File                                                     | Topic                                                                                                                  |
 | :-: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-ai-manifesto.md`](01-ai-manifesto.md)               | The README and its "_Code: 99% Claude / Intelligence: 50-50_" headline.                                                |
+| 01  | [`01-readme-and-rules.md`](01-readme-and-rules.md)       | The README and its "_Code: 99% Claude / Intelligence: 50-50_" headline.                                                |
 | 02  | [`02-sut-cura.md`](02-sut-cura.md)                       | CURA Healthcare: external SUT, open-source PHP, Heroku eco-dyno.                                                       |
 | 03  | [`03-canonical-documents.md`](03-canonical-documents.md) | The 4 documents: `CLAUDE.md`, `CURA_FRD.md`, `CURA_TEST_STRATEGY.md`, `IDENTIFIED_GAPS.md`.                            |
-| 04  | [`04-test-strategy.md`](04-test-strategy.md)             | Test types (happy / unhappy / edge / business logic vulnerability / exploratory / regression).                                      |
+| 04  | [`04-test-strategy.md`](04-test-strategy.md)             | Test types (happy / unhappy / edge / business logic vulnerability / exploratory / regression).                         |
 | 05  | [`05-security-gaps.md`](05-security-gaps.md)             | Security gaps: CSRF, session, rate-limit (G-SEC-1 to G-SEC-3).                                                         |
 | 06  | [`06-data-gaps.md`](06-data-gaps.md)                     | Data gaps: visit_date with no validation, duplicates (G-DATA-1 to G-DATA-2).                                           |
 | 07  | [`07-spec-gaps.md`](07-spec-gaps.md)                     | Spec gaps: history order, profile placeholder, redirects (G-SPEC-1 to G-SPEC-3).                                       |
@@ -63,5 +63,5 @@ Each gap is documented with `file:line` and PHP evidence, and materialized as an
 ## Related reading
 
 - The philosophical bet → [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md)
-- The role of AI _skills_ documented on the Holy Book → [`../09-holy-book/`](../09-holy-book/)
-- The framework it uses → [`../02-ocarina/`](../02-ocarina/)
+- The role of AI _skills_ documented on the Holy Book → [`../09-holy-book/`](../09-holy-book/README.md)
+- The framework it uses → [`../02-ocarina/`](../02-ocarina/README.md)

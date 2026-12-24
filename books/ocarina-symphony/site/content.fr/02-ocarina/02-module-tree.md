@@ -235,11 +235,11 @@ src/ocarina/
 
 Cette **stratification stricte** garantit l'absence de _cycles d'import_ et permet de remplacer chaque couche supérieure sans toucher aux couches inférieures&nbsp;:
 
-| Substituer            | Conséquence                                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **`opinionated/`**    | On garde le DSL et l'orchestration. Aucune perte. Voir [`11-opinionated/`](11-opinionated/README.md).                                     |
+| Substituer            | Conséquence                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`opinionated/`**    | On garde le DSL et l'orchestration. Aucune perte. Voir [`11-opinionated/`](11-opinionated/README.md).                                                                                                                                 |
 | **`infra/selenium/`** | Ocarina livre désormais **les deux**&nbsp;: `infra/selenium/` et `infra/playwright/`. On en choisit un, ou on ajoute Puppeteer / un fake driver&nbsp;: la signature à respecter est `BuiltWebDriver[Driver] = tuple[Driver, Effect]`. |
-| **`pom/selenium/`**   | Idem&nbsp;: `POMBase` est agnostique. Un `pom/playwright/` est livré à côté.                                                              |
+| **`pom/selenium/`**   | Idem&nbsp;: `POMBase` est agnostique. Un `pom/playwright/` est livré à côté.                                                                                                                                                          |
 
 ## Relation d'imports
 

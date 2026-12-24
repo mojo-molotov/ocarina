@@ -17,18 +17,15 @@ series_order: 6
 | --------------------------------------------------------------------- | ----------------------------------------------- | ------------------------ |
 | `https://mojo-molotov.github.io/ocarina-holy-book/`                   | Page d'accueil (EN)                             | Humain                   |
 | `https://mojo-molotov.github.io/ocarina-holy-book/fr/`                | Page d'accueil (FR)                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ru/`                | Page d'accueil (RU)                             | Humain                   |
 | `https://mojo-molotov.github.io/ocarina-holy-book/what-is-it`         | Article (EN)                                    | Humain                   |
 | `https://mojo-molotov.github.io/ocarina-holy-book/fr/what-is-it`      | Article (FR)                                    | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ru/what-is-it`      | Article (RU)                                    | Humain                   |
-| ... (autres pages doc en EN+FR+RU)                                    | ...                                             | Humain                   |
+| ... (autres pages doc en EN+FR)                                       | ...                                             | Humain                   |
 | `https://mojo-molotov.github.io/ocarina-holy-book/llms.txt`           | Index minimaliste pour LLMs                     | LLM                      |
 | `https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt`      | Tout le contenu en plaintext                    | LLM, scraper             |
 | `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md`          | Règles projet complètes                         | LLM, humain (onboarding) |
 | `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md`     | Règles projet courtes                           | LLM (context budget)     |
 | `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf`     | Doc en PDF A4 (EN)                              | Humain (offline)         |
 | `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf`     | Doc en PDF A4 (FR)                              | Humain (offline)         |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-ru.pdf`     | Doc en PDF A4 (RU)                              | Humain (offline)         |
 | `https://mojo-molotov.github.io/ocarina-holy-book/skills/<name>`      | Page d'un skill IA                              | Humain, LLM              |
 | `https://mojo-molotov.github.io/ocarina-holy-book/assets/content/...` | Images, sons (covers d'articles, illustrations) | Humain (rendu inline)    |
 
@@ -46,7 +43,6 @@ Format type&nbsp;:
 ## Pages
 
 - [Qu'est donc Ocarina ?](https://mojo-molotov.github.io/ocarina-holy-book/fr/what-is-it) — Les frameworks de test ont tous fait le même mauvais pari. Ocarina fait le contraire.
-- [Premiers retours](https://mojo-molotov.github.io/ocarina-holy-book/fr/first-feedbacks) — La première des critiques ayant été faite à Ocarina.
 - [Premiers pas](https://mojo-molotov.github.io/ocarina-holy-book/fr/setup) — Tutoriel d'onboarding.
 - ... (toutes les pages)
 
@@ -122,7 +118,6 @@ Le Holy Book (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;») liste les U
 > - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-ru.pdf
 > - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
 > - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
 

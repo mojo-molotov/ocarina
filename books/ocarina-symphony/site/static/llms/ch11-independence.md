@@ -26,8 +26,8 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/11-independe
 
 - Philosophy that motivates independence → Ch 01
 - The explicit refusals in practice → Ch 02 (no async, no pytest integration)
-- Political stance → Ch 01 (`05-political-stance.md`)
-- Manifesto context → Ch 12 (`11-saas-arr-fraud.md`, `08-ocarina-in-testing-industry.md`)
+- Political stance → Ch 01 (`04-political-stance.md`)
+- Industry context → Ch 12 (`03-saas-arr-fraud.md`, `01-ocarina-in-testing-industry.md`)
 
 ## Not covered here
 

@@ -14,35 +14,35 @@ series_order: 1
 ```json
 {
   "dependencies": {
-    "@sugarat/theme": "0.5.17"
+    "@sugarat/theme": "0.5.34"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "20.5.0",
-    "@commitlint/cz-commitlint": "20.5.1",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/cz-commitlint": "21.3.0",
     "@eslint/js": "10.0.1",
-    "@types/node": "25.6.0",
-    "commitizen": "4.3.1",
-    "editorconfig": "3.0.2",
-    "eslint": "10.2.1",
-    "eslint-plugin-import-x": "4.16.2",
-    "eslint-plugin-perfectionist": "5.9.0",
+    "@types/node": "26.6.12",
+    "commitizen": "4.3.2",
+    "editorconfig": "4.0.3",
+    "eslint": "10.17.0",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-unused-imports": "4.4.1",
-    "globals": "17.5.0",
+    "globals": "17.15.1",
     "husky": "9.1.7",
-    "inquirer": "9.0.0",
+    "inquirer": "12.9.6",
     "is-ci": "4.1.0",
-    "lint-staged": "16.4.0",
-    "pagefind": "1.5.2",
-    "prettier": "3.8.3",
+    "lint-staged": "17.7.1",
+    "pagefind": "1.6.0",
+    "prettier": "3.10.3",
     "sass-embedded": "1.99.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.59.0",
-    "vitepress": "2.0.0-alpha.17",
+    "typescript-eslint": "8.77.0",
+    "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-image-optimize": "1.5.1",
-    "vue": "3.5.33"
+    "vue": "3.5.48"
   },
   "engines": {
-    "node": "^24.x",
+    "node": "^26.15.1",
     "pnpm": "11.x"
   }
 }
@@ -50,11 +50,11 @@ series_order: 1
 
 | Lib                               | Role                                                     |
 | --------------------------------- | -------------------------------------------------------- |
-| `vitepress 2.0.0-alpha.17`        | SSG framework, Vite-based                                |
+| `vitepress 2.0.0-alpha.21`        | SSG framework, Vite-based                                |
 | `@sugarat/theme`                  | First-class blog theme (templates, auto sidebar, covers) |
-| `vue 3.5.33`                      | Required by VitePress                                    |
+| `vue 3.5.48`                      | Required by VitePress                                    |
 | `vitepress-plugin-image-optimize` | Build-time image optimization                            |
-| `pagefind 1.5.2`                  | Static search engine (full-text, side-CDN)               |
+| `pagefind 1.6.0`                  | Static search engine (full-text, side-CDN)               |
 | `sass-embedded`                   | Compiles SCSS (used by `@sugarat/theme`)                 |
 | Husky / lint-staged / commitlint  | Same tools as the other repos (Conventional Commits)     |
 
@@ -65,11 +65,13 @@ import { defineConfig } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-import { generateSkills } from './plugins/skills';
-import { generateLlms } from './plugins/llm';
-import { generatePub } from './plugins/pub';
-import { blogTheme } from './blog-theme';
-import webpConfig from './plugins/webp';
+import { generateWellKnown } from './plugins/well-known.ts';
+import { generateSkills } from './plugins/skills.ts';
+import { generateManual } from './plugins/manual.ts';
+import { generateLlms } from './plugins/llm.ts';
+import { generatePub } from './plugins/pub.ts';
+import { blogTheme } from './blog-theme.ts';
+import webpConfig from './plugins/webp.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/';
 
@@ -78,10 +80,10 @@ export default defineConfig({
     root: {
       themeConfig: {
         outline: { label: 'Table of content' },
+        lastUpdated: { text: 'Last update', formatOptions: { ... } },
         skipToContentLabel: 'Skip to content',
         sidebarMenuLabel: 'Related articles',
-        returnToTopLabel: 'Return to top',
-        lastUpdatedText: 'Last update:'
+        returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
       title: 'The Ocarina Holy Book',
@@ -92,31 +94,19 @@ export default defineConfig({
       themeConfig: {
         outline: { label: 'Sommaire', level: [2, 3] },
         returnToTopLabel: 'Retour en haut de page',
-        lastUpdatedText: 'Dernière mise à jour :',
+        lastUpdated: { text: 'Dernière mise à jour ', formatOptions: { ... } },
         skipToContentLabel: 'Passer au contenu',
         sidebarMenuLabel: 'Voir aussi'
       },
+      description: "Ocarina est le framework de test de navigateur web automatisé d'Igor.",
       title: "Le livre sacré d'Ocarina",
       label: 'Français',
       lang: 'fr'
     }
-    ru: {
-      themeConfig: {
-        outline: {
-          label: 'Оглавление',
-          level: [2, 3]
-        },
-        skipToContentLabel: 'Перейти к содержанию',
-        lastUpdatedText: 'Последнее обновление:',
-        returnToTopLabel: 'Вернуться вверх',
-        sidebarMenuLabel: 'Смотрите также'
-      },
-      title: 'Священная Книга Ocarina',
-      label: 'Русский',
-      lang: 'ru'
-    }
   },
   vite: { ... },
+  transformHead({ page }) { ... },
+  extends: blogTheme,
   ...
 });
 ```
@@ -131,11 +121,10 @@ const base =
 In CI (GitHub Actions): base = `/ocarina-holy-book/` (GitHub Pages prefix).
 Locally: `/` (served from the dev server root).
 
-### 2. `locales` FR + EN + RU
+### 2. `locales` FR + EN
 
 1. `root` (= EN): default, served from `/<page>`.
 2. `fr`: served from `/fr/<page>`.
-3. `ru`: served from `/ru/<page>`.
 
 ### 3. Custom labels (FR)
 
@@ -144,7 +133,7 @@ fr: {
   themeConfig: {
     outline: { label: 'Sommaire', level: [2, 3] },
     returnToTopLabel: 'Retour en haut de page',
-    lastUpdatedText: 'Dernière mise à jour :',
+    lastUpdated: { text: 'Dernière mise à jour ', formatOptions: { ... } },
     ...
   }
 }
@@ -155,23 +144,27 @@ Clean translation of the VitePress UI strings.
 ### 4. In-house plugins
 
 ```typescript
-import { generateSkills } from "./plugins/skills";
-import { generateLlms } from "./plugins/llm";
-import { generatePub } from "./plugins/pub";
-import webpConfig from "./plugins/webp";
+import { generateWellKnown } from "./plugins/well-known.ts";
+import { generateSkills } from "./plugins/skills.ts";
+import { generateManual } from "./plugins/manual.ts";
+import { generateLlms } from "./plugins/llm.ts";
+import { generatePub } from "./plugins/pub.ts";
+import webpConfig from "./plugins/webp.ts";
 ```
 
-| Plugin      | Role                                               |
-| ----------- | -------------------------------------------------- |
-| `skills.ts` | Generates public pages from `ai/skills/*/SKILL.md` |
-| `llm.ts`    | Generates `llms.txt` + `llms-full.txt` at build    |
-| `pub.ts`    | Serves PDFs from `pub/`                            |
-| `webp.ts`   | Converts images to WebP at build                   |
+| Plugin          | Role                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `skills.ts`     | Publishes `ai/skills/*/SKILL.md` and the `CLAUDE*.md` files, and lists them in `llms.txt` |
+| `llm.ts`        | Generates `llms.txt`, the `llms-full*.txt` files and the Markdown version of each page    |
+| `manual.ts`     | Adds the links to the neighbouring projects at the end of the `llms*.txt` files           |
+| `well-known.ts` | Generates the agent catalogs under `.well-known/`                                         |
+| `pub.ts`        | Serves PDFs from `pub/`                                                                   |
+| `webp.ts`       | Converts images to WebP at build                                                          |
 
 ### 5. `blogTheme`
 
 ```typescript
-import { blogTheme } from "./blog-theme";
+import { blogTheme } from "./blog-theme.ts";
 ```
 
 `@sugarat/theme`, wrapped in `blog-theme.ts`, adds:
@@ -185,20 +178,33 @@ import { blogTheme } from "./blog-theme";
 
 ### `llm.ts`
 
-Generates two files:
+Generates, at build:
 
 1. **`llms.txt`**, a minimal index for LLMs: URLs, short descriptions&nbsp;—&nbsp;https://llmstxt.org/
-2. **`llms-full.txt`**: full plaintext content, scrapable in one shot.
+2. **`llms-full.txt`**: full plaintext content, scrapable in one shot. `llms-full.en.txt` and `llms-full.fr.txt` hold a single language.
+3. **A Markdown version of each page** (`/setup.md`, `/fr/setup.md`...), which `llms.txt` links to.
 
 An LLM visiting the Holy Book can retrieve **all the docs** in a few HTTP calls.
 
+### `manual.ts`
+
+Adds a "_Related projects_" section at the end of the `llms*.txt` files. It points LLMs to this primer when a question goes beyond the Holy Book.
+
+### `well-known.ts`
+
+Generates the catalogs that let an agent discover the skills:
+
+- `.well-known/ard.json` and `.well-known/ai-catalog.json` ([ARD](https://agenticresourcediscovery.org/spec/)).
+- `.well-known/agent-skills/index.json`.
+
+`transformHead`, in `config.mts`, announces the first two in each page's `<head>`, along with `llms.txt` and the page's Markdown version.
+
 ### `pub.ts`
 
-Serves PDFs from `pub/ocarina-fr.pdf`, `pub/ocarina-ru.pdf` and `pub/ocarina-en.pdf`:
+Serves PDFs from `pub/ocarina-fr.pdf` and `pub/ocarina-en.pdf`:
 
 - `https://.../ocarina-fr.pdf`
 - `https://.../ocarina-en.pdf`
-- `https://.../ocarina-ru.pdf`
 
 ### `skills.ts`
 
@@ -213,21 +219,21 @@ Image optimization: converts PNG/JPG to WebP at build, writes `<picture>` tags f
 Configures `@sugarat/theme`:
 
 ```typescript
-export const blogTheme = getThemeConfig({
-  blog: {
-    name: "Le livre sacré d'Ocarina",
-    minScreenAvatar: false,
-    pageSize: 6,
-    analysis: false,
-  },
-  search: 'pagefind',                              // ← Pagefind rather than Algolia
+const blogTheme = getThemeConfig({
+  locales: { fr: { ... }, root: { ... } },
+  search: { ... },
+  author: 'Игорь Казанова',
+  themeColor: 'el-blue',
+  hotArticle: false,
   ...
 });
 ```
 
-- `pageSize: 6`: at most 6 articles per page on the homepage.
-- `analysis: false`: no analytics.
-- `search: 'pagefind'`: **static** search engine (no Algolia, no SaaS).
+- `locales`: dates, reading time and labels in each language.
+- `search`: labels and exclusions for Pagefind, a **static** search engine (no Algolia, no SaaS).
+- `hotArticle: false`: no "_popular articles_" block.
+
+The homepage settings (`pageSize: 6`, `analysis: false`) are in the frontmatter of each `index.md`: see [`02-i18n.md`](02-i18n.md).
 
 ## `pagefind`
 
@@ -249,7 +255,7 @@ pnpm build              # → docs/.vitepress/dist/
 ```
 
 Output: `docs/.vitepress/dist/`  
-Contains HTML, assets, `pagefind/`, `llms.txt`, `llms-full.txt`, `skills/`, PDFs (served from `public/`).
+Contains HTML, assets, `pagefind/`, `llms.txt`, `llms-full*.txt`, the Markdown pages, `.well-known/`, `skills/`, PDFs (copied from `pub/`).
 
 ## `deploy.yml`
 
@@ -279,18 +285,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-        with: { fetch-depth: 0 } # ← full clone (for auto Last update)
-      - uses: pnpm/action-setup@fcf821c25...
+      - uses: actions/checkout@3d3c42e5a... # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false } # ← full clone (for auto Last update)
+      - uses: pnpm/action-setup@73e46992e... # v6.1.1
         with: { version: 11 }
-      - uses: actions/setup-node@v6
-        with: { node-version: 24, cache: "pnpm" }
+      - uses: actions/setup-node@8fccf151e... # v7.2.0
+        with: { node-version: 26, cache: "pnpm" }
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format-check
+      - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm build
-      - uses: actions/upload-pages-artifact@v4
-        with: { path: docs/.vitepress/dist }
+      - uses: actions/upload-pages-artifact@184611a94... # v5.0.1
+        with: { path: ./docs/.vitepress/dist, include-hidden-files: true }
 
   deploy:
+    if: github.repository_visibility != 'private' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -298,9 +308,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528... # v5.0.1
 ```
 
 1. **`fetch-depth: 0`**: full git clone&nbsp;—&nbsp;VitePress needs full history to compute each page's "_Last update_" from Git log.
 2. **`TZ: Europe/Paris`**: dates render in Paris time ("_Last update: 05/18/2026 11h42_").
 3. **`concurrency: pages, cancel-in-progress: false`**: one deploy at a time; the second waits rather than canceling.
+4. **`include-hidden-files: true`**: without it, the upload action leaves out `.well-known/`.

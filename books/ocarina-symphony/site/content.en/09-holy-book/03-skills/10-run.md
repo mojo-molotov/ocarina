@@ -14,8 +14,8 @@ tags: ["holy-book"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                   | Target                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------- |
+| Skill                   | Target                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `propose-visual-review` | Offer headed (`--not-headless`) vs headless (CI-shaped) before a run, then compose the command |
 
 ## `propose-visual-review`

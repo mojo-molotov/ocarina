@@ -152,10 +152,6 @@ def enter_xxx_key_with_retries(
 
 ## Pourquoi
 
-Le Holy Book (chapitre 1.3)&nbsp;:
-
-> _M'imposer leur incompréhension de l'évaluation paresseuse et de l'IoC comme des vérités absolues_.
-
 L'IoC d'Ocarina est **explicite, locale, typée**. Pas de magie.
 
 | Bénéfice               | Comparaison                                                                                          |
@@ -166,9 +162,5 @@ L'IoC d'Ocarina est **explicite, locale, typée**. Pas de magie.
 | **Refactor friendly**  | Renommer un paramètre traverse tout le call graph proprement.                                        |
 
 ## Données&nbsp;→&nbsp;fonctions
-
-Le Holy Book le formule autrement dans le chapitre «&nbsp;_Premiers retours_&nbsp;»&nbsp;:
-
-> La donnée brute.
 
 Dans Ocarina, «&nbsp;_la donnée brute_&nbsp;» inclut **les fonctions** comme valeurs de première classe. Un `Effect` est une donnée. Un `Thunk[T]` est une donnée. Une closure est une donnée enrichie. On les passe, on les compose, on les stocke. C'est algébrique.

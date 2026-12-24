@@ -14,21 +14,21 @@ tags: ["holy-book", "watcher"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                               | Cible                                                                                                                                      |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `review-spec-gaps`                  | Questions de clarification sur les SFD                                                                                                     |
-| `review-watcher-misuse`             | Vérifie le principe «&nbsp;_négatif uniquement_&nbsp;» de `watcher.report(...)`                                                            |
-| `review-compartmentalisation-leaks` | Détecte URLs, sélecteurs, nombres magiques aux mauvais endroits                                                                            |
-| `review-dead-code`                  | Détecte connecteurs /&nbsp;POMs /&nbsp;scénarios /&nbsp;suites /&nbsp;fragments /&nbsp;constantes non utilisés                             |
-| `review-report`                     | Classifie chaque FAIL /&nbsp;SKIP d'une exécution                                                                                          |
-| `review-type-ignore`                | Audite les `# type: ignore` (sont-ils justifiés&nbsp;?)                                                                                    |
-| `review-match-candidates`           | Identifie les endroits où un `match` (Python, _pattern matching_) pourrait être utilisé plutôt que des `if` `elif` `elif` `if` `if` `elif` |
-| `review-unverified-transitions`     | Vérifie qu'à chaque _transition de page_, il y a un `verify`                                                                               |
-| `review-submit-dispatchers`         | Audite les méthodes de confirmation de saisie (clic vs touche entrée...)                                                                   |
-| `review-comment-drift`              | Détecte les commentaires qui sont désynchronisés avec le code                                                                              |
-| `review-suite-stability`            | Évalue la stabilité d'une suite (proportion de retries, transient_errors hits)                                                             |
-| `review-intent-collisions`          | Détecte les tests qui s'écrasent mutuellement (intentions contradictoires) et demande/propose des clarifications                           |
-| `review-watcher-emissions`          | Audite les émissions de watchers (volume, déduplication, pertinence)                                                                       |
+| Skill                               | Cible                                                                                                                                                     |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `review-spec-gaps`                  | Questions de clarification sur les SFD                                                                                                                    |
+| `review-watcher-misuse`             | Vérifie le principe «&nbsp;_négatif uniquement_&nbsp;» de `watcher.report(...)`                                                                           |
+| `review-compartmentalisation-leaks` | Détecte URLs, sélecteurs, nombres magiques aux mauvais endroits                                                                                           |
+| `review-dead-code`                  | Détecte connecteurs /&nbsp;POMs /&nbsp;scénarios /&nbsp;suites /&nbsp;fragments /&nbsp;constantes non utilisés                                            |
+| `review-report`                     | Classifie chaque FAIL /&nbsp;SKIP d'une exécution                                                                                                         |
+| `review-type-ignore`                | Audite les `# type: ignore` (sont-ils justifiés&nbsp;?)                                                                                                   |
+| `review-match-candidates`           | Identifie les endroits où un `match` (Python, _pattern matching_) pourrait être utilisé plutôt que des `if` `elif` `elif` `if` `if` `elif`                |
+| `review-unverified-transitions`     | Vérifie qu'à chaque _transition de page_, il y a un `verify`                                                                                              |
+| `review-submit-dispatchers`         | Audite les méthodes de confirmation de saisie (clic vs touche entrée...)                                                                                  |
+| `review-comment-drift`              | Détecte les commentaires qui sont désynchronisés avec le code                                                                                             |
+| `review-suite-stability`            | Évalue la stabilité d'une suite (proportion de retries, transient_errors hits)                                                                            |
+| `review-intent-collisions`          | Détecte les tests qui s'écrasent mutuellement (intentions contradictoires) et demande/propose des clarifications                                          |
+| `review-watcher-emissions`          | Audite les émissions de watchers (volume, déduplication, pertinence)                                                                                      |
 | `review-hierarchy-naming`           | Audite le nommage de la hiérarchie (`TestCycle` / `TestCampaign` / `TestSuite` / `Test`) pour repérer l'antipattern où un enfant reprend le nom du parent |
 
 ## `review-dead-code`

@@ -30,7 +30,7 @@ dependencies = ["python-docx>=1.2.0"]
 2. **`requires-python = ">=3.14"`**&nbsp;: le typage générique PEP 695 est utilisé partout.
 3. **`dependencies = ["python-docx>=1.2.0"]`**&nbsp;: **une seule** dépendance d'exécution. Tout le reste est dans `dev`.
 4. **`license = "MIT"`**.
-5. **`description = "Websites test framework for Igor"`**&nbsp;: pas «&nbsp;_for everyone_&nbsp;», pas «&nbsp;_for humans_&nbsp;», explicitement «&nbsp;_for Igor_&nbsp;». Cohérent avec [`../01-philosophy/05-political-stance.md`](../01-philosophy/05-political-stance.md)&nbsp;: «&nbsp;_C'est ma voiture._&nbsp;»
+5. **`description = "Websites test framework for Igor"`**&nbsp;: pas «&nbsp;_for everyone_&nbsp;», pas «&nbsp;_for humans_&nbsp;», explicitement «&nbsp;_for Igor_&nbsp;». Cohérent avec [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)&nbsp;: «&nbsp;_C'est ma voiture._&nbsp;»
 
 ## Dépendances `dev`
 
@@ -57,21 +57,21 @@ dev = [
 ]
 ```
 
-| Outil                                          | Rôle dans Ocarina                                                                                                                                          |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ruff`                                         | Linter + formatter (remplace flake8 + isort + black). `select = ["ALL"]`.                                                                                  |
-| `mypy` (+ extensions)                          | Type-checker. `strict = true` (cf. `mypy.ini`).                                                                                                            |
-| `pytest`                                       | Runner des tests unitaires (le framework est lui-même testé).                                                                                              |
-| `pytest-cov`                                   | Couverture de tests (du framework lui-même). Configurée dans `pyproject.toml#tool.coverage`.                                                               |
-| `hypothesis`                                   | _Property-based testing (PBT)_&nbsp;→&nbsp;`test_invariants_properties.py`.                                                                                |
-| `pytest-mypy-plugins`                          | Tests **statiques** de typage (vérifie les erreurs _mypy_ attendues et tests d'inférence de types avec `reveal_type`).                                     |
-| `allure-pytest` /&nbsp;`allure-python-commons` | Rapport Allure (déployé sur GH Pages).                                                                                                                     |
-| `pre-commit`                                   | Hooks Git locaux (ruff-format).                                                                                                                            |
-| `syrupy`                                       | _Snapshot testing_ (sortie de `pretty_print_results`, `results_to_json`).                                                                                  |
-| `selenium`                                     | Présent en `dev` parce qu'Ocarina **ne dépend pas** de Selenium pour fonctionner, livre juste un _adapter_ Selenium pour être immédiatement opérationnel.  |
+| Outil                                          | Rôle dans Ocarina                                                                                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ruff`                                         | Linter + formatter (remplace flake8 + isort + black). `select = ["ALL"]`.                                                                                        |
+| `mypy` (+ extensions)                          | Type-checker. `strict = true` (cf. `mypy.ini`).                                                                                                                  |
+| `pytest`                                       | Runner des tests unitaires (le framework est lui-même testé).                                                                                                    |
+| `pytest-cov`                                   | Couverture de tests (du framework lui-même). Configurée dans `pyproject.toml#tool.coverage`.                                                                     |
+| `hypothesis`                                   | _Property-based testing (PBT)_&nbsp;→&nbsp;`test_invariants_properties.py`.                                                                                      |
+| `pytest-mypy-plugins`                          | Tests **statiques** de typage (vérifie les erreurs _mypy_ attendues et tests d'inférence de types avec `reveal_type`).                                           |
+| `allure-pytest` /&nbsp;`allure-python-commons` | Rapport Allure (déployé sur GH Pages).                                                                                                                           |
+| `pre-commit`                                   | Hooks Git locaux (ruff-format).                                                                                                                                  |
+| `syrupy`                                       | _Snapshot testing_ (sortie de `pretty_print_results`, `results_to_json`).                                                                                        |
+| `selenium`                                     | Présent en `dev` parce qu'Ocarina **ne dépend pas** de Selenium pour fonctionner, livre juste un _adapter_ Selenium pour être immédiatement opérationnel.        |
 | `playwright`                                   | Même logique&nbsp;: un second _adapter_ livré (depuis la `1.1.3`). Ocarina pilote désormais **Selenium et Playwright** out of the box, derrière les mêmes ports. |
-| `twine` /&nbsp;`build`                         | Publication PyPI.                                                                                                                                          |
-| `prysk`                                        | Tests CLI au format _cram_ (`.t`). Successeur de `cram`.                                                                                                   |
+| `twine` /&nbsp;`build`                         | Publication PyPI.                                                                                                                                                |
+| `prysk`                                        | Tests CLI au format _cram_ (`.t`). Successeur de `cram`.                                                                                                         |
 
 ## `mypy.ini`
 
@@ -144,22 +144,22 @@ Voir le détail ici&nbsp;: [`../04-internal-tests/07-coverage-policy.md`](../04-
 
 ## `Makefile`
 
-| Recette                                 | Effet                                                                                                                       |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `make install`                          | Crée `.venv` si absent, `pip install -e . --group dev`, `pre-commit install`. Cross-OS (Windows /&nbsp;autres).             |
-| `make install-on-ci`                    | Variante CI&nbsp;: `pip install -r requirements-dev.txt` puis `pip install -e . --no-deps`.                                 |
-| `make test`                             | `make cram-test` puis `pytest --alluredir=allure-results -vv --hypothesis-show-statistics`.                                |
-| `make cram-test`                        | `prysk tests/cram/` (sur Windows&nbsp;: ne fait rien).                                                                      |
-| `make check-coding-style`               | `mypy + ruff`                                                                                                               |
-| `make mypy-check`                       | `mypy src/ tests/`                                                                                                          |
-| `make ruff-check`                       | `ruff check .`                                                                                                              |
-| `make ruff-format`                      | `ruff format .`                                                                                                             |
-| `make generate-allure`                  | `allure generate allure-results -o allure-report`                                                                           |
-| `make serve-allure`                     | Ouvre le rapport Allure dans le navigateur.                                                                                 |
-| `make serve-htmlcov`                    | Idem pour `htmlcov/`                                                                                                        |
-| `make test-ui`                          | `make test` + `make generate-allure` + `make serve-htmlcov` + `make serve-allure`                                           |
-| `make update-snapshots`                 | `pytest --snapshot-update`                                                                                                  |
-| `make clean` /&nbsp;`make clean-allure` | Cleanup cross-OS.                                                                                                           |
+| Recette                                 | Effet                                                                                                           |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `make install`                          | Crée `.venv` si absent, `pip install -e . --group dev`, `pre-commit install`. Cross-OS (Windows /&nbsp;autres). |
+| `make install-on-ci`                    | Variante CI&nbsp;: `pip install -r requirements-dev.txt` puis `pip install -e . --no-deps`.                     |
+| `make test`                             | `make cram-test` puis `pytest --alluredir=allure-results -vv --hypothesis-show-statistics`.                     |
+| `make cram-test`                        | `prysk tests/cram/` (sur Windows&nbsp;: ne fait rien).                                                          |
+| `make check-coding-style`               | `mypy + ruff`                                                                                                   |
+| `make mypy-check`                       | `mypy src/ tests/`                                                                                              |
+| `make ruff-check`                       | `ruff check .`                                                                                                  |
+| `make ruff-format`                      | `ruff format .`                                                                                                 |
+| `make generate-allure`                  | `allure generate allure-results -o allure-report`                                                               |
+| `make serve-allure`                     | Ouvre le rapport Allure dans le navigateur.                                                                     |
+| `make serve-htmlcov`                    | Idem pour `htmlcov/`                                                                                            |
+| `make test-ui`                          | `make test` + `make generate-allure` + `make serve-htmlcov` + `make serve-allure`                               |
+| `make update-snapshots`                 | `pytest --snapshot-update`                                                                                      |
+| `make clean` /&nbsp;`make clean-allure` | Cleanup cross-OS.                                                                                               |
 
 ## `allurerc.mjs` (taxonomie Allure)
 

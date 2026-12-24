@@ -114,8 +114,6 @@ Three indents, three levels: campaign, suite, case. The _step_ only shows up as 
 
 ## Link to Python's evolving type system
 
-The Holy Book draws a sharp dependency: this vocabulary couldn't have been embodied this rigorously before PEP 695 _generics_, because you need to parameterize `TestSuite[Driver]` with a precise driver type. From the Holy Book (chapter "First feedbacks"):
-
-> The recent evolution of Python's _type system_ is central to what makes Ocarina possible. Without being "the future" either: **this is established science, but one that arrived cruelly late in our ecosystem.**
+This vocabulary couldn't have been embodied this rigorously before PEP 695 _generics_, because you need to parameterize `TestSuite[Driver]` with a precise driver type.
 
 That's why the framework requires `requires-python = ">=3.14"` (see [`../00-big-picture/02-stack-matrix.md`](../00-big-picture/02-stack-matrix.md)).

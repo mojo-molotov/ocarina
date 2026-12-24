@@ -25,9 +25,9 @@ series_order: 3
 
 ## 1. Refus d'`async`/`await`
 
-Citation centrale&nbsp;:
+Le Holy Book (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
 
-> Ocarina ne supporte pas `async`/`await` et ne le fera jamais.
+> Ocarina ne supporte pas `async`/`await` et ne le fera pas.
 
 | Argument                              | Réponse                                                                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -106,21 +106,7 @@ Réponse&nbsp;: cache in-memory + clés réservées (cf. [`../07-ocarina-example
 
 ## 6. Refus des contributions «&nbsp;_stylées_&nbsp;»
 
-Holy Book (chapitre «&nbsp;_Premiers retours_&nbsp;», section «&nbsp;_Incorruptibles_&nbsp;»)&nbsp;:
-
-> «&nbsp;_Transmettre Ocarina, c'est transmettre une voiture dont j'ai fait tout l'entretien moi‑même, pour moi‑même, donc très précautionneusement. En revanche, elle est et restera transmise telle quelle. C'est ma voiture._&nbsp;»
-
-Et&nbsp;:
-
-> «&nbsp;_Contribuer à un projet open source parce que c'est "stylé" est une vision totalement immature et la tolérance à ce phénomène crée des ravages._&nbsp;»
-
-→ Critère d'acceptation des contributions&nbsp;: **alignement** avec la direction. Pas «&nbsp;_est-ce que ça marche_&nbsp;» mais «&nbsp;est-ce que ça _respecte_ la philosophie du projet&nbsp;?&nbsp;».
-
-L'auteur cite DHH&nbsp;:
-
-> [Ma réponse sera complétée d'une citation de David Heinemeier Hansson (DHH)&nbsp;: "Fuck You".](https://world.hey.com/dhh/i-won-t-let-you-pay-me-for-my-open-source-d7cf4568)
-
-[![Fuck you](/assets/img/dhh-fuck-you-vendoritis-2006.jpg)](https://world.hey.com/dhh/i-won-t-let-you-pay-me-for-my-open-source-d7cf4568)
+Critère d'acceptation des contributions&nbsp;: **alignement** avec la direction. Pas «&nbsp;_est-ce que ça marche_&nbsp;» mais «&nbsp;est-ce que ça _respecte_ la philosophie du projet&nbsp;?&nbsp;».
 
 ## 7. Refus des tests de sécurité actifs/offensifs
 

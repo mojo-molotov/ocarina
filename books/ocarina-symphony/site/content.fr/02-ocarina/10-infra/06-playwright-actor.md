@@ -105,11 +105,11 @@ Ocarina remplace donc l'executor par un `_OwnerThread`&nbsp;: un thread **daemon
 
 La différence est dans la gestion de la mort du thread&nbsp;:
 
-| `ThreadPoolExecutor(max_workers=1)`                          | `_OwnerThread` (daemon)                                                       |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Worker non-daemon, joint à l'`atexit`                        | Daemon&nbsp;: **abandonné** à la sortie du process                           |
-| Worker coincé sur un pipe mort&nbsp;→&nbsp;`join` reste bloqué à l'exit | Worker coincé&nbsp;→&nbsp;jamais joint, le process sort quand même           |
-| Pas de contrôle sur le `join`                                | On ne joint **jamais** nous-mêmes (un future en cours n'est pas annulable)   |
+| `ThreadPoolExecutor(max_workers=1)`                                     | `_OwnerThread` (daemon)                                                    |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Worker non-daemon, joint à l'`atexit`                                   | Daemon&nbsp;: **abandonné** à la sortie du process                         |
+| Worker coincé sur un pipe mort&nbsp;→&nbsp;`join` reste bloqué à l'exit | Worker coincé&nbsp;→&nbsp;jamais joint, le process sort quand même         |
+| Pas de contrôle sur le `join`                                           | On ne joint **jamais** nous-mêmes (un future en cours n'est pas annulable) |
 
 Le coût assumé&nbsp;: un _leak par mort_. Quand un driver meurt coincé, son thread, l'appel bloqué et sa closure restent référencés jusqu'à la sortie du process. C'est l'arbitrage délibéré contre le fait de figer tout le run. Mieux vaut fuir un thread mort que ne jamais terminer. En fin d'exécution, ce _leak_ est alors pris en charge puisque le _daemon_ sera disposé.
 
@@ -147,10 +147,10 @@ Attention&nbsp;: il reste possible d'optimiser ce dit appel en le divisant en pl
 
 ## `is_dead` ≠ `is_closed`
 
-| Propriété   | Signification                                                                  | Le driver est…           |
-| ----------- | ------------------------------------------------------------------------------ | ------------------------ |
-| `is_closed` | `quit()` a été appelé&nbsp;: disposition **volontaire**.                       | disposé normalement |
-| `is_dead`   | un appel a dépassé `call_timeout`&nbsp;: l'owner thread est **coincé**. | à **remplacer** |
+| Propriété   | Signification                                                           | Le driver est…      |
+| ----------- | ----------------------------------------------------------------------- | ------------------- |
+| `is_closed` | `quit()` a été appelé&nbsp;: disposition **volontaire**.                | disposé normalement |
+| `is_dead`   | un appel a dépassé `call_timeout`&nbsp;: l'owner thread est **coincé**. | à **remplacer**     |
 
 `driver_healthcheck` fait levier sur ce point&nbsp;:
 
@@ -239,10 +239,10 @@ def watch_banner(watcher: PlaywrightWatcher) -> None:
 
 ## Vidéo et trace
 
-| Option             | Effet                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
+| Option             | Effet                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | `record_video_dir` | Enregistre une vidéo de la session (doit être posé à la création du contexte&nbsp;: Playwright ne l'active pas après coup). |
-| `trace_dir`        | Capture une trace Playwright (`trace_<id>.zip`, à ouvrir avec `playwright show-trace`).            |
+| `trace_dir`        | Capture une trace Playwright (`trace_<id>.zip`, à ouvrir avec `playwright show-trace`).                                     |
 
 ## Conclusion
 

@@ -156,7 +156,7 @@ Visual error components. Typically display "_500 Internal Server Error_". The `R
 
 ## `RandomBibleVerse.tsx`
 
-Cosmetic component: displays a random verse. So that the _Spam God_ may watch over Igoristan.
+Cosmetic component: displays a random verse.
 
 ## `BackToHome.tsx` / `BackToSicily.tsx`
 

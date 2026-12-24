@@ -18,9 +18,12 @@ name: Deploy Ocarina Holy Book
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
+
   workflow_dispatch:
 
 env:
@@ -38,41 +41,60 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0 # ← full clone
 
-      - uses: pnpm/action-setup@fcf821c621167805dd63a29662bd7cb5676c81a8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         name: Install pnpm
         with:
           version: 11
 
       - name: Use Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Format check
+        run: pnpm format-check
 
-      - uses: actions/upload-pages-artifact@v4
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build blog project
+        run: |
+          echo ${{ github.workspace }}
+          pnpm build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: docs/.vitepress/dist
+          path: ./docs/.vitepress/dist
+          # The skill catalogues live in .well-known, which the action leaves out by default.
+          include-hidden-files: true
 
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
+    if: github.repository_visibility != 'private' && github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 ```
 
 ## Analyse
@@ -92,22 +114,23 @@ L'auteur habitant à Palneca, laisser en UTC provoquerait des bugs de fuseaux ho
 ### 2. `fetch-depth: 0`
 
 ```yaml
-- uses: actions/checkout@v6
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
   with:
     fetch-depth: 0
+    persist-credentials: false
 ```
 
 `fetch-depth: 0` = full git clone (vs depth 1 par défaut).
 
 VitePress (via le theme `@sugarat/theme`) lit le **Git log** pour calculer la date «&nbsp;_Last update_&nbsp;» de chaque page. Sans full history&nbsp;:&nbsp;VitePress ne voit que le dernier commit, toutes les pages auraient la même date.
 
-### 3. `pnpm/action-setup` épinglé par SHA
+### 3. Actions épinglées par SHA
 
 ```yaml
-- uses: pnpm/action-setup@fcf821c621167805dd63a29662bd7cb5676c81a8
+- uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 ```
 
-Le _version pinning_ par SHA est utilisé partout pour toutes actions non-officielles (non préfixées par `actions/`) pour mitiger les risques de _Supply Chain Attack_.
+Toutes les actions de ce workflow sont épinglées par SHA, y compris les officielles (préfixées par `actions/`), pour limiter les risques de _Supply Chain Attack_. Le commentaire indique la version correspondante.
 
 ### 4. `--frozen-lockfile`
 
@@ -116,6 +139,10 @@ Cf. [`05-igoristan-workflows.md`](05-igoristan-workflows.md)
 ### 5. `concurrency: pages, cancel-in-progress: false`
 
 Empêche les deploys simultanés vers GitHub Pages (race condition).
+
+### 6. Vérifications avant le build
+
+`pnpm format-check`, `pnpm lint` et `pnpm typecheck` passent avant le build. Si l'une de ces vérifications échoue, rien n'est publié.
 
 ## Build
 
@@ -126,25 +153,28 @@ pnpm build
 
 VitePress produit&nbsp;:
 
-- HTML statique par route (EN + FR + RU).
+- HTML statique par route (EN + FR).
 - Bundle JS/CSS.
 - Index `pagefind/` pour la recherche.
-- `llms.txt` + `llms-full.txt` (via plugin maison).
-- PDFs servis depuis `public/`.
+- `llms.txt`, `llms-full*.txt`, pages en Markdown, `.well-known/` et `skills/` (via les plugins maison).
+- PDFs copiés depuis `pub/`.
 
 Output&nbsp;: `docs/.vitepress/dist/`.
 
 ## Déploiement
 
 ```yaml
-- uses: actions/upload-pages-artifact@v4
+- uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
   with:
-    path: docs/.vitepress/dist
+    path: ./docs/.vitepress/dist
+    include-hidden-files: true
 ```
+
+Sans `include-hidden-files`, l'action laisse `.well-known/` de côté.
 
 ```yaml
 - id: deployment
-  uses: actions/deploy-pages@v5
+  uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 ```
 
 ## URL finale

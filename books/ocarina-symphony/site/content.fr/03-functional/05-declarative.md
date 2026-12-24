@@ -137,10 +137,6 @@ multi_login_tests = [
 
 ## La distinction impératif vs déclaratif appliquée
 
-Le Holy Book le mentionne (chapitre «&nbsp;_Premiers retours_&nbsp;»)&nbsp;:
-
-> _M'expliquer ce que sont la programmation impérative et déclarative en racontant n'importe quoi_
-
 | Impératif                                 | Déclaratif                                      |
 | ----------------------------------------- | ----------------------------------------------- |
 | Suite d'instructions avec mutation d'état | Description de _ce qu'on veut_                  |
@@ -150,7 +146,7 @@ Le Holy Book le mentionne (chapitre «&nbsp;_Premiers retours_&nbsp;»)&nbsp;:
 
 Le DSL d'Ocarina est strictement déclaratif au niveau scénario. L'exécution est **un événement séparé** (`runner.run()` ou `chain_runner.run()` appelés par `TestExecutor`).
 
-Également tiré du Holy Book (chapitre sur la composabilité des scénarios)&nbsp;:
+Tiré du Holy Book (chapitre sur la composabilité des scénarios)&nbsp;:
 
 > **La priorité des scénarios de test est leur uniformité et leur simplicité. C'est tout.**
 

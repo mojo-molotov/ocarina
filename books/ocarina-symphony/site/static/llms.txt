@@ -4,24 +4,24 @@
 
 Each chapter has a **brief** under `/llms/` — a dense, navigable summary that lists every article, flags ASCII diagrams, states key concepts, and declares what is NOT covered. Fetch a brief first; only fetch individual articles when you need the full depth.
 
-Article sources live under `site/content.en/` (English, default) and `site/content.fr/` (French) on GitHub.
+Every article is also served as Markdown: add `index.md` to its page's URL (`…/01-philosophy/01-flip-the-problem/` → `…/01-philosophy/01-flip-the-problem/index.md`). French versions are under `/fr/`. Sources live under `site/content.en/` (English, default) and `site/content.fr/` (French) on GitHub.
 
 ## Docs
 
 - [Ch 00 — Big picture](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch00-big-picture.md): Ecosystem cartography across six repos, stack matrix, repo-to-repo contracts, end-to-end execution flow from CLI to artefacts.
-- [Ch 01 — Philosophy](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch01-philosophy.md): Why Ocarina refuses features — KISS, ISTQB alignment, political stance, cited sources, operational consequences.
+- [Ch 01 — Philosophy](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch01-philosophy.md): Why Ocarina refuses features — KISS, ISTQB alignment, political stance, operational consequences.
 - [Ch 02 — Ocarina framework](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch02-ocarina.md): Framework internals — Result[T], Railway-Oriented Programming, invariants, orchestration (TestExecutor), infra adapters, opinionated layer, custom types.
 - [Ch 03 — Functional programming](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch03-functional.md): FP underpinnings — thunks, closures, lazy evaluation, fold, PEP 695 generics, discriminated unions, Effect/Thunk/Result.
 - [Ch 04 — Internal tests](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch04-internal-tests.md): How the framework tests itself — cram, pytest, mypy plugins, syrupy snapshots, hypothesis, coverage policy, Allure.
 - [Ch 05 — Igoristan](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch05-igoristan.md): The deliberately chaotic public SUT — stack, routes, fake auth/OTP, wireit pipeline, husky/commitlint, CI.
 - [Ch 06 — tests-workers](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch06-tests-workers.md): Vercel Edge backend exposing OTP, history and Corsicadex endpoints (Redis, authorization model) — the primitives tests use to coordinate themselves across distributed parallel runs; it does no coordination on their behalf.
 - [Ch 07 — ocarina-example](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch07-ocarina-example.md): Canonical end-to-end suite — adapters, every scenario family, HumanizedDriver, cache/locks, CI matrix.
-- [Ch 08 — ocarina-with-ai-example](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch08-ai-example.md): The AI co-written suite against CURA Healthcare — manifesto, SUT, docs, test strategy, declared gaps, CI.
+- [Ch 08 — ocarina-with-ai-example](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch08-ai-example.md): The AI co-written suite against CURA Healthcare — README, SUT, docs, test strategy, declared gaps, CI.
 - [Ch 09 — Holy Book](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch09-holy-book.md): Public documentation site — VitePress, i18n, 40+ LLM skills, CLAUDE.md, PDF generation pipeline, public resources.
 - [Ch 10 — CI/CD](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch10-cicd.md): Every workflow across all six repos, presented as one matrix and per-repo breakdowns.
 - [Ch 11 — Independence](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch11-independence.md): Sovereign grammar, auditability, explicit refusals — operational consequences of the philosophy in everyday code.
-- [Ch 12 — Manifesto deciphered](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch12-manifesto.md): Cultural sources — hacker scene, LulzSec, YTCracker, λ-calculus, RL/typing, infopreneurs, SaaS fraud, DHH/PG, survivor psyche.
-- [Ch 99 — References](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch99-references.md): Glossary, cited file index, and cited people across the ecosystem.
+- [Ch 12 — Ocarina in context](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch12-context.md): Where Ocarina stands — testing industry, ecosystem coherence, refusal of SaaS, λ-calculus and ROP origins, AI and typing.
+- [Ch 99 — References](https://mojo-molotov.github.io/from-ocarina-to-igor/llms/ch99-references.md): Glossary and index of cited source files across the ecosystem.
 
 ## Skills
 

@@ -14,14 +14,14 @@ tags: ["holy-book"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                              | Target                                                                                                         |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `business-logic-vulnerability-ideation`         | Break the product through legitimate-looking but malicious usage paths                                         |
-| `incoherence-attack-ideation`      | Each step taken alone looks innocent; but combinations of these steps can cause an inconsistency in the system |
-| `persistence-attack-ideation`      | Repeated attempts at a blocked action                                                                          |
-| `permission-appropriateness-audit` | Is the access model itself appropriate?                                                                        |
-| `bfcache-exposure-ideation`        | BFCache attacks                                                                                                |
-| `lateral-resource-ideation`        | IDOR via the address bar only                                                                                  |
+| Skill                                   | Target                                                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `business-logic-vulnerability-ideation` | Break the product through legitimate-looking but malicious usage paths                                         |
+| `incoherence-attack-ideation`           | Each step taken alone looks innocent; but combinations of these steps can cause an inconsistency in the system |
+| `persistence-attack-ideation`           | Repeated attempts at a blocked action                                                                          |
+| `permission-appropriateness-audit`      | Is the access model itself appropriate?                                                                        |
+| `bfcache-exposure-ideation`             | BFCache attacks                                                                                                |
+| `lateral-resource-ideation`             | IDOR via the address bar only                                                                                  |
 
 ## Perimeter
 
