@@ -25,7 +25,7 @@ export default {
     themeEnhanceApp?.(ctx);
     installTouchHoverGuard();
     installImageViewerGuard();
-    installPageTurn(ctx.router, ctx.app);
+    installPageTurn(ctx);
     installHomePager();
     installNavTitle();
   },

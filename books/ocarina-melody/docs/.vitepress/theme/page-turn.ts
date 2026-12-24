@@ -1,5 +1,5 @@
-import type { Component, App } from 'vue';
-import type { Router } from 'vitepress';
+import type { EnhanceAppContext, SiteData, Router } from 'vitepress';
+import type { Component, App, Ref } from 'vue';
 import type {} from 'vitepress/client';
 
 import { withBase } from 'vitepress';
@@ -59,6 +59,9 @@ const desk = '#desk';
 const coverAt = 0.44;
 const coverHoldMs = 260;
 
+/* An article without a date closes the book. */
+const undated = '9999';
+
 /* The text of pages that only pass by is softened: at full strength it flickers. */
 const passingFrom = 3;
 const passingInk = 0.16;
@@ -105,6 +108,9 @@ type Leaf = {
   speed: number;
 };
 
+/* What the blog theme says of its articles. Dates read as 2026/04/24 01:00:00. */
+type SiteTheme = { blog?: { locales?: Record<string, { pagesData?: { meta: { date?: string }; route: string }[] }> } };
+
 /* Where articles stand in the window, at the top of their page. */
 type Place = { surroundings: HTMLElement[]; width: number; left: number; top: number };
 
@@ -118,16 +124,18 @@ let unable = false;
 let shown = '';
 let request = 0;
 let vueApp: undefined | App;
+let site: Ref<SiteData> | undefined;
 let scene: undefined | Scene;
 let current: undefined | Turn;
 let focused: HTMLElement | undefined;
 let coverImage: HTMLImageElement | undefined;
 let open: { picture: Promise<HTMLImageElement>; state: string } | undefined;
 
-export function installPageTurn(router: Router, app: App): void {
+export function installPageTurn({ siteData, router, app }: EnhanceAppContext): void {
   if (typeof window === 'undefined' || installed) return;
   installed = true;
   vueApp = app;
+  site = siteData;
   shown = normalizePath(location.pathname);
 
   const go = router.go.bind(router);
@@ -498,6 +506,16 @@ function aim(turn: Turn): void {
   if (turn.pages.includes(blank)) ask(turn, cover);
 }
 
+/* The pages of the book, from the oldest article to the newest, as in the PDFs
+   (`load_chapters`, in script.py). How the site lists them is another matter. */
+function bookOrder(): string[] {
+  const { locales = {} } = (site?.value.themeConfig as undefined | SiteTheme)?.blog ?? {};
+  const articles = Object.values(locales).flatMap(({ pagesData = [] }) => pagesData);
+  const dates = new Map(articles.map(({ route, meta }) => [normalizePath(withBase(route)), meta.date]));
+  const dateOf = (path: string): string => dates.get(path) ?? undated;
+  return [...docLinks().keys()].sort((one, other) => dateOf(one).localeCompare(dateOf(other)));
+}
+
 /* Articles run to 13,000px: what starts below the window is not worth painting. */
 function dropBelow(source: Element, copy: Element, limit: number): void {
   const copies = [...copy.children];
@@ -649,7 +667,7 @@ function closeTurn(): void {
 }
 
 function pagesBetween(from: string, to: string): string[] {
-  const order = [...docLinks().keys()];
+  const order = bookOrder();
   const start = order.indexOf(from);
   const end = order.indexOf(to);
   if (start === -1 || end === -1) return [to];
@@ -663,17 +681,17 @@ async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
   return picture;
 }
 
-/* What lies past a page: the next one, or the end of the book. */
-function pagesPast(path: string, direction: TurnDirection): string[] {
-  const order = [...docLinks().keys()];
-  const next = order[order.indexOf(path) + (direction === 'forward' ? 1 : -1)];
-  return order.includes(path) && next !== undefined ? [next] : [blank, desk];
-}
-
 function stack(turn: Turn, path: string): void {
   const behind = path === desk ? cover : path;
   turn.leaves.push({ frontPasses: false, backPasses: false, hesitates: false, frontInk: 0, backInk: 0, turned: 0, pause: 0, speed: 0, behind });
   turn.pages.push(path);
+}
+
+/* What lies past a page: the next one, or the end of the book. */
+function pagesPast(path: string, direction: TurnDirection): string[] {
+  const order = bookOrder();
+  const next = order[order.indexOf(path) + (direction === 'forward' ? 1 : -1)];
+  return order.includes(path) && next !== undefined ? [next] : [blank, desk];
 }
 
 /* The target waits for its picture. A page in between is not worth more than a
@@ -687,13 +705,6 @@ function normalizePath(path: string): string {
   const withoutHtml = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
   if (withoutHtml.length > 1 && withoutHtml.endsWith('/')) return withoutHtml.slice(0, -1);
   return withoutHtml || '/';
-}
-
-function turnDirection(from: string, to: string): TurnDirection {
-  const order = [...docLinks().keys()];
-  const start = order.indexOf(from);
-  const end = order.indexOf(to);
-  return start !== -1 && end !== -1 && end < start ? 'back' : 'forward';
 }
 
 /* The scene is made once, and made again if the graphics card has lost it. */
@@ -713,6 +724,13 @@ function put(copy: HTMLElement, { width, left, top }: { width: number; left: num
   copy.style.width = `${width}px`;
   copy.style.left = `${left}px`;
   copy.style.top = `${top}px`;
+}
+
+function turnDirection(from: string, to: string): TurnDirection {
+  const order = bookOrder();
+  const start = order.indexOf(from);
+  const end = order.indexOf(to);
+  return start !== -1 && end !== -1 && end < start ? 'back' : 'forward';
 }
 
 function copyArticle(source: HTMLElement): HTMLElement {

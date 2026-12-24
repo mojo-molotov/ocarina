@@ -222,6 +222,10 @@ These are things that have caused bugs in past iterations. They are documented h
 
 PyYAML parses `YYYY-MM-DD` as `datetime.date`, not `str`. Use `.isoformat()` before sorting to avoid `TypeError`.
 
+This order is the order of the book, from "What is Ocarina?" to "From Ocarina to Igor". The page turn on the site follows it too (`bookOrder`, in
+`docs/.vitepress/theme/page-turn.ts`): change both together. The article list on the site shows the newest first, which is a choice of ergonomics, not
+the order of the book.
+
 ### Arabic text
 
 `arabic_reshaper` + `python-bidi` are **required dependencies**, imported at module level. The script will `ImportError` at boot if they are missing.
