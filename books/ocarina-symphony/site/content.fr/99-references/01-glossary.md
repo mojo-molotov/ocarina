@@ -139,6 +139,13 @@ tags: ["references"]
 | **`Protocol`**             | PEP 544&nbsp;—&nbsp;type structurel&nbsp;; tout objet avec la bonne shape est utilisable.            |
 | **`PEP 695`**              | Generics syntax `class Foo[T]:` (Python 3.12+).                                                      |
 
+## Vocabulaire de l'auteur
+
+| Terme                | Sens                                                                                                                                                                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Slipologue**       | Néologisme. Celui qui prétend «&nbsp;_tout savoir_&nbsp;» sans pratique. Pollue les discussions techniques avec des _vues de l'esprit_. Nous casse les couilles à utiliser ChatGPT ou Wikipédia pour toujours avoir réponse à tout en faisant comme s'il parlait d'un sujet qu'il maîtrise alors que non. |
+| **Vues de l'esprit** | Concept imaginaire&nbsp;; vision théorique inapplicable.                                                                                                                                                                                                                                                  |
+
 ## Industrie /&nbsp;contre-modèles
 
 | Terme   | Définition                                                                                                  |

@@ -72,7 +72,7 @@ And so on. **Everyone pays everyone.**
 
 ### Conventional fraud
 
-`ARR = MRR × 12` is an **accounting fiction**:
+`ARR = MRR × 12` is **wishful thinking**:
 
 1. **MRR contains prepaid annual plans** divided by 12. If a client pays €12,000 upfront for the year, some count +€1,000 of MRR. If they _churn_ at month 3, the "_MRR_" was never _recurring_.
 2. **MRR contains ignored promos / discounts**. A client at 50% off for 6 months is counted at full price in MRR by some.

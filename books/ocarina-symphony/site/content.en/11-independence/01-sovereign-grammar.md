@@ -133,6 +133,6 @@ Ocarina takes the same stance.
 
 ## Consistency with AI
 
-A sovereign, statically typed grammar is **readable by an AI** because it's small and governed by algebraic rules that make sense. No ad-hoc DSL to parse.
+A sovereign, statically typed grammar is **readable by an AI** because it's small and governed by algebraic rules that make sense. No ad-hoc DSL to parse, no _wishful thinking_.
 
 That's what makes `ocarina-with-ai-example` feasible: Claude reads the `CLAUDE.md`, understands the strict rules, applies them. It _could not_ collaborate as well on an RF project with exotic plugins, because it would have to learn each plugin and miss a lot of "_tacit_" rules.

@@ -72,7 +72,7 @@ Et ainsi de suite. **Tout le monde paie tout le monde.**
 
 ### Fraude conventionnelle
 
-`ARR = MRR × 12` est une **fiction comptable**&nbsp;:
+`ARR = MRR × 12` est une **vue de l'esprit**&nbsp;:
 
 1. **MRR contient des plans annuels prépayés** divisés par 12. Si un client paie 12&nbsp;000&nbsp;€ en une fois pour l'année, certains comptent +1&nbsp;000&nbsp;€ de MRR. S'il _churn_ (se désabonne) au 3ème mois, le «&nbsp;_MRR_&nbsp;» n'a jamais été _récurrent_.
 2. **MRR contient des promos /&nbsp;discounts ignorés**. Un client à 50&nbsp;% de réduction sur 6 mois est compté à plein tarif dans le MRR chez certains.

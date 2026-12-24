@@ -31,11 +31,11 @@ Holy Book reminder (chapter "_What is Ocarina?_"):
 
 ## Independence in three dimensions
 
-| Dimension                                               | Manifestation                                                                   |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **Vis-à-vis vendors**                                   | No proprietary platform, no associated SaaS, no required third-party API        |
-| **Vis-à-vis ecosystems**                                | No pytest plugin, no external DSL (Gherkin, RF), no heavy framework to learn    |
-| **Vis-à-vis "_experts_" who impose their abstractions** | Composition, not inheritance. Project adapters, not opaque wrappers. Auditable. |
+| Dimension                                                       | Manifestation                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **Vis-à-vis vendors**                                           | No proprietary platform, no associated SaaS, no required third-party API        |
+| **Vis-à-vis ecosystems**                                        | No pytest plugin, no external DSL (Gherkin, RF), no heavy framework to learn    |
+| **Vis-à-vis "_experts_" who impose their "_wishful thinking_"** | Composition, not inheritance. Project adapters, not opaque wrappers. Auditable. |
 
 ## Contrast
 

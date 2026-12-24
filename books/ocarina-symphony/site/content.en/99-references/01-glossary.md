@@ -139,6 +139,13 @@ tags: ["references"]
 | **`Protocol`**            | PEP 544&nbsp;—&nbsp;structural type; any object with the right shape is usable.                 |
 | **`PEP 695`**             | Generics syntax `class Foo[T]:` (Python 3.12+).                                                 |
 
+## Author vocabulary
+
+| Term                 | Meaning                                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Slipologist**      | Neologism. Someone who claims to "_know everything_" without practice. Pollutes technical discussions with _wishful thinking_. A pain in the ass who uses ChatGPT or Wikipedia to always have an answer for everything, pretending to master a subject they don't. |
+| **Wishful thinking** | Imaginary concept; inapplicable theoretical vision.                                                                                                                                                                                                                |
+
 ## Industry / counter-models
 
 | Term    | Definition                                                                                            |
