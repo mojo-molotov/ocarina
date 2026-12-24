@@ -2051,7 +2051,7 @@ def generate(locale: str, locale_dir: Path, cfg: dict) -> Path:
 # ── Entry point ───────────────────────────────────────────────────────────────
 LOCALES = {
     'EN': dict(dir=DOCS_DIR, title='The Ocarina Holy Book',
-               chapter_label='Chapter', toc_title='Table of content'),
+               chapter_label='Chapter', toc_title='Table of contents'),
     'FR': dict(dir=DOCS_DIR / 'fr', title="Le livre sacré d'Ocarina",
                chapter_label='Chapitre', toc_title='Sommaire'),
 }
