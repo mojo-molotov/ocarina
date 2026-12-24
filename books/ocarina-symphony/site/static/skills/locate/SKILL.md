@@ -1,3 +1,8 @@
+---
+name: locate
+description: "Find the Ocarina primer article that documents a symbol: class, method, type, CLI flag, endpoint, config key or error. Use it when you know the name of what you are looking for, not its topic."
+---
+
 # Skill: locate
 
 **Goal**: given a symbol (class name, method, type, CLI flag, endpoint, config key, error type), return the primer article that documents it — without navigating by topic.
@@ -171,7 +176,7 @@ If no match: go to **Step 3 — not found**.
 
 | Symbol | Article |
 | --- | --- |
-| AI manifesto, "Code: 99% Claude" | `08-ai-example/01-ai-manifesto.md` |
+| "Code: 99% Claude" | `08-ai-example/01-readme-and-rules.md` |
 | CURA Healthcare, Heroku eco-dyno | `08-ai-example/02-sut-cura.md` |
 | `CLAUDE.md` (AI example), `CURA_FRD.md`, `CURA_TEST_STRATEGY.md`, `IDENTIFIED_GAPS.md` | `08-ai-example/03-canonical-documents.md` |
 | test strategy (AI), happy/unhappy/edge/business logic vulnerability/exploratory | `08-ai-example/04-test-strategy.md` |
@@ -186,7 +191,7 @@ If no match: go to **Step 3 — not found**.
 | Symbol | Article |
 | --- | --- |
 | VitePress, `@sugarat`, Pagefind | `09-holy-book/01-stack-vitepress.md` |
-| i18n, FR/EN/RU, fallback | `09-holy-book/02-i18n.md` |
+| i18n, FR/EN | `09-holy-book/02-i18n.md` |
 | skills taxonomy, 40+ skills | `09-holy-book/03-skills/_index.md` |
 | `CLAUDE.md` (Holy Book), `CLAUDE.slim.md` | `09-holy-book/04-claude-md.md` |
 | PDF generation, Reportlab, `prompts/generate-books/` | `09-holy-book/05-pdf-generation.md` |

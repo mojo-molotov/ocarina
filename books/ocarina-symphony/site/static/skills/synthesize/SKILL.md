@@ -1,3 +1,8 @@
+---
+name: synthesize
+description: "Answer a question spanning several chapters of the Ocarina primer by tracing how they relate, such as a principle and its trace in the code. Use it when one chapter alone cannot answer."
+---
+
 # Skill: synthesize-cross-refs
 
 **Goal**: answer a question that spans multiple chapters of the primer by explicitly tracing the inter-chapter relationships — not by summarizing each chapter separately.
@@ -19,7 +24,6 @@ Before reading anything, name the relationship the question is asking about. Pic
 | --- | --- | --- |
 | Philosophy → code | ch01 ↔ ch02 | Where does a stated principle show up as a concrete constraint in the framework? |
 | Philosophy → independence | ch01 ↔ ch11 | Which philosophical position translates into which explicit refusal or design invariant? |
-| Philosophy → manifesto sources | ch01 ↔ ch12 | Where does the cited influence show up in the code or the design decisions? |
 | FP theory → framework implementation | ch03 ↔ ch02 | Which FP concept maps to which class/function in `ocarina`? |
 | Framework → canonical usage | ch02 ↔ ch07 | How does a framework primitive get used in `ocarina-example`? |
 | Framework → AI usage | ch02 ↔ ch08 | How does the same primitive get used in the AI-written suite? |
@@ -27,7 +31,7 @@ Before reading anything, name the relationship the question is asking about. Pic
 | OTP backend → test suite | ch06 ↔ ch07 | How does `tests-workers` get called from `ocarina-example`? |
 | Orchestration → CI | ch02 ↔ ch10 | How does the framework's execution model map to what the CI workflow actually triggers? |
 | Independence → explicit refusals | ch11 ↔ ch02 | Which refusal (async, pytest plugin, DSL) has a concrete trace in the framework code? |
-| Ideology → code | ch12 ↔ ch02 | How does a cultural/ideological source show up as a technical decision? |
+| Theory → code | ch12 ↔ ch02 | How does a theoretical source (λ-calculus, ROP, reinforcement learning) show up as a technical decision? |
 | Canonical suite → AI suite | ch07 ↔ ch08 | What did the AI suite replicate from the canonical one, and what did it do differently? |
 
 If no row matches: the question may not be a cross-ref question. Use `answer/SKILL.md` with a single chapter instead.

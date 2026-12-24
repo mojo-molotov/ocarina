@@ -64,6 +64,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/public
+          # The agent catalogs live in .well-known, which the action leaves out by default.
+          include-hidden-files: true
 
   deploy:
     needs: build

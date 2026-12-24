@@ -1,3 +1,8 @@
+---
+name: fetch
+description: "Fetch Ocarina primer content at the right depth, chapter brief or full article, from a local copy, a clone or the web. Use it once you know which chapter or article you need."
+---
+
 # Skill: fetch-primer
 
 **Goal**: fetch primer content at the right depth — brief only, or full article — depending on context and what the question actually needs.
@@ -61,20 +66,28 @@ The brief lists every article with a one-line description and flags which ones c
 
 ### Fetch a specific article
 
-Articles are not served as raw markdown at a stable URL — they are Hugo-rendered HTML pages. To get the raw source of an article in remote mode, fetch from GitHub:
+Every article is served as Markdown next to its HTML page, at `index.md`. Drop the `.md` of the source path and add `/index.md`:
+
+```
+GET https://mojo-molotov.github.io/from-ocarina-to-igor/{article-path-without-.md}/index.md
+```
+
+Example:
+```
+https://mojo-molotov.github.io/from-ocarina-to-igor/02-ocarina/05-orchestration/02-test-executor/index.md
+```
+
+A chapter's `_index.md` is served at `{chapter}/index.md`. French versions are under `fr/`.
+
+If that fails, fetch the source from GitHub:
 
 ```
 GET https://raw.githubusercontent.com/mojo-molotov/from-ocarina-to-igor/main/site/content.en/{article-path}
 ```
 
-Example:
-```
-https://raw.githubusercontent.com/mojo-molotov/from-ocarina-to-igor/main/site/content.en/02-ocarina/05-orchestration/02-test-executor.md
-```
-
 ### Fallback
 
-If neither GitHub raw nor the brief gives enough depth, instruct the user to clone the repo:
+If neither the Markdown version nor GitHub gives enough depth, instruct the user to clone the repo:
 ```
 git clone https://github.com/mojo-molotov/from-ocarina-to-igor.git
 ```
@@ -100,6 +113,6 @@ git clone https://github.com/mojo-molotov/from-ocarina-to-igor.git
 
 ## Diagram articles
 
-If a question requires a visual structure, check the brief's Diagrams section for the article filename. The raw ASCII diagram is only in the source file — fetch it directly (Local/Clone/Remote-GitHub-raw), do not rely on the rendered HTML.
+If a question requires a visual structure, check the brief's Diagrams section for the article filename. The raw ASCII diagram is only in the source file — fetch it directly (Local/Clone, or its Markdown version in Remote mode), do not rely on the rendered HTML.
 
 Never modify or reformat an ASCII diagram when quoting it.

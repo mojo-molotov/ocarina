@@ -1,3 +1,8 @@
+---
+name: answer
+description: "Answer any question about the Ocarina test-framework ecosystem from its primer, at the right depth and with its gaps declared. Default entry point: use it first for a question about Ocarina, its repositories, its design or its philosophy."
+---
+
 # Skill: answer-from-primer
 
 **Goal**: answer a question about the Ocarina ecosystem from the primer — correctly, at the right depth, with explicit gap awareness.
@@ -35,7 +40,7 @@ Otherwise, match the question against the table below. Pick the **first** matchi
 | Topic keywords | Brief | Typical articles to go deeper |
 | --- | --- | --- |
 | ecosystem, repos, overview, stack matrix, execution flow, repo relations | `ch00-big-picture` | `00-big-picture/01-ecosystem-map.md`, `03-global-execution-flow.md` |
-| philosophy, KISS, ISTQB, "why does Ocarina", citations, influences, political, anti-hype, anti-SaaS | `ch01-philosophy` | `01-philosophy/02-istqb-vs-pytest.md`, `05-political-stance.md` |
+| philosophy, KISS, ISTQB, "why does Ocarina", political, anti-hype, anti-SaaS | `ch01-philosophy` | `01-philosophy/02-istqb-vs-pytest.md`, `04-political-stance.md` |
 | framework, Result, Ok, Err, ROP, railway, ActionChain, validate, invariant, orchestration, TestSuite, TestCampaign, TestCycle, Scenario, Watcher, POMBase, ports, DriversPool, bootstrap, CLI, retry, saturation | `ch02-ocarina` | `02-ocarina/03-railway/`, `04-invariants/`, `05-orchestration/` |
 | functional, FP, thunk, closure, fold, reduce, lazy, generics, PEP 695, discriminated union, TypeGuard | `ch03-functional` | `03-functional/01-effect-thunk-result.md`, `07-discriminated-unions-typeguards.md` |
 | internal tests, cram, prysk, pytest-mypy-plugins, syrupy, hypothesis, coverage, Allure | `ch04-internal-tests` | `04-internal-tests/` — article matching keyword |
@@ -46,8 +51,8 @@ Otherwise, match the question against the table below. Pick the **first** matchi
 | Holy Book, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-holy-book` | `09-holy-book/` — article matching keyword |
 | CI, CD, workflow, GitHub Actions, matrix, geckodriver, Allure history, Vercel deploy | `ch10-cicd` | `10-cicd/01-matrix.md` first, then per-repo article |
 | independence, sovereign, auditability, refusal, async, DSL, No-Code | `ch11-independence` | `11-independence/` — all three articles are short |
-| manifesto, hacker, LulzSec, YTCracker, Zone-H, DEF CON, villain, λ-calculus, DHH, Paul Graham, infopreneur, SaaS fraud, survivor, underground | `ch12-manifesto` | `12-manifesto-deciphered/` — article matching keyword |
-| glossary, term, definition, cited files, cited people | `ch99-references` | `99-references/01-glossary.md` |
+| testing industry, ecosystem coherence, λ-calculus, ROP origins, SaaS fraud | `ch12-context` | `12-ocarina-in-context/` — article matching keyword |
+| glossary, term, definition, cited files | `ch99-references` | `99-references/01-glossary.md` |
 
 **If no row matches**: skip to **Step 4 — Handling gaps**. Do not guess a chapter.
 
@@ -152,7 +157,7 @@ In decreasing authority:
 
 1. **Holy Book** `https://mojo-molotov.github.io/ocarina-holy-book/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
 2. **Source code** — six public repos at `https://github.com/mojo-molotov/`. `ocarina` is ~3 000 lines with dense docstrings.
-3. **Holy Book skills** — `https://github.com/mojo-molotov/ocarina-holy-book/tree/main/docs/.vitepress/public/skills`
+3. **Holy Book skills** — `https://github.com/mojo-molotov/ocarina-holy-book/tree/main/ai/skills`
 
 When you synthesize from these rather than quote the primer, label it: _"This is synthesis from [source], not official primer documentation."_
 

@@ -15,12 +15,47 @@ enableRobotsTXT = true
   weight = 1
   title = "Ocarina — manual"
 
+  # The agent catalogs exist once, at the site's root: English home only.
+  # This table replaces [outputs] below, it does not merge with it.
+  [languages.en.outputs]
+    home = ["html", "rss", "markdown", "ard", "aicatalog", "agentskills"]
+    section = ["html", "rss", "markdown"]
+    page = ["html", "markdown"]
+
 [languages.fr]
   locale = "fr-FR"
   label = "Français"
   contentDir = "content.fr"
   weight = 2
   title = "Ocarina — précis"
+
+# Every page also has a Markdown version, at <page>/index.md (https://llmstxt.org).
+[outputs]
+  home = ["html", "rss", "markdown"]
+  section = ["html", "rss", "markdown"]
+  page = ["html", "markdown"]
+
+# What the site offers AI agents, generated from static/skills/ and data/skills.yaml.
+[outputFormats.ard]
+  mediaType = "application/json"
+  path = ".well-known"
+  baseName = "ard"
+  isPlainText = true
+  notAlternative = true
+
+[outputFormats.aicatalog]
+  mediaType = "application/json"
+  path = ".well-known"
+  baseName = "ai-catalog"
+  isPlainText = true
+  notAlternative = true
+
+[outputFormats.agentskills]
+  mediaType = "application/json"
+  path = ".well-known/agent-skills"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = true
 
 # Skip JS minification only; HTML/CSS/JSON/SVG/XML follow `hugo --minify`.
 [minify]
@@ -67,3 +102,8 @@ enableRobotsTXT = true
   BookServiceWorker = false
   BookPortableLinks = false
   BookDateFormat = "2 January 2006"
+
+  # Who publishes the agent catalogs, and the project's own namespace under that domain
+  [params.agents]
+    publisher = "mojo-molotov.github.io"
+    project = "from-ocarina-to-igor"
