@@ -372,7 +372,7 @@ def open_and_verify_homepage(driver: WebDriver, logger: ILogger):
         )
     )
 
-    return [
+    chain = [
         drive_page(
             act(on_homepage, open_homepage)
             .failure(just_log_error("Failed to open the homepage..."))
@@ -390,6 +390,8 @@ def open_and_verify_homepage(driver: WebDriver, logger: ILogger):
             ),
         ),
     ]
+
+    return chain
 
 
 test_homepage = create_selenium_test(

@@ -217,7 +217,7 @@ Post-fragments: (none)
 """
 
 def _scenario(driver, logger):
-    return [
+    chain = [
         drive_page(
             act(on_appointment, open_appointment_page)...,
             act(on_appointment, fill_appointment(...))...,
@@ -229,6 +229,8 @@ def _scenario(driver, logger):
             act(on_history, verify_booking_in_history(...))...,
         ),
     ]
+
+    return chain
 ```
 
 The docstring stops at `verify confirmation`; the actual flow continues to history. Drift. Recommendation: extend the docstring's `Flow:` arrows to

@@ -60,37 +60,37 @@ def _create_login_scenario(credentials: ImmutableCredentials) -> SeleniumTestSce
         on_dashboard_welcome_page = DashboardWelcomePage(driver=driver)
 
         # * ...
-        return Scenario(
-            test_chain=[
-                drive_page(
-                    # * ...
-                    act(
-                        on_dashboard_login_page,
-                        login_without_otp_and_with_retries(
-                            dashboard_creds,  # <- [!]
-                            retries_amount,
-                            logger=logger,
-                        ),
-                    )
-                    .failure(
-                        just_log_error(
-                            "Failed to connect to the dashboard without OTP...",
-                        )
-                    )
-                    .success(
-                        just_log_success(
-                            f"Connected to the dashboard as {dashboard_creds['login']}!"
-                            # ⬆️ [!]
-                        )
+        chain = (
+            drive_page(
+                # * ...
+                act(
+                    on_dashboard_login_page,
+                    login_without_otp_and_with_retries(
+                        dashboard_creds,  # <- [!]
+                        retries_amount,
+                        logger=logger,
                     ),
+                )
+                .failure(
+                    just_log_error(
+                        "Failed to connect to the dashboard without OTP...",
+                    )
+                )
+                .success(
+                    just_log_success(
+                        f"Connected to the dashboard as {dashboard_creds['login']}!"
+                        # ⬆️ [!]
+                    )
                 ),
-                drive_page(
-                    act(on_dashboard_welcome_page, ...)
-                    .failure(...)
-                    .success(...)
-                ),
-            ]
+            ),
+            drive_page(
+                act(on_dashboard_welcome_page, ...)
+                .failure(...)
+                .success(...)
+            ),
         )
+
+        return Scenario(test_chain=chain)
 
     return _scenario
 
@@ -105,7 +105,9 @@ multi_login_tests = [
 ```
 
 A [_closure_](<https://en.wikipedia.org/wiki/Closure_(computer_programming)>) is all it takes.  
-Note that `Scenario` is declared from the inside here. It makes sense, since the whole point is to encapsulate it.
+Note that `Scenario` is declared from the inside here. It makes sense, since the whole point is to encapsulate it.  
+The chain is named, in parentheses, so that _mypy_ checks it: see
+[Blind spot](https://mojo-molotov.github.io/ocarina-holy-book/scenarios-composability.html#blind-spot).
 
 `multi_login_tests` is therefore a _list_ of `Test`, which we _unpack_ into a `TestSuite`, like so:
 
@@ -282,7 +284,7 @@ cache = in_memory_cache_with_30m_ttl
 username_key = reserve_free_cache_key(cache)
 otp_send_date_key = reserve_free_cache_key(cache)
 
-return [
+chain = [
     drive_page(
         # * ...
         act(
@@ -335,6 +337,8 @@ return [
     ),
     # * ...
 ]
+
+return chain
 ```
 
 ## API calls and locks

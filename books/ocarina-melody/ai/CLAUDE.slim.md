@@ -68,6 +68,9 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
 - **Top docstring gives the flow as arrows**, lists pre/post-fragments. Write `(none)` when empty.
 - **All the adapter's `create_*_test()` at the bottom** (`create_selenium_test` / `create_playwright_test`), grouped. Never interleave scenario → test
   → scenario → test.
+- **Name the chain, then return it.** `chain = (drive_page(...), drive_page(...))` then `return chain`; never `return [drive_page(...)]`,
+  `chain: TestChain = [...]`, `Scenario(test_chain=[...])` or an inline `drive_page` in `then=[...]`: there, mypy misses two pages mixed in one
+  `drive_page` (python/mypy#21875). Use a tuple, trailing comma included: a multi-page list is rejected as `list[object]` against `TestChain`.
 - **Log factories, never inline lambdas.** `.failure(log_error("msg"))` / `.success(log_success("msg"))`.
 - **Every `drive_page` produces at least one `log_and_screenshot`** on the act that shows the resulting state. Pre/post fragments use plain
   `log_success`. No manual failure shots (the `autoscreen_on_fail=True` burst handles it).

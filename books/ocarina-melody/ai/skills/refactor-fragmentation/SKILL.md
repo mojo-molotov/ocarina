@@ -18,6 +18,9 @@ A refactoring skill for Ocarina's `TestScenarioFragment` primitive (see `<gitign
 `type TestScenarioFragment[Driver] = Callable[[Driver, ILogger], TestChain]` and the `pre_test_scenarios_fragments` / `post_test_scenarios_fragments`
 slots on tests). Fragments let a sub-chain (login, navigate-to-form, accept-banner, logout) be defined once and composed into many scenarios.
 
+A fragment names its chain, then returns it: `chain = (drive_page(...),)` then `return chain`, never `return [drive_page(...)]` (see `CLAUDE.md` →
+"Name the chain, then return it").
+
 Fragmentation is _good when it earns its keep_ and _bad when it doesn't_. A four-test suite doesn't benefit from extracting a two-step login; a
 forty-test suite where every test needs the same six-step setup absolutely does. The middle is judgment, and the judgment is the user's, not the
 skill's.

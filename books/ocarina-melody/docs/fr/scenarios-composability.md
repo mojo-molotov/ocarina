@@ -40,7 +40,7 @@ def go_from_homepage_to_book_call_page_with_the_cta(driver: WebDriver, logger: I
         )
     )
 
-    return [
+    chain = [
         drive_page(
             act(on_homepage, open_then_verify_homepage)
             .failure(just_log_error("Failed to reach the homepage..."))
@@ -63,6 +63,8 @@ def go_from_homepage_to_book_call_page_with_the_cta(driver: WebDriver, logger: I
             ),
         ),
     ]
+
+    return chain
 
 
 test_homepage_book_a_call_cta = create_selenium_test(
@@ -168,7 +170,7 @@ AUCUNE de ces fantaisies ne compile. Ocarina est anti _petit malin_.
 
 Beaucoup se battent avec des _coding styles_.  
 Ocarina est plus tranché&nbsp;:&nbsp;si le style n'est pas respecté, ce n'est pas une erreur de _lint_, ce n'est pas un avertissement. Ça ne
-**compile** pas.
+**compile** pas, à une exception près, ci-dessous.
 
 Ocarina force le même gabarit pour tout le monde, et ces erreurs apparaissent directement dans l'éditeur via _mypy_&nbsp;:&nbsp;feedback instantané.
 
@@ -180,6 +182,95 @@ L'objectif est de clore les débats de _geeks_ au plus tôt. C'est ainsi qu'Ocar
 </llm-exclude>
 
 **La priorité des scénarios de test est leur uniformité et leur simplicité. C'est tout.**
+
+#### Angle mort
+
+Les mêmes `act` hétérogènes, directement dans un `return`&nbsp;:
+
+```python
+def scenario(driver: WebDriver, logger: ILogger):
+    # * ...
+    return [  # <- [!]
+        drive_page(
+            act(on_homepage, open_then_verify_homepage)
+            .failure(...)
+            .success(...),
+            act(on_book_a_call_page, verify_book_call_page)  # <- [!]
+            .failure(...)
+            .success(...),
+        ),
+    ]
+
+# No error. It should not compile.
+```
+
+On nomme la chaîne avant de la retourner&nbsp;:
+
+```python
+def scenario(driver: WebDriver, logger: ILogger):
+    # * ...
+    chain = [  # <- [!]
+        drive_page(
+            act(on_homepage, open_then_verify_homepage)
+            .failure(...)
+            .success(...),
+            act(on_book_a_call_page, verify_book_call_page)  # <- [!]
+            .failure(...)
+            .success(...),
+        ),
+    ]
+
+    return chain
+
+# error: Cannot infer value of type parameter "TPOM" of "drive_page"
+```
+
+_mypy_ se contente du `Any` attendu par le `return`, et ne compare plus les pages entre elles
+([python/mypy#21875](https://github.com/python/mypy/issues/21875), [ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).  
+Seule cette erreur passe entre les mailles&nbsp;:&nbsp;les autres sont détectées partout.
+
+**On ne retourne jamais une chaîne sans l'avoir nommée.** Même chose partout où un type est déjà attendu&nbsp;:
+
+```python
+chain: TestChain = [drive_page(...)]  # <- [!] Not checked
+chain = [drive_page(...)]  # OK
+
+Scenario(test_chain=[drive_page(...)])  # <- [!] Not checked
+Scenario(test_chain=chain)  # OK
+
+when(..., then=[drive_page(...)])  # <- [!] Not checked
+when(..., then=[click_confirm_cookies])  # OK
+```
+
+Avec une fonction annotée, _mypy_ refuse une liste pourtant valide dès qu'elle traverse plusieurs pages&nbsp;:
+
+```python
+def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
+    # * ...
+    chain = [
+        drive_page(act(on_homepage, ...).failure(...).success(...)),
+        drive_page(act(on_book_a_call_page, ...).failure(...).success(...)),
+    ]
+
+    return chain
+
+# error: Incompatible return value type (got "list[object]", expected "Sequence[ChainRunner[Any]]")
+```
+
+Des parenthèses suffisent&nbsp;:
+
+```python
+def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
+    # * ...
+    chain = (  # <- [!]
+        drive_page(act(on_homepage, ...).failure(...).success(...)),
+        drive_page(act(on_book_a_call_page, ...).failure(...).success(...)),
+    )
+
+    return chain
+```
+
+Pareil pour une chaîne passée à `Scenario`. Avec un seul `drive_page`, garder la virgule finale&nbsp;:&nbsp;`(drive_page(...),)`.
 
 ### match_page
 
@@ -327,7 +418,7 @@ def login_without_otp_happy_path(driver: WebDriver, logger: ILogger):
     on_dashboard_login_page = DashboardLoginPage(driver=driver)
 
     # * ...
-    return [
+    chain = [
         drive_page(
             act(on_dashboard_login_page, open_dashboard_login_page)
             .failure(just_log_error("Failed to open the dashboard login page..."))
@@ -336,6 +427,8 @@ def login_without_otp_happy_path(driver: WebDriver, logger: ILogger):
         ),
         # * ...
     ]
+
+    return chain
 ```
 
 Injection au début&nbsp;:

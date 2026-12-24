@@ -326,6 +326,9 @@ mypy src/                 # type check
 pre-commit run --all-files --config .pre-commit-config.yaml
 ```
 
+**A green `mypy` has one blind spot**: a chain written directly in a `return` may mix two pages in one `drive_page` unnoticed. Name the chain first
+(see `CLAUDE.md` → "Name the chain, then return it").
+
 All four should be clean before committing. The CI gate should run the same checks — if `ruff` or `mypy` complain locally and CI doesn't, or vice
 versa, the local environment has drifted (different tool version, missing dependency, stale venv); investigate before pushing.
 

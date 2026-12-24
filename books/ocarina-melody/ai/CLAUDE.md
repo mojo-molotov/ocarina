@@ -123,8 +123,32 @@ documented surface; the clones are authoritative for everything else.
 `Test → TestSuite → TestCampaign → TestCycle`. `TestCycle` accepts `smoke_tests_campaigns=` (gate, fail-fast) and `campaigns=` (main); smoke runs
 first and gates main.
 
-A **scenario** builds a `list[drive_page(...)]`. Each `drive_page` chains `act()` calls with `.failure()` / `.success()` handlers from the project's
-`logs.py` — never inline lambdas.
+A **scenario** builds a sequence of `drive_page(...)`. Each `drive_page` chains `act()` calls with `.failure()` / `.success()` handlers from the
+project's `logs.py` — never inline lambdas.
+
+### Name the chain, then return it
+
+**Never write a chain directly in a `return`.** There, mypy and pyright silently accept two different pages in one `drive_page`
+([python/mypy#21875](https://github.com/python/mypy/issues/21875), [ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)). Other DSL misuse
+(wrong connector for the page, missing `.failure()` / `.success()`) is still caught.
+
+```python
+def _scenario(driver: WebDriver, logger: ILogger) -> TestChain:
+    chain = (
+        drive_page(...),
+        drive_page(...),
+    )
+
+    return chain
+```
+
+- **Same blind spot, same fix**: `chain: TestChain = [...]` (leave the variable unannotated), `Scenario(test_chain=[...])`, and `then=[...]` inside a
+  `when` (name each `drive_page` first).
+- **Parentheses or brackets.** A tuple works everywhere. A list works only when the function has no return annotation: across several pages mypy
+  infers `list[object]` and rejects it against `TestChain`. Switch to a tuple; never answer with `# type: ignore` or an annotation on the variable.
+- **Keep the trailing comma** in a one-element tuple: without it, the chain is not a sequence.
+
+Full explanation: [Holy Book — blind spot](https://mojo-molotov.github.io/ocarina-holy-book/scenarios-composability.html#blind-spot).
 
 ## Test strategy patterns
 

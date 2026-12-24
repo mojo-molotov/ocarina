@@ -122,6 +122,10 @@ always one of:
 - **Wrong kwarg or arg shape** — `max_size` vs `workers`, missing keyword-only argument, swapping a `Sequence[Case]` for a `list[Case]`.
 - **Drifted custom-type annotation** — an `Effect` / `Callable[[POM], POM]` whose signature no longer matches the connector it wraps.
 
+- **Chain assigned as a list** — `list[object]` against `Sequence[ChainRunner[Any]]`: a valid chain over several pages was named in brackets. Use a
+  tuple, `chain = (drive_page(...), drive_page(...))`. Do not annotate the variable or move the chain back into the `return`: both silence mypy on
+  mixed pages (see `CLAUDE.md` → "Name the chain, then return it").
+
 In every one of those, the correct response is to fix the type. A `# type: ignore` here reads as _"I gave up and shipped the misuse"_ — exactly what
 this audit exists to surface.
 
