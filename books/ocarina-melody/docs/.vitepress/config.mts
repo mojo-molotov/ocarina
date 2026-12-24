@@ -94,7 +94,7 @@ export default defineConfig({
           text: 'Last update'
         },
         outline: {
-          label: 'Table of content'
+          label: 'Table of contents'
         },
         skipToContentLabel: 'Skip to content',
         sidebarMenuLabel: 'Related articles',
