@@ -48,7 +48,7 @@ const pieces = 64;
 const castPx = 220;
 const spinePx = 130;
 const contactPx = 60;
-const boardPx = 14;
+const boardPx = 42;
 const backTint = 0.03;
 const tints = {
   light: { spine: 0.13, bend: 0.17, cast: 0.15, desk: 0.34, edge: 0.14 },
