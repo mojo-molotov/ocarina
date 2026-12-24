@@ -402,6 +402,37 @@ function draw(turn: Turn, elapsed: number): void {
   }
 }
 
+/* Turning back is the turn forward played backwards, on the same spine: the page
+   being left lies still, and the earlier ones come and lie down over it. At the start
+   of the book, the cover closes over them, its outside up. */
+function rewound(turn: Turn, lifted: number, fade: number): SceneFrame {
+  const {
+    scene: { textures },
+    leaves,
+    pages
+  } = turn;
+  const side = (page: string, passes = false): Side => ({ ink: textures.has(page) ? (passes ? passingInk : 1) : 0, page });
+  const coming = leaves.slice(0, lifted).flatMap((leaf, index): SceneLeaf[] => {
+    const page = pages[index + 1] ?? turn.target;
+    if (page === desk) return [];
+    const own = leaves[index + 1];
+    const behind = own?.behind ?? (page.startsWith('/') && turn.count > 1 ? page + more : blank);
+    // The sheet that says so is gone as soon as the cover reopens: once shut, it is still one.
+    const board = behind === cover || (page === blank && turn.settling);
+    const front = side(board ? cover : page, own?.frontPasses);
+    return [
+      {
+        back: side(board ? blank : behind, own?.backPasses),
+        front: { ink: front.ink * fade, page: front.page },
+        leading: index === lifted - 1,
+        turned: 1 - leaf.turned,
+        board
+      }
+    ];
+  });
+  return { flat: side(pages[0] ?? turn.target), leaves: coming.reverse() };
+}
+
 /* A click during a turn redirects the stack from where it is: nothing restarts. */
 async function navigate(target: URL, update: () => Promise<void>): Promise<void> {
   const path = normalizePath(target.pathname);
@@ -437,36 +468,6 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
       else closeTurn();
     }
   }
-}
-
-/* Turning back is the turn forward played backwards, on the same spine: the page
-   being left lies still, and the earlier ones come and lie down over it. At the start
-   of the book, the cover closes over them, its outside up. */
-function rewound(turn: Turn, lifted: number, fade: number): SceneFrame {
-  const {
-    scene: { textures },
-    leaves,
-    pages
-  } = turn;
-  const side = (page: string, passes = false): Side => ({ ink: textures.has(page) ? (passes ? passingInk : 1) : 0, page });
-  const coming = leaves.slice(0, lifted).flatMap((leaf, index): SceneLeaf[] => {
-    const page = pages[index + 1] ?? turn.target;
-    if (page === desk) return [];
-    const own = leaves[index + 1];
-    const behind = own?.behind ?? (page.startsWith('/') && turn.count > 1 ? page + more : blank);
-    const board = behind === cover;
-    const front = side(board ? cover : page, own?.frontPasses);
-    return [
-      {
-        back: side(board ? blank : behind, own?.backPasses),
-        front: { ink: front.ink * fade, page: front.page },
-        leading: index === lifted - 1,
-        turned: 1 - leaf.turned,
-        board
-      }
-    ];
-  });
-  return { flat: side(pages[0] ?? turn.target), leaves: coming.reverse() };
 }
 
 /* Puts a page on the graphics card. Those that only pass by, and are pale, need
