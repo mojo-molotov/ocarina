@@ -1,7 +1,7 @@
 /* Book page turn between documentation pages, desktop only. The stage runs
    from the article list to the table of contents and clips the sheet there. */
 .page-turn-stage {
-  --turn-edge: rgb(0 0 0 / 14%);
+  background: var(--vp-c-bg);
   contain: strict;
   overflow: hidden;
   pointer-events: none;
@@ -9,97 +9,18 @@
   z-index: 15;
 }
 
-.dark .page-turn-stage {
-  --turn-edge: rgb(255 255 255 / 13%);
+.page-turn-stage canvas {
+  display: block;
 }
 
-.page-turn-pile,
-.page-turn-sheet {
-  inset: 0;
-  isolation: isolate;
+.page-turn-curtain {
   position: absolute;
-}
-
-.page-turn-sheet {
-  background: var(--vp-c-bg);
-  overflow: hidden;
-}
-
-.page-turn-face {
-  height: 100%;
-  left: 0;
-  position: absolute;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-
-/* A hair short of opaque: the browser puts off drawing what lies under an opaque
-   layer, and the next pages must be ready before they are uncovered. */
-.page-turn-window {
-  background: color-mix(in srgb, var(--vp-c-bg) 99.9%, transparent);
-  height: 100%;
-  overflow: hidden;
-  position: absolute;
-  top: 0;
-}
-
-.page-turn-behind .page-turn-window {
-  background: color-mix(in srgb, color-mix(in srgb, var(--vp-c-bg) 97%, var(--vp-c-text-1)) 99.9%, transparent);
-}
-
-.page-turn-side {
-  height: 100%;
-  position: absolute;
-  top: 0;
-}
-
-/* A hairline draws the free edge of each page: this is what counts them. */
-.page-turn-rim::after {
-  background: var(--turn-edge);
-  content: '';
-  height: 100%;
-  position: absolute;
-  top: 0;
-  width: 1px;
-}
-
-.page-turn-rim-right::after {
-  right: 0;
-}
-
-.page-turn-rim-left::after {
-  left: 0;
-}
-
-/* Shades: along each strip, past the fold, and in the hollow of the binding. */
-.page-turn-ramp,
-.page-turn-shadow,
-.page-turn-spine {
-  height: 100%;
-  left: 0;
-  max-width: none;
-  opacity: 0;
-  position: absolute;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-
-.page-turn-ramp-right {
-  transform: translateX(100%) scaleX(-1);
-}
-
-.page-turn-back .page-turn-spine {
-  left: 100%;
-  transform: scaleX(-1);
 }
 
 .page-turn-copy {
   margin: 0;
   max-width: none;
   position: absolute;
-  transition: opacity 150ms linear;
 }
 
 /* Article images are capped and centered under .VPDoc, which the copy has left. */
@@ -109,35 +30,9 @@
   width: auto !important;
 }
 
-.page-turn-passing .page-turn-copy {
-  opacity: 0.16;
-}
-
 /* Measures the pages in between, out of sight. */
 .page-turn-probe {
   position: absolute;
   top: 0;
   visibility: hidden;
-}
-
-/* The cover: a black board, thicker than a page, with the ocarina on it. */
-.page-turn-cover {
-  background: #000;
-  display: grid;
-  inset: 0;
-  place-items: center;
-  position: absolute;
-}
-
-/* The picture is cut below the drawing. */
-.page-turn-cover::before {
-  aspect-ratio: 1279 / 732;
-  background: url(./assets/bg.png) top / 100% auto no-repeat;
-  content: '';
-  width: 88%;
-}
-
-.page-turn-board .page-turn-rim::after {
-  background: linear-gradient(to right, #3a3a3d, #0c0c0d);
-  width: 3px;
 }
