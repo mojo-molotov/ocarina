@@ -25,7 +25,7 @@ export type SceneLeaf = {
 };
 
 /* The leaves that are lifted, first turned first, over a page lying flat. */
-export type SceneFrame = { leaves: SceneLeaf[]; mirrored: boolean; flat: Side };
+export type SceneFrame = { leaves: SceneLeaf[]; flat: Side };
 
 /* `ink` is how strongly the page is printed, from 0 (bare paper) to 1. */
 export type Side = { page: string; ink: number };
@@ -66,7 +66,6 @@ const leafVertex = `#version 300 es
 uniform vec4 points[${pieces + 1}];
 uniform vec2 size;
 uniform float eye;
-uniform float flip;
 out vec2 place;
 out float shade;
 void main() {
@@ -74,7 +73,7 @@ void main() {
   float down = float(gl_VertexID & 1);
   place = vec2(point.z, down);
   shade = point.w;
-  gl_Position = vec4((point.x / size.x * 2.0 - 1.0) * flip, 1.0 - down * 2.0, 0.0, 1.0 - point.y / eye);
+  gl_Position = vec4(point.x / size.x * 2.0 - 1.0, 1.0 - down * 2.0, 0.0, 1.0 - point.y / eye);
 }`;
 
 /* A touch of noise, below what the eye sees, keeps the shades free of bands. */
@@ -114,11 +113,10 @@ void main() {
 
 const shadeVertex = `#version 300 es
 uniform vec2 span;
-uniform float flip;
 out float along;
 void main() {
   along = float(gl_VertexID >> 1);
-  gl_Position = vec4((mix(span.x, span.y, along) * 2.0 - 1.0) * flip, 1.0 - float(gl_VertexID & 1) * 2.0, 0.0, 1.0);
+  gl_Position = vec4(mix(span.x, span.y, along) * 2.0 - 1.0, 1.0 - float(gl_VertexID & 1) * 2.0, 0.0, 1.0);
 }`;
 
 const shadeFragment = `#version 300 es
@@ -134,14 +132,14 @@ void main() {
 
 /* From the bottom up: the page lying flat, the leaves with the shadow each one casts
    on what is under it, then the backs of those that have curled over. */
-export function drawScene(scene: Scene, { mirrored, leaves, flat }: SceneFrame): void {
+export function drawScene(scene: Scene, { leaves, flat }: SceneFrame): void {
   const { colors, canvas, width, gl } = scene;
   const tint = colors.dark ? tints.dark : tints.light;
   const curves = leaves.map((leaf) => curveOf(width, leaf.turned));
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   gl.disable(gl.CULL_FACE);
-  drawLeaf(scene, curveOf(width, 0), flat, { board: false, back: false, mirrored });
+  drawLeaf(scene, curveOf(width, 0), flat, { board: false, back: false });
   gl.enable(gl.CULL_FACE);
 
   for (let index = leaves.length - 1; index >= 0; index -= 1) {
@@ -152,21 +150,21 @@ export function drawScene(scene: Scene, { mirrored, leaves, flat }: SceneFrame):
     // as the page rises, over a tight dark one that is strongest near the ground.
     const rise = Math.sin(Math.PI * leaf.turned);
     const ground = Math.min(1, rise * 4) * (leaf.board ? tint.desk : tint.cast * (leaf.leading ? 1 : 0.3));
-    drawShade(scene, mirrored, curve.fold, castPx * (0.3 + rise), 2, ground * (1 - 0.35 * rise));
-    drawShade(scene, mirrored, curve.fold, contactPx * (0.4 + 0.6 * rise), 2, ground * (1 - 0.6 * rise));
-    gl.cullFace(mirrored ? gl.FRONT : gl.BACK);
-    drawLeaf(scene, curve, leaf.front, { board: leaf.board, back: false, mirrored });
+    drawShade(scene, curve.fold, castPx * (0.3 + rise), 2, ground * (1 - 0.35 * rise));
+    drawShade(scene, curve.fold, contactPx * (0.4 + 0.6 * rise), 2, ground * (1 - 0.6 * rise));
+    gl.cullFace(gl.BACK);
+    drawLeaf(scene, curve, leaf.front, { board: leaf.board, back: false });
   }
-  gl.cullFace(mirrored ? gl.BACK : gl.FRONT);
+  gl.cullFace(gl.FRONT);
   leaves.forEach((leaf, index) => {
     const curve = curves[index];
     if (!curve) return;
-    drawLeaf(scene, curve, leaf.back, { board: leaf.board, back: true, mirrored });
-    if (leaf.board) drawBoardSide(scene, curve, mirrored);
+    drawLeaf(scene, curve, leaf.back, { board: leaf.board, back: true });
+    if (leaf.board) drawBoardSide(scene, curve);
   });
 
   const open = Math.max(0, ...leaves.map((leaf) => Math.sin(Math.PI * leaf.turned)));
-  drawShade(scene, mirrored, 0, spinePx, 1.5, Math.min(1, open * 2) * tint.spine);
+  drawShade(scene, 0, spinePx, 1.5, Math.min(1, open * 2) * tint.spine);
 }
 
 /* Puts a page on the graphics card. `paint` draws it on a canvas of the size of the
@@ -250,7 +248,7 @@ export function dropPages(scene: Scene, keep: (page: string) => boolean): void {
   }
 }
 
-function drawLeaf(scene: Scene, curve: Curve, side: Side, { mirrored, board, back }: { mirrored: boolean; board: boolean; back: boolean }): void {
+function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { board: boolean; back: boolean }): void {
   const { leafProgram, textures, colors, height, width, empty, gl } = scene;
   const { program, at } = leafProgram;
   const tint = colors.dark ? tints.dark : tints.light;
@@ -262,7 +260,6 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { mirrored, board, bac
   gl.uniform4fv(at('points'), curve.points);
   gl.uniform2f(at('size'), width, height);
   gl.uniform1f(at('eye'), width * eyeAt);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
   gl.uniform3fv(at('paper'), colors.paper);
   gl.uniform3fv(at('text'), colors.text);
   gl.uniform3fv(at('shadeColor'), outside || colors.dark ? white : black);
@@ -270,32 +267,10 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { mirrored, board, bac
   gl.uniform1f(at('ink'), texture ? side.ink : 0);
   gl.uniform1f(at('tint'), back && !outside ? backTint : 0);
   gl.uniform1f(at('tone'), outside ? coverShine : tint.bend);
-  gl.uniform1f(at('reversed'), back === mirrored ? 0 : 1);
+  gl.uniform1f(at('reversed'), back ? 1 : 0);
   gl.uniform1f(at('edgeWidth'), 1);
   gl.uniform1f(at('edgeStrength'), board || curve.fold === width ? 0 : tint.edge);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (pieces + 1));
-}
-
-/* The thickness of a cover: a face of its own, square to the board at its free
-   edge. It shows when the cover stands, and not when it lies flat. Drawn with the
-   leaf's program, all of it painted as an edge. */
-function drawBoardSide(scene: Scene, { end }: Curve, mirrored: boolean): void {
-  const { leafProgram, width, empty, gl } = scene;
-  const { program, at } = leafProgram;
-  const { angle, x, z } = end;
-  // Turned away from the eye, the side is hidden by the board itself.
-  if (Math.cos(angle) * (width / 2 - x) + Math.sin(angle) * (width * eyeAt - z) <= 0) return;
-  gl.useProgram(program);
-  gl.disable(gl.CULL_FACE);
-  gl.disable(gl.BLEND);
-  gl.bindTexture(gl.TEXTURE_2D, empty);
-  gl.uniform4fv(at('points'), [x, z, 0, 0, x + boardPx * Math.sin(angle), z - boardPx * Math.cos(angle), 0, 0]);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
-  gl.uniform3fv(at('edgeColor'), boardEdge);
-  gl.uniform1f(at('edgeWidth'), 2 * width);
-  gl.uniform1f(at('edgeStrength'), 1);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.enable(gl.CULL_FACE);
 }
 
 /* Walks along the paper from the spine to the free edge. `fold` is how far from the
@@ -343,7 +318,28 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
   };
 }
 
-function drawShade(scene: Scene, mirrored: boolean, from: number, length: number, falloff: number, strength: number): void {
+/* The thickness of a cover: a face of its own, square to the board at its free
+   edge. It shows when the cover stands, and not when it lies flat. Drawn with the
+   leaf's program, all of it painted as an edge. */
+function drawBoardSide(scene: Scene, { end }: Curve): void {
+  const { leafProgram, width, empty, gl } = scene;
+  const { program, at } = leafProgram;
+  const { angle, x, z } = end;
+  // Turned away from the eye, the side is hidden by the board itself.
+  if (Math.cos(angle) * (width / 2 - x) + Math.sin(angle) * (width * eyeAt - z) <= 0) return;
+  gl.useProgram(program);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.bindTexture(gl.TEXTURE_2D, empty);
+  gl.uniform4fv(at('points'), [x, z, 0, 0, x + boardPx * Math.sin(angle), z - boardPx * Math.cos(angle), 0, 0]);
+  gl.uniform3fv(at('edgeColor'), boardEdge);
+  gl.uniform1f(at('edgeWidth'), 2 * width);
+  gl.uniform1f(at('edgeStrength'), 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.enable(gl.CULL_FACE);
+}
+
+function drawShade(scene: Scene, from: number, length: number, falloff: number, strength: number): void {
   if (strength <= 0) return;
   const { shadeProgram, width, gl } = scene;
   const { program, at } = shadeProgram;
@@ -351,7 +347,6 @@ function drawShade(scene: Scene, mirrored: boolean, from: number, length: number
   gl.disable(gl.CULL_FACE);
   gl.enable(gl.BLEND);
   gl.uniform2f(at('span'), from / width, (from + length) / width);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
   gl.uniform1f(at('strength'), strength);
   gl.uniform1f(at('falloff'), falloff);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
