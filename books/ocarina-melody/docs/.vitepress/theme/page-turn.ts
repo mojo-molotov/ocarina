@@ -52,10 +52,13 @@ const rushUntil = 0.12;
 const rush = 0.8;
 
 /* Past the first and the last page come a blank endpaper, whose other side is the
-   cover, then what the book lies on. They rise higher, for the cover to be seen. */
+   cover, then what the book lies on. They rise higher, for the cover to be seen.
+   Only a jump over many pages goes that far: a shorter one stops at the endpaper,
+   and a page that turns alone goes nowhere past its target. */
 const blank = '#blank';
 const cover = '#cover';
 const desk = '#desk';
+const coverFrom = 4;
 const coverAt = 0.44;
 const coverHoldMs = 260;
 
@@ -74,7 +77,7 @@ const uploadMs = 8;
 const coverPicture = { height: 732, width: 1279, share: 0.88 };
 
 /* A stack of leaves over the last page. Leaf n shows pages[n], its back shows
-   pages[n + 1]. */
+   pages[n + 1], unless that one closes the book: see `behindOf`. */
 type Turn = {
   pictures: Map<string, HTMLImageElement>;
   curtain: HTMLElement | undefined;
@@ -173,10 +176,11 @@ function advance(turn: Turn, elapsed: number): boolean {
   const { leaves, pages } = turn;
   const landing = pages.indexOf(turn.target);
   const ends = pages[landing + 1] === blank;
-  const highest = ends ? coverAt : beyondAt;
+  const covers = showsCover(turn);
+  const highest = covers ? coverAt : beyondAt;
   if (turn.beyond && (leaves[landing]?.turned ?? 1) >= highest) {
     turn.beyond = false;
-    if (ends) for (const leaf of leaves.slice(landing)) leaf.pause = coverHoldMs;
+    if (covers) for (const leaf of leaves.slice(landing)) leaf.pause = coverHoldMs;
   }
   const goal = goalOf(turn);
   const pace = 1 / (turn.count > 1 ? Math.max(fastMs, slowMs - stepMs * (turn.count - 2)) : aloneMs);
@@ -451,10 +455,9 @@ function addLeaves(turn: Turn): void {
   }
 
   const landing = pages.indexOf(turn.target);
-  const past = pagesPast(turn.target, turn.direction);
   const moving = leaves.slice(0, landing).filter((leaf) => leaf.turned < 1).length;
-  if (moving === 0 || (moving === 1 && past.length === 1)) return;
-  if (landing === leaves.length) for (const path of past) stack(turn, path);
+  if (moving <= 1) return;
+  if (landing === leaves.length) for (const path of pagesPast(turn.target, turn.direction, moving)) stack(turn, path);
   turn.beyond = true;
 }
 
@@ -469,8 +472,12 @@ function soften(turn: Turn): void {
     // What can already be read keeps its strength: it would fade under the eyes.
     if ((leaves[index - 1]?.turned ?? 1) > 0) leaf.frontPasses &&= passes;
     else leaf.frontPasses = passes;
-    if (leaf.turned > 0) leaf.backPasses &&= several;
-    else leaf.backPasses = several && leaf.behind !== cover;
+    if (leaf.turned > 0) {
+      leaf.backPasses &&= several;
+      return;
+    }
+    leaf.behind = behindOf(turn, index);
+    leaf.backPasses = several && leaf.behind !== cover;
   });
 }
 
@@ -503,7 +510,7 @@ function aim(turn: Turn): void {
   });
   soften(turn);
   for (const path of turn.pages) ask(turn, path);
-  if (turn.pages.includes(blank)) ask(turn, cover);
+  if (turn.pages.includes(desk)) ask(turn, cover);
 }
 
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
@@ -645,6 +652,15 @@ function followPage(turn: Turn): void {
   });
 }
 
+/* What lies past a page: the next one, or the end of the book, as far as the cover
+   when `moving` pages are many. */
+function pagesPast(path: string, direction: TurnDirection, moving: number): string[] {
+  const order = bookOrder();
+  const next = order[order.indexOf(path) + (direction === 'forward' ? 1 : -1)];
+  if (order.includes(path) && next !== undefined) return [next];
+  return moving >= coverFrom ? [blank, desk] : [blank];
+}
+
 async function pictureOf(path: string, place: Place): Promise<HTMLImageElement | undefined> {
   const key = [path, layoutSignature(), place.width, place.left].join(' ');
   const making = pictures.get(key) ?? makePicture(path, place);
@@ -679,19 +695,6 @@ async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
   if (open?.state !== state) open = { picture: takeSnapshot(copyArticle(article), surroundings(article)), state };
   const picture = await open.picture;
   return picture;
-}
-
-function stack(turn: Turn, path: string): void {
-  const behind = path === desk ? cover : path;
-  turn.leaves.push({ frontPasses: false, backPasses: false, hesitates: false, frontInk: 0, backInk: 0, turned: 0, pause: 0, speed: 0, behind });
-  turn.pages.push(path);
-}
-
-/* What lies past a page: the next one, or the end of the book. */
-function pagesPast(path: string, direction: TurnDirection): string[] {
-  const order = bookOrder();
-  const next = order[order.indexOf(path) + (direction === 'forward' ? 1 : -1)];
-  return order.includes(path) && next !== undefined ? [next] : [blank, desk];
 }
 
 /* The target waits for its picture. A page in between is not worth more than a
@@ -741,6 +744,19 @@ function copyArticle(source: HTMLElement): HTMLElement {
   return copy;
 }
 
+/* What the back of a leaf shows. The page that closes the book is seen once, on its
+   own leaf: printed on the back of the one before too, it would show twice. */
+function behindOf({ beyond, target, pages }: Turn, index: number): string {
+  const next = pages[index + 1] ?? target;
+  if (next === desk) return cover;
+  return beyond && next === target && pages[index + 2] === blank ? blank : next;
+}
+
+function stack(turn: Turn, path: string): void {
+  turn.leaves.push({ frontPasses: false, backPasses: false, hesitates: false, behind: path, frontInk: 0, backInk: 0, turned: 0, pause: 0, speed: 0 });
+  turn.pages.push(path);
+}
+
 async function waitForRoute(router: Router, path: string): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < 3000 && normalizePath(router.route.path) !== path) await nextFrame();
@@ -777,21 +793,26 @@ async function loadCover(): Promise<HTMLImageElement> {
   return coverImage;
 }
 
-/* How many leaves are to be turned. */
-function goalOf({ beyond, target, pages }: Turn): number {
-  const landing = pages.indexOf(target);
-  if (!beyond) return landing;
-  return landing + (pages[landing + 1] === blank ? 2 : 1);
-}
-
 /* The home pages and the 404 never turn. The site may live under a base path. */
 function isDocPath(path: string): boolean {
   const others = ['/', '/fr/', '/404', '/fr/404'].map((other) => normalizePath(withBase(other)));
   return !others.includes(normalizePath(path));
 }
 
+/* How many leaves are to be turned. */
+function goalOf(turn: Turn): number {
+  const landing = turn.pages.indexOf(turn.target);
+  if (!turn.beyond) return landing;
+  return landing + (showsCover(turn) ? 2 : 1);
+}
+
 function canTurn(): boolean {
   return !unable && window.matchMedia(desktopQuery).matches && window.matchMedia(motionQuery).matches && canHover() && !isPhoneOrTablet();
+}
+
+function showsCover({ target, pages }: Turn): boolean {
+  const landing = pages.indexOf(target);
+  return landing !== -1 && pages[landing + 2] === desk;
 }
 
 function isListClosed(classList: DOMTokenList): boolean {
