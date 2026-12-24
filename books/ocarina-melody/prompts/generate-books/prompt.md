@@ -2,60 +2,59 @@
 
 ## What this is
 
-A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs — one English and one French. The system is two files:
-this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
+A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs — one English and one French.
+
+| File                                         | Role                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `prompt.md`                                  | this file, the specification                                        |
+| `script.py`                                  | builds the PDFs                                                     |
+| `check.py`                                   | compares two versions page by page and finds the nearly empty pages |
+| `requirements.txt`                           | the exact versions that made the published PDFs                     |
+| `Noto*.ttf`                                  | the fonts                                                           |
+| `.claude/agents/book-pdf-maker.md` (project) | the agent that runs all this in Claude Code                         |
 
 ## How to run it
 
-### Inputs you receive
+### In this repository
 
-1. **`docs.zip`** — a ZIP archive containing a VitePress `docs/` folder with `.md` files and images.
-2. **Font files** — a set of Noto `.ttf` files. They are provided as a convenience to avoid download issues; they are ordinary fonts, nothing special.
-3. **`prompt.md`** — this file.
-4. **`script.py`** — the Python script.
+Ask Claude Code for new PDFs: it hands the job to the `book-pdf-maker` agent, which builds them aside, compares every page with the published version,
+looks at those that changed, then copies them to `pub/`.
 
-### What you do
+By hand, from the root of the repository:
 
-1. **Install dependencies:**
+```bash
+python3 -m venv .tmp/pdf-env
+.tmp/pdf-env/bin/pip install --only-binary :all: -r prompts/generate-books/requirements.txt
+export PATH="$PWD/.tmp/pdf-env/bin:$PATH"      # script.py calls black
+rm -rf .tmp/pdf                               # an old PDF would pass for a new one
+python3 prompts/generate-books/script.py .tmp/pdf/after
+python3 prompts/generate-books/check.py pub .tmp/pdf/after .tmp/pdf/pictures
+cp .tmp/pdf/after/*.pdf pub/                   # once the changed pages have been looked at
+```
 
-   ```bash
-   pip install reportlab pillow pyyaml pygments pikepdf numpy arabic-reshaper python-bidi fonttools cairosvg black
-   apt-get install -y ghostscript   # optional, pikepdf is the fallback compressor
-   ```
+Ghostscript (`gs`) compresses the PDFs and draws the pages for `check.py`. Without it, `script.py` falls back to pikepdf, and `check.py` does not run.
 
-   `arabic-reshaper` and `python-bidi` are **required**, not optional — they are imported at module level. `black` is optional but recommended (Python
-   code blocks are reformatted with `black --line-length 75` before rendering; if absent, the original source is kept).
+`arabic-reshaper` and `python-bidi` are **required**: they are imported at module level. `black` is optional (Python code blocks are reformatted with
+`black --line-length 75` before rendering; without it the source is kept as it is), but the published PDFs were made with it.
 
-2. **Set up the workspace:**
-   - Extract `docs.zip` to a working directory (e.g. `/home/claude/docs`).
-   - Copy all font files to a single directory (e.g. `/home/claude/fonts`).
+### Elsewhere
 
-3. **Adapt `script.py` before running it** — all user-tunable settings are grouped at the top of the file in a single `CONFIG` block:
+Given only `docs.zip`, the fonts, this file and `script.py`: extract the archive, then set the paths in the `CONFIG` block at the top of `script.py`.
 
-   ```python
-   # ╔════════════════════════════════════════════════════════════════════════════╗
-   # ║  CONFIG — adapt these to your environment, then run `python3 script.py`    ║
-   # ╚════════════════════════════════════════════════════════════════════════════╝
-   DOCS_DIR    = Path("/home/claude/docs")        # ← where you extracted the ZIP
-   FONTS_DIR   = Path("/home/claude/fonts")       # ← where you put the font files
-   OUTPUT_DIR  = Path("/mnt/user-data/outputs")
-   PUBLIC_DIR  = DOCS_DIR / "public"              # images referenced by /assets/...
-   # … page layout (margins, A4) and _CODE_WRAP_COL follow.
-   ```
+```python
+HERE        = Path(__file__).resolve().parent    # prompts/generate-books, with the fonts
+DOCS_DIR    = HERE.parents[1] / "docs"
+FONTS_DIR   = HERE
+OUTPUT_DIR  = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "pub"
+PUBLIC_DIR  = DOCS_DIR / "public"                # images referenced by /assets/...
+# … page layout (margins, A4), MIN_PAGE_FILL and _CODE_WRAP_COL follow.
+```
 
-   The font filenames in `register_fonts()` must match what was provided. The emoji font is auto-discovered via
-   `FONTS_DIR.glob("NotoColorEmoji*.ttf")`, so any of `NotoColorEmoji.ttf`, `NotoColorEmoji-Regular.ttf`, `NotoColorEmoji-flat.ttf` will be picked up.
-   This 30-second pre-flight check is the whole point of providing this prompt alongside the script: you adapt the code to the environment, rather
-   than the code growing runtime hacks to guess its environment.
-
-4. **Run:**
-   ```bash
-   python3 script.py
-   ```
+The font filenames in `register_fonts()` must match what was provided. The emoji font is found through `FONTS_DIR.glob("NotoColorEmoji*.ttf")`.
 
 ### Outputs
 
-Two compressed PDFs in `OUTPUT_DIR`:
+Two compressed PDFs in `OUTPUT_DIR` (`pub/` by default, which the site publishes):
 
 - `ocarina-en.pdf` — _The Ocarina Holy Book_
 - `ocarina-fr.pdf` — _Le livre sacré d'Ocarina_
@@ -64,11 +63,11 @@ Two compressed PDFs in `OUTPUT_DIR`:
 
 ## Architecture overview
 
-The script is a single file (~1750 lines), by design. Here is what it does, in order:
+The script is a single file (~2070 lines), by design. Here is what it does, in order:
 
 ### 1. Font registration
 
-Nine font files are registered with ReportLab. The NotoSans family (Regular/Bold/Italic/BoldItalic) handles all prose. NotoMono handles code blocks.
+Eight font files are registered with ReportLab. The NotoSans family (Regular/Bold/Italic/BoldItalic) handles all prose. NotoMono handles code blocks.
 NotoArabic handles Arabic script. NotoSymbols2 and NotoMath are fallbacks for symbols not covered by NotoSans.
 
 NotoColorEmoji is loaded separately via fontTools for color emoji rasterization (see §3).
@@ -169,6 +168,11 @@ Character-by-character loop that converts Markdown inline syntax to ReportLab Pa
 
 Page numbering starts at 1 on the first chapter page. Cover and ToC are not numbered.
 
+**End of a chapter.** `post_no_empty_last_page` ties what closes a chapter (rule, centered quote, signature, footnotes) to the text before it, going
+backwards until the group holds body text and is at least `MIN_PAGE_FILL` (70pt, five lines) high. The group is a `KeepTail`: invisible when it fits
+on the page, otherwise the page break comes before it. If the group holds a tall text or code block, the break falls inside that block, with three
+lines or more on each side. The ToC goes through the same function.
+
 **PDF outline (bookmarks).** The script emits a navigable PDF outline so readers (Preview, Acrobat, etc.) show a real document tree in their sidebar.
 `TrackingDoc.afterFlowable()` calls `canvas.bookmarkPage()` + `canvas.addOutlineEntry()` for every chapter and sub-heading marker. Outline levels are
 clamped so a level never jumps by more than 1 from the previous entry (ReportLab raises `ValueError` otherwise — e.g. an H3 with no H2 above it). The
@@ -183,6 +187,9 @@ markdown re-parse. Pass 1 builds the document and `TrackingDoc.afterFlowable()` 
 ToC entries come from the markers, the ToC already has its final size in pass 1, so those pages stay valid. The `pre_chapter_pages` offset (cover +
 ToC page count) is then `page_index['ch1'] - 1`, and each visible page number is `real_page - pre_chapter_pages`. Pass 2 rebuilds with the correct
 visible numbers and the final outline.
+
+After pass 2, `nearly_empty_pages()` reads the height used on each page (`TrackingDoc.afterPage`). If a page other than the cover and the last one
+holds less than `MIN_PAGE_FILL`, the script writes nothing for that language, goes on with the others, and exits with 1.
 
 ### 9. Compression
 
@@ -222,6 +229,18 @@ There is no built-in fallback — install the pip packages.
 ### Blockquote pagination
 
 `_BlockquoteFlowable.split()` must be implemented. Without it, a blockquote spanning a full page raises `LayoutError`.
+
+### Nearly empty pages
+
+The end of a chapter used to overflow freely. The English edition had a page with a quote and nothing else, the French one two pages with a single
+footnote, whose rule had stayed at the bottom of the page before. See "End of a chapter" above. What to know before touching it:
+
+- **A `KeepTogether` claims an endless height** (`0xffffff`) when wrapped, to force a split. Measuring a group that contains one gives nonsense: open
+  the groups first (`_ungroup`). Without that, a chapter that fitted on one page was cut in two.
+- **The first element returned by `split()` must be placeable at once**, or ReportLab raises `Splitting error`. Return a `NullActionFlowable` first
+  when what follows may be a group.
+- **Footnotes are part of the chapter's flowables** before the end is grouped. Added afterwards, they would escape the rule.
+- `_listWrapOn` and `NullActionFlowable` are ReportLab internals: hence the pinned versions in `requirements.txt`.
 
 ### `\x00BR\x00` sentinel length
 

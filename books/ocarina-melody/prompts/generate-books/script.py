@@ -6,10 +6,8 @@ Ocarina PDF Generator
 Generates one compressed A4 PDF per locale from a VitePress docs/ folder.
 
 Usage:
-    1. Set DOCS_DIR and FONTS_DIR below to match your environment.
-    2. pip install reportlab pillow pyyaml pygments pikepdf numpy \\
-                  arabic-reshaper python-bidi fonttools cairosvg
-    3. python3 script.py
+    pip install -r requirements.txt
+    python3 script.py [output folder]     # pub/ by default
 
 Inputs:  docs/ folder with .md files + images, Noto font files
 Outputs: ocarina-en.pdf, ocarina-fr.pdf in OUTPUT_DIR
@@ -29,6 +27,7 @@ import os
 import re
 import html
 import subprocess
+import sys
 import tempfile
 from functools import lru_cache
 from pathlib import Path
@@ -46,6 +45,7 @@ from reportlab.platypus import (
     Paragraph, Spacer, PageBreak, NextPageTemplate,
     HRFlowable, KeepTogether,
 )
+from reportlab.platypus.flowables import _listWrapOn
 from reportlab.lib.styles import ParagraphStyle
 
 try:
@@ -63,9 +63,10 @@ from bidi.algorithm import get_display as bidi_display
 # ║  CONFIG — adapt these to your environment, then run `python3 script.py`    ║
 # ╚════════════════════════════════════════════════════════════════════════════╝
 # Paths
-DOCS_DIR    = Path("/Users/causticbitch/Documents/Delivery/ocarina-holy-book/docs")
-FONTS_DIR   = Path("/Users/causticbitch/Documents/Delivery/ocarina-holy-book/prompts/generate-books")
-OUTPUT_DIR  = Path("/Users/causticbitch/Documents/Delivery/ocarina-holy-book/pub")
+HERE        = Path(__file__).resolve().parent    # prompts/generate-books, with the fonts
+DOCS_DIR    = HERE.parents[1] / "docs"
+FONTS_DIR   = HERE
+OUTPUT_DIR  = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "pub"
 PUBLIC_DIR  = DOCS_DIR / "public"   # images referenced by /assets/... in markdown
 
 # Page layout (A4)
@@ -77,10 +78,15 @@ MARGIN_B = 25 * mm
 CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R
 CONTENT_H = PAGE_H - MARGIN_T - MARGIN_B
 
+# Nearly empty pages: a page holds at least this height of content (five lines of
+# text), whatever closes a chapter: quote, signature, footnotes. Only the very
+# last page of the book may hold less.
+MIN_PAGE_FILL = 70
+
 # Code blocks
 _CODE_WRAP_COL = 75   # max line width inside code blocks (used by black + comment wrap)
 
-OUTPUT_DIR.mkdir(exist_ok=True)
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # ════════════════════════════════════════════════════════════════════════════════
 
 # ── Font registration ─────────────────────────────────────────────────────────
@@ -1636,6 +1642,86 @@ def post_keep_images(flowables: list) -> list:
     return result
 
 
+def _ungroup(flowables: list) -> list:
+    flat: list = []
+    for f in flowables:
+        flat += _ungroup(f._content) if isinstance(f, KeepTogether) else [f]
+    return flat
+
+
+class KeepTail(KeepTogether):
+    """The end of a chapter, or of the ToC. When it fits on the page, it is laid out
+    as if the group did not exist. Otherwise the page break comes before the group,
+    so that the last page holds at least MIN_PAGE_FILL.
+
+    A group made tall by a long paragraph or code block is cut inside it instead:
+    carried over whole, it would leave a hole on the page before."""
+
+    MIN_PIECE = 3 * 14   # three lines of text on each side of a cut
+
+    def _height(self, flowables: list, width: float) -> float:
+        # Groups are opened first: a KeepTogether claims an endless height.
+        flat = _ungroup(flowables)
+        return _listWrapOn(flat, width, self.canv)[1] if flat else 0
+
+    def split(self, aW, aH):
+        # ReportLab places the first element at once: a neutral one lets the rest,
+        # which may hold groups to split in turn, go through the normal flow.
+        neutral = self.NullActionFlowable()
+        if self._height(self._content, aW) <= aH:
+            return [neutral, *self._content]
+
+        # Cut the tallest text of the group, if there is one tall enough.
+        flat = _ungroup(self._content)
+        texts = [k for k, f in enumerate(flat)
+                 if isinstance(f, (Paragraph, CodeBlock, _BlockquoteFlowable))]
+        if texts:
+            k = max(texts, key=lambda n: self._height([flat[n]], aW))
+            before, tallest, after = flat[:k], flat[k], flat[k + 1:]
+            carried = max(self.MIN_PIECE, MIN_PAGE_FILL - self._height(after, aW))
+            room = min(aH - self._height(before, aW), self._height([tallest], aW) - carried)
+            parts = tallest.splitOn(self.canv, aW, room) if room >= self.MIN_PIECE else []
+            if len(parts) == 2:
+                return [neutral, *before, parts[0], self.FrameBreak(), KeepTail([parts[1], *after])]
+
+        at_top = getattr(getattr(self, '_frame', None), '_atTop', False)
+        return [neutral if at_top else self.FrameBreak(), *self._content]
+
+
+# Styles of what closes a chapter or introduces something, but says nothing alone.
+_CLOSING_STYLES = {'Caption', 'QuoteAuthor', 'Footnote', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'}
+
+def _is_body_text(f) -> bool:
+    """Whether `f` can keep a closing element company: a text, a code block or a ToC
+    entry, as opposed to a rule, a centered quote, a signature or a footnote."""
+    if isinstance(f, KeepTogether):
+        return any(_is_body_text(c) for c in f._content)
+    if isinstance(f, Paragraph):
+        return f.style.name not in _CLOSING_STYLES
+    return isinstance(f, (CodeBlock, _BlockquoteFlowable, ToCEntry))
+
+
+def post_no_empty_last_page(flowables: list) -> list:
+    """Tie what closes a chapter to the text before it, from the end backwards,
+    until the group holds body text and is at least MIN_PAGE_FILL high."""
+    rest = list(flowables)
+    tail: list = []
+    height = 0.0
+    has_text = False
+    while rest and not (has_text and height >= MIN_PAGE_FILL):
+        f = rest.pop()
+        tail.insert(0, f)
+        height += _natural_height(f)
+        has_text = has_text or _is_body_text(f)
+    return rest + [KeepTail(tail)]
+
+
+def _natural_height(f) -> float:
+    if isinstance(f, KeepTogether):
+        return sum(_natural_height(c) for c in f._content)
+    return f.wrap(CONTENT_W, 0xffffff)[1] + max(f.getSpaceAfter(), 0)
+
+
 # ── Chapter loading ───────────────────────────────────────────────────────────
 def load_chapters(locale_dir: Path) -> list[dict]:
     chapters = []
@@ -1683,9 +1769,20 @@ class TrackingDoc(BaseDocTemplate):
     def __init__(self, path, pre_chapter_pages=PRE_CHAPTER_PAGES, **kw):
         super().__init__(path, **kw)
         self.page_index: dict[str, int] = {}
+        self.page_fill: dict[int, float] = {}   # real page -> height of its content
         self._numbering_started = False
         self._pre_chapter_pages = pre_chapter_pages
         self._outline_level = 0
+
+    def afterPage(self):
+        frame = self.frame
+        self.page_fill[self.page] = frame._y2 - frame._topPadding - frame._y
+
+    def nearly_empty_pages(self) -> list[int]:
+        """Pages below MIN_PAGE_FILL, except the cover and the last page."""
+        last = max(self.page_fill)
+        return [n for n, fill in self.page_fill.items()
+                if fill < MIN_PAGE_FILL and n not in (1, last)]
 
     def afterFlowable(self, flowable):
         if isinstance(flowable, ChapterMarker):
@@ -1795,6 +1892,7 @@ def _toc(toc_struct: list[dict], toc_title: str, page_map: dict) -> list:
             reg_font='NotoSans',
         ))
         story.append(Spacer(1, 2))
+    story = post_no_empty_last_page(story)
     story += [NextPageTemplate('Chapter'), PageBreak()]
     return story
 
@@ -1821,13 +1919,13 @@ def _chapters(chapters: list, chapter_label: str) -> list:
         fls = md_to_flowables(ch['body'], footnotes, chapter_key=f'ch{idx}')
         fls = post_no_orphan_headings(fls)
         fls = post_keep_images(fls)
-        story.extend(fls)
 
         if footnotes:
-            story.append(HRFlowable(width='40%', thickness=0.5,
-                                     color=colors.grey, spaceAfter=4))
+            fls.append(HRFlowable(width='40%', thickness=0.5,
+                                  color=colors.grey, spaceAfter=4))
             for ref_n, url in enumerate(footnotes, 1):
-                story.append(Paragraph(f'[{ref_n}] {escape_xml(url)}', STYLES['Footnote']))
+                fls.append(Paragraph(f'[{ref_n}] {escape_xml(url)}', STYLES['Footnote']))
+        story.extend(post_no_empty_last_page(fls))
 
         if idx < len(chapters):
             story.append(PageBreak())
@@ -1888,6 +1986,10 @@ def compress(src: str, dst: str) -> bool:
     return False
 
 
+class NearlyEmptyPages(Exception):
+    pass
+
+
 def generate(locale: str, locale_dir: Path, cfg: dict) -> Path:
     print(f"\n── {locale} ──")
     chapters = load_chapters(locale_dir)
@@ -1920,8 +2022,16 @@ def generate(locale: str, locale_dir: Path, cfg: dict) -> Path:
     # Pass 2: final build with correct visible page numbers + PDF outline.
     with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as f:
         p2 = f.name
-    _build(p2, title, author, chapters, label, toc_t,
-           page_map=page_map, pre_chapter_pages=pre)
+    doc2 = _build(p2, title, author, chapters, label, toc_t,
+                  page_map=page_map, pre_chapter_pages=pre)
+
+    # Better no PDF than one with a nearly empty page: the published one stays.
+    empty = doc2.nearly_empty_pages()
+    if empty:
+        for p in (p1, p2):
+            os.unlink(p)
+        raise NearlyEmptyPages(f"{locale}: nearly empty PDF pages {empty} "
+                               f"(less than {MIN_PAGE_FILL}pt of content), nothing written")
 
     out = OUTPUT_DIR / f"ocarina-{locale.lower()}.pdf"
     if compress(p2, str(out)):
@@ -1948,9 +2058,14 @@ LOCALES = {
 
 if __name__ == '__main__':
     outputs = []
+    failed = False
     for locale, cfg in LOCALES.items():
-        out = generate(locale, cfg['dir'], cfg)
-        outputs.append(out)
+        try:
+            outputs.append(generate(locale, cfg['dir'], cfg))
+        except NearlyEmptyPages as e:
+            print(f"  [error] {e}")
+            failed = True
     print("\n── Done ──")
     for o in outputs:
         print(f"  {o}")
+    raise SystemExit(1 if failed else 0)
