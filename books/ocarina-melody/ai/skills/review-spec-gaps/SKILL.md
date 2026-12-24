@@ -1,6 +1,12 @@
 ---
 name: review-spec-gaps
-description: Read the project's specs (the FRD first, the test-strategy doc as a cross-check) the way a QA Analyst would in a static review and surface **areas of misunderstanding** — places where the spec doesn't quite say what happens, what the boundary is, what the user sees, or how things compose. The tone is **benevolent and curious**, never accusatory: the deliverable is a list of *questions a careful reader would ask*, not a catalogue of "flaws". A spec gap is rarely "the spec is wrong" — it's almost always "the spec didn't anticipate this dimension". Use whenever the user asks to review the specs, do a static analysis pass, identify ambiguities, find clarification questions, prepare for a stakeholder review, or harden the FRD before a release. Surface questions; never silently fill them in.
+description:
+  'Read the project''s specs (the FRD first, the test-strategy doc as a cross-check) the way a QA Analyst would in a static review and surface **areas
+  of misunderstanding** — places where the spec doesn''t quite say what happens, what the boundary is, what the user sees, or how things compose. The
+  tone is **benevolent and curious**, never accusatory: the deliverable is a list of *questions a careful reader would ask*, not a catalogue of
+  "flaws". A spec gap is rarely "the spec is wrong" — it''s almost always "the spec didn''t anticipate this dimension". Use whenever the user asks to
+  review the specs, do a static analysis pass, identify ambiguities, find clarification questions, prepare for a stakeholder review, or harden the FRD
+  before a release. Surface questions; never silently fill them in.'
 ---
 
 # Review — spec gaps, the QA-Analyst way

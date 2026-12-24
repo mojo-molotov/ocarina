@@ -3,8 +3,8 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-const PUB_DIR = path.resolve(__dirname, '../../../pub');
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const PUB_DIR = path.resolve(import.meta.dirname, '../../../pub');
+const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
 
 export function generatePub(): Plugin[] {
   return [

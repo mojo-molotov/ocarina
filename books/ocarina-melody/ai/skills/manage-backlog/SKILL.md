@@ -1,13 +1,13 @@
 ---
 name: manage-backlog
 description:
-  Two-mode skill for the project's backlog — **generate** by scanning project state (TODO/FIXME comments, the gap inventory, the FRD's
-  hardening recommendations, stored skills not yet run, release-hardening items the session surfaced) and **ingest** an existing backlog (paste, file,
-  Jira export, Confluence page, GitHub issues, JSON, CSV, PDF) by normalising items into one schema and merging — with dedup — into the canonical
-  backlog. The on-disk form is interoperable: `BACKLOG.md` at the repo root by convention, but the same schema maps cleanly onto Jira tickets, GitHub
-  issues, Confluence pages, or whatever tracker the team picks. Use whenever the user asks to draft a backlog, refresh the backlog, ingest tickets,
-  import issues, list open follow-ups, plan a release, or audit what's still on the table. Surface items for review before persisting — a backlog is
-  authoring data, and a silent commit hides the author's choices about scope and priority.
+  "Two-mode skill for the project's backlog — **generate** by scanning project state (TODO/FIXME comments, the gap inventory, the FRD's hardening
+  recommendations, stored skills not yet run, release-hardening items the session surfaced) and **ingest** an existing backlog (paste, file, Jira
+  export, Confluence page, GitHub issues, JSON, CSV, PDF) by normalising items into one schema and merging — with dedup — into the canonical backlog.
+  The on-disk form is interoperable: `BACKLOG.md` at the repo root by convention, but the same schema maps cleanly onto Jira tickets, GitHub issues,
+  Confluence pages, or whatever tracker the team picks. Use whenever the user asks to draft a backlog, refresh the backlog, ingest tickets, import
+  issues, list open follow-ups, plan a release, or audit what's still on the table. Surface items for review before persisting — a backlog is
+  authoring data, and a silent commit hides the author's choices about scope and priority."
 ---
 
 # Manage backlog — generate / ingest

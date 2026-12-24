@@ -58,11 +58,7 @@ const pageCount = computed(() => {
 const pagers = computed(() => {
   const count = pageCount.value;
   const current = innerCurrentPage.value;
-  const pagerCount = 7; // Default Element Plus pager count
-
-  const showPrevMore = false;
-  const showNextMore = false;
-
+  const pagerCount = 7;
   if (count <= pagerCount) {
     const array = [];
     for (let i = 1; i <= count; i++) {
@@ -70,43 +66,34 @@ const pagers = computed(() => {
     }
     return array;
   }
-
-  // Logic for large number of pages
-  // Simplified logic for now, Element Plus logic is complex
-  // If we want exact replica, we need more logic.
-  // For now, let's implement a simpler version that shows current +/- 2 and first/last
-
   const array: (number | string)[] = [];
-
   if (current <= 4) {
     for (let i = 1; i <= 6; i++) {
       array.push(i);
     }
-    array.push('more-next'); // ...
+    array.push('more-next');
     array.push(count);
   } else if (current >= count - 3) {
     array.push(1);
-    array.push('more-prev'); // ...
+    array.push('more-prev');
     for (let i = count - 5; i <= count; i++) {
       array.push(i);
     }
   } else {
     array.push(1);
-    array.push('more-prev'); // ...
+    array.push('more-prev');
     for (let i = current - 2; i <= current + 2; i++) {
       array.push(i);
     }
-    array.push('more-next'); // ...
+    array.push('more-next');
     array.push(count);
   }
-
   return array;
 });
 
 function handleCurrentChange(val: number) {
   if (val < 1) val = 1;
   if (val > pageCount.value) val = pageCount.value;
-
   if (innerCurrentPage.value !== val) {
     innerCurrentPage.value = val;
     emit('update:current-page', val);
@@ -137,20 +124,19 @@ function onPagerClick(page: number | string) {
   }
 }
 
-// Jumper
 function handleJumperChange(evt: Event) {
-  const target = evt.target as HTMLInputElement;
+  const target = evt.target;
+  if (!(target instanceof HTMLInputElement)) return;
   const val = parseInt(target.value);
   if (!isNaN(val)) {
     handleCurrentChange(val);
-    target.value = ''; // Clear or keep? Element Plus keeps it until blur/enter
+    target.value = '';
   }
 }
 </script>
 
 <template>
   <div v-if="pageCount > 1" class="sugar-pagination" :class="{ 'is-background': background, 'sugar-pagination--small': small }">
-    <!-- Prev -->
     <button type="button" class="btn-prev" :disabled="innerCurrentPage <= 1" @click="prev">
       <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em">
         <path
@@ -160,7 +146,6 @@ function handleJumperChange(evt: Event) {
       </svg>
     </button>
 
-    <!-- Pager -->
     <ul class="sugar-pager">
       <li
         v-for="(page, index) in pagers"
@@ -195,7 +180,6 @@ function handleJumperChange(evt: Event) {
       </li>
     </ul>
 
-    <!-- Next -->
     <button type="button" class="btn-next" :disabled="innerCurrentPage >= pageCount" @click="next">
       <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em">
         <path
@@ -205,7 +189,6 @@ function handleJumperChange(evt: Event) {
       </svg>
     </button>
 
-    <!-- Jumper -->
     <span v-if="layout.includes('jumper')" class="sugar-pagination__jump">
       <span style="margin-right: 4px; white-space: nowrap">{{ i18n.goTo }}</span>
       <div class="sugar-input sugar-pagination__editor is-in-pagination">
@@ -252,8 +235,10 @@ function handleJumperChange(evt: Event) {
   color: var(--vp-c-text-3);
   cursor: not-allowed;
 }
-.sugar-pagination button:hover:not(:disabled) {
-  color: var(--vp-c-brand-2);
+@media (hover: hover) and (pointer: fine) {
+  .sugar-pagination button:hover:not(:disabled) {
+    color: var(--vp-c-brand-2);
+  }
 }
 .sugar-pagination .sugar-pager {
   user-select: none;
@@ -285,8 +270,10 @@ function handleJumperChange(evt: Event) {
   cursor: default;
   font-weight: normal;
 }
-.sugar-pagination .sugar-pager li:hover:not(.is-active):not(.more) {
-  color: var(--vp-c-brand-2);
+@media (hover: hover) and (pointer: fine) {
+  .sugar-pagination .sugar-pager li:hover:not(.is-active):not(.more) {
+    color: var(--vp-c-brand-2);
+  }
 }
 .sugar-pagination .sugar-pager li.more {
   cursor: pointer;
@@ -297,14 +284,16 @@ function handleJumperChange(evt: Event) {
 .sugar-pagination .sugar-pager li.more .icon-more-text {
   display: block;
 }
-.sugar-pagination .sugar-pager li.more:hover {
-  color: var(--vp-c-brand-2);
-}
-.sugar-pagination .sugar-pager li.more:hover .icon-more {
-  display: inline-block;
-}
-.sugar-pagination .sugar-pager li.more:hover .icon-more-text {
-  display: none;
+@media (hover: hover) and (pointer: fine) {
+  .sugar-pagination .sugar-pager li.more:hover {
+    color: var(--vp-c-brand-2);
+  }
+  .sugar-pagination .sugar-pager li.more:hover .icon-more {
+    display: inline-block;
+  }
+  .sugar-pagination .sugar-pager li.more:hover .icon-more-text {
+    display: none;
+  }
 }
 .sugar-pagination.is-background .btn-prev,
 .sugar-pagination.is-background .btn-next,
@@ -324,8 +313,10 @@ function handleJumperChange(evt: Event) {
   background-color: var(--vp-c-brand-2);
   color: #fff;
 }
-.sugar-pagination.is-background .sugar-pager li:not(.disabled):hover:not(.is-active):not(.more) {
-  color: var(--vp-c-brand-2);
+@media (hover: hover) and (pointer: fine) {
+  .sugar-pagination.is-background .sugar-pager li:not(.disabled):hover:not(.is-active):not(.more) {
+    color: var(--vp-c-brand-2);
+  }
 }
 .sugar-pagination__jump {
   display: flex;
@@ -377,8 +368,6 @@ function handleJumperChange(evt: Event) {
   background: none;
   box-sizing: border-box;
   text-align: center;
-  /* Chrome, Safari, Edge, Opera */
-  /* Firefox */
 }
 .sugar-input__inner::-webkit-outer-spin-button,
 .sugar-input__inner::-webkit-inner-spin-button {

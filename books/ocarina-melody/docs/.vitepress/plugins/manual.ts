@@ -3,18 +3,11 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
 
-type Locale = 'index' | 'en' | 'fr' | 'ru';
+type Locale = 'index' | 'en' | 'fr';
 
 const COPY: Record<Locale, { heading: string; bridge: string; intro: string }> = {
-  ru: {
-    bridge:
-      '- [From Ocarina to Igor](https://mojo-molotov.github.io/from-ocarina-to-igor/): обратная разработка всей экосистемы Ocarina (6 публичных репозиториев) + обоснование решений. Репозитории: `ocarina` (Python-фреймворк; типы Result, Railway-Oriented Programming), `ocarina-example` (канонический e2e-набор), `ocarina-with-ai-example` (набор, написанный с ИИ), `igoristan` (намеренно хаотичный публичный SUT; цель `ocarina-example`), `tests-workers` (бэкенд OTP/координации Vercel Edge; распределённые прогоны), `ocarina-holy-book` (эта документация). Также: CI/CD + философия каждого решения. Назначение: посмотреть шире на *почему*/*как* построен стек, а не только что делает Ocarina. Переходить, когда вопрос выходит за пределы Holy Book к остальной части стека или её обоснованию. Канонический источник: <https://mojo-molotov.github.io/from-ocarina-to-igor/llms.txt> (языки: English, Français).',
-    intro:
-      'Ocarina — одна из частей более широкого стека: ссылки ниже представляют собой **мосты** («bridge docs») — короткие документы в этом репозитории, которые описывают роль каждого соседнего проекта и указывают на его собственную каноническую документацию. **Если вопрос затрагивает поведение соседа, перейдите по мосту к его `llms.txt`; при сомнении спросите пользователя — никогда не пропускайте мост молча.** Holy Book не описывает содержимое соседних проектов (это привело бы к расхождению); его задача — сделать взаимосвязи читаемыми, не более.',
-    heading: '## Связанные проекты'
-  },
   fr: {
     bridge:
       "- [From Ocarina to Igor](https://mojo-molotov.github.io/from-ocarina-to-igor/) : rétro-ingénierie de tout l'écosystème Ocarina (6 dépôts publics) + raisons de conception. Dépôts : `ocarina` (framework Python ; types Result, Railway-Oriented Programming), `ocarina-example` (suite e2e canonique), `ocarina-with-ai-example` (suite co-écrite IA), `igoristan` (SUT public volontairement chaotique ; cible de `ocarina-example`), `tests-workers` (backend OTP/coordination Vercel Edge ; runs distribués), `ocarina-holy-book` (cette doc). Aussi : CI/CD + philosophie de chaque décision. Usage : zoomer sur *pourquoi*/*comment* la stack a été construite, pas seulement ce que fait Ocarina. À suivre quand une question dépasse le Holy Book vers le reste de la stack ou ses raisons. Canonique : <https://mojo-molotov.github.io/from-ocarina-to-igor/llms.txt> (langues : English, Français).",
@@ -43,11 +36,13 @@ export function generateManual(): Plugin[] {
     {
       closeBundle() {
         if (!fs.existsSync(DIST_DIR)) return;
-        const targets = fs.readdirSync(DIST_DIR).filter((f) => f === 'llms.txt' || /^llms-full(\.[a-z]+)?\.txt$/.test(f));
-        for (const name of targets) {
-          const locale = detectLocale(name);
-          fs.appendFileSync(path.join(DIST_DIR, name), buildBlock(locale));
+        fs.appendFileSync(path.join(DIST_DIR, 'llms.txt'), buildBlock('index'));
+        for (const locale of LOCALES) {
+          const full = path.join(DIST_DIR, `llms-full.${locale}.txt`);
+          if (fs.existsSync(full)) fs.appendFileSync(full, buildBlock(locale));
         }
+        const combined = path.join(DIST_DIR, 'llms-full.txt');
+        if (fs.existsSync(combined)) fs.appendFileSync(combined, buildBlock('index'));
       },
       name: 'generate-manual:emit',
       enforce: 'post',
@@ -61,10 +56,4 @@ function buildBlock(locale: Locale): string {
   return ['', c.heading, '', c.intro, '', c.bridge, ''].join('\n');
 }
 
-const LOCALES = ['en', 'fr', 'ru'] as const;
-
-function detectLocale(filename: string): Locale {
-  const m = filename.match(/^llms-full\.([a-z]+)\.txt$/);
-  if (m && (LOCALES as readonly string[]).includes(m[1])) return m[1] as Locale;
-  return 'index';
-}
+const LOCALES = ['en', 'fr'] as const;

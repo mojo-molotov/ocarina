@@ -1,15 +1,15 @@
 ---
 name: assess-impact
 description:
-  Forward impact analysis for an Ocarina test suite — given a **change**, trace its blast radius through the suite's dependency graph and surface
+  'Forward impact analysis for an Ocarina test suite — given a **change**, trace its blast radius through the suite''s dependency graph and surface
   every affected node, classified. The forward dual of the `diagnose-*` skills: those walk *backward* from a symptom to a cause; this walks *forward*
-  from a change to its consequences, along the same graph (constants → POMs → connectors → scenarios / fragments → tests → suites → campaigns →
-  cycle, with adapters / `transient_errors` / `logs.py` factories / watchers cross-cutting). Handles three change origins — a SUT change (new/removed
+  from a change to its consequences, along the same graph (constants → POMs → connectors → scenarios / fragments → tests → suites → campaigns → cycle,
+  with adapters / `transient_errors` / `logs.py` factories / watchers cross-cutting). Handles three change origins — a SUT change (new/removed
   element, changed redirect or validation), a planned suite refactor (move a constant, rename a connector, change a selector, relocate a test), and a
   root cause that `diagnose-*` localized to a shared component. Classifies each affected node — broken / stale behaviour-claim / gap-test-may-flip /
   coverage-gap-opens / crosses-the-smoke-gate / reverify-only / unaffected — and renders a Mermaid dependency-slice diagram. Use whenever the user
-  asks what a change affects, the blast radius of a refactor, what's now stale after the app changed, or what else a shared-component root cause
-  contaminates. The hard rule — trace the edge, don't guess the reach; every "affected" verdict cites the dependency edge it rests on.
+  asks what a change affects, the blast radius of a refactor, what''s now stale after the app changed, or what else a shared-component root cause
+  contaminates. The hard rule — trace the edge, don''t guess the reach; every "affected" verdict cites the dependency edge it rests on.'
 ---
 
 # Assess impact — forward from a change to its blast radius

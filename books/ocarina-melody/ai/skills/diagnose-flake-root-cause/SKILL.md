@@ -1,7 +1,7 @@
 ---
 name: diagnose-flake-root-cause
 description:
-  Structured root-cause analysis for an **intermittent** test failure — a flake: same test, same inputs, red on some runs and green on others. A
+  "Structured root-cause analysis for an **intermittent** test failure — a flake: same test, same inputs, red on some runs and green on others. A
   deliberately different discipline from `diagnose-root-cause` (which handles deterministic reds): a flake cannot be re-derived from one run, because
   no single run — green or red — is evidence; the **failure rate across many runs is the evidence**. This skill establishes that rate, pins the
   flake's signature (which runs fail, and what covaries — worker, test order, a neighbour test, an attached watcher, browser, SUT load), uses the
@@ -9,8 +9,8 @@ description:
   the root cause into five flake buckets — concurrency/ordering, timing window, environmental nondeterminism, intermittent SUT defect,
   transient-classification gap. Produces a report with a causal-chain diagram whose root is a **trigger condition**, not a single symptom. It is the
   orchestrator for the `analyse-*` family. Use whenever the user asks to root-cause a flake, diagnose a non-deterministic failure, explain a test
-  that's red only sometimes, or find why a test passes locally but fails in CI. The hard rule — a single run never proves or disproves a flake;
-  reason about the distribution.
+  that's red only sometimes, or find why a test passes locally but fails in CI. The hard rule — a single run never proves or disproves a flake; reason
+  about the distribution."
 ---
 
 # Diagnose flake root cause — the distribution is the evidence

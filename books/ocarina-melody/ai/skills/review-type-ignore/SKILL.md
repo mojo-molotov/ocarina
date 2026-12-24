@@ -1,6 +1,12 @@
 ---
 name: review-type-ignore
-description: Audit a Python source tree (or diff / branch / file list) for `# type: ignore` comments that suppress mypy errors, with extra suspicion for ignores that suppress errors on Ocarina framework built-ins (`drive_page`, `act`, `create_selenium_test`, `Scenario`, `TestSuite`, `TestCampaign`, `TestCycle`, `POMBase`, `WebDriversPool`, `DriverBuilder`, `bootstrap`, `ILogger`, `Effect`, …). Use whenever the user asks to audit type suppressions, review `type:ignore` usage, vet a PR for hidden type errors, check for sketchy type-checker bypasses, or harden a release. Use defensively after any refactor that touched Ocarina wiring — that is when these suppressions tend to creep in. Surface findings; never silently remove a suppression.
+description:
+  'Audit a Python source tree (or diff / branch / file list) for `# type: ignore` comments that suppress mypy errors, with extra suspicion for ignores
+  that suppress errors on Ocarina framework built-ins (`drive_page`, `act`, `create_selenium_test`, `Scenario`, `TestSuite`, `TestCampaign`,
+  `TestCycle`, `POMBase`, `WebDriversPool`, `DriverBuilder`, `bootstrap`, `ILogger`, `Effect`, …). Use whenever the user asks to audit type
+  suppressions, review `type:ignore` usage, vet a PR for hidden type errors, check for sketchy type-checker bypasses, or harden a release. Use
+  defensively after any refactor that touched Ocarina wiring — that is when these suppressions tend to creep in. Surface findings; never silently
+  remove a suppression.'
 ---
 
 # Review — `# type: ignore` audit

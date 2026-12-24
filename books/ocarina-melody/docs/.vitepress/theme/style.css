@@ -1,3 +1,15 @@
+@property --vp-nav-col-offset {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* View transitions and sliding cards must not widen the page. */
+html,
+body {
+  overflow-x: clip;
+}
+
 .VPHome::before {
   background-image: url(./assets/bg.png);
   background-size: cover;
@@ -14,4 +26,130 @@
 .VPDoc .content img {
   max-height: 600px !important;
   width: auto !important;
+}
+
+/* Pagefind stretches the search slot; VitePress 2 then treats that width as
+   occupied and folds language, appearance, and GitHub into the ⋯ menu. */
+.VPNavBar .blog-search.search {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Keep the locate pulse (scale + ring) inside the scrolling list without
+   narrowing titles: extra padding is cancelled by negative margin. */
+.VPSidebar .recommend-container {
+  box-sizing: border-box;
+  width: calc(100% + 12px) !important;
+  margin-inline: -8px -4px !important;
+  padding-inline: 8px !important;
+}
+
+/* Active weight 600 makes some titles wrap onto a second line. */
+.VPSidebar .recommend-container li.active .title {
+  font-weight: 500 !important;
+}
+
+/* After collapse the header still keeps the wide-layout side inset, so the
+   bottom rule starts short of the left edge. Span the full bar, and drop the
+   leftover sidebar-column stroke. */
+html.sidebar-collapsed .VPNavBar.has-sidebar,
+html.sidebar-auto-hidden .VPNavBar.has-sidebar {
+  --vp-nav-col-offset: 0px !important;
+}
+
+html.sidebar-collapsed .VPNavBar.has-sidebar .divider::before,
+html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
+  content: none;
+}
+
+/* Expanding removes sidebar-collapsed at once, so the header rule jumps to
+   the sidebar column while the list is still off-screen. Slide the offset
+   with the same 300ms curve, and keep the short sidebar stroke hidden until
+   the list is in. */
+@media (min-width: 60rem) {
+  html.sidebar-animating .VPNavBar.has-sidebar {
+    transition: --vp-nav-col-offset 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html.sidebar-animating:not(.sidebar-collapsed):not(.sidebar-auto-hidden) .VPNavBar.has-sidebar .divider::before {
+    opacity: 0;
+  }
+}
+
+/* Article pages reserve the sidebar column in the title, which pushes Search
+   right even after the list is collapsed. Animate the used width itself:
+   min-width alone jumps on close, because the title text is narrower than
+   the reserved column. The inner title is also capped at sidebar-width - 4rem
+   (208px), which cuts "Le livre sacré d'Ocarina". */
+@media (min-width: 60rem) {
+  .VPNavBar.has-sidebar .title {
+    max-width: none !important;
+    min-width: 0 !important;
+    transition: width 0.3s cubic-bezier(0.2, 0, 0, 1);
+    white-space: nowrap;
+    width: max(calc(var(--vp-sidebar-width) - 2rem), var(--nav-title-natural, 0px)) !important;
+  }
+
+  .VPNavBar.has-sidebar .VPNavBarTitle.has-sidebar {
+    max-width: none;
+  }
+
+  html.sidebar-collapsed .VPNavBar.has-sidebar .title,
+  html.sidebar-auto-hidden .VPNavBar.has-sidebar .title {
+    width: var(--nav-title-natural, max-content) !important;
+  }
+}
+
+/* VitePress prints "Last update:" with no space before the date.
+   A normal space in ::after collapses; a no-break space stays. */
+.VPLastUpdated bdi::after {
+  content: '\00a0';
+}
+
+/* Drag is only useful once the image is enlarged. */
+.vitepress-image-viewer__img {
+  cursor: default !important;
+}
+
+.vitepress-image-viewer__img.is-zoomed {
+  cursor: grab !important;
+}
+
+.vitepress-image-viewer__img.is-zoomed:active {
+  cursor: grabbing !important;
+}
+
+/* Glide back when a zoom-out leaves the image past its drag limits. */
+.vitepress-image-viewer__img:not(:active) {
+  transition:
+    translate 0.3s,
+    scale 0.3s,
+    rotate 0.3s !important;
+}
+
+/* Close like ImageZoom: opacity fade, 200ms ease-in, no scale-down. */
+.vitepress-image-viewer__wrapper.viewer-fade-leave-active {
+  animation: image-viewer-fade-out 200ms ease-in forwards !important;
+}
+
+.vitepress-image-viewer__wrapper.viewer-fade-leave-active > * {
+  scale: none !important;
+  transition: none !important;
+  translate: none !important;
+}
+
+@keyframes image-viewer-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitepress-image-viewer__wrapper.viewer-fade-leave-active {
+    animation-duration: 150ms !important;
+  }
 }

@@ -8,10 +8,9 @@ const name = computed(() => frontmatter.value.blog?.name ?? site.value.title ?? 
 const motto = computed(() => frontmatter.value.blog?.motto ?? '');
 
 const isFrench = computed(() => lang.value?.startsWith('fr'));
-const isRussian = computed(() => lang.value?.startsWith('ru'));
-const pdfHref = computed(() => withBase(isFrench.value ? '/ocarina-fr.pdf' : isRussian.value ? '/ocarina-ru.pdf' : '/ocarina-en.pdf'));
+const pdfHref = computed(() => withBase(isFrench.value ? '/ocarina-fr.pdf' : '/ocarina-en.pdf'));
 const pdfDownload = computed(() => pdfHref.value.split('/').pop());
-const pdfLabel = computed(() => (isFrench.value ? 'Télécharger (PDF)' : isRussian.value ? 'Скачать (PDF)' : 'Download (PDF)'));
+const pdfLabel = computed(() => (isFrench.value ? 'Télécharger (PDF)' : 'Download (PDF)'));
 </script>
 
 <template>
@@ -75,9 +74,11 @@ h1 .motto::before {
     background-color 0.2s ease-in-out,
     transform 0.1s ease-in-out;
 }
-.download-button:hover {
-  background-color: var(--vp-c-brand-2, #369870);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .download-button:hover {
+    background-color: var(--vp-c-brand-2, #369870);
+    transform: translateY(-1px);
+  }
 }
 .download-button:active {
   transform: translateY(0);

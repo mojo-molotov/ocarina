@@ -1,0 +1,50 @@
+/* Home Next/Previous: cards leave to the right and arrive from the left.
+   Clip the viewport so the slide cannot widen the page. */
+html.home-pager-slide,
+html.home-pager-slide body {
+  overflow-x: clip;
+}
+
+html.home-pager-slide .blog-list-wrapper .blog-item {
+  pointer-events: none;
+  transition: none;
+}
+
+.blog-list-wrapper .sugar-pagination {
+  transition: opacity 240ms ease;
+}
+
+html.home-pager-slide .blog-list-wrapper .sugar-pagination {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+html.home-pager-slide .blog-list-wrapper .sugar-pagination .btn-prev,
+html.home-pager-slide .blog-list-wrapper .sugar-pagination .btn-next {
+  color: var(--vp-c-text-3);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+html.home-pager-wait .blog-list-wrapper .blog-item {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-list-wrapper .sugar-pagination {
+    transition: none;
+  }
+
+  html.home-pager-slide .blog-list-wrapper .blog-item,
+  html.home-pager-wait .blog-list-wrapper .blog-item {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  html.home-pager-slide .blog-list-wrapper .sugar-pagination {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

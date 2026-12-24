@@ -1,6 +1,15 @@
 ---
 name: write-test-strategy
-description: Produce (or refresh) the project's **test-strategy document** end-to-end — the artifact that catalogues scope, objectives, ISTQB-flavoured test types, per-feature coverage tables, the cycle/campaign/suite tree (as actually wired in Ocarina), pass/fail criteria, the known-gaps table, and the CI execution matrix. Generated, not invented: every row in the coverage tables traces back to a real `create_selenium_test(...)` in `tests/scenarios/`; every node in the tree comes from the `TestCycle → TestCampaign → TestSuite → Test` topology defined in the project's cycle file; every gap row comes from the FRD's known-bugs section and the project's gap inventory. Use when the user asks to build, rebuild, refresh, or audit the test-strategy doc; after a structural change (new test, renamed suite, new campaign, smoke-gate move); on first authoring; or as a pre-release readiness pass. A worked instance is `CURA_TEST_STRATEGY.md` in `ocarina-with-ai-example` — useful as a format reference; every project supplies its own facts. Surface as a proposal; never auto-commit; pair with `assess-test-base` (inventory) and `update-frd-and-tests` (when the strategy reveals an FRD gap).
+description:
+  "Produce (or refresh) the project's **test-strategy document** end-to-end — the artifact that catalogues scope, objectives, ISTQB-flavoured test
+  types, per-feature coverage tables, the cycle/campaign/suite tree (as actually wired in Ocarina), pass/fail criteria, the known-gaps table, and the
+  CI execution matrix. Generated, not invented: every row in the coverage tables traces back to a real `create_selenium_test(...)` in
+  `tests/scenarios/`; every node in the tree comes from the `TestCycle → TestCampaign → TestSuite → Test` topology defined in the project's cycle
+  file; every gap row comes from the FRD's known-bugs section and the project's gap inventory. Use when the user asks to build, rebuild, refresh, or
+  audit the test-strategy doc; after a structural change (new test, renamed suite, new campaign, smoke-gate move); on first authoring; or as a
+  pre-release readiness pass. A worked instance is `CURA_TEST_STRATEGY.md` in `ocarina-with-ai-example` — useful as a format reference; every project
+  supplies its own facts. Surface as a proposal; never auto-commit; pair with `assess-test-base` (inventory) and `update-frd-and-tests` (when the
+  strategy reveals an FRD gap)."
 ---
 
 # Write the test-strategy document

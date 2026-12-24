@@ -2,12 +2,13 @@ import { defineConfig } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-import { generateSkills } from './plugins/skills';
-import { generateManual } from './plugins/manual';
-import { generateLlms } from './plugins/llm';
-import { generatePub } from './plugins/pub';
-import { blogTheme } from './blog-theme';
-import webpConfig from './plugins/webp';
+import { generateWellKnown } from './plugins/well-known.ts';
+import { generateSkills } from './plugins/skills.ts';
+import { generateManual } from './plugins/manual.ts';
+import { generateLlms } from './plugins/llm.ts';
+import { generatePub } from './plugins/pub.ts';
+import { blogTheme } from './blog-theme.ts';
+import webpConfig from './plugins/webp.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/';
 
@@ -17,10 +18,10 @@ export default defineConfig({
       {
         load(id) {
           if (id.includes('@sugarat/theme') && id.includes('Pagination.vue')) {
-            return fs.readFileSync(path.resolve(__dirname, 'theme/components/Pagination.vue'), 'utf-8');
+            return fs.readFileSync(path.resolve(import.meta.dirname, 'theme/components/Pagination.vue'), 'utf-8');
           }
           if (id.includes('@sugarat/theme') && id.includes('BlogHomeBanner.vue')) {
-            return fs.readFileSync(path.resolve(__dirname, 'theme/components/BlogHomeBanner.vue'), 'utf-8');
+            return fs.readFileSync(path.resolve(import.meta.dirname, 'theme/components/BlogHomeBanner.vue'), 'utf-8');
           }
         },
         name: 'patch-sugarat-components'
@@ -60,36 +61,24 @@ export default defineConfig({
       },
       ...generateLlms(),
       ...generateSkills(),
+      ...generateWellKnown(),
       ...generateManual(),
       ...generatePub(),
       ...(webpConfig.vite!.plugins as any)
     ]
   },
   locales: {
-    ru: {
-      themeConfig: {
-        outline: {
-          label: 'Оглавление',
-          level: [2, 3]
-        },
-        skipToContentLabel: 'Перейти к содержанию',
-        lastUpdatedText: 'Последнее обновление',
-        returnToTopLabel: 'Вернуться вверх',
-        sidebarMenuLabel: 'Смотрите также'
-      },
-      description: 'Ocarina — это автоматизированный фреймворк Игоря для тестирования веб-браузеров.',
-      title: 'Священная Книга Ocarina',
-      label: 'Русский',
-      lang: 'ru'
-    },
     fr: {
       themeConfig: {
+        lastUpdated: {
+          formatOptions: { dateStyle: 'medium', timeStyle: 'medium', forceLocale: true },
+          text: 'Dernière mise à jour '
+        },
         outline: {
           label: 'Sommaire',
           level: [2, 3]
         },
         returnToTopLabel: 'Retour en haut de page',
-        lastUpdatedText: 'Dernière mise à jour ',
         skipToContentLabel: 'Passer au contenu',
         sidebarMenuLabel: 'Voir aussi'
       },
@@ -100,13 +89,16 @@ export default defineConfig({
     },
     root: {
       themeConfig: {
+        lastUpdated: {
+          formatOptions: { dateStyle: 'medium', timeStyle: 'medium', forceLocale: true },
+          text: 'Last update'
+        },
         outline: {
           label: 'Table of content'
         },
         skipToContentLabel: 'Skip to content',
         sidebarMenuLabel: 'Related articles',
-        returnToTopLabel: 'Return to top',
-        lastUpdatedText: 'Last update'
+        returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
       title: 'The Ocarina Holy Book',
@@ -114,27 +106,33 @@ export default defineConfig({
       lang: 'en'
     }
   },
-  sitemap: {
-    // VitePress emits xhtml:link alternates for en/fr/ru but no x-default
-    // fallback. Google recommends an x-default hreflang pointing at the
-    // default (English/root) version; add it to every multi-locale entry.
-    //
-    // first-feedbacks is marked noindex (NSFW copy) in every locale, so keep
-    // it out of the sitemap entirely — listing a noindexed URL sends Google a
-    // contradictory signal.
-    transformItems: (items) =>
-      items
-        .filter((item) => !/(^|\/)first-feedbacks\.html$/.test(item.url))
-        .map((item) => {
-          if (!item.links?.length) return item;
-          if (item.links.some((l) => l.lang === 'x-default')) return item;
-          const root = item.links.find((l) => l.lang === 'en');
-          if (!root) return item;
-          return { ...item, links: [...item.links, { lang: 'x-default', url: root.url }] };
-        }),
-    hostname: 'https://mojo-molotov.github.io/ocarina-holy-book/'
+  transformHead({ page }) {
+    const head: ['link', { type?: string; href: string; rel: string }][] = [
+      ['link', { href: `${base}llms.txt`, rel: 'describedby' }],
+      ['link', { href: `${base}.well-known/ard.json`, rel: 'ard' }],
+      ['link', { href: `${base}.well-known/ai-catalog.json`, rel: 'ai-catalog' }]
+    ];
+    const markdownPage = page.endsWith('.html') ? page.replace(/\.html$/, '.md') : page.endsWith('.md') ? page : '';
+    if (markdownPage !== '' && markdownPage !== '404.md' && !markdownPage.endsWith('index.md')) {
+      head.unshift(['link', { href: `${base}${markdownPage}`, type: 'text/markdown', rel: 'alternate' }]);
+    }
+    return head;
   },
 
+  sitemap: {
+    // VitePress emits xhtml:link alternates for en/fr but no x-default
+    // fallback. Google recommends an x-default hreflang pointing at the
+    // default (English/root) version; add it to every multi-locale entry.
+    transformItems: (items) =>
+      items.map((item) => {
+        if (!item.links?.length) return item;
+        if (item.links.some((l) => l.lang === 'x-default')) return item;
+        const root = item.links.find((l) => l.lang === 'en');
+        if (!root) return item;
+        return { ...item, links: [...item.links, { lang: 'x-default', url: root.url }] };
+      }),
+    hostname: 'https://mojo-molotov.github.io/ocarina-holy-book/'
+  },
   themeConfig: {
     socialLinks: [
       {

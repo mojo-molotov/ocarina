@@ -171,4 +171,8 @@ En pratique, un consultant peut arriver chez un client avec Ocarina dans sa poch
 Et c'est aussi pour ces raisons qu'il existe&nbsp;: pour rendre aux testeurs leur **indépendance**.  
 Le tout avec un **bijou de synthèse**.
 
-<p align="right"><i>Игорь Казанова</i></p>
+---
+
+<p align="center" class="inspiring-quote"><i>"Pour avoir de la connaissance, ajouter des choses chaque jour. Pour avoir de la sagesse, enlever des choses chaque jour."</i></p>
+
+<p align="right" class="inspiring-quote-author">―&nbsp;Lao-Tseu</p>

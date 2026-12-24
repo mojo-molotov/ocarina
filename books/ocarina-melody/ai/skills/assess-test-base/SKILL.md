@@ -1,6 +1,14 @@
 ---
 name: assess-test-base
-description: Produce a structured **inventory of the test base** — every artifact in the project (and adjacent — SUT source, deployed app, user-facing docs if any) that a test author can ground new tests on. Walk the specs (FRD, strategy doc, gap inventory), the existing test code (scenarios, POMs, connectors, fragments, datasets, the cycle/campaign/suite topology), the SUT artifacts (source if open-source, the live deployment, rendered HTML), the project conventions (`CLAUDE.md`, `README.md`), the constants/configs (URLs, credentials, transient errors), the run history (reports, logs, screenshots), and any external resources (user manuals, help docs, design system, support tickets). Produce a catalog: per source, what it contains, how a test author uses it. Use whenever the user asks to inventory the test base, onboard a contributor, plan a test pass, do a release-readiness survey, or answer "what do we have to work from?". Surface gaps in the inventory (sources that *should* exist for the project but don't yet) without inventing them.
+description:
+  'Produce a structured **inventory of the test base** — every artifact in the project (and adjacent — SUT source, deployed app, user-facing docs if
+  any) that a test author can ground new tests on. Walk the specs (FRD, strategy doc, gap inventory), the existing test code (scenarios, POMs,
+  connectors, fragments, datasets, the cycle/campaign/suite topology), the SUT artifacts (source if open-source, the live deployment, rendered HTML),
+  the project conventions (`CLAUDE.md`, `README.md`), the constants/configs (URLs, credentials, transient errors), the run history (reports, logs,
+  screenshots), and any external resources (user manuals, help docs, design system, support tickets). Produce a catalog: per source, what it contains,
+  how a test author uses it. Use whenever the user asks to inventory the test base, onboard a contributor, plan a test pass, do a release-readiness
+  survey, or answer "what do we have to work from?". Surface gaps in the inventory (sources that *should* exist for the project but don''t yet)
+  without inventing them.'
 ---
 
 # Assess test base — inventory of everything new tests can ground on

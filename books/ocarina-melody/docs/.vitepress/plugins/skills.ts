@@ -3,10 +3,10 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-const SKILLS_DIR = path.resolve(__dirname, '../../../ai/skills');
-const AI_DIR = path.resolve(__dirname, '../../../ai');
+const SKILLS_DIR = path.resolve(import.meta.dirname, '../../../ai/skills');
+const AI_DIR = path.resolve(import.meta.dirname, '../../../ai');
 const CLAUDE_FILES = ['CLAUDE.md', 'CLAUDE.slim.md'] as const;
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
 const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
 const PUBLIC_PREFIX = `${BASE_URL}/skills`;
 
@@ -45,10 +45,8 @@ function appendToLlms(files: { abs: string; rel: string }[]) {
   indexLines.push('');
   const indexBlock = indexLines.join('\n');
 
-  const targets = fs.readdirSync(DIST_DIR).filter((f) => f === 'llms.txt' || /^llms-full(\.[a-z]+)?\.txt$/.test(f));
-  for (const name of targets) {
-    fs.appendFileSync(path.join(DIST_DIR, name), indexBlock);
-  }
+  const llmsTxt = path.join(DIST_DIR, 'llms.txt');
+  if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, indexBlock);
 }
 
 function appendClaudeFilesToLlms(names: readonly string[]) {
@@ -60,10 +58,8 @@ function appendClaudeFilesToLlms(names: readonly string[]) {
   lines.push('');
   const block = lines.join('\n');
 
-  const targets = fs.readdirSync(DIST_DIR).filter((f) => f === 'llms.txt' || /^llms-full(\.[a-z]+)?\.txt$/.test(f));
-  for (const name of targets) {
-    fs.appendFileSync(path.join(DIST_DIR, name), block);
-  }
+  const llmsTxt = path.join(DIST_DIR, 'llms.txt');
+  if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, block);
 }
 
 function collectFiles(root: string): { abs: string; rel: string }[] {

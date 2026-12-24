@@ -167,4 +167,8 @@ In practice, a consultant can show up at a client site with Ocarina in their poc
 And that is precisely why it exists: to give testers back their **independence**.  
 All of this, in **a jewel of synthesis**.
 
-<p align="right"><i>Игорь Казанова</i></p>
+---
+
+<p align="center" class="inspiring-quote"><i>"To attain knowledge, add things every day. To attain wisdom, remove things every day."</i></p>
+
+<p align="right" class="inspiring-quote-author">―&nbsp;Laozi</p>

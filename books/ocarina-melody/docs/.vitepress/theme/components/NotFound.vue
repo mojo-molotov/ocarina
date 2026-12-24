@@ -22,14 +22,6 @@ const i18n = computed(
         linkLabel: 'go to home',
         linkText: 'Take me home',
         link: '/'
-      },
-      ru: {
-        code: '404',
-        title: 'СТРАНИЦА НЕ НАЙДЕНА',
-        quote: 'Страница, которую вы ищете, не существует.',
-        linkLabel: 'перейти на главную',
-        linkText: 'На главную',
-        link: '/'
       }
     })[lang.value] ?? {
       code: '404',
@@ -112,8 +104,10 @@ const i18n = computed(
     color 0.25s;
 }
 
-.NotFound .link:hover {
-  border-color: var(--vp-c-brand-2);
-  color: var(--vp-c-brand-2);
+@media (hover: hover) and (pointer: fine) {
+  .NotFound .link:hover {
+    border-color: var(--vp-c-brand-2);
+    color: var(--vp-c-brand-2);
+  }
 }
 </style>

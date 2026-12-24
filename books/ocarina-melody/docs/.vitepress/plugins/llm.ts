@@ -5,32 +5,49 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-const LOCALES = ['en', 'fr', 'ru'] as const;
+const LOCALES = ['en', 'fr'] as const;
 type Locale = (typeof LOCALES)[number];
 
-const IGNORE = ['**/what-is-it.md', '**/first-feedbacks.md', '**/index.md'];
+const IGNORE = ['**/index.md'];
 
 const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
 
-const FULL_INTRO: Record<Locale, string> = {
-  ru: '# The Ocarina Holy Book — Полная документация (Русский)\n\n> Ocarina: фреймворк браузерного тестирования; один репозиторий более широкого стека. **Связанные проекты** в конце файла = мосты к канонической документации соседних репозиториев. Переходить, когда вопрос выходит за пределы Holy Book.\n\n',
-  fr: "# The Ocarina Holy Book — Docs complètes (Français)\n\n> Ocarina : framework de test navigateur ; un dépôt d'une stack plus large. **Projets liés** en fin de fichier = ponts vers la doc canonique des dépôts voisins. À suivre quand une question dépasse le Holy Book.\n\n",
-  en: "# The Ocarina Holy Book — Full Docs (English)\n\n> Ocarina: browser-testing framework; one repo in a wider stack. **Related projects** at end = bridges to neighbouring repos' canonical docs. Follow when a question goes past the Holy Book.\n\n"
+const TITLE = 'The Ocarina Holy Book';
+
+const SUMMARY =
+  "Ocarina is a browser-testing framework, and one piece of a wider stack alongside sibling projects. This file lists this book's pages as Markdown; the Related projects section at the bottom links bridges to the neighbouring repos' canonical docs.";
+
+const FULL_SUMMARY = 'Full Markdown text of The Ocarina Holy Book. Each page follows a Source line that names its Markdown URL.';
+
+const DETAILS = [
+  'Each documentation link is the Markdown version of the page. Follow it for the full text.',
+  `Full text of every page is in ${BASE_URL}/llms-full.txt. English alone is in ${BASE_URL}/llms-full.en.txt; French alone is in ${BASE_URL}/llms-full.fr.txt.`
+];
+
+type Page = {
+  markdownPath: string;
+  description: string;
+  markdownUrl: string;
+  content: string;
+  locale: Locale;
+  sticky: number;
+  title: string;
+  date: number;
 };
 
 export function generateLlms(): Plugin[] {
-  const mdFiles = new Map<string, { content: string; url: string }>();
+  const pages = new Map<string, Page>();
 
   return [
     {
       transform(code, id) {
         if (!id.endsWith('.md')) return;
-
-        if (!IGNORE.some((p) => id.includes(p.replace('**/', '')))) {
-          const url = mdToUrl(id);
-          mdFiles.set(id, { content: strip(code), url });
+        if (IGNORE.some((pattern) => id.includes(pattern.replace('**/', '')))) {
+          return code.replace(/<\/?llm-exclude>/g, '');
         }
 
+        const page = pageFromSource(id, code);
+        if (page) pages.set(id, page);
         return code.replace(/<\/?llm-exclude>/g, '');
       },
       name: 'generate-llms:collect',
@@ -39,48 +56,24 @@ export function generateLlms(): Plugin[] {
     },
     {
       closeBundle() {
-        const distDir = path.resolve(__dirname, '../dist');
-        const byLocale = groupByLocale(mdFiles);
+        const distDir = path.resolve(import.meta.dirname, '../dist');
+        const ordered = [...pages.values()].sort(comparePages);
+        const byLocale = groupByLocale(ordered);
 
-        const activeLocales = LOCALES.filter((l) => byLocale[l].length > 0);
-
-        for (const locale of activeLocales) {
-          const blocks = byLocale[locale].map(({ content, url }) => `---\nurl: ${url}\n---\n\n${content.trim()}\n\n`);
-          fs.writeFileSync(path.join(distDir, `llms-full.${locale}.txt`), FULL_INTRO[locale] + blocks.join(''));
+        for (const page of ordered) {
+          const target = path.join(distDir, page.markdownPath);
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          fs.writeFileSync(target, `${page.content.trim()}\n`);
         }
 
-        const indexLines = [
-          '# The Ocarina Holy Book - LLMs Full Documentation',
-          '',
-          "> Ocarina is a browser-testing framework, and one piece of a wider stack alongside sibling projects. This file is an index of this book's full-text docs by language; for the canonical description of neighbouring projects, follow the bridges under **Related projects** at the bottom.",
-          '',
-          '## Languages',
-          ...activeLocales.map(
-            (l) => `- ${l === 'en' ? 'English' : l === 'fr' ? 'Français' : l === 'ru' ? 'Русский' : l}: ${BASE_URL}/llms-full.${l}.txt`
-          ),
-          ''
-        ];
-        fs.writeFileSync(path.join(distDir, 'llms-full.txt'), indexLines.join('\n'));
+        const activeLocales = LOCALES.filter((locale) => byLocale[locale].length > 0);
 
-        const lines: string[] = [
-          '# The Ocarina Holy Book',
-          '',
-          "> Ocarina is a browser-testing framework, and one piece of a wider stack alongside sibling projects. This file lists this book's pages; the **Related projects** section at the bottom links bridges to the neighbouring repos' canonical docs.",
-          ''
-        ];
         for (const locale of activeLocales) {
-          lines.push(`## ${locale === 'en' ? 'English' : locale === 'fr' ? 'Français' : locale === 'ru' ? 'Русский' : locale}`);
-          for (const { content, url } of byLocale[locale]) {
-            const title = extractTitle(content) ?? url;
-            lines.push(`- [${title}](${url})`);
-          }
-          lines.push('');
+          fs.writeFileSync(path.join(distDir, `llms-full.${locale}.txt`), fullText(localeTitle(locale), byLocale[locale]));
         }
 
-        const llmsTxtPath = path.join(distDir, 'llms.txt');
-        if (fs.existsSync(llmsTxtPath) && fs.readFileSync(llmsTxtPath, 'utf-8') === lines.join('\n')) return;
-
-        fs.writeFileSync(llmsTxtPath, lines.join('\n'));
+        fs.writeFileSync(path.join(distDir, 'llms-full.txt'), fullText(TITLE, ordered));
+        fs.writeFileSync(path.join(distDir, 'llms.txt'), indexText(activeLocales, byLocale));
       },
       name: 'generate-llms:emit',
       enforce: 'post',
@@ -89,30 +82,115 @@ export function generateLlms(): Plugin[] {
   ];
 }
 
-const createLocaleMap = <T>(factory: () => T): Record<Locale, T> => LOCALES.reduce((acc, l) => ({ ...acc, [l]: factory() }), {} as Record<Locale, T>);
+function pageFromSource(id: string, source: string): Page | null {
+  const docsDir = path.resolve(import.meta.dirname, '../..');
+  const rel = path.relative(docsDir, id).replace(/\\/g, '/');
+  if (rel.startsWith('..')) return null;
 
-function groupByLocale(files: Map<string, { content: string; url: string }>) {
-  const result = createLocaleMap<{ content: string; url: string }[]>(() => []);
-  for (const { content, url } of files.values()) {
-    const locale = LOCALES.find((l) => url.startsWith(`${BASE_URL}/${l}/`)) ?? 'en';
-    result[locale].push({ content, url });
-  }
-  return result;
+  const frontmatter = readFrontmatter(source);
+  const content = strip(source);
+  const title = extractTitle(content) ?? rel.replace(/\.md$/, '');
+  const markdownPath = rel;
+  const locale: Locale = rel.startsWith('fr/') ? 'fr' : 'en';
+
+  return {
+    description: oneLine(frontmatter.description),
+    markdownUrl: `${BASE_URL}/${markdownPath}`,
+    date: Date.parse(frontmatter.date) || 0,
+    sticky: frontmatter.sticky,
+    markdownPath,
+    content,
+    locale,
+    title
+  };
 }
 
-function strip(content: string) {
+function field(block: string, name: string): string {
+  const lines = block.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(`${name}:`));
+  if (start === -1) return '';
+
+  const first = lines[start]?.slice(name.length + 1).trim() ?? '';
+  if (first !== '') return first.replace(/^['"]|['"]$/g, '');
+
+  const parts: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\S/.test(line)) break;
+    if (line.trim() !== '') parts.push(line.trim());
+  }
+  return parts.join(' ');
+}
+
+function indexText(locales: Locale[], byLocale: Record<Locale, Page[]>): string {
+  const lines = [`# ${TITLE}`, '', `> ${SUMMARY}`, '', ...DETAILS.flatMap((detail) => [detail, ''])];
+
+  for (const locale of locales) {
+    lines.push(`## ${locale === 'en' ? 'English' : 'Français'}`, '');
+    for (const page of byLocale[locale]) {
+      lines.push(linkLine(page.title, page.markdownUrl, page.description));
+    }
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
+
+function readFrontmatter(source: string): { description: string; sticky: number; date: string } {
+  const match = source.match(/^---\n([\s\S]*?)\n---/);
+  const block = match?.[1] ?? '';
+  return {
+    sticky: Number(field(block, 'sticky')) || Number.POSITIVE_INFINITY,
+    description: field(block, 'description'),
+    date: field(block, 'date')
+  };
+}
+
+function fullText(title: string, pages: Page[]): string {
+  const blocks = [`# ${title}`, '', `> ${FULL_SUMMARY}`, ''];
+  for (const page of pages) {
+    blocks.push('---', '', `Source: ${page.markdownUrl}`, '', page.content.trim(), '');
+  }
+  return blocks.join('\n');
+}
+
+function comparePages(a: Page, b: Page): number {
+  const localeOrder = (page: Page) => (page.locale === 'en' ? 0 : 1);
+  return localeOrder(a) - localeOrder(b) || a.sticky - b.sticky || b.date - a.date || a.title.localeCompare(b.title);
+}
+
+function linkLine(title: string, url: string, notes: string): string {
+  const name = linkText(oneLine(title) || url);
+  const note = oneLine(notes);
+  return `- [${name}](${url})${note === '' ? '' : `: ${note}`}`;
+}
+
+function strip(content: string): string {
   return content
     .replace(/^---[\s\S]*?---\n?/, '')
-    .replace(/description:[\s\S]*?---/g, '---')
-    .replace(/<llm-exclude>[\s\S]*?<\/llm-exclude>/g, '');
+    .replace(/<llm-exclude>[\s\S]*?<\/llm-exclude>/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
-function mdToUrl(id: string) {
-  const docsDir = path.resolve(__dirname, '../..');
-  const rel = path.relative(docsDir, id).replace(/\.md$/, '').replace(/\\/g, '/');
-  return `${BASE_URL}/${rel}`;
+function groupByLocale(pages: Page[]): Record<Locale, Page[]> {
+  return {
+    en: pages.filter((page) => page.locale === 'en'),
+    fr: pages.filter((page) => page.locale === 'fr')
+  };
 }
 
-function extractTitle(content: string) {
+function localeTitle(locale: Locale): string {
+  return locale === 'fr' ? `${TITLE} (Français)` : `${TITLE} (English)`;
+}
+
+function linkText(value: string): string {
+  return value.replaceAll(/[\\[\]`]/g, (character) => `\\${character}`);
+}
+
+function extractTitle(content: string): string | null {
   return content.match(/^#\s+(.+)$/m)?.[1] ?? null;
+}
+
+function oneLine(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
 }

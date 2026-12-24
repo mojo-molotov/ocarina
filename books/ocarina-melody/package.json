@@ -16,38 +16,38 @@
     "prepare": "is-ci || husky"
   },
   "dependencies": {
-    "@sugarat/theme": "0.5.21"
+    "@sugarat/theme": "0.5.34"
   },
   "directories": {
     "doc": "docs"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "20.5.0",
-    "@commitlint/cz-commitlint": "20.5.1",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/cz-commitlint": "21.3.0",
     "@eslint/js": "10.0.1",
-    "@types/node": "25.6.0",
-    "commitizen": "4.3.1",
-    "editorconfig": "3.0.2",
-    "eslint": "10.2.1",
-    "eslint-plugin-import-x": "4.16.2",
-    "eslint-plugin-perfectionist": "5.9.0",
+    "@types/node": "26.6.12",
+    "commitizen": "4.3.2",
+    "editorconfig": "4.0.3",
+    "eslint": "10.17.0",
+    "eslint-plugin-import-x": "4.20.4",
+    "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-unused-imports": "4.4.1",
-    "globals": "17.5.0",
+    "globals": "17.15.1",
     "husky": "9.1.7",
-    "inquirer": "9.0.0",
+    "inquirer": "12.9.6",
     "is-ci": "4.1.0",
-    "lint-staged": "16.4.0",
-    "pagefind": "1.5.2",
-    "prettier": "3.8.3",
+    "lint-staged": "17.7.1",
+    "pagefind": "1.6.0",
+    "prettier": "3.10.3",
     "sass-embedded": "1.99.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.59.0",
-    "vitepress": "2.0.0-alpha.17",
+    "typescript-eslint": "8.77.0",
+    "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-image-optimize": "1.5.1",
-    "vue": "3.5.33"
+    "vue": "3.5.48"
   },
   "engines": {
-    "node": "^24.x",
+    "node": "^26.15.1",
     "pnpm": "11.x"
   }
 }

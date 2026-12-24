@@ -190,3 +190,6 @@ cdk.out
 # Visualizer
 stats.html
 stats-*.html
+
+# Local scratch files
+.tmp/

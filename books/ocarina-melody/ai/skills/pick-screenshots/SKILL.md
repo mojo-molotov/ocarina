@@ -1,17 +1,17 @@
 ---
 name: pick-screenshots
 description:
-  List and surface the N most recent screenshots after a cycle run — sorted strictly by **file modification time**, never by filename. Filenames carry
-  random UUID suffixes (`PASS_<uuid>.png`, `FAIL_<uuid>_<n>.png`) that don't sort meaningfully by recency, so any naive alphabetical/`ls` listing
-  returns the wrong files. The screenshot directory is a flat **heap** — every run dumps its shots into the same folder with no run boundary, so mtime
-  alone tells you recency but not which run a shot belongs to or what it means. The only thing that truly contextualises a screenshot is a **log line
-  that names it**. So this skill always inspects for **fresh logs** first: it locates the latest `.ocarina_logs_*` root by mtime, then cross-references
-  every picked screenshot against it — a shot named in the fresh logs belongs to the latest run and carries its test/step context; a shot with no
-  fresh-log hit is from an older run or orphaned, and is surfaced as such. The screenshot directory isn't a fixed convention — it's determined by the
-  **test code's** screenshot handler factories (typically configured in `src/lib/ext/ocarina/adapters/<adapter>/logs.py` — `selenium` or `playwright` — or similar, with calls like
-  `create_log_success_and_take_screenshot(...)`). The skill **reads the screenshot factory wiring** to find the configured path, then falls back to a
-  filesystem walk. Use whenever the user asks to see the latest screenshots, look at the fail burst from a recent run, inspect a passing test visually,
-  or audit the report-quality after a screenshot-rule change.
+  "List and surface the N most recent screenshots after a cycle run — sorted strictly by **file modification time**, never by filename. Filenames
+  carry random UUID suffixes (`PASS_<uuid>.png`, `FAIL_<uuid>_<n>.png`) that don't sort meaningfully by recency, so any naive alphabetical/`ls`
+  listing returns the wrong files. The screenshot directory is a flat **heap** — every run dumps its shots into the same folder with no run boundary,
+  so mtime alone tells you recency but not which run a shot belongs to or what it means. The only thing that truly contextualises a screenshot is a
+  **log line that names it**. So this skill always inspects for **fresh logs** first: it locates the latest `.ocarina_logs_*` root by mtime, then
+  cross-references every picked screenshot against it — a shot named in the fresh logs belongs to the latest run and carries its test/step context; a
+  shot with no fresh-log hit is from an older run or orphaned, and is surfaced as such. The screenshot directory isn't a fixed convention — it's
+  determined by the **test code's** screenshot handler factories (typically configured in `src/lib/ext/ocarina/adapters/<adapter>/logs.py` —
+  `selenium` or `playwright` — or similar, with calls like `create_log_success_and_take_screenshot(...)`). The skill **reads the screenshot factory
+  wiring** to find the configured path, then falls back to a filesystem walk. Use whenever the user asks to see the latest screenshots, look at the
+  fail burst from a recent run, inspect a passing test visually, or audit the report-quality after a screenshot-rule change."
 ---
 
 # Pick recent screenshots — by mtime, never by filename

@@ -2,8 +2,8 @@
 
 ## What this is
 
-A system that turns a VitePress `docs/` folder (Markdown + images) into three polished A4 PDFs — one English, one French, one Russian. The system is
-two files: this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
+A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs — one English and one French. The system is two files:
+this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
 
 ## How to run it
 
@@ -55,11 +55,10 @@ two files: this prompt (the spec) and `script.py` (the implementation). They are
 
 ### Outputs
 
-Three compressed PDFs in `OUTPUT_DIR`:
+Two compressed PDFs in `OUTPUT_DIR`:
 
 - `ocarina-en.pdf` — _The Ocarina Holy Book_
 - `ocarina-fr.pdf` — _Le livre sacré d'Ocarina_
-- `ocarina-ru.pdf` — _Священная книга Ocarina_
 
 ---
 
@@ -161,7 +160,7 @@ Character-by-character loop that converts Markdown inline syntax to ReportLab Pa
 ### 7. Book structure
 
 - **Cover**: dark background, white title/author. The author name defaults to `Igor Casanova`; a locale may override it via the `author` key in
-  `LOCALES` (the Russian book uses the Cyrillic `Игорь Казанова`, matching the in-page signatures).
+  `LOCALES`.
 - **Table of Contents**: a real hierarchical ToC. Custom `ToCEntry` flowables render three levels — chapters (bold, with a `Chapter N` prefix), H2 and
   H3 sub-headings (indented, progressively smaller and lighter) — each with a dotted leader and a right-aligned page number. It may span several
   pages.

@@ -12,7 +12,7 @@ Usage:
     3. python3 script.py
 
 Inputs:  docs/ folder with .md files + images, Noto font files
-Outputs: ocarina-en.pdf, ocarina-fr.pdf, ocarina-ru.pdf in OUTPUT_DIR
+Outputs: ocarina-en.pdf, ocarina-fr.pdf in OUTPUT_DIR
 
 See prompt.md for the full specification and known pitfalls.
 
@@ -1944,9 +1944,6 @@ LOCALES = {
                chapter_label='Chapter', toc_title='Table of content'),
     'FR': dict(dir=DOCS_DIR / 'fr', title="Le livre sacré d'Ocarina",
                chapter_label='Chapitre', toc_title='Sommaire'),
-    'RU': dict(dir=DOCS_DIR / 'ru', title='Священная книга Ocarina',
-               chapter_label='Глава', toc_title='Содержание',
-               author='Игорь Казанова'),
 }
 
 if __name__ == '__main__':

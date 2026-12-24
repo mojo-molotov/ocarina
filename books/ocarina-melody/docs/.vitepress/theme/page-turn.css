@@ -1,0 +1,61 @@
+/* Book page turn between documentation pages, desktop only. The stage covers the
+   article column and clips the sheet, so the navbar and sidebars stay clear. */
+.page-turn-stage {
+  --turn-shade: rgb(0 0 0 / 20%);
+  --turn-bend: 84%;
+  contain: strict;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 15;
+}
+
+.dark .page-turn-stage {
+  --turn-shade: rgb(0 0 0 / 45%);
+  --turn-bend: 62%;
+}
+
+.page-turn-shadow,
+.page-turn-sheet,
+.page-turn-lift,
+.page-turn-back {
+  inset: 0;
+  position: absolute;
+}
+
+.page-turn-sheet {
+  background: var(--vp-c-bg);
+  overflow: hidden;
+}
+
+.page-turn-copy {
+  margin: 0;
+  max-width: none;
+  position: absolute;
+}
+
+/* style.css caps article images under .VPDoc, which the copy has left. */
+.page-turn-copy img {
+  max-height: 600px;
+  width: auto;
+}
+
+.page-turn-shadow {
+  background: linear-gradient(var(--turn-angle), var(--turn-shade) var(--turn-fold), transparent calc(var(--turn-fold) + 110px));
+}
+
+.page-turn-lift {
+  filter: drop-shadow(0 0 14px var(--turn-shade));
+}
+
+/* The blank back, rounded by its shading where the sheet bends. */
+.page-turn-back {
+  --turn-paper: color-mix(in srgb, var(--vp-c-bg) 90%, var(--vp-c-text-1));
+  background: linear-gradient(
+    var(--turn-angle),
+    var(--turn-paper) calc(var(--turn-fold) - 190px),
+    color-mix(in srgb, var(--turn-paper) 91%, white) calc(var(--turn-fold) - 80px),
+    var(--turn-paper) calc(var(--turn-fold) - 45px),
+    color-mix(in srgb, var(--turn-paper) var(--turn-bend), black) var(--turn-fold)
+  );
+}

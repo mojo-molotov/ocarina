@@ -1,6 +1,12 @@
 ---
 name: review-intent-collisions
-description: Audit pass-everywhere tests for **intent collisions** with assertive gap tests. An assertive gap test asserts that the SUT *should* reject X and is intentionally red until the SUT fixes the gap; on the day the SUT fixes it, that test flips green. A pass-everywhere test in the same perimeter must stay green **on both sides** of that fix — before the SUT enforces the rule (current state) and after (post-fix). If a happy-path test's expected outcome silently depends on the SUT's *current* buggy behaviour, it is collision-fragile: it will break when the gap is fixed and look like a regression. Use whenever the user asks to audit test robustness, find tests that aren't future-proof, review collisions with gap tests, or harden before a spec evolution. Surface candidates with concrete defensive-rewrite proposals; never edit a test.
+description:
+  "Audit pass-everywhere tests for **intent collisions** with assertive gap tests. An assertive gap test asserts that the SUT *should* reject X and is
+  intentionally red until the SUT fixes the gap; on the day the SUT fixes it, that test flips green. A pass-everywhere test in the same perimeter must
+  stay green **on both sides** of that fix — before the SUT enforces the rule (current state) and after (post-fix). If a happy-path test's expected
+  outcome silently depends on the SUT's *current* buggy behaviour, it is collision-fragile: it will break when the gap is fixed and look like a
+  regression. Use whenever the user asks to audit test robustness, find tests that aren't future-proof, review collisions with gap tests, or harden
+  before a spec evolution. Surface candidates with concrete defensive-rewrite proposals; never edit a test."
 ---
 
 # Review — intent collisions between gap tests and pass-everywhere tests

@@ -1,6 +1,12 @@
 ---
 name: pick-logs
-description: Locate and surface logs after a cycle run — sorted strictly by **directory modification time**, never by the random suffix in the directory name. The log root location is determined by Ocarina's `get_default_log_dir()` (used by `main.py`'s `bootstrap(...)` call), which typically produces a `.ocarina_logs_<id>/` directory at the cwd — but the skill **reads `main.py` to confirm the configured log dir** before guessing, and falls back to a filesystem walk if the wiring is opaque. Each run creates a fresh log-dir root; the latest run is whichever root has the most recent mtime. Use whenever the user asks to see the latest log, look at a failing test's log, find which log mentions a specific screenshot, or read the act-by-act trail of a test. Same discipline as `pick-screenshots`: sort by date, never by name. Surface a listing; the user picks which log to open.
+description:
+  "Locate and surface logs after a cycle run — sorted strictly by **directory modification time**, never by the random suffix in the directory name.
+  The log root location is determined by Ocarina's `get_default_log_dir()` (used by `main.py`'s `bootstrap(...)` call), which typically produces a
+  `.ocarina_logs_<id>/` directory at the cwd — but the skill **reads `main.py` to confirm the configured log dir** before guessing, and falls back to
+  a filesystem walk if the wiring is opaque. Each run creates a fresh log-dir root; the latest run is whichever root has the most recent mtime. Use
+  whenever the user asks to see the latest log, look at a failing test's log, find which log mentions a specific screenshot, or read the act-by-act
+  trail of a test. Same discipline as `pick-screenshots`: sort by date, never by name. Surface a listing; the user picks which log to open."
 ---
 
 # Pick logs — by mtime, never by directory name
