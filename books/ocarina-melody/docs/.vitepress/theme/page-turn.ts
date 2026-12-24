@@ -34,6 +34,19 @@ const hurry = 1;
 const inertiaMs = 110;
 const patienceMs = 700;
 
+/* How long a turn lasts: short for one page, then longer with each page, by less and
+   less, up to `farMs` from one end of the book to the other. The movement itself is
+   set by the other durations of this file, and lasts `usualMs`: its clock runs
+   faster to fit, so that its shape stays the same. */
+const nearMs = 1200;
+const farMs = 4700;
+const farPages = 7;
+const growth = 0.65;
+const usualMs = { several: 4800, alone: 1950, cover: 5450 } as const;
+
+/* After a click during a turn, the clock changes speed little by little. */
+const tempoEaseMs = 250;
+
 /* Several pages go one too far: that last leaf brakes on its way to `beyondAt`,
    hangs there, then comes back and lays the target down. */
 const beyondAt = 0.26;
@@ -91,6 +104,8 @@ type Turn = {
   pages: string[];
   target: string;
   leaves: Leaf[];
+  wanted: number;
+  tempo: number;
   count: number;
   since: number;
   state: string;
@@ -172,8 +187,10 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
 }
 
 /* Moves every leaf by one frame. Returns false once the target lies flat. */
-function advance(turn: Turn, elapsed: number): boolean {
+function advance(turn: Turn, passed: number): boolean {
   const { leaves, pages } = turn;
+  turn.tempo += (turn.wanted - turn.tempo) * Math.min(1, passed / tempoEaseMs);
+  const elapsed = passed * turn.tempo;
   const landing = pages.indexOf(turn.target);
   const ends = pages[landing + 1] === blank;
   const covers = showsCover(turn);
@@ -262,6 +279,8 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     scene: stage,
     leaves: [],
     state: '',
+    wanted: 1,
+    tempo: 1,
     count: 1,
     curtain,
     root,
@@ -461,6 +480,24 @@ function addLeaves(turn: Turn): void {
   turn.beyond = true;
 }
 
+function aim(turn: Turn): void {
+  addLeaves(turn);
+  const landing = turn.pages.indexOf(turn.target);
+  const goal = goalOf(turn);
+  turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
+  turn.wanted = tempoOf(turn);
+  if (turn.leaves.every((leaf) => leaf.turned === 0)) turn.tempo = turn.wanted;
+  turn.leaves.forEach((leaf, index) => {
+    const ahead = index < goal;
+    if (leaf.turned === 0 || (ahead ? leaf.speed >= 0 : leaf.speed <= 0)) return;
+    leaf.hesitates = true;
+    leaf.pause = hesitateMs;
+  });
+  soften(turn);
+  for (const path of turn.pages) ask(turn, path);
+  if (turn.pages.includes(desk)) ask(turn, cover);
+}
+
 /* Pages on their way out or back are softened, but not the target, the page
    being left, nor the one shown past the target. */
 function soften(turn: Turn): void {
@@ -495,22 +532,6 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
-}
-
-function aim(turn: Turn): void {
-  addLeaves(turn);
-  const landing = turn.pages.indexOf(turn.target);
-  const goal = goalOf(turn);
-  turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
-  turn.leaves.forEach((leaf, index) => {
-    const ahead = index < goal;
-    if (leaf.turned === 0 || (ahead ? leaf.speed >= 0 : leaf.speed <= 0)) return;
-    leaf.hesitates = true;
-    leaf.pause = hesitateMs;
-  });
-  soften(turn);
-  for (const path of turn.pages) ask(turn, path);
-  if (turn.pages.includes(desk)) ask(turn, cover);
 }
 
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
@@ -695,6 +716,13 @@ async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
   if (open?.state !== state) open = { picture: takeSnapshot(copyArticle(article), surroundings(article)), state };
   const picture = await open.picture;
   return picture;
+}
+
+/* How much faster than usual the clock runs, for the turn to last as long as it should. */
+function tempoOf(turn: Turn): number {
+  const usual = showsCover(turn) ? usualMs.cover : turn.count > 1 ? usualMs.several : usualMs.alone;
+  const share = Math.max(0, turn.count - 1) / (farPages - 1);
+  return usual / (nearMs + (farMs - nearMs) * share ** growth);
 }
 
 /* The target waits for its picture. A page in between is not worth more than a
