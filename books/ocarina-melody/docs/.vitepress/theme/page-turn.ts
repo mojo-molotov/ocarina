@@ -102,6 +102,9 @@ const uploadMs = 8;
 const more = '#more';
 const moreMargin = 24;
 
+/* The keys that scroll, held during a turn like the wheel. */
+const scrollKeys = new Set(['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp', 'Home', 'End', ' ']);
+
 /* The picture is cut below the drawing. */
 const coverPicture = { height: 732, width: 1279, share: 0.88 };
 
@@ -174,6 +177,14 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
   vueApp = app;
   site = siteData;
   shown = normalizePath(location.pathname);
+
+  // The article stays still while its pages turn. The list still scrolls.
+  const hold = (event: Event): void => {
+    if (!current || (event.target instanceof Element && event.target.closest('.VPSidebar, input, textarea'))) return;
+    if (event instanceof KeyboardEvent && !scrollKeys.has(event.key)) return;
+    event.preventDefault();
+  };
+  for (const type of ['wheel', 'touchmove', 'keydown']) window.addEventListener(type, hold, { passive: false });
 
   const go = router.go.bind(router);
   router.go = async (href, options) => {
