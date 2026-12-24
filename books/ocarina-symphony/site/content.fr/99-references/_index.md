@@ -14,7 +14,7 @@ sidebar:
 
 ## Plan
 
-|  #  | Fichier                                | Contenu                                                                 |
-| :-: | -------------------------------------- | ----------------------------------------------------------------------- |
-| 01  | [`01-glossary.md`](01-glossary.md)     | Glossaire complet&nbsp;: terminologie ROP, ISTQB, Ocarina, FP, sécurité |
-| 02  | [`02-file-index.md`](02-file-index.md) | Index par dépôt des fichiers cités dans le précis                       |
+|  #  | Fichier                                | Contenu                                                           |
+| :-: | -------------------------------------- | ----------------------------------------------------------------- |
+| 01  | [`01-glossary.md`](01-glossary.md)     | Glossaire complet&nbsp;: terminologie ROP, ISTQB, Ocarina, FP, IA |
+| 02  | [`02-file-index.md`](02-file-index.md) | Index par dépôt des fichiers cités dans le précis                 |

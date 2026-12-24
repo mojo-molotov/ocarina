@@ -107,7 +107,7 @@ def validate_workers_amount(
 
 Holy Book (excerpt from the "Extensibility" chapter):
 
-> Convention: `FrameworkInvariantValidator.create` for technical invariants, `BusinessInvariantValidator.create` for business rules.
+> Convention: `FrameworkInvariantValidator.create` for technical invariants, `BusinessInvariantValidator.create` for business invariants.
 
 | Rule                                                | Category              |
 | --------------------------------------------------- | --------------------- |

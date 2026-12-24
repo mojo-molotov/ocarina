@@ -16,9 +16,9 @@ tags: ["ocarina", "parallelization"]
 
 The Holy Book formalizes the rationale in the "First real-world hurdles" chapter:
 
-> Its `saturate_workers` option lets you force random cloning of tests inside a suite.
+> Its `saturate_workers` option forces random test cloning within a suite.
 >
-> As soon as there are more available _workers_ in the _DriversPool_ than there are tests to run in a suite, Ocarina will randomly clone tests, start every driver, and assign each one a test to perform.
+> Whenever there are more _workers_ available in the _DriversPool_ than tests to run in a suite, Ocarina will randomly clone tests, spin up all drivers, and assign each of them a test to execute.
 
 And the finality:
 
@@ -84,7 +84,7 @@ The `saturate_workers` parameter can be set at **three** different places:
 
 Rule: **deepest wins**. From the Holy Book:
 
-> It can also be enabled or disabled individually, either at suite level or at campaign level. In case of contradiction, the deepest element of the tree has the final word. For instance, if a campaign says to disable the option but a suite says to enable it, the suite takes precedence.
+> It can also be toggled individually, either at the suite level or at the campaign level. When there is a conflict, the deepest element in the hierarchy has the final say. For instance, if a campaign disables the option but a suite enables it, the suite takes priority.
 
 Mechanically, in `TestSuite.run`:
 
@@ -118,7 +118,7 @@ All 3 land on 3 _parallelized_ drivers. If `test_login` has a race condition (e.
 
 The Holy Book mentions:
 
-> It's possible to temporarily create a suite with only one test to maximize targeting.
+> It is also possible to temporarily create a suite with a single test to maximize targeting precision.
 
 Pattern: **isolate** a problematic test in its own suite, set `--workers N`, leave `saturate_workers=True`. Clone N copies, hammer it, see what falls out.
 

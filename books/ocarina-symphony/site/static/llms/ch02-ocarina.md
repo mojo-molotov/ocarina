@@ -14,12 +14,12 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/02-ocarina/`
 | `03-railway/03-neutral-rail.md` | The neutral rail: how a chain absorbs errors without stopping. |
 | `03-railway/04-chain-actions-fold.md` | `chain_actions`: fold-left over a list of thunks, threading `Result[T]`. |
 | `03-railway/05-create-act-hooks.md` | `create` / `act` hooks: lifecycle entry points for scenarios. |
-| `03-railway/06-drive-page.md` | `drive_page`: typed page navigation returning `Result[PageObject]`. |
+| `03-railway/06-drive-page.md` | `drive_page`: semantic alias of `chain_actions` ("taking control of one page"), returning a `ChainRunner[TPOM]`. |
 | `03-railway/07-match-page-when.md` | `match_page` / `when`: pattern-matching on the current page. |
 | `04-invariants/01-validate-flow.md` | Full validate → `assert_that` → `execute` flow. **Contains ASCII diagram.** |
-| `04-invariants/02-assertions.md` | The assertion library: `assert_that`, `assert_url`, `assert_text`, etc. |
+| `04-invariants/02-assertions.md` | The predicate library passed to `assert_that`: `is_not_none`, `is_positive`, `is_in`, `is_email`, `has_unique_elements`, `each`, etc. |
 | `04-invariants/03-otherwise-any-of.md` | `otherwise` / `any_of`: logical combinators for invariants. |
-| `04-invariants/04-then-chain-of-validations.md` | `then` / `chain_of_validations`: sequential invariant chains. |
+| `04-invariants/04-then-chain-of-validations.md` | `.then(new_value)` / `chain_validations(...)`: composing several validations into one. |
 | `04-invariants/05-business-vs-framework-validator.md` | Distinction between business validators and framework validators. |
 | `04-invariants/06-invariant-errors.md` | Invariant error class hierarchy. **Contains ASCII diagram.** |
 | `05-orchestration/01-test.md` | `Test` dataclass: the atomic unit. |
@@ -40,19 +40,19 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/02-ocarina/`
 | `10-infra/04-act-counter.md` | `ActCounter`: counts actions for saturation and metrics. |
 | `10-infra/05-selenium-adapters.md` | Selenium adapters: typed wrappers around raw WebDriver calls. As of v1.1.3 a parallel Playwright adapter ships under `infra/playwright/`; this page covers the Selenium side and points to the dedicated actor page for the Playwright concurrency model. |
 | `10-infra/06-playwright-actor.md` | The `PlaywrightDriver` actor: confines Playwright's thread-affine sync API to one daemon owner thread, marshalling every call via `submit()` under a `call_timeout` liveness bound. **Contains ASCII diagram.** |
-| `11-opinionated/01-cli-builder.md` | `CLIBuilder`: Click-based CLI construction for test suites. |
+| `11-opinionated/01-cli-builder.md` | `CliBuilder`: declarative builder over `argparse`, with error aggregation. |
 | `11-opinionated/02-cli-store-phantoms.md` | Store and phantom CLI parameters. |
-| `11-opinionated/03-selenium-cli.md` | `SeleniumCLI`: opinionated CLI entry point for Selenium campaigns. A parallel Playwright CLI store ships in `opinionated/cli/playwright/` (v1.1.3). |
+| `11-opinionated/03-selenium-cli.md` | `create_selenium_auto_cli_store()`: the opinionated Selenium CLI, its flags, defaults and per-flag validation. A parallel Playwright CLI store ships in `opinionated/cli/playwright/` (v1.1.3). |
 | `11-opinionated/04-loggers.md` | Built-in loggers: console, file, structured. |
 | `11-opinionated/05-plugins-reports.md` | Opt-in report plugins: `pretty_print_results`, `results_to_json`, `generate_docx_proof`, `timing`, run via `run_plugins` (1 plugin → sequential; N → `ThreadPoolExecutor(max_workers=N)`). Since v1.1.9 `generate_docx_proof` also parallelizes internally per case via an opt-in `max_workers` (default 1 = verbatim sequential path). Since v1.1.10 it accepts a custom `format_date` callable (default = US layout), reserves shortened output paths atomically, and reports a `_GenerationStats` ratio; name uniqueness is case-insensitive. |
 | `11-opinionated/06-bootstrap-launcher.md` | `bootstrap`: the one function that wires everything and starts the campaign. |
-| `12-custom-types-errors.md` | Custom types (`PageUrl`, `TestId`, …) and custom error hierarchy. |
+| `12-custom-types-errors.md` | Custom types (`Effect`, `Thunk`, `TestId`, `TestCycleResults`, …) and custom error hierarchy. |
 
 ## Key concepts
 
 - **Railway Oriented Programming (ROP)**: every operation returns `Result[T] = Ok[T] | Fail`. Errors are values, never exceptions (in normal flow). `Fail` carries an `Exception` and is not generic — the error channel is untyped on purpose (KISS). The chain short-circuits on `Fail` without raising.
 - **`ActionChain`**: builder pattern over a list of thunks. State machine prevents misuse at static analysis time.
-- **Invariants**: `validate(driver).assert_that(condition).execute()` — observe first, assert second. Never execute without having observed.
+- **Invariants**: `validate(value, name=...).assert_that(predicate).execute().raise_if_invalid()` — execution is deferred, and the result is inert until `.raise_if_invalid()` is called.
 - **ISTQB hierarchy**: `Test` < `TestSuite` < `TestCampaign` < `TestCycle`. Each level has a defined contract.
 - **Ports**: Ocarina core depends on two interfaces (`ILogger`, `ITakeScreenshot`). Everything else is a detail.
 - **Dual backend behind the ports**: since v1.1.3 the framework ships **two** driver adapters — Selenium and Playwright — in parallel under `custom_types/`, `dsl/testing/`, `infra/`, `pom/` and `opinionated/cli/` (each has a `selenium/` and a `playwright/` subpackage). The pure DSL and the orchestration stay backend-agnostic; only the leaf `infra/<backend>/` and `pom/<backend>/` folders know the concrete driver. Adding Puppeteer or a fake driver is the same exercise.

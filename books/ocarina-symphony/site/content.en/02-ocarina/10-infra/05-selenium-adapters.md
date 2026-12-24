@@ -166,9 +166,9 @@ class SeleniumTitleMixin:
 
 ### 1. The `_driver: WebDriver` typed attribute
 
-The Holy Book calls it a **typing keyway**:
+The Holy Book calls it a **type guard** (in the everyday sense, not PEP 647's `TypeGuard`):
 
-> `SeleniumTitleMixin` therefore also plays the role of a **typing keyway**. Trying to assign an incorrect value to it produces an immediate type error:
+> `SeleniumTitleMixin` therefore also acts as a **type guard**. (...) Attempting to assign an incorrect value will immediately produce a type error:
 >
 > ```python
 > self._driver = "lol"

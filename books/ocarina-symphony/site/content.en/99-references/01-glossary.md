@@ -1,6 +1,6 @@
 ---
 title: "99.01 — Glossary"
-description: "The Ocarina ecosystem glossary: ROP, ISTQB, functional programming and security terminology, with original sources."
+description: "The Ocarina ecosystem glossary: ROP, ISTQB, functional programming and AI terminology, with original sources."
 weight: 1
 date: 2026-05-20
 series: ["references"]
@@ -138,16 +138,6 @@ tags: ["references"]
 | **`Self`**                | PEP 673&nbsp;—&nbsp;return type that refers to the instantiated class (not the declared class). |
 | **`Protocol`**            | PEP 544&nbsp;—&nbsp;structural type; any object with the right shape is usable.                 |
 | **`PEP 695`**             | Generics syntax `class Foo[T]:` (Python 3.12+).                                                 |
-
-## Author vocabulary
-
-| Term                                 | Meaning                                                                                                                                                                                                                                                                           |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Slipologue**                       | Neologism. The one pretending "_to know everything_" without practice. Pollutes technical discussions with _mental models_. A pain in the ass using ChatGPT or Wikipedia to always have an answer for everything, pretending to speak about a subject he masters when he doesn't. |
-| **Vues de l'esprit** (mental models) | Imaginary concept; inapplicable theoretical vision.                                                                                                                                                                                                                               |
-| **White box**                        | Auditable, readable code, no hidden logic. Opposite of _black box_.                                                                                                                                                                                                               |
-| **Raw data**                         | Source code, files, simple formats.                                                                                                                                                                                                                                               |
-| **Programming astrology**            | Esoteric patterns without measurable benefit.                                                                                                                                                                                                                                     |
 
 ## Industry / counter-models
 

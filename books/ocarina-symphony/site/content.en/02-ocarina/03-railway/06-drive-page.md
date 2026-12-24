@@ -29,8 +29,8 @@ def drive_page(
 
 Holy Book quote ("First scenarios"):
 
-> `drive_page` expresses the fact that you are taking control of _one_ page.
-> Any _transition_ becomes explicit through the opening of a new `drive_page`.
+> `drive_page` expresses that we are taking control of _one_ page.
+> Every _transition_ becomes explicit through the opening of a new `drive_page`.
 
 ```python
 return [

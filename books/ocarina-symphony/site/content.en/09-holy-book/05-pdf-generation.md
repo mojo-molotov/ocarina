@@ -120,11 +120,11 @@ Character rendering philosophy:
 """
 ```
 
-| Type                                             | Strategy                                                                                      |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Text characters (plain text)                     | Native ReportLab vector glyph                                                                 |
-| Color emoji ("real" emoji)                       | Extract SVG from font&nbsp;→&nbsp;rasterize via cairosvg →&nbsp;insert PNG into the PDF       |
-| Supplementary plane symbols (rare but important) | PNG fallback&nbsp;—&nbsp;the airplane emoji is important for telling slipologues to clear off |
+| Type                                             | Strategy                                                                                |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Text characters (plain text)                     | Native ReportLab vector glyph                                                           |
+| Color emoji ("real" emoji)                       | Extract SVG from font&nbsp;→&nbsp;rasterize via cairosvg →&nbsp;insert PNG into the PDF |
+| Supplementary plane symbols (rare but important) | PNG fallback (the airplane emoji, for example)                                          |
 
 ### 5. Output
 

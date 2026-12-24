@@ -152,7 +152,7 @@ Cette suite est une **preuve par l'exemple** que l'approche _AI-first_ d'Ocarina
    - Une **grammaire formelle** (mypy /&nbsp;ROP /&nbsp;ISTQB).
    - Une **documentation structurée** (Markdown + skills).
 4. Ocarina coche toutes les cases.
-5. Pytest, Cypress, Playwright, Robot Framework ne les cochent pas. Leur surface est trop grande (centaines de plugins), leur grammaire trop floue (async, fixtures), leur documentation trop fragmentée (sites SaaS, vidéos, plugins dispersés).
+5. Pytest, Cypress, Playwright, Robot Framework ne les cochent pas toutes. Côté documentation, l'écart se réduit&nbsp;:&nbsp;Cypress publie un `llms.txt` et des skills officiels, Playwright fournit ses propres agents. Restent une surface trop grande (centaines de plugins) et une grammaire trop floue (async, fixtures). Voir [`01-ocarina-in-testing-industry.md`](01-ocarina-in-testing-industry.md).
 
 Ocarina parie que **l'IA va dévorer** les frameworks à _grande surface_.
 

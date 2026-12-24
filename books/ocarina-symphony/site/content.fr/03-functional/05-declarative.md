@@ -160,6 +160,6 @@ Cette propriété est centrale pour la collaboration IA&nbsp;:
 >
 > _C'est l'IA elle-même. IA qui travaille sur de la donnée brute._
 
-Un scénario déclaratif est de la _donnée brute_ (au sens où il décrit, sans logique cachée). C'est ce que l'IA consomme et produit le mieux.
+Un scénario déclaratif décrit, sans logique cachée. C'est ce que l'IA consomme et produit le mieux.
 
 C'est aussi pourquoi tout le système (`mypy strict`, `ruff ALL`, `pytest-mypy-plugins`) maximise les tests statiques, typage statique compris&nbsp;: autant pour les humains que pour les LLMs.

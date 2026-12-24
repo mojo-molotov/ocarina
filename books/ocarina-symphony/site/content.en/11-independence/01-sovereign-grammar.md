@@ -15,7 +15,7 @@ series_order: 1
 
 Holy Book quote (chapter "_What is Ocarina?_"):
 
-> _What if delegating one's grammar to "standards" had never been a good idea?_
+> _What if delegating your grammar to "standards" was never a good idea in the first place?_
 >
 > The real gap in E2E testing **is not about imposing the "best" Newspeak**.  
 > Short answer: Ocarina is **extensible**.
@@ -133,6 +133,6 @@ Ocarina takes the same stance.
 
 ## Consistency with AI
 
-A sovereign, statically typed grammar is **readable by an AI** because it's small and governed by algebraic rules that make sense. No ad-hoc DSL to parse, no _mental models_ to fight.
+A sovereign, statically typed grammar is **readable by an AI** because it's small and governed by algebraic rules that make sense. No ad-hoc DSL to parse.
 
 That's what makes `ocarina-with-ai-example` feasible: Claude reads the `CLAUDE.md`, understands the strict rules, applies them. It _could not_ collaborate as well on an RF project with exotic plugins, because it would have to learn each plugin and miss a lot of "_tacit_" rules.

@@ -33,7 +33,7 @@ Qu'une technologie soit à la mode ne suffit pas pour qu'elle entre dans le fram
 
 ## 3. La pratique avant la théorie
 
-L'auteur d'Ocarina appelle _slipologue_ celui qui prétend «&nbsp;_tout savoir_&nbsp;» sans jamais pratiquer. Le projet y répond par une règle&nbsp;: une technique n'est adoptée que si elle aide à écrire ou à lire de vrais tests.
+Une technique n'est adoptée que si elle aide à écrire ou à lire de vrais tests. Qu'elle séduise sur le papier ne suffit pas.
 
 Conséquences pratiques&nbsp;:
 

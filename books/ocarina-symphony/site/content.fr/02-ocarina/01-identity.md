@@ -30,7 +30,7 @@ dependencies = ["python-docx>=1.2.0"]
 2. **`requires-python = ">=3.14"`**&nbsp;: le typage générique PEP 695 est utilisé partout.
 3. **`dependencies = ["python-docx>=1.2.0"]`**&nbsp;: **une seule** dépendance d'exécution. Tout le reste est dans `dev`.
 4. **`license = "MIT"`**.
-5. **`description = "Websites test framework for Igor"`**&nbsp;: pas «&nbsp;_for everyone_&nbsp;», pas «&nbsp;_for humans_&nbsp;», explicitement «&nbsp;_for Igor_&nbsp;». Cohérent avec [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)&nbsp;: «&nbsp;_C'est ma voiture._&nbsp;»
+5. **`description = "Websites test framework for Igor"`**&nbsp;: pas «&nbsp;_for everyone_&nbsp;», pas «&nbsp;_for humans_&nbsp;», explicitement «&nbsp;_for Igor_&nbsp;». Cohérent avec [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)&nbsp;: une direction, un mainteneur.
 
 ## Dépendances `dev`
 
@@ -182,7 +182,7 @@ categories: {
 }
 ```
 
-Quatre catégories, dont par exemple _Invariant violations_&nbsp;: échecs des tests impliquant `validate(...).execute().raise_if_invalid()`. Voir [`../../04-internal-tests/08-allure-history.md`](../../04-internal-tests/08-allure-history.md) pour la config complète.
+Quatre catégories, dont par exemple _Invariant violations_&nbsp;: échecs des tests impliquant `validate(...).execute().raise_if_invalid()`. Voir [`../../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md) pour la config complète.
 
 ## `.pre-commit-config.yaml`
 

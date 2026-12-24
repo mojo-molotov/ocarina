@@ -113,7 +113,7 @@ Only the DOCX will be missing. You can remove the DOCX plugin call from your `ma
 
 ## Anti No-Code
 
-Code is a _white box_: we see everything. No proprietary black box.
+All of the code can be read. Nothing in it is hidden or proprietary.
 
 The opposition to No-Code isn't ideological posturing&nbsp;—&nbsp;it's a demand for **auditability**. A No-Code workflow is, by definition, non-auditable.
 

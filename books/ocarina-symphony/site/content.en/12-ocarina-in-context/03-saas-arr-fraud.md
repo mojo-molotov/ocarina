@@ -13,24 +13,24 @@ series_order: 3
 
 ## 1. Contemporary SaaS
 
-| Layer          | Providers (sample)                                            | Model                                    |
-| -------------- | ------------------------------------------------------------- | ---------------------------------------- |
-| Hosting & CDN  | **Vercel, Netlify, Cloudflare, Fly.io, Render**               | Subscription per project / per bandwidth |
-| DB             | **Supabase, Neon, PlanetScale, Upstash, MongoDB Atlas**       | Subscription per compute / per GB        |
-| Auth           | **Clerk, Auth0, WorkOS, Stytch**                              | Subscription per MAU                     |
-| Mail           | **Resend, SendGrid, Postmark, Mailgun**                       | Subscription per sent email              |
-| Analytics      | **PostHog, Mixpanel, Amplitude, Plausible, Vercel Analytics** | Subscription per event                   |
-| Error tracking | **Sentry, BugSnag, Rollbar, Highlight**                       | Subscription per event                   |
-| Observability  | **Datadog, New Relic, Honeycomb, Grafana Cloud, Axiom**       | Subscription per metric volume           |
-| Feature flags  | **LaunchDarkly, GrowthBook, Statsig, ConfigCat**              | Subscription per MAU                     |
-| E2E test       | **BrowserStack, Sauce Labs, LambdaTest, Cypress Dashboard**   | Subscription per run / per parallel      |
-| CI             | **GitHub Actions, CircleCI, Buildkite, Vercel CI**            | Subscription per minute                  |
-| Code review    | **Graphite, Codeball, CodeRabbit, Sourcery**                  | Subscription per PR / per dev            |
-| Internal comms | **Slack, Linear, Notion, Figma, Loom, Pitch**                 | Subscription per seat                    |
-| Billing        | **Stripe, Lago, Orb, Metronome**                              | % of processed revenue                   |
-| CRM            | **HubSpot, Salesforce, Attio, Pipedrive**                     | Subscription per seat                    |
-| Support        | **Intercom, Zendesk, Plain, Help Scout**                      | Subscription per seat + per message      |
-| AI tooling     | **OpenAI, Anthropic, Cursor, Vercel AI SDK, Replicate**       | Subscription per token + per seat        |
+| Layer          | Providers (sample)                                                           | Model                                    |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| Hosting & CDN  | **Vercel, Netlify, Cloudflare, Fly.io, Render**                              | Subscription per project / per bandwidth |
+| DB             | **Supabase, Neon, PlanetScale, Upstash, MongoDB Atlas**                      | Subscription per compute / per GB        |
+| Auth           | **Clerk, Auth0, WorkOS, Stytch**                                             | Subscription per MAU                     |
+| Mail           | **Resend, SendGrid, Postmark, Mailgun**                                      | Subscription per sent email              |
+| Analytics      | **PostHog, Mixpanel, Amplitude, Plausible, Vercel Analytics**                | Subscription per event                   |
+| Error tracking | **Sentry, BugSnag, Rollbar, Highlight**                                      | Subscription per event                   |
+| Observability  | **Datadog, New Relic, Honeycomb, Grafana Cloud, Axiom**                      | Subscription per metric volume           |
+| Feature flags  | **LaunchDarkly, GrowthBook, Statsig, ConfigCat**                             | Subscription per MAU                     |
+| E2E test       | **BrowserStack, Sauce Labs, TestMu AI (formerly LambdaTest), Cypress Cloud** | Subscription per run / per parallel      |
+| CI             | **GitHub Actions, CircleCI, Buildkite, Vercel CI**                           | Subscription per minute                  |
+| Code review    | **Graphite, Codeball, CodeRabbit, Sourcery**                                 | Subscription per PR / per dev            |
+| Internal comms | **Slack, Linear, Notion, Figma, Loom, Pitch**                                | Subscription per seat                    |
+| Billing        | **Stripe, Lago, Orb, Metronome**                                             | % of processed revenue                   |
+| CRM            | **HubSpot, Salesforce, Attio, Pipedrive**                                    | Subscription per seat                    |
+| Support        | **Intercom, Zendesk, Plain, Help Scout**                                     | Subscription per seat + per message      |
+| AI tooling     | **OpenAI, Anthropic, Cursor, Vercel AI SDK, Replicate**                      | Subscription per token + per seat        |
 
 ## 2. Cross-subscriptions
 
@@ -72,7 +72,7 @@ And so on. **Everyone pays everyone.**
 
 ### Conventional fraud
 
-`ARR = MRR × 12` is a **mental model**:
+`ARR = MRR × 12` is an **accounting fiction**:
 
 1. **MRR contains prepaid annual plans** divided by 12. If a client pays €12,000 upfront for the year, some count +€1,000 of MRR. If they _churn_ at month 3, the "_MRR_" was never _recurring_.
 2. **MRR contains ignored promos / discounts**. A client at 50% off for 6 months is counted at full price in MRR by some.
@@ -153,16 +153,17 @@ That's where the argument touches Ocarina directly&nbsp;—&nbsp;three concrete 
 ### Cypress.io
 
 - 2017&nbsp;—&nbsp;release, open source.
-- 2019&nbsp;—&nbsp;Cypress Dashboard SaaS (parallelization, analytics, recording).
+- 2019&nbsp;—&nbsp;Cypress Dashboard SaaS, now Cypress Cloud (parallelization, analytics, recording).
 - December 2020&nbsp;—&nbsp;Series B of $40M led by OpenView.
-- Model: you can't _truly_ parallelize Cypress without paying for the Dashboard. **Lock-in**.
+- Model: for years, official parallelization went through that SaaS. **Lock-in**.
+- December 2026&nbsp;—&nbsp;[Cypress 16.7](https://docs.cypress.io/app/guides/parallelization) builds it into the runner (`--workers`, `--shard`), no Cloud needed. The grip loosens: balancing by past durations and flaky-test detection stay on the Cloud side.
 
 ### BrowserStack
 
 - Model: you pay per parallel session. An e2e suite of 200 tests, 4 browsers, 30 min: **the annual bill gets salty**.
 - Sold as "_infrastructure_" when it's a _rental_ of standard Selenium VMs.
 
-### Sauce Labs / LambdaTest
+### Sauce Labs / TestMu AI (formerly LambdaTest)
 
 - Same as BrowserStack. _Commodity_ sold as _platform_.
 

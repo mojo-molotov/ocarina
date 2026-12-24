@@ -52,7 +52,7 @@ Observable design consequences in the code:
 | Design choice                                             | Why it follows from the bet                                               |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | No text DSL (no `.robot` files, no `.feature` files)      | AI handles typed Python better than a meta-language with its own grammar. |
-| `ruff` ALL + `mypy` strict                                | Type and lint the raw data harder, the AI consumes it more reliably.      |
+| `ruff` ALL + `mypy` strict                                | The more the code is typed and linted, the more reliably AI can use it.   |
 | `CLAUDE.md`, `CLAUDE.slim.md` exposed                     | AI is a first-class client of the docs.                                   |
 | 40+ `skills/` versioned on GitHub                         | LLM-friendly procedures are artifacts like any other.                     |
 | `llms.txt` / `llms-full.txt` generated at VitePress build | The site _actively publishes_ to LLMs.                                    |
@@ -67,7 +67,7 @@ The Holy Book spells out why DSL leveling isn't neutral:
 
 > Yet what remains is the need for test code that is **readable, traceable and flexible** in its most **raw** form.
 
-The word _raw_ matters. It comes back elsewhere ("raw data", "the raw data"), and it's the axis Ocarina extends along toward AI. See [`04-political-stance.md`](04-political-stance.md), "Anti No-Code" section.
+That is also what ties the project to AI: it reads the test code directly, with no layer in between. See [`04-political-stance.md`](04-political-stance.md), "Anti No-Code" section.
 
 ## What it means for Ocarina's architecture
 

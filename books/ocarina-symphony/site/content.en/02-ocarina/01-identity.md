@@ -30,7 +30,7 @@ dependencies = ["python-docx>=1.2.0"]
 2. **`requires-python = ">=3.14"`**: PEP 695 generic typing everywhere.
 3. **`dependencies = ["python-docx>=1.2.0"]`**: **one** runtime dependency. The rest lives in `dev`.
 4. **`license = "MIT"`**.
-5. **`description = "Websites test framework for Igor"`**: not "for everyone," not "for humans," explicitly "for Igor." Lines up with [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md): "It's _my_ car."
+5. **`description = "Websites test framework for Igor"`**: not "for everyone," not "for humans," explicitly "for Igor." Lines up with [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md): one direction, one maintainer.
 
 ## `dev` dependencies
 
@@ -182,7 +182,7 @@ categories: {
 }
 ```
 
-Four categories. _Invariant violations_, for instance, catches failures that come from `validate(...).execute().raise_if_invalid()`. See [`../../04-internal-tests/08-allure-history.md`](../../04-internal-tests/08-allure-history.md) for the full config.
+Four categories. _Invariant violations_, for instance, catches failures that come from `validate(...).execute().raise_if_invalid()`. See [`../../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md) for the full config.
 
 ## `.pre-commit-config.yaml`
 

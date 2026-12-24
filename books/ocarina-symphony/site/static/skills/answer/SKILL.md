@@ -41,7 +41,7 @@ Otherwise, match the question against the table below. Pick the **first** matchi
 | --- | --- | --- |
 | ecosystem, repos, overview, stack matrix, execution flow, repo relations | `ch00-big-picture` | `00-big-picture/01-ecosystem-map.md`, `03-global-execution-flow.md` |
 | philosophy, KISS, ISTQB, "why does Ocarina", political, anti-hype, anti-SaaS | `ch01-philosophy` | `01-philosophy/02-istqb-vs-pytest.md`, `04-political-stance.md` |
-| framework, Result, Ok, Err, ROP, railway, ActionChain, validate, invariant, orchestration, TestSuite, TestCampaign, TestCycle, Scenario, Watcher, POMBase, ports, DriversPool, bootstrap, CLI, retry, saturation | `ch02-ocarina` | `02-ocarina/03-railway/`, `04-invariants/`, `05-orchestration/` |
+| framework, Result, Ok, Fail, ROP, railway, ActionChain, validate, invariant, orchestration, TestSuite, TestCampaign, TestCycle, Scenario, Watcher, POMBase, ports, DriversPool, bootstrap, CLI, retry, saturation | `ch02-ocarina` | `02-ocarina/03-railway/`, `04-invariants/`, `05-orchestration/` |
 | functional, FP, thunk, closure, fold, reduce, lazy, generics, PEP 695, discriminated union, TypeGuard | `ch03-functional` | `03-functional/01-effect-thunk-result.md`, `07-discriminated-unions-typeguards.md` |
 | internal tests, cram, prysk, pytest-mypy-plugins, syrupy, hypothesis, coverage, Allure | `ch04-internal-tests` | `04-internal-tests/` — article matching keyword |
 | igoristan, SUT, React, Vike, wireit, useAuth, OTP, commitlint, Husky, chaotic | `ch05-igoristan` | `05-igoristan/` — article matching keyword |
@@ -66,7 +66,7 @@ Several keywords appear in multiple rows. Use intent to pick:
 | --- | --- |
 | **OTP** | UI/auth side of Igoristan → ch05 · Edge endpoint generating it → ch06 · how a test consumes it → ch07 |
 | **matrix** | Stack matrix per repo → ch00 · CI workflow matrix → ch10 |
-| **CLI** | Framework's CLI machinery (`SeleniumCLI`, `CLIBuilder`, `--only`, `--exclude`) → ch02 · CI workflow CLI invocation → ch10 |
+| **CLI** | Framework's CLI machinery (`create_selenium_auto_cli_store`, `CliBuilder`, `--only`, `--exclude`) → ch02 · CI workflow CLI invocation → ch10 |
 | **skills** | The 40+ skills inside the Holy Book → ch09 · the four primer skills (this file, locate, navigate, etc.) → no chapter, they're meta |
 | **Watcher** | Framework primitive → ch02 · Concrete `catch_me_if_you_can` usage → ch07 |
 | **adapter** | Framework's port/adapter pattern (`ILogger`, `ITakeScreenshot`) → ch02 · `ocarina-example`'s 5 adapters (`act`, `match_page`, etc.) → ch07 |
@@ -83,7 +83,7 @@ Ch02 has 40+ articles across 5 sub-folders. Before fetching the brief, pick the 
 | `validate`, `assert_that`, invariant errors, business vs framework validators | `02-ocarina/04-invariants/` |
 | `Test`, `TestSuite`, `TestCampaign`, `TestCycle`, retry, saturation, filtering by ID, smoke modes | `02-ocarina/05-orchestration/` |
 | `DriversPool`, `DriverBuilder`, `Screenshotter`, `ActCounter`, Selenium adapters | `02-ocarina/10-infra/` |
-| `bootstrap`, `CLIBuilder`, `SeleniumCLI`, loggers, reporter plugins | `02-ocarina/11-opinionated/` |
+| `bootstrap`, `CliBuilder`, `create_selenium_auto_cli_store`, loggers, reporter plugins | `02-ocarina/11-opinionated/` |
 | `Scenario`, `Watcher`, `POMBase`, `ILogger`/`ITakeScreenshot` ports, custom types/errors | `02-ocarina/06-*` to `09-*`, `12-*` |
 
 Read the ch02 brief only if you need the overall map. For a precise question, jump straight to the sub-folder article.

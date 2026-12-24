@@ -163,4 +163,4 @@ L'IoC d'Ocarina est **explicite, locale, typée**. Pas de magie.
 
 ## Données&nbsp;→&nbsp;fonctions
 
-Dans Ocarina, «&nbsp;_la donnée brute_&nbsp;» inclut **les fonctions** comme valeurs de première classe. Un `Effect` est une donnée. Un `Thunk[T]` est une donnée. Une closure est une donnée enrichie. On les passe, on les compose, on les stocke. C'est algébrique.
+Dans Ocarina, **les fonctions** sont des données comme les autres, des valeurs de première classe. Un `Effect` est une donnée. Un `Thunk[T]` est une donnée. Une closure est une donnée enrichie. On les passe, on les compose, on les stocke. C'est algébrique.

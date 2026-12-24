@@ -108,7 +108,7 @@ return ChainRunner(thunk=thunk)
 
 - On peut **stocker** un `ChainRunner` dans une variable et le réutiliser.
 - On peut le **passer en argument**.
-- On peut **multiplier** une liste de `ChainRunner`&nbsp;: `[runner] * 5` répète l'exécution 5 fois quand la séquence est jouée. Le Holy Book le mentionne explicitement (chapitre «&nbsp;_Scenarios composability_&nbsp;», section «&nbsp;_Répétitions_&nbsp;»).
+- On peut **multiplier** une liste de `ChainRunner`&nbsp;: `[runner] * 5` répète l'exécution 5 fois quand la séquence est jouée. Le Holy Book le mentionne explicitement (chapitre «&nbsp;_Premiers scénarios_&nbsp;», section «&nbsp;_Répétitions_&nbsp;»).
 - L'**aliasing** est trivial&nbsp;:
 
 ```python

@@ -13,7 +13,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/99-reference
 ## Key concepts
 
 - **Glossary**: the authoritative definition of every term used in the primer. If a term appears without explanation in another chapter, this is the lookup point.
-- **Key glossary entries**: `Result[T]`, `Ok[T]`, `Fail`, `ActionChain`, `Thunk[T]`, `Effect`, `TestCycle`, `TestCampaign`, `TestSuite`, `Test`, `Scenario`, `Watcher`, `POMBase`, `DriversPool`, `ROP`, `ISTQB`, `SUT`, `Corsicadex`, `HumanizedDriver`, `EnvGetters`, `skill` (LLM procedure), `llms.txt`.
+- **Key glossary entries**: `Result[T]`, `Ok[T]`, `Fail`, `ActionChain`, `Thunk[T]`, `Effect`, `TestCycle`, `TestCampaign`, `TestSuite`, `Test`, `Scenario`, `Watcher`, `POMBase`, `WebDriversPool`, `ROP`, `ISTQB`, `SKILL.md`, `llms.txt`, `MCP`. Project-specific names such as `HumanizedDriver`, `EnvGetters` or Corsicadex are not in the glossary: see Ch 06 and Ch 07.
 - **File index**: maps source files in each of the six repos to the primer articles that discuss them. Use this to find which primer article covers a specific file you're looking at in the source.
 
 ## Connections

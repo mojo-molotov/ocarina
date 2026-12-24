@@ -18,13 +18,13 @@ tags: ["watcher", "selenium"]
 
 Holy Book quote (_First real-world hurdles_):
 
-> Even more surprisingly: apps displaying error toasts for no apparent reason, or forms flagging validation errors on inputs that are actually correct, without blocking the journey.
+> Even more surprising: applications displaying error toasts for no apparent reason, or forms reporting validation errors on perfectly correct inputs, without actually blocking the flow.
 >
-> These errors are the most annoying to detect, because they're _painless_. You can't just see a crash and add a _retry policy_ while waiting for the bug to be fixed. They're, so to speak, invisible.
+> These errors are the hardest to catch, precisely because they are _painless_. You can't simply notice a crash and add a _retry policy_ while waiting for the bug to be fixed. They are, for all intents and purposes, invisible.
 >
-> What's left would be to massacre the test scenarios or resort to “ninja techniques.” Ocarina refuses both options.
+> What's left? Butchering the test scenarios, or reaching for "ninja techniques." Ocarina refuses both.
 >
-> The solution: _watchers_.
+> Use _watchers_.
 
 ## Code
 
@@ -196,11 +196,11 @@ See [`../07-ocarina-example/09-watcher-catch-me.md`](../07-ocarina-example/09-wa
 
 The Holy Book justifies it:
 
-> The _watcher_ is tolerant to errors: it silently swallows them. There is therefore no point using a Selenium function to capture an element of the page, beyond getting in your own way. Using Selenium's native functions would force you to deal with _implicit timeout_ questions.
+> The _watcher_ is error-tolerant: it swallows exceptions silently. There is therefore no benefit to using a Selenium function to grab a page element, it would only add unnecessary baggage. Using Selenium's native functions would mean dealing with _implicit timeout_ concerns.
 >
-> Going directly through _JavaScript_ allows you to bypass any internal _polling_ logic and to make the _watcher_'s execution as non-blocking as possible for the test running on the same _driver_.
+> Going straight through _Javascript_ bypasses all internal _polling_ logic and keeps the _watcher_'s execution as non-blocking as possible for the test running on the same _driver_.
 >
-> The sleight of hand then becomes invisible, since it only lasts a few milliseconds.
+> The whole trick becomes invisible, as it only takes a few milliseconds.
 
 So: `driver.execute_script("...")` instead of `driver.find_element(...)`. No implicit wait, no Selenium polling, raw JS.
 

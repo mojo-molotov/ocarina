@@ -49,13 +49,13 @@ Le verrou rhétorique du Holy Book sur ce point&nbsp;:
 
 Conséquences observables dans le code&nbsp;:
 
-| Choix de design                                                  | Justification ramenée à ce pari                                                        |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Pas de DSL textuel (pas de fichiers `.robot`, pas de `.feature`) | L'IA travaille mieux sur du Python typé que sur un méta-langage à grammaire propre.    |
-| `ruff` ALL + `mypy` strict                                       | Plus la donnée brute est typée et lintée, plus l'IA peut la consommer de façon fiable. |
-| `CLAUDE.md`, `CLAUDE.slim.md` exposés                            | L'IA est un client de première classe de la documentation.                             |
-| 40+ `skills/` versionnés sur GitHub                              | Les procédures _LLM-friendly_ sont des artefacts comme les autres.                     |
-| `llms.txt` /&nbsp;`llms-full.txt` générés au build VitePress     | Le site _publie_ activement vers les LLMs.                                             |
+| Choix de design                                                  | Justification ramenée à ce pari                                                     |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Pas de DSL textuel (pas de fichiers `.robot`, pas de `.feature`) | L'IA travaille mieux sur du Python typé que sur un méta-langage à grammaire propre. |
+| `ruff` ALL + `mypy` strict                                       | Plus le code est typé et linté, plus l'IA peut l'exploiter de façon fiable.         |
+| `CLAUDE.md`, `CLAUDE.slim.md` exposés                            | L'IA est un client de première classe de la documentation.                          |
+| 40+ `skills/` versionnés sur GitHub                              | Les procédures _LLM-friendly_ sont des artefacts comme les autres.                  |
+| `llms.txt` /&nbsp;`llms-full.txt` générés au build VitePress     | Le site _publie_ activement vers les LLMs.                                          |
 
 L'incarnation pratique est le dépôt [`ocarina-with-ai-example`](../08-ai-example/README.md)&nbsp;: une suite e2e _réelle_, écrite **à 99% par Claude Code**, mais dont l'intelligence est partagée à hauteur de 50-50 entre l'auteur et l'IA.
 
@@ -67,7 +67,7 @@ Le Holy Book formalise pourquoi le nivellement par DSL n'est pas neutre&nbsp;:
 
 > Pourtant, ce qu'il nous reste à présent, c'est le besoin d'un code de test **lisible, traçable et flexible**, sous sa forme la plus **brute**.
 
-Le mot _brute_ est important&nbsp;: il revient ailleurs («&nbsp;_données brutes_&nbsp;», «&nbsp;_la donnée brute_&nbsp;»), et c'est l'axe sur lequel le projet se prolonge vers l'IA. Voir [`04-political-stance.md`](04-political-stance.md), section «&nbsp;_Anti No-Code_&nbsp;».
+C'est aussi ce qui relie le projet à l'IA&nbsp;: elle lit directement le code de test, sans couche intermédiaire. Voir [`04-political-stance.md`](04-political-stance.md), section «&nbsp;_Anti No-Code_&nbsp;».
 
 ## Conséquences sur l'architecture d'Ocarina
 

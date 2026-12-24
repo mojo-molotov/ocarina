@@ -87,7 +87,7 @@ def run(self, test: Test[Driver]) -> TestSuiteResult:
 max_attempts = 1 + self._max_retries
 ```
 
-`_max_retries` lands in the constructor (default 8). So `max_attempts = 9` by default. The Holy Book has a name for it: "_9 lives like a cat_ 🐱" in the "First real-world hurdles" chapter.
+`_max_retries` lands in the constructor (default 8). So `max_attempts = 9` by default. The Holy Book has a name for it: "_9 lives, like a cat_ 🐱" in the "First real-world hurdles" chapter.
 
 ### Build the two loggers _once_
 

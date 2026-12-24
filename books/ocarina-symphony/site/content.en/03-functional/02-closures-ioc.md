@@ -163,4 +163,4 @@ Ocarina's IoC is **explicit, local, typed**. No magic.
 
 ## Data → functions
 
-In Ocarina, "_raw data_" includes **functions** as first-class values. An `Effect` is data. A `Thunk[T]` is data. A closure is enriched data. We pass them, compose them, store them. Algebraic.
+In Ocarina, **functions** are data like any other: first-class values. An `Effect` is data. A `Thunk[T]` is data. A closure is enriched data. We pass them, compose them, store them. Algebraic.

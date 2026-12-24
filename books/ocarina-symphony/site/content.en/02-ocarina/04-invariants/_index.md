@@ -31,9 +31,9 @@ sidebar:
 
 The Holy Book sums it up:
 
-> Usable in POMs, `validate` lets you express invariants as chains. Execution is **deferred**: you have to call `.execute()` explicitly.
+> Usable inside POMs, `validate` lets you express invariants as chains. Execution is **deferred**: `.execute()` must be called explicitly.
 >
-> The result exposes `is_valid`, `errors`, and `validated_values`. It is inert by default. `.raise_if_invalid()` raises the exception when needed.
+> The result exposes `is_valid`, `errors`, and `validated_values`. It is inert by default. `.raise_if_invalid()` throws the exception if needed.
 
 ## Design principles
 

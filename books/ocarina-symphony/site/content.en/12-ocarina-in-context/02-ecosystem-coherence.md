@@ -61,7 +61,7 @@ series_order: 2
 | `ocarina-with-ai-example` | Make a human and an AI collaborate          | "_AI is the bridge, not the DSL_"                                           |
 | `igoristan`               | Build a _chaotic_ SUT                       | "_Not a demo on a twenty-HTML-line site&nbsp;—&nbsp;a demo on a real mess_" |
 | `tests-workers`           | Be the substrate testers coordinate through | "You can be _stateless_ on the code side"                                   |
-| `ocarina-holy-book`       | Document for humans _and_ AI                | "_Documentation is first and foremost raw data for LLMs_"                   |
+| `ocarina-holy-book`       | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
 
 Remove one of these repos and the ecosystem **loses an argument**. The six are **solidary**.
 

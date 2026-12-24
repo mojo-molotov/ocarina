@@ -61,7 +61,7 @@ series_order: 2
 | `ocarina-with-ai-example` | Faire collaborer un humain et une IA                 | «&nbsp;_L'IA est le pont, pas le DSL_&nbsp;»                                                      |
 | `igoristan`               | Bâtir un SUT _chaotique_                             | «&nbsp;_Pas de démo sur un site qui fait vingt lignes d'HTML, une démo sur un vrai bordel_&nbsp;» |
 | `tests-workers`           | Être le substrat par lequel les tests se coordonnent | «&nbsp;On peut être _stateless_ côté code&nbsp;»                                                  |
-| `ocarina-holy-book`       | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation est avant tout de la donnée brute pour les LLMs_&nbsp;»                  |
+| `ocarina-holy-book`       | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
 
 Si on enlève l'un de ces dépôts, l'écosystème **perd un argument**.  
 Les six sont **solidaires**.

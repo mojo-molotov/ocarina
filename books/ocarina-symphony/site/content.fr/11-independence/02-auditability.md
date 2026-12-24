@@ -115,7 +115,7 @@ Par hygiène, on peut retirer l'appel au plugin DOCX de son fichier `main.py` en
 
 ## Anti No-Code
 
-Le code est une _boîte blanche_&nbsp;: on y _voit_ tout. Pas de boîte noire propriétaire.
+Tout le code peut être lu. Rien n'y est caché ni propriétaire.
 
 L'opposition au No-Code n'est pas idéologiquement gratuite&nbsp;:&nbsp;c'est une revendication d'**auditabilité**. Un workflow No-Code est par définition non-auditable.
 

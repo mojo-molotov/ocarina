@@ -16,11 +16,11 @@ tags: ["istqb", "typing"]
 
 ### Three big e2e tool families
 
-| Family             | Examples                                                | Model                                                 |
-| ------------------ | ------------------------------------------------------- | ----------------------------------------------------- |
-| **Text DSLs**      | Robot Framework, Cucumber + Gherkin                     | Permanent translation layer between _text_ and _code_ |
-| **Runner plugins** | pytest-selenium, pytest-playwright, pytest-bdd          | Grafted onto pytest, inherit its lifecycle            |
-| **Vendor SaaS**    | BrowserStack, Sauce Labs, LambdaTest, Cypress Dashboard | Local runner + paid execution cloud                   |
+| Family             | Examples                                                                 | Model                                                 |
+| ------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------- |
+| **Text DSLs**      | Robot Framework, Cucumber + Gherkin                                      | Permanent translation layer between _text_ and _code_ |
+| **Runner plugins** | pytest-selenium, pytest-playwright, pytest-bdd                           | Grafted onto pytest, inherit its lifecycle            |
+| **Vendor SaaS**    | BrowserStack, Sauce Labs, TestMu AI (formerly LambdaTest), Cypress Cloud | Local runner + paid execution cloud                   |
 
 ### Three shared _friction surfaces_
 
@@ -35,7 +35,7 @@ tags: ["istqb", "typing"]
 1. **No text DSL** → pure Python, _embedded DSL_.
 2. **No pytest plugin** → integrated runner, absolute ISTQB fidelity.
 3. **No `async`/`await`** → simplicity, Selenium-synchronous compatibility, no "_geek tricks_".
-4. **No SaaS** → all local, very dense core, _white box_.
+4. **No SaaS** → all local, very dense core, fully readable code.
 
 See also: [`../11-independence/03-explicit-refusals.md`](../11-independence/03-explicit-refusals.md)
 
@@ -78,8 +78,29 @@ Ocarina _actively_ exposes to LLMs:
 - 40+ versioned skills (`SKILL.md`).
 - An entire e2e suite co-written by Claude (`ocarina-with-ai-example`).
 
-No competing test framework has this _AI surface_.  
+Ocarina is no longer alone here. Cypress and Playwright now open their tools to agents, and Robot Framework publishes [its own recommendations](https://robotframework.org/ai). The difference is the starting point: they adapt an existing tool, while Ocarina's grammar was designed from day one for AI as much as for humans.
+
 It's a _shift_: we _design the DSL to be consumable by AI and human_, not just human.
+
+#### Cypress, the clearest example
+
+Among the established tools, Cypress is where the turn shows best. In a little over a year, the team has shipped a coherent set of features, and it's good work:
+
+| Piece                                                             | What it brings                                                                                                                                                                 | Status in December 2026                                         |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| [`cy.prompt()`](https://docs.cypress.io/api/commands/prompt)      | You describe the steps in natural language, Cypress generates the commands. The result can be exported and versioned, or stay generated and repair itself when the UI changes. | Stable, Cloud account required (free plan works)                |
+| [Studio AI](https://docs.cypress.io/app/guides/cypress-studio)    | Suggests assertions while you record a journey.                                                                                                                                | Beta                                                            |
+| [Official skills](https://docs.cypress.io/app/tooling/ai-skills)  | Teach an agent to write, review, explain and debug Cypress tests.                                                                                                              | Stable, no account                                              |
+| [`cypress tap`](https://docs.cypress.io/app/tooling/cypress-tap)  | The agent runs a test in an open session, then reads the command log, the error and the DOM.                                                                                   | Beta, no account                                                |
+| [Cloud MCP](https://docs.cypress.io/cloud/integrations/cloud-mcp) | The agent queries recorded runs, failures and flaky tests.                                                                                                                     | Stable since May 2026, Cloud account required (free plan works) |
+| [`llms.txt`](https://docs.cypress.io/llms.txt)                    | The documentation is also served as Markdown, for LLMs.                                                                                                                        | Online                                                          |
+
+Cypress itself [separates two uses](https://docs.cypress.io/app/ai/overview): AI that writes tests for you, and Cypress made legible to agents. The second one heads the same way as Ocarina: give the agent reliable context and clear rules, then let it check its own work.
+
+Two differences remain:
+
+- **Dependence on the service.** `cy.prompt()` and Cloud MCP go through Cypress's servers. Ocarina needs no service at all.
+- **Self-healing.** A `cy.prompt()` left in a test can pick a new selector during a run. That's convenient, but a change the tester would have wanted to see may go unnoticed. Ocarina prefers [a documented failure to a forced green](../01-philosophy/03-kiss-and-complexity.md).
 
 ### Fourth axis: make _grammatical sovereignty_ a promise
 
@@ -97,14 +118,14 @@ It's a _shift_: we _give the grammar back_ to the project, rather than fully ent
 
 ### Where Ocarina is ahead
 
-| Axis                             | Estimated lead vs the industry                                                      |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
-| **Strict typing in e2e**         | 5-10 years (most frameworks stay `Any`-everywhere)                                  |
-| **AI-first**                     | 2-5 years (others start exposing MCP/AI hooks, though with a questionable approach) |
-| **Embedded vs text DSL**         | Permanent (philosophical difference, no catch-up planned)                           |
-| **ISTQB vocabulary**             | Permanent (philosophical difference)                                                |
-| **Auditability (1 runtime dep)** | Permanent (philosophical difference)                                                |
-| **ROP as core**                  | 5-10 years (most use classic exceptions)                                            |
+| Axis                             | Estimated lead vs the industry                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Strict typing in e2e**         | 5-10 years (most frameworks stay `Any`-everywhere)                                                                                                                  |
+| **AI-first**                     | Reduced. On tooling (skills, MCP, docs for LLMs), Cypress and Playwright have caught up. The lead is in the design: small grammar, strict typing, ISTQB vocabulary. |
+| **Embedded vs text DSL**         | Permanent (philosophical difference, no catch-up planned)                                                                                                           |
+| **ISTQB vocabulary**             | Permanent (philosophical difference)                                                                                                                                |
+| **Auditability (1 runtime dep)** | Permanent (philosophical difference)                                                                                                                                |
+| **ROP as core**                  | 5-10 years (most use classic exceptions)                                                                                                                            |
 
 ### Where Ocarina isn't ahead
 
@@ -125,7 +146,7 @@ Ocarina **starts from the following hypotheses**:
 
 If these three hypotheses hold (and there are signals they will), Ocarina is exactly in the right place.
 
-If they don't, Ocarina will remain a niche project, but the author accepts that explicitly ("_It's my car_").
+If they don't, Ocarina will remain a niche project, but the author accepts that explicitly.
 
 ## 5. The market&nbsp;—&nbsp;honest analysis
 
@@ -165,19 +186,21 @@ Ocarina is built to _outlive its author_. The code is small, audited, MIT. Fork 
 
 ## 6. Qualitative comparison with some alternatives
 
-| Aspect                           | Ocarina                                                                                         | Robot Framework               | Playwright                               | Cypress                   | Selenium IDE        |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------- | ------------------------- | ------------------- |
-| Text DSL                         | ❌ Pure Python                                                                                  | ✅ .robot files               | ❌ Pure TS                               | ❌ Pure JS                | ✅ Steps file       |
-| Runner plugin                    | ❌ Internal runner                                                                              | ❌ Internal runner            | ✅ Jest/Mocha                            | ❌ Internal runner        | (UI)                |
-| Strict typing (mypy/strict)      | ✅ ALL                                                                                          | ❌ (Python typing still rare) | ⚠️ TS support but POMs often `any`-typed | ⚠️ JSDoc rare             | ❌                  |
-| ROP                              | ✅ Central                                                                                      | ❌ Exceptions                 | ❌ Exceptions                            | ❌ Exceptions             | ❌                  |
-| AI-first                         | ✅ documented, technology designed for it from the start                                        | ❌                            | ⚠️ Playwright CodeGen                    | ⚠️ Third-party AI tooling | ❌                  |
-| ISTQB vocabulary                 | ✅ strict                                                                                       | ⚠️ partial                    | ❌ Jest-like                             | ❌ describe/it            | ❌                  |
-| Vendor lock-in                   | ❌ None                                                                                         | ❌ None                       | ⚠️ Microsoft                             | ⚠️ Cypress.io             | ⚠️ Selenium project |
-| Auditability                     | ✅ 1 runtime dep                                                                                | ❌ Internal ecosystem         | ❌ Massive Node deps                     | ❌ Cypress runtime        | ⚠️                  |
-| Async/await                      | ❌ Refused                                                                                      | ❌                            | ✅ Mandatory                             | ✅ Mandatory              | ❌                  |
-| Parallelization                  | ✅ ThreadPool + Semaphore + simple parallelization strategy, customizable by the user, no magic | ⚠️ pabot                      | ✅ JS Workers                            | ✅ Parallel CI            | ❌                  |
-| Native _anti-flakiness_ approach | ✅ Parallelization + Test cloning + Fine AI analysis                                            | ❌                            | ❌                                       | ❌                        | ❌                  |
+As of December 2026, based on each tool's official documentation (Cypress 16.7, Playwright 1.66, Robot Framework 7.5).
+
+| Aspect                           | Ocarina                                                                                         | Robot Framework                                            | Playwright                                                    | Cypress                                                                                          | Selenium IDE        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------- |
+| Text DSL                         | ❌ Pure Python                                                                                  | ✅ .robot files                                            | ❌ Pure TS                                                    | ❌ Pure JS/TS, natural-language steps possible through `cy.prompt()`                             | ✅ Steps file       |
+| Runner plugin                    | ❌ Internal runner                                                                              | ❌ Internal runner                                         | ❌ Internal runner (Playwright Test)                          | ❌ Internal runner                                                                               | (UI)                |
+| Strict typing (mypy/strict)      | ✅ ALL                                                                                          | ❌ (Python typing still rare)                              | ⚠️ TS support but POMs often `any`-typed                      | ⚠️ Official TS types, but nothing enforced                                                       | ❌                  |
+| ROP                              | ✅ Central                                                                                      | ❌ Exceptions                                              | ❌ Exceptions                                                 | ❌ Exceptions                                                                                    | ❌                  |
+| AI-first                         | ✅ documented, technology designed for it from the start                                        | ⚠️ RobotCode CLI, community skills, third-party MCP server | ✅ Agents (planner, generator, healer), MCP, CLI; added later | ✅ Official skills, `cypress tap`, Cloud MCP, `cy.prompt()`; added later                         | ❌                  |
+| ISTQB vocabulary                 | ✅ strict                                                                                       | ⚠️ partial                                                 | ❌ Jest-like                                                  | ❌ describe/it                                                                                   | ❌                  |
+| Vendor lock-in                   | ❌ None                                                                                         | ❌ None                                                    | ⚠️ Microsoft                                                  | ⚠️ Cypress.io (`cy.prompt()` and flaky-test detection go through Cypress Cloud)                  | ⚠️ Selenium project |
+| Auditability                     | ✅ 1 runtime dep                                                                                | ❌ Internal ecosystem                                      | ❌ Few npm packages, but a massive codebase                   | ❌ Cypress runtime and dozens of npm dependencies                                                | ⚠️                  |
+| Async/await                      | ❌ Refused                                                                                      | ❌                                                         | ✅ Mandatory                                                  | ❌ Asynchronous command queue, no `await`                                                        | ❌                  |
+| Parallelization                  | ✅ ThreadPool + Semaphore + simple parallelization strategy, customizable by the user, no magic | ⚠️ pabot                                                   | ✅ JS workers and sharding                                    | ✅ Built-in `--workers` and `--shard` since 16.7, per file; load balancing through Cypress Cloud | ❌                  |
+| Native _anti-flakiness_ approach | ✅ Parallelization + Test cloning + Fine AI analysis                                            | ❌                                                         | ⚠️ Retries, "_flaky_" status, healer agent                    | ⚠️ Retries, selectors repaired by `cy.prompt()`; detection in the paid Cloud plan                | ❌                  |
 
 ## 7. Values Ocarina carries
 

@@ -14,7 +14,7 @@ sidebar:
 
 ## Outline
 
-|  #  | File                                   | Content                                                      |
-| :-: | -------------------------------------- | ------------------------------------------------------------ |
-| 01  | [`01-glossary.md`](01-glossary.md)     | Full glossary: ROP, ISTQB, Ocarina, FP, security terminology |
-| 02  | [`02-file-index.md`](02-file-index.md) | Per-repo index of files cited in the primer                  |
+|  #  | File                                   | Content                                                |
+| :-: | -------------------------------------- | ------------------------------------------------------ |
+| 01  | [`01-glossary.md`](01-glossary.md)     | Full glossary: ROP, ISTQB, Ocarina, FP, AI terminology |
+| 02  | [`02-file-index.md`](02-file-index.md) | Per-repo index of files cited in the primer            |

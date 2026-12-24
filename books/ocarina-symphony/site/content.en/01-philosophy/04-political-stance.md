@@ -33,7 +33,7 @@ A trend is not a reason to change the framework.
 
 ## 3. Practice before theory
 
-Ocarina's author calls a _slipologist_ someone who claims to "know everything" without ever practicing. The project's answer is to accept a technique only once it helps write or read real tests.
+A technique gets in only once it helps write or read real tests. Looking good on paper isn't enough.
 
 Practical consequences:
 

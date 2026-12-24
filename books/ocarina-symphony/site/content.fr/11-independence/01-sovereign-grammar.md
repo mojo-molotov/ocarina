@@ -136,6 +136,6 @@ Ocarina suit la même posture.
 
 ## La cohérence avec l'IA
 
-Une grammaire souveraine et statiquement typée est **lisible par une IA** parce qu'elle est petite et régie par des règles algébriques qui ont du sens. Pas de DSL ad-hoc à parser, pas de _vues de l'esprit_.
+Une grammaire souveraine et statiquement typée est **lisible par une IA** parce qu'elle est petite et régie par des règles algébriques qui ont du sens. Pas de DSL ad-hoc à parser.
 
 C'est ce qui rend `ocarina-with-ai-example` faisable&nbsp;: Claude lit le `CLAUDE.md`, comprend les règles strictes, applique. Il _ne pourrait pas_ aussi bien collaborer sur un projet RF avec plugins exotiques puisqu'il devrait apprendre chaque plugin et passerait à côté de beaucoup de règles «&nbsp;_tacites_&nbsp;».

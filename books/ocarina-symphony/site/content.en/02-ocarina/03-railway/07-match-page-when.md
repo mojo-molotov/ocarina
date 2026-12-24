@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Source file: [`src/ocarina/dsl/testing_with_railway/match_page.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing_with_railway/match_page.py)
 >
-> Bolted onto the framework **after the fact**. The Holy Book puts it bluntly: "_`match_page` and `when` were added after the fact; the Igoristan was so random that the use case forced itself onto us. Their implementation was simple, proof of the grammar's flexibility: other analogous structures could follow just as easily._"
+> Bolted onto the framework **after the fact**. The Holy Book puts it bluntly: "_`match_page` and `when` were added late in Ocarina: the Igoristan was so unpredictable that the use case became obvious. Their integration was straightforward, proof of the grammar's flexibility: other analogous structures could very well follow._"
 
 ## The problem
 
@@ -214,7 +214,7 @@ That flexibility proof matters&nbsp;—&nbsp;it's the framework's meta-argument.
 
 ## Holy Book recommendations
 
-> A _matcher_ minimally checks whether something is true, taking the fastest path.
+> A _matcher_ minimally checks whether something is true, as fast as possible.
 
 And:
 

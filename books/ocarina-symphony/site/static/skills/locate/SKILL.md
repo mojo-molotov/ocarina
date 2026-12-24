@@ -52,7 +52,7 @@ If no match: go to **Step 3 — not found**.
 
 | Symbol | Article |
 | --- | --- |
-| `Result[T]`, `Ok[T]`, `Err`, `Fail` | `02-ocarina/03-railway/01-result.md` |
+| `Result[T]`, `Ok[T]`, `Fail` | `02-ocarina/03-railway/01-result.md` |
 | `ActionChain`, EMPTY, LOADED, COMMITTED | `02-ocarina/03-railway/02-action-chain-states.md` |
 | neutral rail, `has_failed` | `02-ocarina/03-railway/03-neutral-rail.md` |
 | `chain_actions`, `ChainRunner` | `02-ocarina/03-railway/04-chain-actions-fold.md` |
@@ -65,9 +65,9 @@ If no match: go to **Step 3 — not found**.
 | Symbol | Article |
 | --- | --- |
 | `validate`, `assert_that`, `execute` | `02-ocarina/04-invariants/01-validate-flow.md` |
-| `assert_url`, `assert_text`, `assert_element` | `02-ocarina/04-invariants/02-assertions.md` |
+| `is_not_none`, `is_equal_to`, `is_positive`, `is_in`, `is_email`, `has_unique_elements`, `each`, and the other predicates | `02-ocarina/04-invariants/02-assertions.md` |
 | `otherwise`, `any_of` | `02-ocarina/04-invariants/03-otherwise-any-of.md` |
-| `then`, `chain_of_validations`, `chain_validations` | `02-ocarina/04-invariants/04-then-chain-of-validations.md` |
+| `then`, `chain_validations` | `02-ocarina/04-invariants/04-then-chain-of-validations.md` |
 | business validator, framework validator | `02-ocarina/04-invariants/05-business-vs-framework-validator.md` |
 | `InvariantViolationError`, `AggregateInvariantViolationError` | `02-ocarina/04-invariants/06-invariant-errors.md` |
 
@@ -98,13 +98,13 @@ If no match: go to **Step 3 — not found**.
 | `ActCounter`, `ThreadsBasedActCounter` | `02-ocarina/10-infra/04-act-counter.md` |
 | Selenium adapters, typed wrappers | `02-ocarina/10-infra/05-selenium-adapters.md` |
 | `PlaywrightDriver`, `create_playwright_driver`, `create_playwright_drivers_pool`, `create_playwright_screenshotter`, `submit` (owner thread), `_OwnerThread`, `call_timeout`, `is_dead`/`is_closed`, `DriverDiedError`, `PlaywrightTitleMixin`, `playwright_driver_healthcheck` | `02-ocarina/10-infra/06-playwright-actor.md` |
-| `CLIBuilder` | `02-ocarina/11-opinionated/01-cli-builder.md` |
+| `CliBuilder`, `CliArg` | `02-ocarina/11-opinionated/01-cli-builder.md` |
 | phantom parameters, store parameters | `02-ocarina/11-opinionated/02-cli-store-phantoms.md` |
-| `SeleniumCLI`, `--only`, `--exclude` (CLI side), `_create_validate_only_exclude_mutex_effect` | `02-ocarina/11-opinionated/03-selenium-cli.md` |
-| `FileLogger`, `PrintLogger`, `ConsoleLogger` | `02-ocarina/11-opinionated/04-loggers.md` |
+| `create_selenium_auto_cli_store`, `SeleniumCliStoreKeys`, `--only`, `--exclude` (CLI side), `_create_validate_only_exclude_mutex_effect` | `02-ocarina/11-opinionated/03-selenium-cli.md` |
+| `FileLogger`, `PrintLogger`, `PrintAndFileLogger`, `MutedLogger` | `02-ocarina/11-opinionated/04-loggers.md` |
 | Allure reporter, JSON reporter, plugin | `02-ocarina/11-opinionated/05-plugins-reports.md` |
 | `bootstrap` | `02-ocarina/11-opinionated/06-bootstrap-launcher.md` |
-| `TestName`, `TestId`, `PageUrl`, `TestResult`, `TestSuiteResult`, `TestCampaignResults`, `TestCycleResults` | `02-ocarina/12-custom-types-errors.md` |
+| `TestName`, `TestId`, `TestResult`, `TestSuiteResult`, `TestCampaignResults`, `TestCycleResults` | `02-ocarina/12-custom-types-errors.md` |
 | module tree | `02-ocarina/02-module-tree.md` |
 | identity, version, dependencies, `mypy --strict` | `02-ocarina/01-identity.md` |
 

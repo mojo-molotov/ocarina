@@ -32,7 +32,7 @@ sidebar:
 
 Holy Book quote (chapter "First steps"):
 
-> **Note:** This manual is intended to help you get familiar with the provided `ocarina-example` project, which remains **the source of truth** to refer to in all circumstances.
+> **Note:** this book is intended to help you get familiar with the provided `ocarina-example` project, which remains **the source of truth** to refer to in all circumstances.
 
 The project is documented as **the** canonical reference. Any question about how to do X starts with: "look at how it's done in `ocarina-example`".
 

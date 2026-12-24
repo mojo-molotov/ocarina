@@ -156,6 +156,6 @@ You **don't nest** `try/except` in a scenario. You **don't store** state between
 
 This property is central to AI collaboration.
 
-A declarative scenario is _raw data_&nbsp;—&nbsp;it describes, no hidden logic. That's what AI consumes and produces best.
+A declarative scenario describes, with no hidden logic. That's what AI consumes and produces best.
 
 Same reason the whole system (`mypy strict`, `ruff ALL`, `pytest-mypy-plugins`) maxes out static checks, including static typing: as much for humans as for LLMs.

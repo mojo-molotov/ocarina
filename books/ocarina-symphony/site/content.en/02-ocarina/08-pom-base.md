@@ -134,13 +134,13 @@ class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
 
 The Holy Book (chapter "First steps", section "Returning `self`") notes:
 
-> Every action method returns `self`. It's a deliberate design choice in Ocarina, to be respected systematically; it enables call chaining and the fluent composition of scenarios.
+> Every action method returns `self`. This is a deliberate design choice in Ocarina, to be followed consistently: it enables method chaining and fluent scenario composition.
 
 ## `verify` is _not_ a matcher
 
 Explicit distinction in the Holy Book (chapter on scenarios composability, section "match_page"):
 
-> It's also not recommended to disguise a `verify` as a _matcher_: **they are two different tools.**
+> It is also not recommended to disguise a `verify` as a _matcher_: **these are two different tools.**
 
 | Tool                           | Goal                               | On failure                       |
 | ------------------------------ | ---------------------------------- | -------------------------------- |

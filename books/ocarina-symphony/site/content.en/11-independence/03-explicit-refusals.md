@@ -13,15 +13,15 @@ series_order: 3
 
 ## Summary table
 
-| Refusal                   | Reason                                                                                        | Reference              |
-| ------------------------- | --------------------------------------------------------------------------------------------- | ---------------------- |
-| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Holy Book              |
-| pytest plugin             | Independence, ISTQB fidelity                                                                  | Ocarina `README`       |
-| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Holy Book              |
-| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Holy Book              |
-| Tricks and hacks          | "_Teach the pattern, not the symptom_"                                                        | `CLAUDE.md` ai-example |
-| "_Stylish_" contributions | "_It's my car_"                                                                               | Holy Book              |
-| Active security tests     | Functional and static only, never attacks                                                     | `CLAUDE.md` ai-example |
+| Refusal                   | Reason                                                                                        | Reference                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Holy Book                                                           |
+| pytest plugin             | Independence, ISTQB fidelity                                                                  | Ocarina `README`                                                    |
+| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Holy Book                                                           |
+| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Holy Book                                                           |
+| Tricks and hacks          | "_Teach the pattern, not the symptom_"                                                        | `CLAUDE.md` ai-example                                              |
+| "_Stylish_" contributions | One direction, one maintainer                                                                 | [`04-political-stance.md`](../01-philosophy/04-political-stance.md) |
+| Active security tests     | Functional and static only, never attacks                                                     | `CLAUDE.md` ai-example                                              |
 
 ## 1. Refusal of `async`/`await`
 
@@ -58,7 +58,7 @@ No `.robot`, `.feature`, `.spec.yml` files. Everything is Python.
 
 Quote (Holy Book `what-is-it`):
 
-> _Robot Framework_ tried to dodge that with a _DSL_ (...) **their own format** and **their own plugin ecosystem**. So RF de-facto imposes its own standards: that's the immediate cost of its promise.
+> _Robot Framework_ tried to **work around it** with a _DSL_ (...), complete with **its own format** and **its own plugin ecosystem**. In doing so, RF de facto imposes its own standards: that's the immediate cost of its promise.
 
 | Text DSL                                            | Embedded Python DSL                |
 | --------------------------------------------------- | ---------------------------------- |

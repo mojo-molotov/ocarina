@@ -1,6 +1,6 @@
 ---
 title: "99.01 — Glossaire"
-description: "Le glossaire de l'écosystème Ocarina : terminologie ROP, ISTQB, programmation fonctionnelle et sécurité, avec les sources d'origine."
+description: "Le glossaire de l'écosystème Ocarina : terminologie ROP, ISTQB, programmation fonctionnelle et IA, avec les sources d'origine."
 weight: 1
 date: 2026-05-20
 series: ["references"]
@@ -138,16 +138,6 @@ tags: ["references"]
 | **`Self`**                 | PEP 673&nbsp;—&nbsp;type de retour qui réfère à la classe instanciée (pas la classe déclarée).       |
 | **`Protocol`**             | PEP 544&nbsp;—&nbsp;type structurel&nbsp;; tout objet avec la bonne shape est utilisable.            |
 | **`PEP 695`**              | Generics syntax `class Foo[T]:` (Python 3.12+).                                                      |
-
-## Vocabulaire de l'auteur
-
-| Terme                              | Sens                                                                                                                                                                                                                                                                                                      |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Slipologue**                     | Néologisme. Celui qui prétend «&nbsp;_tout savoir_&nbsp;» sans pratique. Pollue les discussions techniques avec des _vues de l'esprit_. Nous casse les couilles à utiliser ChatGPT ou Wikipédia pour toujours avoir réponse à tout en faisant comme s'il parlait d'un sujet qu'il maîtrise alors que non. |
-| **Vues de l'esprit**               | Concept imaginaire&nbsp;; vision théorique inapplicable.                                                                                                                                                                                                                                                  |
-| **Boîte blanche**                  | Code auditable, lisible, sans logique cachée. Opposé à _boîte noire_.                                                                                                                                                                                                                                     |
-| **Donnée brute**                   | Code source, fichiers, formats simples.                                                                                                                                                                                                                                                                   |
-| **Astrologie de la programmation** | Patterns ésotériques sans bénéfice mesurable.                                                                                                                                                                                                                                                             |
 
 ## Industrie /&nbsp;contre-modèles
 
