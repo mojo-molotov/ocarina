@@ -253,7 +253,8 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
   const { program, at } = leafProgram;
   const tint = colors.dark ? tints.dark : tints.light;
   const texture = textures.get(side.page);
-  const outside = board && back;
+  // The outside of the cover is a back when it opens, a front when it closes back.
+  const outside = board && side.page === '#cover';
   gl.useProgram(program);
   gl.disable(gl.BLEND);
   gl.bindTexture(gl.TEXTURE_2D, texture ?? empty);
