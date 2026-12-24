@@ -1,6 +1,7 @@
 /* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
    clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. A cover is a rigid board, and pages flipped in a bunch stiffen. */
+   edge leads. A cover is a thick board that only gives where the hand presses its
+   middle, and pages flipped in a bunch stiffen. */
 
 export type Scene = {
   textures: Map<string, WebGLTexture>;
@@ -37,6 +38,8 @@ type Colors = { dark: boolean; paper: Color; text: Color };
 type Color = [number, number, number];
 
 const freeAngle = 172;
+/* How far a cover bows under that pressure, in degrees at its spine and edge. */
+const coverBow = 14;
 const baseAngle = 96;
 const bendFrom = 0.5;
 const bendOver = 0.55;
@@ -138,11 +141,11 @@ void main() {
 export function drawScene(scene: Scene, { stiffness, leaves, flat }: SceneFrame): void {
   const { colors, canvas, width, gl } = scene;
   const tint = colors.dark ? tints.dark : tints.light;
-  const curves = leaves.map((leaf) => curveOf(width, leaf.turned, leaf.board ? 1 : stiffness));
+  const curves = leaves.map((leaf) => curveOf(width, leaf.turned, leaf.board ? 1 : stiffness, leaf.board ? coverBow : 0));
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   gl.disable(gl.CULL_FACE);
-  drawLeaf(scene, curveOf(width, 0, 0), flat, { board: false, back: false });
+  drawLeaf(scene, curveOf(width, 0, 0, 0), flat, { board: false, back: false });
   gl.enable(gl.CULL_FACE);
 
   for (let index = leaves.length - 1; index >= 0; index -= 1) {
@@ -280,8 +283,10 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
 
 /* Walks along the paper from the spine to the free edge. `fold` is how far from the
    spine the leaf reaches, as seen from above. */
-function curveOf(width: number, turned: number, stiffness: number): Curve {
-  const angleAt = (along: number): number => (turned === 0 ? 0 : bend(along, turned, stiffness));
+function curveOf(width: number, turned: number, stiffness: number, bow: number): Curve {
+  // Pushed from outside, the middle gives: most halfway through the turn.
+  const give = (bow * Math.sin(Math.PI * turned) * Math.PI) / 180;
+  const angleAt = (along: number): number => (turned === 0 ? 0 : bend(along, turned, stiffness) + give * (1 - 2 * along));
   const points = new Float32Array(4 * (pieces + 1));
   const eye = width * eyeAt;
   const step = width / pieces;
