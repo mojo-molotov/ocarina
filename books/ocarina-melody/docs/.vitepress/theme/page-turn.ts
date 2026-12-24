@@ -66,12 +66,12 @@ const rush = 0.8;
 
 /* Past the first and the last page come a blank endpaper, whose other side is the
    cover, then what the book lies on. They rise higher, for the cover to be seen.
-   Only a jump over many pages goes that far: a shorter one stops at the endpaper,
+   Only a jump over three pages or more goes that far: a shorter one stops at the endpaper,
    and a page that turns alone goes nowhere past its target. */
 const blank = '#blank';
 const cover = '#cover';
 const desk = '#desk';
-const coverFrom = 4;
+const coverFrom = 3;
 const coverAt = 0.44;
 const coverHoldMs = 260;
 
@@ -455,6 +455,29 @@ function print(turn: Turn, path: string, picture: HTMLImageElement): void {
   });
 }
 
+/* Adds the leaves that lead to the target, unless the stack already holds it or
+   has to be turned back first. */
+function addLeaves(turn: Turn): void {
+  const { leaves, pages } = turn;
+  turn.beyond = false;
+  turn.settling = false;
+  if (!pages.includes(turn.target)) {
+    const last = pages.findLast((path) => path.startsWith('/')) ?? turn.target;
+    const direction = turnDirection(last, turn.target);
+    if (leaves.length > 0 && direction !== turn.direction) return;
+    turn.direction = direction;
+    for (const path of pagesBetween(last, turn.target)) stack(turn, path);
+  }
+
+  const landing = pages.indexOf(turn.target);
+  const moving = leaves.slice(0, landing).filter((leaf) => leaf.turned < 1).length;
+  if (moving <= 1) return;
+  // Two or three sheets are turned as such, without going past: except onto the end of the book.
+  if (moving <= 3 && pagesPast(turn.target, turn.direction, 0)[0] !== blank) return;
+  if (landing === leaves.length) for (const path of pagesPast(turn.target, turn.direction, moving)) stack(turn, path);
+  turn.beyond = true;
+}
+
 /* Pages on their way out or back are softened, but not the target, the page
    being left, nor the one shown past the target. */
 function soften(turn: Turn): void {
@@ -534,27 +557,6 @@ async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   const shift = shiftOf(measured, window.innerHeight + offset, offset);
   probe.remove();
   return shift;
-}
-
-/* Adds the leaves that lead to the target, unless the stack already holds it or
-   has to be turned back first. */
-function addLeaves(turn: Turn): void {
-  const { leaves, pages } = turn;
-  turn.beyond = false;
-  turn.settling = false;
-  if (!pages.includes(turn.target)) {
-    const last = pages.findLast((path) => path.startsWith('/')) ?? turn.target;
-    const direction = turnDirection(last, turn.target);
-    if (leaves.length > 0 && direction !== turn.direction) return;
-    turn.direction = direction;
-    for (const path of pagesBetween(last, turn.target)) stack(turn, path);
-  }
-
-  const landing = pages.indexOf(turn.target);
-  const moving = leaves.slice(0, landing).filter((leaf) => leaf.turned < 1).length;
-  if (moving <= 1) return;
-  if (landing === leaves.length) for (const path of pagesPast(turn.target, turn.direction, moving)) stack(turn, path);
-  turn.beyond = true;
 }
 
 function aim(turn: Turn): void {
