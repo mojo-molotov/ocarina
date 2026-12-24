@@ -1,7 +1,8 @@
 /* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
    clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. A cover is a thick board that only gives where the hand presses its
-   middle, and pages flipped in a bunch stiffen. */
+   edge leads. A cover stays a board along its turn, and bows hard where the hand
+   presses its middle: the back cover going forward, the front cover coming back.
+   Pages flipped in a bunch stiffen. */
 
 export type Scene = {
   textures: Map<string, WebGLTexture>;
@@ -39,7 +40,7 @@ type Color = [number, number, number];
 
 const freeAngle = 172;
 /* How far a cover bows under that pressure, in degrees at its spine and edge. */
-const coverBow = 14;
+const coverBow = 52;
 const baseAngle = 96;
 const bendFrom = 0.5;
 const bendOver = 0.55;
@@ -284,8 +285,11 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
 /* Walks along the paper from the spine to the free edge. `fold` is how far from the
    spine the leaf reaches, as seen from above. */
 function curveOf(width: number, turned: number, stiffness: number, bow: number): Curve {
-  // Pushed from outside, the middle gives: most halfway through the turn.
-  const give = (bow * Math.sin(Math.PI * turned) * Math.PI) / 180;
+  // Pressed from outside, the middle gives: the spine rises, the free edge lags,
+  // and the crest sits halfway. The bow never drives the free edge through the desk.
+  const rise = Math.sin(Math.PI * turned);
+  const held = turned === 0 ? 0 : bend(0.5, turned, stiffness);
+  const give = Math.min((bow * Math.PI) / 180, held) * rise;
   const angleAt = (along: number): number => (turned === 0 ? 0 : bend(along, turned, stiffness) + give * (1 - 2 * along));
   const points = new Float32Array(4 * (pieces + 1));
   const eye = width * eyeAt;

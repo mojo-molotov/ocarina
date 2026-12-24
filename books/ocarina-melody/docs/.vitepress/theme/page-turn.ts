@@ -76,7 +76,10 @@ const cover = '#cover';
 const desk = '#desk';
 const coverFrom = 3;
 const coverAt = 0.44;
-const coverHoldMs = 260;
+/* Going forward to the last page, the back cover rises until its free edge has
+   passed the vertical: only then does its outside, and the logo, face the reader. */
+const backCoverAt = 0.78;
+const coverHoldMs = 480;
 /* Back at the start of the book, it closes and stays shut this long, as it looks. */
 const shutMs = 1000;
 
@@ -233,7 +236,8 @@ function advance(turn: Turn, passed: number): boolean {
   // Turning back, the leaf past the target is the front cover, seen coming.
   const shuts = turn.direction === 'back' && showsCover(turn);
   const closing = shuts ? leaves[landing] : board;
-  if (turn.beyond && showsCover(turn) && !turn.settling && closing && closing.turned >= (shuts ? 1 : coverAt)) {
+  const riseTo = turn.direction === 'forward' && showsCover(turn) ? backCoverAt : coverAt;
+  if (turn.beyond && showsCover(turn) && !turn.settling && closing && closing.turned >= (shuts ? 1 : riseTo)) {
     turn.settling = true;
     // The clock of a turn runs fast or slow: the time shut does not.
     closing.pause = shuts ? shutMs * turn.tempo : coverHoldMs;
@@ -258,7 +262,7 @@ function advance(turn: Turn, passed: number): boolean {
     // Measured from the first leaf, so that latecomers close in as one block.
     const late = Math.max(0, (leaves[0]?.turned ?? 0) - index * gapAt - leaf.turned);
     const last = landing !== -1 && index >= landing && (turn.count > 1 || ends) && !(ends && index === landing && turn.beyond);
-    const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / (ends ? coverAt : beyondAt)) : 1;
+    const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / (ends ? riseTo : beyondAt)) : 1;
     leaf.pause = Math.max(0, leaf.pause - elapsed);
     const drive = ahead ? pace * (1 + hurry * late) * braking : -1 / (ends ? settleMs : turn.count > 1 ? returnMs : returnAloneMs);
     const rushes = turn.count > 1 && (ahead || landing === -1) && !last;
