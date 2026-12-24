@@ -1,6 +1,7 @@
 import type { Plugin } from 'vitepress';
 
 import { createHash } from 'node:crypto';
+import { format } from 'prettier';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -51,8 +52,9 @@ type Skill = {
 export function generateWellKnown(): Plugin[] {
   return [
     {
-      closeBundle() {
+      async closeBundle() {
         const skills = readSkills();
+        await checkHeaders(skills);
         const wellKnown = path.join(DIST_DIR, '.well-known');
         const skillsRoot = path.join(wellKnown, 'agent-skills');
 
@@ -157,6 +159,19 @@ function agentCatalog(skills: Skill[]): AgentCatalog {
     },
     specVersion: '0.9'
   };
+}
+
+/* Agents read a header as YAML, where a colon in an unquoted text starts a new
+   field. Prettier's parser refuses what they would refuse. */
+async function checkHeaders(skills: Skill[]): Promise<void> {
+  for (const { source, name } of skills) {
+    const header = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(source, 'utf8'))?.[1] ?? '';
+    try {
+      await format(header, { parser: 'yaml' });
+    } catch (error) {
+      throw new Error(`The header of skill ${name} is not valid YAML: put its description between quotes`, { cause: error });
+    }
+  }
 }
 
 function readQuoted(lines: string[], start: number, first: string): string {
