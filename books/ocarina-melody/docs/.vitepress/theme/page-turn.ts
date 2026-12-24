@@ -74,6 +74,8 @@ const desk = '#desk';
 const coverFrom = 3;
 const coverAt = 0.44;
 const coverHoldMs = 260;
+/* Back at the start of the book, it closes and stays shut this long, as it looks. */
+const shutMs = 1000;
 
 /* The book ends on a blank page, which stays: the leaf of the article rises with the
    others, as far as `awayAt`, then lies down over it, close behind the cover. It keeps
@@ -211,11 +213,15 @@ function advance(turn: Turn, passed: number): boolean {
   const landing = pages.indexOf(turn.target);
   const ends = pages[landing + 1] === blank;
   const board = leaves[landing + 1];
-  if (turn.beyond && showsCover(turn) && !turn.settling && board && board.turned >= coverAt) {
+  // Turning back, the leaf past the target is the front cover, seen coming.
+  const shuts = turn.direction === 'back' && showsCover(turn);
+  const closing = shuts ? leaves[landing] : board;
+  if (turn.beyond && showsCover(turn) && !turn.settling && closing && closing.turned >= (shuts ? 1 : coverAt)) {
     turn.settling = true;
-    board.pause = coverHoldMs;
+    // The clock of a turn runs fast or slow: the time shut does not.
+    closing.pause = shuts ? shutMs * turn.tempo : coverHoldMs;
   }
-  const away = !showsCover(turn) || turn.settling;
+  const away = !showsCover(turn) || (turn.settling && !(shuts && (closing?.pause ?? 0) > 0));
   if (turn.beyond && away && (leaves[landing]?.turned ?? 1) >= (ends ? awayAt : beyondAt)) turn.beyond = false;
   const goal = goalOf(turn);
   const pace = 1 / (turn.count > 1 ? Math.max(fastMs, slowMs - stepMs * (turn.count - 2)) : aloneMs);
@@ -974,17 +980,17 @@ async function loadCover(): Promise<HTMLImageElement> {
   return coverImage;
 }
 
-/* The home pages and the 404 never turn. The site may live under a base path. */
-function isDocPath(path: string): boolean {
-  const others = ['/', '/fr/', '/404', '/fr/404'].map((other) => normalizePath(withBase(other)));
-  return !others.includes(normalizePath(path));
-}
-
 /* How many leaves are to be turned. */
 function goalOf(turn: Turn): number {
   const landing = turn.pages.indexOf(turn.target);
   if (!turn.beyond) return landing;
   return landing + (showsCover(turn) && !turn.settling ? 2 : 1);
+}
+
+/* The home pages and the 404 never turn. The site may live under a base path. */
+function isDocPath(path: string): boolean {
+  const others = ['/', '/fr/', '/404', '/fr/404'].map((other) => normalizePath(withBase(other)));
+  return !others.includes(normalizePath(path));
 }
 
 function canTurn(): boolean {
