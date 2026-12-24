@@ -381,8 +381,12 @@ function draw(turn: Turn, elapsed: number): void {
     };
   });
   const page = pages.at(-1) ?? turn.target;
+  const flat = drawn[lifted]?.front ?? { ink: inkFor(page, false), page };
+  // Alone, the page uncovered fades in at the pace of the one that turns.
+  const [first] = leaves;
+  const uncovers = first && lifted === 1 && turn.count === 1 && !turn.beyond;
   drawScene(scene, {
-    flat: drawn[lifted]?.front ?? { ink: inkFor(page, false), page },
+    flat: uncovers ? { ink: flat.ink * first.turned * first.turned * (3 - 2 * first.turned), page: flat.page } : flat,
     mirrored: turn.direction === 'back',
     leaves: drawn.slice(0, lifted)
   });
@@ -589,6 +593,22 @@ function cutOf(root: Element, limit: number): number {
   return cut;
 }
 
+/* Everything a click may need: the open page as it stands, the others, the cover. */
+function prepare(): void {
+  const article = document.querySelector(articleSelector);
+  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
+  void loadCover();
+  Promise.all([pictureOfOpen(article), pictureOfOpen(article, true)]).then(
+    async () => {
+      const place = placeOf(article);
+      // Every front first: a jump shows them sooner than any back.
+      const others = [...docLinks().keys()].filter((path) => path !== shown);
+      for (const path of [...others, ...others.map((other) => other + more)]) await pictureOf(path, place);
+    },
+    () => undefined
+  );
+}
+
 /* The dev server has no built HTML: the page is drawn from its source instead,
    in the frame of the open one. */
 async function renderArticle(href: string): Promise<HTMLElement | undefined> {
@@ -621,20 +641,6 @@ async function pictureOfOpen(article: HTMLElement, further = false): Promise<HTM
   return picture;
 }
 
-/* What the back of a leaf shows: the rest of its article. Around the end of the book,
-   it is blank where the article already lies under it, or lay there before being
-   turned back, and it holds the target where the leaf of the target goes out blank. */
-function behindOf({ direction, beyond, target, pages }: Turn, index: number): string {
-  const page = pages[index] ?? target;
-  const next = pages[index + 1] ?? target;
-  if (next === desk) return cover;
-  if (next === blank) return blank;
-  if (direction === 'back' && index === 0 && pagesPast(page, 'forward', 0)[0] === blank) return blank;
-  if (!beyond && next === target && pagesPast(target, direction, 0)[0] === blank) return blank;
-  const closes = beyond && pages[index + 1] === target && pages[index + 2] === blank;
-  return closes ? next : page + more;
-}
-
 async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {
   try {
     const further = path.endsWith(more);
@@ -649,22 +655,19 @@ async function makePicture(path: string, place: Place): Promise<HTMLImageElement
   }
 }
 
-/* Everything a click may need: the open page as it stands, the others, the cover. */
-function prepare(): void {
-  const article = document.querySelector(articleSelector);
-  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
-  void loadCover();
-  Promise.all([pictureOfOpen(article), pictureOfOpen(article, true)]).then(
-    async () => {
-      const place = placeOf(article);
-      for (const path of docLinks().keys()) {
-        if (path === shown) continue;
-        await pictureOf(path, place);
-        await pictureOf(path + more, place);
-      }
-    },
-    () => undefined
-  );
+/* A page that turns alone has a blank back, and the page it uncovers fades in along
+   with it: one article at a time is on screen, so a real back cannot be told from the
+   page underneath. In a jump, a back carries on with its article. Around the end of
+   the book it is blank where the article lay under it before being turned back, and
+   holds the target where the leaf of the target goes out blank. */
+function behindOf({ direction, beyond, target, count, pages }: Turn, index: number): string {
+  const page = pages[index] ?? target;
+  const next = pages[index + 1] ?? target;
+  if (next === desk) return cover;
+  if (next === blank || (!beyond && count === 1)) return blank;
+  if (direction === 'back' && index === 0 && pagesPast(page, 'forward', 0)[0] === blank) return blank;
+  const closes = beyond && pages[index + 1] === target && pages[index + 2] === blank;
+  return closes ? next : page + more;
 }
 
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
