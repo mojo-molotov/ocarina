@@ -640,6 +640,16 @@ function docLinks(): Map<string, string> {
   return links;
 }
 
+/* What the back of a leaf shows: the next page. A page that turns alone onto the end of
+   the book has a blank back, as the article already lies under it. The page that closes
+   the book keeps that blank back when it is turned again, the other way. */
+function behindOf({ direction, beyond, target, pages }: Turn, index: number): string {
+  const next = pages[index + 1] ?? target;
+  if (next === desk) return cover;
+  if (direction === 'back' && index === 0 && pagesPast(pages[0] ?? target, 'forward', 0)[0] === blank) return blank;
+  return !beyond && next === target && pagesPast(target, direction, 0)[0] === blank ? blank : next;
+}
+
 /* The article of a page that is not open, read from its built HTML. The line
    under the title is added by the browser, so it keeps the author and room
    for the rest. */
@@ -759,14 +769,6 @@ async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
   if (open?.state !== state) open = { picture: takeSnapshot(copyArticle(article), surroundings(article)), state };
   const picture = await open.picture;
   return picture;
-}
-
-/* What the back of a leaf shows: the next page. A page that turns alone onto the end of
-   the book has a blank back, as the article already lies under it. */
-function behindOf({ direction, beyond, target, pages }: Turn, index: number): string {
-  const next = pages[index + 1] ?? target;
-  if (next === desk) return cover;
-  return !beyond && next === target && pagesPast(target, direction, 0)[0] === blank ? blank : next;
 }
 
 /* The target waits for its picture. A page in between is not worth more than a
