@@ -95,11 +95,16 @@ const inkMs = 150;
 /* Pages go to the graphics card a few at a time: more would hold the frame up. */
 const uploadMs = 8;
 
+/* The back of a page carries on with its article, as in a book: a second picture of
+   it, one screen further down, under a margin left bare. */
+const more = '#more';
+const moreMargin = 24;
+
 /* The picture is cut below the drawing. */
 const coverPicture = { height: 732, width: 1279, share: 0.88 };
 
-/* A stack of leaves over the last page. Leaf n shows pages[n], its back shows
-   pages[n + 1], unless that one closes the book: see `behindOf`. */
+/* A stack of leaves over the last page. Leaf n shows pages[n], its back what follows
+   on the same article: see `behindOf`. */
 type Turn = {
   pictures: Map<string, HTMLImageElement>;
   curtain: HTMLElement | undefined;
@@ -115,6 +120,7 @@ type Turn = {
   target: string;
   leaves: Leaf[];
   wanted: number;
+  first: string;
   tempo: number;
   count: number;
   since: number;
@@ -158,7 +164,7 @@ let scene: undefined | Scene;
 let current: undefined | Turn;
 let focused: HTMLElement | undefined;
 let coverImage: HTMLImageElement | undefined;
-let open: { picture: Promise<HTMLImageElement>; state: string } | undefined;
+const open = new Map<boolean, { picture: Promise<HTMLImageElement>; state: string }>();
 
 export function installPageTurn({ siteData, router, app }: EnhanceAppContext): void {
   if (typeof window === 'undefined' || installed) return;
@@ -215,7 +221,7 @@ function advance(turn: Turn, passed: number): boolean {
   const pace = 1 / (turn.count > 1 ? Math.max(fastMs, slowMs - stepMs * (turn.count - 2)) : aloneMs);
 
   // The first leaf waits until every page can be shown.
-  const ready = pages.slice(1, goal + 1).every((path) => isReady(turn, path));
+  const ready = [...pages.slice(1, goal + 1), ...leaves.slice(0, goal).map((leaf) => leaf.behind)].every((path) => isReady(turn, path));
   leaves.forEach((leaf, index) => {
     const previous = leaves[index - 1];
     const ahead = index < goal;
@@ -279,12 +285,13 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
   root.append(curtain);
 
   const turn: Turn = {
+    asked: new Set([from + more, from]),
     signature: layoutSignature(),
     since: performance.now(),
-    asked: new Set([from]),
     place: placeOf(source),
     direction: 'forward',
     pictures: new Map(),
+    first: from + more,
     refreshing: false,
     settling: false,
     settled: false,
@@ -305,14 +312,18 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
   const { activeElement } = document;
   focused = activeElement instanceof HTMLElement && activeElement.closest(heldSelector) ? activeElement : undefined;
   holdLinks();
-  pictureOfOpen(source).then(
-    (picture) => {
-      if (!turn.scene.textures.has(from)) turn.pictures.set(from, picture);
-    },
-    () => {
-      giveUp(turn);
-    }
-  );
+  // Both are copied now, before the page changes.
+  for (const further of [false, true]) {
+    const path = further ? from + more : from;
+    pictureOfOpen(source, further).then(
+      (picture) => {
+        if (!turn.scene.textures.has(path)) turn.pictures.set(path, picture);
+      },
+      () => {
+        giveUp(turn);
+      }
+    );
+  }
 
   let last = performance.now();
   const frame = (now: number): void => {
@@ -418,6 +429,28 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
   }
 }
 
+/* Puts a page on the graphics card. Those that only pass by, and are pale, need
+   less detail. */
+function print(turn: Turn, path: string, picture: HTMLImageElement): void {
+  const { scene: stage, leaves, pages, box } = turn;
+  const index = pages.indexOf(path);
+  const passes = index > 0 && index < leaves.length && leaves[index]?.frontPasses === true;
+  setPage(stage, path, passes ? Math.max(1, stage.scale / 2) : stage.scale, (context) => {
+    if (path !== cover) {
+      context.drawImage(picture, box.left, box.top, box.width, box.height, 0, 0, box.width, box.height);
+      // The line above the cut was read on the other side.
+      if (path.endsWith(more)) context.fillRect(0, 0, box.width, moreMargin);
+      return;
+    }
+    const { height, share, width } = coverPicture;
+    const wide = box.width * share;
+    const high = (wide * height) / width;
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, box.width, box.height);
+    context.drawImage(picture, 0, 0, width, height, (box.width - wide) / 2, (box.height - high) / 2, wide, high);
+  });
+}
+
 /* Pages on their way out or back are softened, but not the target, the page
    being left, nor the one shown past the target. */
 function soften(turn: Turn): void {
@@ -472,30 +505,31 @@ async function readArticle(href: string): Promise<HTMLElement | undefined> {
   probe.style.width = `${live.getBoundingClientRect().width}px`;
   probe.append(article);
   document.body.append(probe);
-  dropBelow(article, article, probe.getBoundingClientRect().top + window.screen.height);
+  dropBelow(article, article, probe.getBoundingClientRect().top + 2 * window.screen.height);
   probe.remove();
   detach(article);
   return article;
 }
 
-/* Puts a page on the graphics card. Those that only pass by, and are pale, need
-   less detail. */
-function print(turn: Turn, path: string, picture: HTMLImageElement): void {
-  const { scene: stage, leaves, pages, box } = turn;
-  const index = pages.indexOf(path);
-  const passes = index > 0 && index < leaves.length && leaves[index]?.frontPasses === true;
-  setPage(stage, path, passes ? Math.max(1, stage.scale / 2) : stage.scale, (context) => {
-    if (path !== cover) {
-      context.drawImage(picture, box.left, box.top, box.width, box.height, 0, 0, box.width, box.height);
-      return;
-    }
-    const { height, share, width } = coverPicture;
-    const wide = box.width * share;
-    const high = (wide * height) / width;
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, box.width, box.height);
-    context.drawImage(picture, 0, 0, width, height, (box.width - wide) / 2, (box.height - high) / 2, wide, high);
-  });
+/* The same, for an article that is not on the page: it is laid out out of sight. */
+async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
+  const probe = layer('page-turn-probe');
+  let tree = copy.cloneNode(true) as HTMLElement;
+  const measured = tree;
+  for (const parent of place.surroundings) {
+    const shell = parent.cloneNode(false) as HTMLElement;
+    shell.append(tree);
+    tree = shell;
+  }
+  probe.append(tree);
+  document.body.append(probe);
+  // An image takes its room once decoded.
+  await Promise.all([...measured.querySelectorAll('img')].map((image) => image.decode().catch(() => undefined)));
+  // The probe is not where the page will be: the screen ends as far down the article.
+  const offset = measured.getBoundingClientRect().top - place.top;
+  const shift = shiftOf(measured, window.innerHeight + offset, offset);
+  probe.remove();
+  return shift;
 }
 
 /* Adds the leaves that lead to the target, unless the stack already holds it or
@@ -533,8 +567,26 @@ function aim(turn: Turn): void {
     leaf.pause = hesitateMs;
   });
   soften(turn);
-  for (const path of turn.pages) ask(turn, path);
+  for (const path of [...turn.pages, ...turn.leaves.map((leaf) => leaf.behind)]) ask(turn, path);
   if (turn.pages.includes(desk)) ask(turn, cover);
+}
+
+/* The top of what the bottom of the screen cuts through, a line of text or an image,
+   or `limit` when it falls between two. */
+function cutOf(root: Element, limit: number): number {
+  const crosses = ({ bottom, top }: DOMRect): boolean => top < limit && bottom > limit;
+  let cut = limit;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    range.selectNodeContents(node);
+    for (const line of range.getClientRects()) if (crosses(line)) cut = Math.min(cut, line.top);
+  }
+  for (const image of root.querySelectorAll('img, svg, video')) {
+    const box = image.getBoundingClientRect();
+    if (crosses(box)) cut = Math.min(cut, box.top);
+  }
+  return cut;
 }
 
 /* The dev server has no built HTML: the page is drawn from its source instead,
@@ -551,6 +603,68 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
+}
+
+async function pictureOfOpen(article: HTMLElement, further = false): Promise<HTMLImageElement> {
+  const state = stateOf(article);
+  let known = open.get(further);
+  if (known?.state !== state) {
+    const copy = copyArticle(article);
+    if (further) {
+      const { width, left, top } = article.getBoundingClientRect();
+      put(copy, { top: top - shiftOf(article, window.innerHeight), width, left });
+    }
+    known = { picture: takeSnapshot(copy, surroundings(article)), state };
+    open.set(further, known);
+  }
+  const picture = await known.picture;
+  return picture;
+}
+
+/* What the back of a leaf shows: the rest of its article. Around the end of the book,
+   it is blank where the article already lies under it, or lay there before being
+   turned back, and it holds the target where the leaf of the target goes out blank. */
+function behindOf({ direction, beyond, target, pages }: Turn, index: number): string {
+  const page = pages[index] ?? target;
+  const next = pages[index + 1] ?? target;
+  if (next === desk) return cover;
+  if (next === blank) return blank;
+  if (direction === 'back' && index === 0 && pagesPast(page, 'forward', 0)[0] === blank) return blank;
+  if (!beyond && next === target && pagesPast(target, direction, 0)[0] === blank) return blank;
+  const closes = beyond && pages[index + 1] === target && pages[index + 2] === blank;
+  return closes ? next : page + more;
+}
+
+async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {
+  try {
+    const further = path.endsWith(more);
+    const article = await builtArticle(further ? path.slice(0, -more.length) : path);
+    if (!article) return undefined;
+    const copy = article.cloneNode(true) as HTMLElement;
+    put(copy, place);
+    if (further) put(copy, { ...place, top: place.top - (await builtShift(copy, place)) });
+    return await takeSnapshot(copy, place.surroundings);
+  } catch {
+    return undefined;
+  }
+}
+
+/* Everything a click may need: the open page as it stands, the others, the cover. */
+function prepare(): void {
+  const article = document.querySelector(articleSelector);
+  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
+  void loadCover();
+  Promise.all([pictureOfOpen(article), pictureOfOpen(article, true)]).then(
+    async () => {
+      const place = placeOf(article);
+      for (const path of docLinks().keys()) {
+        if (path === shown) continue;
+        await pictureOf(path, place);
+        await pictureOf(path + more, place);
+      }
+    },
+    () => undefined
+  );
 }
 
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
@@ -616,20 +730,6 @@ async function receive(turn: Turn, article: HTMLElement): Promise<void> {
   }
 }
 
-/* Everything a click may need: the open page as it stands, the others, the cover. */
-function prepare(): void {
-  const article = document.querySelector(articleSelector);
-  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
-  void loadCover();
-  pictureOfOpen(article).then(
-    async () => {
-      const place = placeOf(article);
-      for (const path of docLinks().keys()) if (path !== shown) await pictureOf(path, place);
-    },
-    () => undefined
-  );
-}
-
 function docLinks(): Map<string, string> {
   const links = new Map<string, string>();
   for (const link of document.querySelectorAll('.VPSidebar a[href], .recommend-container a[href]')) {
@@ -638,16 +738,6 @@ function docLinks(): Map<string, string> {
     if (isDocPath(path) && !links.has(path)) links.set(path, link.pathname);
   }
   return links;
-}
-
-/* What the back of a leaf shows: the next page. A page that turns alone onto the end of
-   the book has a blank back, as the article already lies under it. The page that closes
-   the book keeps that blank back when it is turned again, the other way. */
-function behindOf({ direction, beyond, target, pages }: Turn, index: number): string {
-  const next = pages[index + 1] ?? target;
-  if (next === desk) return cover;
-  if (direction === 'back' && index === 0 && pagesPast(pages[0] ?? target, 'forward', 0)[0] === blank) return blank;
-  return !beyond && next === target && pagesPast(target, direction, 0)[0] === blank ? blank : next;
 }
 
 /* The article of a page that is not open, read from its built HTML. The line
@@ -665,16 +755,12 @@ async function builtArticle(path: string): Promise<HTMLElement | undefined> {
   return reading;
 }
 
-async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {
-  try {
-    const article = await builtArticle(path);
-    if (!article) return undefined;
-    const copy = article.cloneNode(true) as HTMLElement;
-    put(copy, place);
-    return await takeSnapshot(copy, place.surroundings);
-  } catch {
-    return undefined;
-  }
+/* How far up an article moves for its back to start where the screen ends. */
+function shiftOf(article: Element, limit: number, offset = 0): number {
+  const start = sheetBox(document.querySelector(articleSelector) as HTMLElement).top + moreMargin + offset;
+  const shift = cutOf(article, limit) - start;
+  // An image taller than half the screen is cut, rather than shown again.
+  return shift > (limit - start) / 2 ? shift : limit - start;
 }
 
 async function fetchArticle(href: string): Promise<HTMLElement | undefined> {
@@ -764,18 +850,11 @@ function stack(turn: Turn, path: string): void {
   turn.pages.push(path);
 }
 
-async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
-  const state = stateOf(article);
-  if (open?.state !== state) open = { picture: takeSnapshot(copyArticle(article), surroundings(article)), state };
-  const picture = await open.picture;
-  return picture;
-}
-
-/* The target waits for its picture. A page in between is not worth more than a
+/* The target waits for its picture, and so does the back of the first leaf. A page in between is not worth more than a
    short wait: past it, the leaf turns and its text joins it on the way. */
 function isReady(turn: Turn, path: undefined | string): boolean {
   if (path === undefined || path === blank || path === desk || turn.scene.textures.has(path)) return true;
-  return path !== turn.target && performance.now() - turn.since > patienceMs;
+  return path !== turn.target && path !== turn.first && performance.now() - turn.since > patienceMs;
 }
 
 function normalizePath(path: string): string {
