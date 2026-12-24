@@ -1,6 +1,8 @@
-# Ignore everything by default — only content markdown is formatted.
-**
-
-# Allow markdown under the localised content directories.
-!content.en/**/*.md
-!content.fr/**/*.md
+# Only the content's markdown is formatted: ignore everything else.
+# Ignore the top-level entries with /*, never with **: a file cannot be
+# re-included once its parent folder is ignored, and ** ignores the folders.
+/*
+!/content.en/
+!/content.fr/
+/content.*/**/*.*
+!/content.*/**/*.md
