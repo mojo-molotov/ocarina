@@ -48,7 +48,7 @@ const pieces = 64;
 const castPx = 220;
 const spinePx = 130;
 const contactPx = 60;
-const boardPx = 3;
+const boardPx = 14;
 const backTint = 0.03;
 const tints = {
   light: { spine: 0.13, bend: 0.17, cast: 0.15, desk: 0.34, edge: 0.14 },
@@ -57,7 +57,7 @@ const tints = {
 
 /* A dark cover shows its bend by what shines on it. */
 const coverShine = 0.16;
-const boardEdge: Color = [0.15, 0.15, 0.155];
+const boardEdge: Color = [0.227, 0.227, 0.239];
 const black: Color = [0, 0, 0];
 const white: Color = [1, 1, 1];
 
