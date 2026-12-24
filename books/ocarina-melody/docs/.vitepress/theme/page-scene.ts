@@ -1,8 +1,7 @@
 /* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
    clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. A cover is pressed in its middle: the bend has an inflection on
-   either side of that press. The stage keeps room left of the spine, so the back
-   can turn over and show the logo without leaving the frame.
+   edge leads. A cover is pressed in its middle: the ends lag and the middle
+   turns over, so the back shows the logo while the cover stays in the frame.
    Pages flipped in a bunch stiffen. */
 
 export type Scene = {
@@ -41,8 +40,8 @@ type Colors = { dark: boolean; paper: Color; text: Color };
 type Color = [number, number, number];
 
 const freeAngle = 172;
-/* How far a cover bows under a press in its middle, in degrees at the quarter points. */
-const coverBow = 42;
+/* How far the middle of a cover leads under a press, in degrees past its ends. */
+const coverBow = 108;
 const baseAngle = 96;
 const bendFrom = 0.5;
 const bendOver = 0.55;
@@ -354,6 +353,24 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
   };
 }
 
+/* A cover pressed in its middle. The ends lag, the middle leads and turns over,
+   so the back faces the reader while the cover is still in the frame. Past that
+   hold the press lets go and the cover can close flat. */
+function coverBend(along: number, progress: number, bow: number): number {
+  const hold = 0.55;
+  const shape = (ends: number, crest: number): number => ends + crest * Math.sin(Math.PI * along);
+  let angle: number;
+  if (progress <= hold) {
+    const rise = progress / hold;
+    angle = shape(32 * smooth(rise), bow * smooth(Math.min(1, rise / 0.8)));
+  } else {
+    const close = smooth((progress - hold) / (1 - hold));
+    const from = shape(32, bow);
+    angle = from + (freeAngle - from) * close;
+  }
+  return (Math.max(0, Math.min(freeAngle, angle)) * Math.PI) / 180;
+}
+
 function drawShade(scene: Scene, from: number, length: number, falloff: number, strength: number): void {
   if (strength <= 0) return;
   const { shadeProgram, width, spine, gl } = scene;
@@ -387,16 +404,6 @@ function readColor(name: string): Color {
   context.fillRect(0, 0, 1, 1);
   const [red = 255, green = 255, blue = 255] = context.getImageData(0, 0, 1, 1).data;
   return [red / 255, green / 255, blue / 255];
-}
-
-/* A cover pressed in its middle. The slope of that bow is zero at the spine, at
-   the middle and at the free edge, and changes sign twice: the two inflections. */
-function coverBend(along: number, progress: number, bow: number): number {
-  const turned = progress + (linger * Math.sin(2 * Math.PI * progress)) / (2 * Math.PI);
-  const base = freeAngle * smooth(turned);
-  const give = bow * Math.sin(Math.PI * progress);
-  const slope = (32 * along * (1 - along) * (1 - 2 * along)) / 3;
-  return (Math.max(0, base + give * slope) * Math.PI) / 180;
 }
 
 function smooth(value: number): number {

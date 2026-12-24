@@ -76,12 +76,12 @@ const cover = '#cover';
 const desk = '#desk';
 const coverFrom = 3;
 const coverAt = 0.44;
-/* Going forward, the back cover holds here: pressed in its middle, its outside
-   has turned into the room left of the spine, and the logo can be read. */
-const backCoverAt = 0.5;
+/* Going forward, the back cover holds here: the middle has turned over, the
+   logo faces the reader, and the cover is still inside the frame. */
+const backCoverAt = 0.34;
 /* Room kept left of the spine, so a cover that turns over stays in the frame. */
 const spineShare = 0.42;
-const coverHoldMs = 480;
+const coverHoldMs = 700;
 /* Back at the start of the book, it closes and stays shut this long, as it looks. */
 const shutMs = 1000;
 
@@ -273,6 +273,8 @@ function advance(turn: Turn, passed: number): boolean {
     leaf.speed = leaf.turned === 0 ? wanted : leaf.speed + (wanted - leaf.speed) * Math.min(1, elapsed / inertia);
     const next = Math.min(1, Math.max(0, leaf.turned + leaf.speed * elapsed));
     leaf.turned = ahead ? Math.max(leaf.turned, Math.min(limit, next)) : next;
+    // One frame past the hold throws the logo off the left edge.
+    if (turn.direction === 'forward' && showsCover(turn) && index === landing + 1) leaf.turned = Math.min(leaf.turned, backCoverAt);
   });
 
   for (const leaf of leaves) if (!turn.beyond || leaf.turned > unseenFrom) leaf.frontBlank = false;
