@@ -133,30 +133,29 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
     rotate 0.3s !important;
 }
 
-/* Close like ImageZoom: opacity fade, 200ms ease-in, no scale-down. */
-.vitepress-image-viewer__wrapper.viewer-fade-leave-active {
-  animation: image-viewer-fade-out 200ms ease-in forwards !important;
-}
-
+/* Close like ImageZoom in figatellultimate: the image shrinks, tips back and fades,
+   while everything around it only fades. */
 .vitepress-image-viewer__wrapper.viewer-fade-leave-active > * {
+  animation: image-viewer-fade-out 200ms ease-in forwards !important;
   scale: none !important;
   transition: none !important;
   translate: none !important;
 }
 
-@keyframes image-viewer-fade-out {
-  from {
-    opacity: 1;
-  }
+.vitepress-image-viewer__wrapper.viewer-fade-leave-active > .vitepress-image-viewer__canvas {
+  animation-name: image-viewer-shrink !important;
+}
 
+@keyframes image-viewer-fade-out {
   to {
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .vitepress-image-viewer__wrapper.viewer-fade-leave-active {
-    animation-duration: 150ms !important;
+@keyframes image-viewer-shrink {
+  to {
+    opacity: 0;
+    transform: perspective(800px) rotateX(10deg) scale(0.8);
   }
 }
 
