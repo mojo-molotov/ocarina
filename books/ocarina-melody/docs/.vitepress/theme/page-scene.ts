@@ -248,13 +248,6 @@ export function dropPages(scene: Scene, keep: (page: string) => boolean): void {
   }
 }
 
-/* Whether the back of a leaf covers all that shows of the front of the next one. */
-export function hides(turned: number, next: number): boolean {
-  const { points } = curveOf(1, next);
-  const [x = 0, z = 0] = points.slice(-4);
-  return 0.5 + ((x - 0.5) * eyeAt) / (eyeAt - z) <= curveOf(1, turned).fold;
-}
-
 function drawLeaf(scene: Scene, curve: Curve, side: Side, { mirrored, board, back }: { mirrored: boolean; board: boolean; back: boolean }): void {
   const { leafProgram, textures, colors, height, width, empty, gl } = scene;
   const { program, at } = leafProgram;

@@ -7,7 +7,7 @@ import { render, h } from 'vue';
 
 import type { SceneLeaf, Scene } from './page-scene.ts';
 
-import { createScene, drawScene, dropPages, fitScene, setPage, hides } from './page-scene.ts';
+import { createScene, drawScene, dropPages, fitScene, setPage } from './page-scene.ts';
 import { surroundings, takeSnapshot } from './page-snapshot.ts';
 import { canHover } from './touch-hover.ts';
 import coverUrl from './assets/bg.png';
@@ -42,7 +42,7 @@ const nearMs = 1200;
 const farMs = 4700;
 const farPages = 7;
 const growth = 0.65;
-const usualMs = { several: 4800, alone: 1950, cover: 5450 } as const;
+const usualMs = { several: 4800, alone: 1950, cover: 8300, blank: 7700 } as const;
 
 /* After a click during a turn, the clock changes speed little by little. */
 const tempoEaseMs = 250;
@@ -75,8 +75,12 @@ const coverFrom = 4;
 const coverAt = 0.44;
 const coverHoldMs = 260;
 
-/* Leaves that barely lift all lie on each other: none hides the next one yet. */
-const hiddenFrom = 0.2;
+/* The book ends on a blank page, which stays: the leaf of the article leaves with the
+   others, as far as `awayAt`, then comes back over it. It goes out blank, as the
+   article is on the back of the one before, and is printed once its front is out of
+   sight, from `unseenFrom`. */
+const awayAt = 0.9;
+const unseenFrom = 0.6;
 
 /* An article without a date closes the book. */
 const undated = '9999';
@@ -102,6 +106,7 @@ type Turn = {
   asked: Set<string>;
   signature: string;
   root: HTMLElement;
+  settling: boolean;
   settled: boolean;
   beyond: boolean;
   pages: string[];
@@ -197,11 +202,13 @@ function advance(turn: Turn, passed: number): boolean {
   const elapsed = passed * turn.tempo;
   const landing = pages.indexOf(turn.target);
   const ends = pages[landing + 1] === blank;
-  const highest = ends ? coverAt : beyondAt;
-  if (turn.beyond && (leaves[landing]?.turned ?? 1) >= highest) {
-    turn.beyond = false;
-    if (ends) for (const leaf of leaves.slice(landing)) leaf.pause = coverHoldMs;
+  const board = leaves[landing + 1];
+  if (turn.beyond && showsCover(turn) && !turn.settling && board && board.turned >= coverAt) {
+    turn.settling = true;
+    board.pause = coverHoldMs;
   }
+  const away = !showsCover(turn) || turn.settling;
+  if (turn.beyond && away && (leaves[landing]?.turned ?? 1) >= (ends ? awayAt : beyondAt)) turn.beyond = false;
   const goal = goalOf(turn);
   const pace = 1 / (turn.count > 1 ? Math.max(fastMs, slowMs - stepMs * (turn.count - 2)) : aloneMs);
 
@@ -219,8 +226,8 @@ function advance(turn: Turn, passed: number): boolean {
 
     // Measured from the first leaf, so that latecomers close in as one block.
     const late = Math.max(0, (leaves[0]?.turned ?? 0) - index * gapAt - leaf.turned);
-    const last = landing !== -1 && index >= landing && (turn.count > 1 || ends);
-    const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / highest) : 1;
+    const last = landing !== -1 && index >= landing && (turn.count > 1 || ends) && !(ends && index === landing && turn.beyond);
+    const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / (ends ? coverAt : beyondAt)) : 1;
     leaf.pause = Math.max(0, leaf.pause - elapsed);
     const drive = ahead ? pace * (1 + hurry * late) * braking : -1 / (turn.count > 1 || ends ? returnMs : returnAloneMs);
     const rushes = turn.count > 1 && (ahead || landing === -1) && !last;
@@ -231,11 +238,7 @@ function advance(turn: Turn, passed: number): boolean {
     leaf.turned = ahead ? Math.max(leaf.turned, Math.min(limit, next)) : next;
   });
 
-  // The last page of the book, blank on the way out, becomes the article while the leaf
-  // before it hides it: the book then comes back to the article.
-  const last = leaves[landing];
-  const before = leaves[landing - 1];
-  if (last?.frontBlank && (!turn.beyond || !before || (last.turned > hiddenFrom && hides(before.turned, last.turned)))) last.frontBlank = false;
+  for (const leaf of leaves) if (!turn.beyond || leaf.turned > unseenFrom) leaf.frontBlank = false;
 
   while (leaves[0]?.turned === 1 && goal > 0 && pages[0] !== turn.target) {
     leaves.shift();
@@ -281,6 +284,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     direction: 'forward',
     pictures: new Map(),
     refreshing: false,
+    settling: false,
     settled: false,
     beyond: false,
     pages: [from],
@@ -354,9 +358,7 @@ function draw(turn: Turn, elapsed: number): void {
   const drawn = leaves.map((leaf, index): SceneLeaf => {
     const page = pages[index] ?? turn.target;
     leaf.frontInk = towards(leaf.frontInk, leaf.frontBlank ? 0 : inkFor(page, leaf.frontPasses), index <= lifted && !turn.curtain);
-    // On the way back the article is on its own leaf: what is left of its other print goes.
-    const twin = leaf.behind === turn.target && pages[index + 2] === blank && !turn.beyond;
-    leaf.backInk = towards(leaf.backInk, twin ? 0 : inkFor(leaf.behind, leaf.backPasses), leaf.turned > 0);
+    leaf.backInk = towards(leaf.backInk, inkFor(leaf.behind, leaf.backPasses), leaf.turned > 0);
     return {
       back: { page: leaf.behind, ink: leaf.backInk },
       front: { ink: leaf.frontInk, page },
@@ -499,6 +501,7 @@ function print(turn: Turn, path: string, picture: HTMLImageElement): void {
 function addLeaves(turn: Turn): void {
   const { leaves, pages } = turn;
   turn.beyond = false;
+  turn.settling = false;
   if (!pages.includes(turn.target)) {
     const last = pages.findLast((path) => path.startsWith('/')) ?? turn.target;
     const direction = turnDirection(last, turn.target);
@@ -546,6 +549,16 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
+}
+
+/* How much faster than usual the clock runs, for the turn to last as long as it should. */
+function tempoOf(turn: Turn): number {
+  const ends = turn.beyond && turn.pages.includes(blank);
+  const usual = ends ? (showsCover(turn) ? usualMs.cover : usualMs.blank) : turn.count > 1 ? usualMs.several : usualMs.alone;
+  // The leaf that comes back over the blank page counts as one more.
+  const turned = ends ? Math.max(turn.count, Math.min(farPages, turn.count + 1)) : turn.count;
+  const share = Math.max(0, turned - 1) / (farPages - 1);
+  return usual / (nearMs + (farMs - nearMs) * share ** growth);
 }
 
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
@@ -725,13 +738,6 @@ function pagesBetween(from: string, to: string): string[] {
   return end > start ? order.slice(start + 1, end + 1) : order.slice(end, start).reverse();
 }
 
-/* How much faster than usual the clock runs, for the turn to last as long as it should. */
-function tempoOf(turn: Turn): number {
-  const usual = turn.beyond && turn.pages.includes(blank) ? usualMs.cover : turn.count > 1 ? usualMs.several : usualMs.alone;
-  const share = Math.max(0, turn.count - 1) / (farPages - 1);
-  return usual / (nearMs + (farMs - nearMs) * share ** growth);
-}
-
 function stack(turn: Turn, path: string): void {
   turn.leaves.push({
     frontPasses: false,
@@ -856,7 +862,7 @@ function isDocPath(path: string): boolean {
 function goalOf(turn: Turn): number {
   const landing = turn.pages.indexOf(turn.target);
   if (!turn.beyond) return landing;
-  return landing + (showsCover(turn) ? 2 : 1);
+  return landing + (showsCover(turn) && !turn.settling ? 2 : 1);
 }
 
 function canTurn(): boolean {
