@@ -76,9 +76,11 @@ const cover = '#cover';
 const desk = '#desk';
 const coverFrom = 3;
 const coverAt = 0.44;
-/* Going forward to the last page, the back cover rises until its free edge has
-   passed the vertical: only then does its outside, and the logo, face the reader. */
-const backCoverAt = 0.78;
+/* Going forward, the back cover holds here: pressed in its middle, its outside
+   has turned into the room left of the spine, and the logo can be read. */
+const backCoverAt = 0.5;
+/* Room kept left of the spine, so a cover that turns over stays in the frame. */
+const spineShare = 0.42;
 const coverHoldMs = 480;
 /* Back at the start of the book, it closes and stays shut this long, as it looks. */
 const shutMs = 1000;
@@ -296,18 +298,19 @@ function advance(turn: Turn, passed: number): boolean {
    there is something to draw. */
 function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
   const box = sheetBox(source);
-  fitScene(stage, box.width, box.height);
+  const spine = Math.min(box.left, Math.round(box.width * spineShare));
+  fitScene(stage, box.width, box.height, spine);
   const root = layer('page-turn-stage');
   root.setAttribute('aria-hidden', 'true');
   root.inert = true;
   root.style.top = `${box.top}px`;
-  root.style.left = `${box.left}px`;
-  root.style.width = `${box.width}px`;
+  root.style.left = `${box.left - spine}px`;
+  root.style.width = `${box.width + spine}px`;
   root.style.height = `${box.height}px`;
 
   const curtain = layer('page-turn-curtain');
   curtain.style.top = `${-box.top}px`;
-  curtain.style.left = `${-box.left}px`;
+  curtain.style.left = `${spine - box.left}px`;
   curtain.append(copyArticle(source));
   root.append(curtain);
 
@@ -491,28 +494,6 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
   }
 }
 
-/* Puts a page on the graphics card. Those that only pass by, and are pale, need
-   less detail. */
-function print(turn: Turn, path: string, picture: HTMLImageElement): void {
-  const { scene: stage, leaves, pages, box } = turn;
-  const index = pages.indexOf(path);
-  const passes = index > 0 && index < leaves.length && leaves[index]?.frontPasses === true;
-  setPage(stage, path, passes ? Math.max(1, stage.scale / 2) : stage.scale, (context) => {
-    if (path !== cover) {
-      context.drawImage(picture, box.left, box.top, box.width, box.height, 0, 0, box.width, box.height);
-      // The line above the cut was read on the other side.
-      if (path.endsWith(more)) context.fillRect(0, 0, box.width, moreMargin);
-      return;
-    }
-    const { height, share, width } = coverPicture;
-    const wide = box.width * share;
-    const high = (wide * height) / width;
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, box.width, box.height);
-    context.drawImage(picture, 0, 0, width, height, (box.width - wide) / 2, (box.height - high) / 2, wide, high);
-  });
-}
-
 /* Adds the leaves that lead to the target, unless the stack already holds it or
    has to be turned back first. */
 function addLeaves(turn: Turn): void {
@@ -637,6 +618,25 @@ async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   const shift = shiftOf(measured, window.innerHeight + offset, offset);
   probe.remove();
   return shift;
+}
+
+/* Puts a page on the graphics card, at the same detail whether it stays or passes. */
+function print(turn: Turn, path: string, picture: HTMLImageElement): void {
+  const { scene: stage, box } = turn;
+  setPage(stage, path, stage.scale, (context) => {
+    if (path !== cover) {
+      context.drawImage(picture, box.left, box.top, box.width, box.height, 0, 0, box.width, box.height);
+      // The line above the cut was read on the other side.
+      if (path.endsWith(more)) context.fillRect(0, 0, box.width, moreMargin);
+      return;
+    }
+    const { height, share, width } = coverPicture;
+    const wide = box.width * share;
+    const high = (wide * height) / width;
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, box.width, box.height);
+    context.drawImage(picture, 0, 0, width, height, (box.width - wide) / 2, (box.height - high) / 2, wide, high);
+  });
 }
 
 /* The top of what the bottom of the screen cuts through, a line of text or an image,

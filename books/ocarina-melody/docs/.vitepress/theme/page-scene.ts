@@ -1,7 +1,8 @@
 /* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
    clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. A cover stays a board along its turn, and bows hard where the hand
-   presses its middle: the back cover going forward, the front cover coming back.
+   edge leads. A cover is pressed in its middle: the bend has an inflection on
+   either side of that press. The stage keeps room left of the spine, so the back
+   can turn over and show the logo without leaving the frame.
    Pages flipped in a bunch stiffen. */
 
 export type Scene = {
@@ -15,6 +16,7 @@ export type Scene = {
   colors: Colors;
   height: number;
   width: number;
+  spine: number;
   scale: number;
 };
 
@@ -39,8 +41,8 @@ type Colors = { dark: boolean; paper: Color; text: Color };
 type Color = [number, number, number];
 
 const freeAngle = 172;
-/* How far a cover bows under that pressure, in degrees at its spine and edge. */
-const coverBow = 52;
+/* How far a cover bows under a press in its middle, in degrees at the quarter points. */
+const coverBow = 42;
 const baseAngle = 96;
 const bendFrom = 0.5;
 const bendOver = 0.55;
@@ -140,13 +142,13 @@ void main() {
 /* From the bottom up: the page lying flat, the leaves with the shadow each one casts
    on what is under it, then the backs of those that have curled over. */
 export function drawScene(scene: Scene, { stiffness, leaves, flat }: SceneFrame): void {
-  const { colors, canvas, width, gl } = scene;
+  const { colors, canvas, width, spine, gl } = scene;
   const tint = colors.dark ? tints.dark : tints.light;
-  const curves = leaves.map((leaf) => curveOf(width, leaf.turned, leaf.board ? 1 : stiffness, leaf.board ? coverBow : 0));
+  const curves = leaves.map((leaf) => curveOf(width, spine, leaf.turned, leaf.board ? 1 : stiffness, leaf.board ? coverBow : 0));
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   gl.disable(gl.CULL_FACE);
-  drawLeaf(scene, curveOf(width, 0, 0, 0), flat, { board: false, back: false });
+  drawLeaf(scene, curveOf(width, spine, 0, 0, 0), flat, { board: false, back: false });
   gl.enable(gl.CULL_FACE);
 
   for (let index = leaves.length - 1; index >= 0; index -= 1) {
@@ -156,7 +158,7 @@ export function drawScene(scene: Scene, { stiffness, leaves, flat }: SceneFrame)
     // The light comes from above: past the fold falls a shadow that widens and pales
     // as the page rises, over a tight dark one that is strongest near the ground.
     const rise = Math.sin(Math.PI * leaf.turned);
-    const ground = Math.min(1, rise * 4) * (leaf.board ? tint.desk : tint.cast * (leaf.leading ? 1 : 0.3));
+    const ground = rise * rise * (leaf.board ? tint.desk : tint.cast * (leaf.leading ? 1 : 0.3));
     drawShade(scene, curve.fold, castPx * (0.3 + rise), 2, ground * (1 - 0.35 * rise));
     drawShade(scene, curve.fold, contactPx * (0.4 + 0.6 * rise), 2, ground * (1 - 0.6 * rise));
     gl.cullFace(gl.BACK);
@@ -171,8 +173,8 @@ export function drawScene(scene: Scene, { stiffness, leaves, flat }: SceneFrame)
   });
 
   const open = Math.max(0, ...leaves.map((leaf) => Math.sin(Math.PI * leaf.turned)));
-  drawShade(scene, 0, spinePx, 1.5, Math.min(1, open * 2) * tint.spine);
-  drawShade(scene, 0, hollowPx, 2, Math.min(1, open * 2) * stiffness * tint.spine);
+  drawShade(scene, spine, spinePx, 1.5, open * open * tint.spine);
+  drawShade(scene, spine, hollowPx, 2, open * open * stiffness * tint.spine);
 }
 
 /* Puts a page on the graphics card. `paint` draws it on a canvas of the size of the
@@ -226,20 +228,22 @@ export function createScene(): undefined | Scene {
     height: 1,
     scale: 1,
     width: 1,
+    spine: 0,
     canvas,
     empty,
     gl
   };
 }
 
-export function fitScene(scene: Scene, width: number, height: number): void {
+export function fitScene(scene: Scene, width: number, height: number, spine = 0): void {
   const { canvas } = scene;
   scene.scale = Math.min(2, window.devicePixelRatio);
   scene.width = width;
+  scene.spine = spine;
   scene.height = height;
-  canvas.width = Math.round(width * scene.scale);
+  canvas.width = Math.round((width + spine) * scene.scale);
   canvas.height = Math.round(height * scene.scale);
-  canvas.style.width = `${width}px`;
+  canvas.style.width = `${width + spine}px`;
   canvas.style.height = `${height}px`;
   scene.colors = {
     dark: document.documentElement.classList.contains('dark'),
@@ -257,7 +261,7 @@ export function dropPages(scene: Scene, keep: (page: string) => boolean): void {
 }
 
 function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { board: boolean; back: boolean }): void {
-  const { leafProgram, textures, colors, height, width, empty, gl } = scene;
+  const { leafProgram, textures, colors, height, width, spine, empty, gl } = scene;
   const { program, at } = leafProgram;
   const tint = colors.dark ? tints.dark : tints.light;
   const texture = textures.get(side.page);
@@ -267,7 +271,7 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
   gl.disable(gl.BLEND);
   gl.bindTexture(gl.TEXTURE_2D, texture ?? empty);
   gl.uniform4fv(at('points'), curve.points);
-  gl.uniform2f(at('size'), width, height);
+  gl.uniform2f(at('size'), width + spine, height);
   gl.uniform1f(at('eye'), width * eyeAt);
   gl.uniform3fv(at('paper'), colors.paper);
   gl.uniform3fv(at('text'), colors.text);
@@ -278,35 +282,52 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
   gl.uniform1f(at('tone'), outside ? coverShine : tint.bend);
   gl.uniform1f(at('reversed'), back ? 1 : 0);
   gl.uniform1f(at('edgeWidth'), 1);
-  gl.uniform1f(at('edgeStrength'), board || curve.fold === width ? 0 : tint.edge);
+  gl.uniform1f(at('edgeStrength'), board || curve.fold === spine + width ? 0 : tint.edge);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (pieces + 1));
 }
 
 /* Walks along the paper from the spine to the free edge. `fold` is how far from the
    spine the leaf reaches, as seen from above. */
-function curveOf(width: number, turned: number, stiffness: number, bow: number): Curve {
-  // Pressed from outside, the middle gives: the spine rises, the free edge lags,
-  // and the crest sits halfway. The bow never drives the free edge through the desk.
-  const rise = Math.sin(Math.PI * turned);
-  const held = turned === 0 ? 0 : bend(0.5, turned, stiffness);
-  const give = Math.min((bow * Math.PI) / 180, held) * rise;
-  const angleAt = (along: number): number => (turned === 0 ? 0 : bend(along, turned, stiffness) + give * (1 - 2 * along));
+function curveOf(width: number, spine: number, turned: number, stiffness: number, bow: number): Curve {
+  const angleAt = (along: number): number => (turned === 0 ? 0 : bow > 0 ? coverBend(along, turned, bow) : bend(along, turned, stiffness));
   const points = new Float32Array(4 * (pieces + 1));
   const eye = width * eyeAt;
   const step = width / pieces;
-  let x = 0;
+  const middle = spine + width / 2;
+  let x = spine;
   let z = 0;
-  let fold = 0;
+  let fold = spine;
   for (let index = 0; index <= pieces; index += 1) {
     const along = index / pieces;
     points.set([x, z, along, turned === 0 ? 0 : 1 - Math.abs(Math.cos(angleAt(along)))], index * 4);
-    fold = Math.max(fold, width / 2 + ((x - width / 2) * eye) / (eye - z));
+    fold = Math.max(fold, middle + ((x - middle) * eye) / (eye - z));
     const angle = angleAt((index + 0.5) / pieces);
     x += step * Math.cos(angle);
     z += step * Math.sin(angle);
   }
   const end = { z: points[4 * pieces + 1] ?? 0, x: points[4 * pieces] ?? 0, angle: angleAt(1) };
-  return { fold: turned === 0 ? width : fold, points, end };
+  return { fold: turned === 0 ? spine + width : fold, points, end };
+}
+
+/* The thickness of a cover: a face of its own, square to the board at its free
+   edge. It shows when the cover stands, and not when it lies flat. Drawn with the
+   leaf's program, all of it painted as an edge. */
+function drawBoardSide(scene: Scene, { end }: Curve): void {
+  const { leafProgram, width, spine, empty, gl } = scene;
+  const { program, at } = leafProgram;
+  const { angle, x, z } = end;
+  // Turned away from the eye, the side is hidden by the board itself.
+  if (Math.cos(angle) * (spine + width / 2 - x) + Math.sin(angle) * (width * eyeAt - z) <= 0) return;
+  gl.useProgram(program);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.bindTexture(gl.TEXTURE_2D, empty);
+  gl.uniform4fv(at('points'), [x, z, 0, 0, x + boardPx * Math.sin(angle), z - boardPx * Math.cos(angle), 0, 0]);
+  gl.uniform3fv(at('edgeColor'), boardEdge);
+  gl.uniform1f(at('edgeWidth'), 2 * (width + spine));
+  gl.uniform1f(at('edgeStrength'), 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.enable(gl.CULL_FACE);
 }
 
 function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): undefined | Program {
@@ -333,35 +354,14 @@ function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): 
   };
 }
 
-/* The thickness of a cover: a face of its own, square to the board at its free
-   edge. It shows when the cover stands, and not when it lies flat. Drawn with the
-   leaf's program, all of it painted as an edge. */
-function drawBoardSide(scene: Scene, { end }: Curve): void {
-  const { leafProgram, width, empty, gl } = scene;
-  const { program, at } = leafProgram;
-  const { angle, x, z } = end;
-  // Turned away from the eye, the side is hidden by the board itself.
-  if (Math.cos(angle) * (width / 2 - x) + Math.sin(angle) * (width * eyeAt - z) <= 0) return;
-  gl.useProgram(program);
-  gl.disable(gl.CULL_FACE);
-  gl.disable(gl.BLEND);
-  gl.bindTexture(gl.TEXTURE_2D, empty);
-  gl.uniform4fv(at('points'), [x, z, 0, 0, x + boardPx * Math.sin(angle), z - boardPx * Math.cos(angle), 0, 0]);
-  gl.uniform3fv(at('edgeColor'), boardEdge);
-  gl.uniform1f(at('edgeWidth'), 2 * width);
-  gl.uniform1f(at('edgeStrength'), 1);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.enable(gl.CULL_FACE);
-}
-
 function drawShade(scene: Scene, from: number, length: number, falloff: number, strength: number): void {
   if (strength <= 0) return;
-  const { shadeProgram, width, gl } = scene;
+  const { shadeProgram, width, spine, gl } = scene;
   const { program, at } = shadeProgram;
   gl.useProgram(program);
   gl.disable(gl.CULL_FACE);
   gl.enable(gl.BLEND);
-  gl.uniform2f(at('span'), from / width, (from + length) / width);
+  gl.uniform2f(at('span'), from / (width + spine), (from + length) / (width + spine));
   gl.uniform1f(at('strength'), strength);
   gl.uniform1f(at('falloff'), falloff);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -387,6 +387,16 @@ function readColor(name: string): Color {
   context.fillRect(0, 0, 1, 1);
   const [red = 255, green = 255, blue = 255] = context.getImageData(0, 0, 1, 1).data;
   return [red / 255, green / 255, blue / 255];
+}
+
+/* A cover pressed in its middle. The slope of that bow is zero at the spine, at
+   the middle and at the free edge, and changes sign twice: the two inflections. */
+function coverBend(along: number, progress: number, bow: number): number {
+  const turned = progress + (linger * Math.sin(2 * Math.PI * progress)) / (2 * Math.PI);
+  const base = freeAngle * smooth(turned);
+  const give = bow * Math.sin(Math.PI * progress);
+  const slope = (32 * along * (1 - along) * (1 - 2 * along)) / 3;
+  return (Math.max(0, base + give * slope) * Math.PI) / 180;
 }
 
 function smooth(value: number): number {
