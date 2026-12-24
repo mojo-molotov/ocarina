@@ -65,6 +65,8 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./docs/.vitepress/dist
+          # The skill catalogues live in .well-known, which the action leaves out by default.
+          include-hidden-files: true
 
   deploy:
     if: github.repository_visibility != 'private' && github.event_name != 'pull_request'

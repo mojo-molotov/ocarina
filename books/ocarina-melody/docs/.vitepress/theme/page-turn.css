@@ -1,8 +1,9 @@
-/* Book page turn between documentation pages, desktop only. The stage covers the
-   article column and clips the sheet, so the navbar and sidebars stay clear. */
+/* Book page turn between documentation pages, desktop only. The stage runs
+   from the article list to the table of contents and clips the sheet there. */
 .page-turn-stage {
-  --turn-shade: rgb(0 0 0 / 20%);
-  --turn-bend: 84%;
+  --turn-edge: rgb(0 0 0 / 14%);
+  --turn-shade: 0.07;
+  --turn-bend: 0.06;
   contain: strict;
   overflow: hidden;
   pointer-events: none;
@@ -11,15 +12,20 @@
 }
 
 .dark .page-turn-stage {
-  --turn-shade: rgb(0 0 0 / 45%);
-  --turn-bend: 62%;
+  --turn-edge: rgb(255 255 255 / 14%);
+  --turn-shade: 0.15;
+  --turn-bend: 0.13;
 }
 
+.page-turn-pile,
 .page-turn-shadow,
 .page-turn-sheet,
 .page-turn-lift,
-.page-turn-back {
+.page-turn-paper,
+.page-turn-back,
+.page-turn-shade {
   inset: 0;
+  isolation: isolate;
   position: absolute;
 }
 
@@ -34,28 +40,70 @@
   position: absolute;
 }
 
-/* style.css caps article images under .VPDoc, which the copy has left. */
+/* Article images are capped and centered under .VPDoc, which the copy has left. */
 .page-turn-copy img {
-  max-height: 600px;
-  width: auto;
+  margin: 0 auto;
+  max-height: 600px !important;
+  width: auto !important;
 }
 
 .page-turn-shadow {
-  background: linear-gradient(var(--turn-angle), var(--turn-shade) var(--turn-fold), transparent calc(var(--turn-fold) + 110px));
-}
-
-.page-turn-lift {
-  filter: drop-shadow(0 0 14px var(--turn-shade));
-}
-
-/* The blank back, rounded by its shading where the sheet bends. */
-.page-turn-back {
-  --turn-paper: color-mix(in srgb, var(--vp-c-bg) 90%, var(--vp-c-text-1));
   background: linear-gradient(
     var(--turn-angle),
-    var(--turn-paper) calc(var(--turn-fold) - 190px),
-    color-mix(in srgb, var(--turn-paper) 91%, white) calc(var(--turn-fold) - 80px),
-    var(--turn-paper) calc(var(--turn-fold) - 45px),
-    color-mix(in srgb, var(--turn-paper) var(--turn-bend), black) var(--turn-fold)
+    rgb(0 0 0 / calc(var(--turn-shade) * var(--turn-fade))) var(--turn-fold),
+    transparent calc(var(--turn-fold) + 110px)
   );
+}
+
+/* A hairline around each page draws the edge of the stack. */
+.page-turn-lift {
+  filter: drop-shadow(0 0 0.5px var(--turn-edge)) drop-shadow(0 0 14px rgb(0 0 0 / calc(var(--turn-shade) * var(--turn-fade))));
+}
+
+/* Measures the pages in between, out of sight. */
+.page-turn-probe {
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+
+.page-turn-paper {
+  background: color-mix(in srgb, var(--vp-c-bg) 97%, var(--vp-c-text-1));
+}
+
+.page-turn-back {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Rounds the back where the sheet bends, over its text. */
+.page-turn-shade {
+  background: linear-gradient(
+    var(--turn-angle),
+    transparent calc(var(--turn-fold) - 170px),
+    rgb(255 255 255 / 4%) calc(var(--turn-fold) - 80px),
+    transparent calc(var(--turn-fold) - 45px),
+    rgb(0 0 0 / calc(var(--turn-bend) * var(--turn-fade))) var(--turn-fold)
+  );
+}
+
+.page-turn-copy {
+  transition: opacity 150ms linear;
+}
+
+.page-turn-passing .page-turn-copy {
+  opacity: 0.3;
+}
+
+.page-turn-passing .page-turn-shade {
+  opacity: 0.4;
+}
+
+/* The drawing behind the home page, under the same veil. */
+.page-turn-cover {
+  background:
+    radial-gradient(ellipse, rgba(var(--bg-gradient-home), 1) 0%, rgba(var(--bg-gradient-home), 0) 700%),
+    url(./assets/bg.png) center / cover;
+  inset: 0;
+  position: absolute;
 }

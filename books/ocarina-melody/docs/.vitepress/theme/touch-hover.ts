@@ -12,10 +12,10 @@ export function installTouchHoverGuard(): void {
   }
 }
 
-function blockHoverPointer(event: Event): void {
-  if (!canHover()) event.stopImmediatePropagation();
+export function canHover(): boolean {
+  return window.matchMedia(fineHoverQuery).matches;
 }
 
-function canHover(): boolean {
-  return window.matchMedia(fineHoverQuery).matches;
+function blockHoverPointer(event: Event): void {
+  if (!canHover()) event.stopImmediatePropagation();
 }

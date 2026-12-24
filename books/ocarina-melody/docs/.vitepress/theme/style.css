@@ -4,6 +4,12 @@
   initial-value: 0px;
 }
 
+/* A page that is short until its image loads loses its scrollbar for a frame,
+   which shifts the navbar: keep the room for it at all times. */
+html {
+  overflow-y: scroll;
+}
+
 /* View transitions and sliding cards must not widen the page. */
 html,
 body {
@@ -152,4 +158,14 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
   .vitepress-image-viewer__wrapper.viewer-fade-leave-active {
     animation-duration: 150ms !important;
   }
+}
+
+/* The language label sat on the first line of code as soon as it was long. */
+.vp-doc div[class*='language-']:has(> span.lang) pre {
+  padding-top: 34px;
+}
+
+.vp-doc div[class*='language-'] > span.lang {
+  inset-inline-end: 12px;
+  top: 5px;
 }

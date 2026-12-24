@@ -39,7 +39,8 @@ function syncNaturalTitleWidth(): void {
   if (!link) return;
   const contents = document.createRange();
   contents.selectNodeContents(link);
-  const width = Math.ceil(contents.getBoundingClientRect().width);
+  // Browsers lay out in 64ths of a pixel: a whole pixel would nudge Search.
+  const width = Math.ceil(contents.getBoundingClientRect().width * 64) / 64;
   if (width <= 0) return;
   document.documentElement.style.setProperty('--nav-title-natural', `${width}px`);
 }

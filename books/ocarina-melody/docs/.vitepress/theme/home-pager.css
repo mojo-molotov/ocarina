@@ -1,5 +1,6 @@
-/* Home Next/Previous: cards leave to the right and arrive from the left.
-   Clip the viewport so the slide cannot widen the page. */
+/* Home pagination: Next sends the cards out to the right and brings the others
+   in from the left, Previous does the reverse. Clip the viewport so the slide
+   cannot widen the page. */
 html.home-pager-slide,
 html.home-pager-slide body {
   overflow-x: clip;
@@ -11,7 +12,7 @@ html.home-pager-slide .blog-list-wrapper .blog-item {
 }
 
 .blog-list-wrapper .sugar-pagination {
-  transition: opacity 240ms ease;
+  transition: opacity 120ms ease;
 }
 
 html.home-pager-slide .blog-list-wrapper .sugar-pagination {
@@ -26,8 +27,18 @@ html.home-pager-slide .blog-list-wrapper .sugar-pagination .btn-next {
   pointer-events: none;
 }
 
-html.home-pager-wait .blog-list-wrapper .blog-item {
+html.home-pager-wait .blog-list-wrapper > ul:not(.home-pager-leaving) .blog-item {
   opacity: 0;
+}
+
+/* The copy of the old cards, over the list that already holds the new ones. */
+html.home-pager-slide .blog-list-wrapper {
+  position: relative;
+}
+
+.blog-list-wrapper > ul.home-pager-leaving {
+  margin: 0;
+  position: absolute;
 }
 
 @media (prefers-reduced-motion: reduce) {
