@@ -168,3 +168,15 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
   inset-inline-end: 12px;
   top: 5px;
 }
+
+/* The whole block of an article shows a pointer: the whole of it follows the link.
+   The title must not be positioned, or its clipping would cut the area off. */
+.VPSidebar .recommend-container li .title {
+  position: static;
+}
+
+.VPSidebar .recommend-container li .title::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
