@@ -1,6 +1,6 @@
 /* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
    clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. */
+   edge leads. A cover is a rigid board, and pages flipped in a bunch stiffen. */
 
 export type Scene = {
   textures: Map<string, WebGLTexture>;
@@ -25,7 +25,8 @@ export type SceneLeaf = {
 };
 
 /* The leaves that are lifted, first turned first, over a page lying flat. */
-export type SceneFrame = { leaves: SceneLeaf[]; flat: Side };
+/* `stiffness` is how little the paper gives, from 0 (a page alone) to 1 (a board). */
+export type SceneFrame = { leaves: SceneLeaf[]; stiffness: number; flat: Side };
 
 /* `ink` is how strongly the page is printed, from 0 (bare paper) to 1. */
 export type Side = { page: string; ink: number };
@@ -47,6 +48,8 @@ const linger = 0.5;
 const pieces = 64;
 const castPx = 220;
 const spinePx = 130;
+/* How far from the spine the hollow of a book flipped through reaches. */
+const hollowPx = 300;
 const contactPx = 60;
 const boardPx = 42;
 const backTint = 0.03;
@@ -132,14 +135,14 @@ void main() {
 
 /* From the bottom up: the page lying flat, the leaves with the shadow each one casts
    on what is under it, then the backs of those that have curled over. */
-export function drawScene(scene: Scene, { leaves, flat }: SceneFrame): void {
+export function drawScene(scene: Scene, { stiffness, leaves, flat }: SceneFrame): void {
   const { colors, canvas, width, gl } = scene;
   const tint = colors.dark ? tints.dark : tints.light;
-  const curves = leaves.map((leaf) => curveOf(width, leaf.turned));
+  const curves = leaves.map((leaf) => curveOf(width, leaf.turned, leaf.board ? 1 : stiffness));
   gl.viewport(0, 0, canvas.width, canvas.height);
 
   gl.disable(gl.CULL_FACE);
-  drawLeaf(scene, curveOf(width, 0), flat, { board: false, back: false });
+  drawLeaf(scene, curveOf(width, 0, 0), flat, { board: false, back: false });
   gl.enable(gl.CULL_FACE);
 
   for (let index = leaves.length - 1; index >= 0; index -= 1) {
@@ -165,6 +168,7 @@ export function drawScene(scene: Scene, { leaves, flat }: SceneFrame): void {
 
   const open = Math.max(0, ...leaves.map((leaf) => Math.sin(Math.PI * leaf.turned)));
   drawShade(scene, 0, spinePx, 1.5, Math.min(1, open * 2) * tint.spine);
+  drawShade(scene, 0, hollowPx, 2, Math.min(1, open * 2) * stiffness * tint.spine);
 }
 
 /* Puts a page on the graphics card. `paint` draws it on a canvas of the size of the
@@ -276,7 +280,8 @@ function drawLeaf(scene: Scene, curve: Curve, side: Side, { board, back }: { boa
 
 /* Walks along the paper from the spine to the free edge. `fold` is how far from the
    spine the leaf reaches, as seen from above. */
-function curveOf(width: number, turned: number): Curve {
+function curveOf(width: number, turned: number, stiffness: number): Curve {
+  const angleAt = (along: number): number => (turned === 0 ? 0 : bend(along, turned, stiffness));
   const points = new Float32Array(4 * (pieces + 1));
   const eye = width * eyeAt;
   const step = width / pieces;
@@ -285,13 +290,13 @@ function curveOf(width: number, turned: number): Curve {
   let fold = 0;
   for (let index = 0; index <= pieces; index += 1) {
     const along = index / pieces;
-    points.set([x, z, along, turned === 0 ? 0 : 1 - Math.abs(Math.cos(bend(along, turned)))], index * 4);
+    points.set([x, z, along, turned === 0 ? 0 : 1 - Math.abs(Math.cos(angleAt(along)))], index * 4);
     fold = Math.max(fold, width / 2 + ((x - width / 2) * eye) / (eye - z));
-    const angle = turned === 0 ? 0 : bend((index + 0.5) / pieces, turned);
+    const angle = angleAt((index + 0.5) / pieces);
     x += step * Math.cos(angle);
     z += step * Math.sin(angle);
   }
-  const end = { angle: turned === 0 ? 0 : bend(1, turned), z: points[4 * pieces + 1] ?? 0, x: points[4 * pieces] ?? 0 };
+  const end = { z: points[4 * pieces + 1] ?? 0, x: points[4 * pieces] ?? 0, angle: angleAt(1) };
   return { fold: turned === 0 ? width : fold, points, end };
 }
 
@@ -354,6 +359,18 @@ function drawShade(scene: Scene, from: number, length: number, falloff: number, 
   gl.enable(gl.CULL_FACE);
 }
 
+/* The angle of the paper, in radians, `along` the page: 0 at the spine, 1 at the
+   free edge. The edge leads, the bend runs down to the spine, the base follows. */
+function bend(along: number, progress: number, stiffness: number): number {
+  const turned = progress + (linger * Math.sin(2 * Math.PI * progress)) / (2 * Math.PI);
+  const free = freeAngle * smooth(turned / 0.7);
+  const base = baseAngle * smooth((turned - 0.4) / 0.6);
+  const from = bendFrom * (1 - smooth(turned / 0.8));
+  const paper = base + (free - base) * smooth((along - from) / bendOver);
+  const board = freeAngle * smooth(turned);
+  return ((paper + (board - paper) * stiffness) * Math.PI) / 180;
+}
+
 function readColor(name: string): Color {
   const context = document.createElement('canvas').getContext('2d');
   if (!context) return white;
@@ -361,16 +378,6 @@ function readColor(name: string): Color {
   context.fillRect(0, 0, 1, 1);
   const [red = 255, green = 255, blue = 255] = context.getImageData(0, 0, 1, 1).data;
   return [red / 255, green / 255, blue / 255];
-}
-
-/* The angle of the paper, in radians, `along` the page: 0 at the spine, 1 at the
-   free edge. The edge leads, the bend runs down to the spine, the base follows. */
-function bend(along: number, progress: number): number {
-  const turned = progress + (linger * Math.sin(2 * Math.PI * progress)) / (2 * Math.PI);
-  const free = freeAngle * smooth(turned / 0.7);
-  const base = baseAngle * smooth((turned - 0.4) / 0.6);
-  const from = bendFrom * (1 - smooth(turned / 0.8));
-  return ((base + (free - base) * smooth((along - from) / bendOver)) * Math.PI) / 180;
 }
 
 function smooth(value: number): number {

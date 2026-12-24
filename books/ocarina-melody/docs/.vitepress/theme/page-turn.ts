@@ -63,6 +63,9 @@ const haltMs = 110;
 /* The first moments of a leaf hardly show: several pages go through them faster. */
 const rushUntil = 0.12;
 const rush = 0.8;
+/* Pages flipped in a bunch hold each other: they bend far less than one alone. */
+const bunchStiffness = 0.75;
+const stiffenMs = 200;
 
 /* Past the first and the last page come a blank endpaper, whose other side is the
    cover, then what the book lies on. They rise higher, for the cover to be seen.
@@ -119,6 +122,7 @@ type Turn = {
   signature: string;
   root: HTMLElement;
   settling: boolean;
+  stiffness: number;
   settled: boolean;
   beyond: boolean;
   pages: string[];
@@ -221,6 +225,8 @@ function advance(turn: Turn, passed: number): boolean {
   const { leaves, pages } = turn;
   turn.tempo += (turn.wanted - turn.tempo) * Math.min(1, passed / tempoEaseMs);
   const elapsed = passed * turn.tempo;
+  const stiffness = turn.count > 1 ? bunchStiffness : 0;
+  turn.stiffness += (stiffness - turn.stiffness) * Math.min(1, elapsed / stiffenMs);
   const landing = pages.indexOf(turn.target);
   const ends = pages[landing + 1] === blank;
   const board = leaves[landing + 1];
@@ -316,6 +322,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     pages: [from],
     target: from,
     scene: stage,
+    stiffness: 0,
     leaves: [],
     state: '',
     wanted: 1,
@@ -403,10 +410,9 @@ function draw(turn: Turn, elapsed: number): void {
   const [first] = leaves;
   const uncovers = first && lifted === 1 && turn.count === 1 && !turn.beyond;
   const fade = uncovers ? first.turned * first.turned * (3 - 2 * first.turned) : 1;
-  drawScene(
-    scene,
-    turn.direction === 'back' ? rewound(turn, lifted, fade) : { flat: { ink: flat.ink * fade, page: flat.page }, leaves: drawn.slice(0, lifted) }
-  );
+  const frame =
+    turn.direction === 'back' ? rewound(turn, lifted, fade) : { flat: { ink: flat.ink * fade, page: flat.page }, leaves: drawn.slice(0, lifted) };
+  drawScene(scene, { ...frame, stiffness: turn.stiffness });
   if (turn.curtain && textures.has(turn.pages[0] ?? '')) {
     turn.root.replaceChildren(scene.canvas);
     turn.curtain = undefined;
@@ -416,7 +422,7 @@ function draw(turn: Turn, elapsed: number): void {
 /* Turning back is the turn forward played backwards, on the same spine: the page
    being left lies still, and the earlier ones come and lie down over it. At the start
    of the book, the cover closes over them, its outside up. */
-function rewound(turn: Turn, lifted: number, fade: number): SceneFrame {
+function rewound(turn: Turn, lifted: number, fade: number): Omit<SceneFrame, 'stiffness'> {
   const {
     scene: { textures },
     leaves,
