@@ -42,7 +42,7 @@ const nearMs = 1200;
 const farMs = 4700;
 const farPages = 7;
 const growth = 0.65;
-const usualMs = { several: 4800, alone: 1950, cover: 8300, blank: 7700 } as const;
+const usualMs = { several: 4800, alone: 1950, cover: 5700, blank: 4900 } as const;
 
 /* After a click during a turn, the clock changes speed little by little. */
 const tempoEaseMs = 250;
@@ -75,12 +75,14 @@ const coverFrom = 4;
 const coverAt = 0.44;
 const coverHoldMs = 260;
 
-/* The book ends on a blank page, which stays: the leaf of the article leaves with the
-   others, as far as `awayAt`, then comes back over it. It goes out blank, as the
-   article is on the back of the one before, and is printed once its front is out of
-   sight, from `unseenFrom`. */
-const awayAt = 0.9;
-const unseenFrom = 0.6;
+/* The book ends on a blank page, which stays: the leaf of the article rises with the
+   others, as far as `awayAt`, then lies down over it, close behind the cover. It keeps
+   standing at the spine meanwhile, or the book would look empty and loose. It goes out
+   blank, as the article is on the back of the one before, and is printed once its
+   front is out of sight, from `unseenFrom`. */
+const awayAt = 0.62;
+const unseenFrom = 0.55;
+const settleMs = 2000;
 
 /* An article without a date closes the book. */
 const undated = '9999';
@@ -229,7 +231,7 @@ function advance(turn: Turn, passed: number): boolean {
     const last = landing !== -1 && index >= landing && (turn.count > 1 || ends) && !(ends && index === landing && turn.beyond);
     const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / (ends ? coverAt : beyondAt)) : 1;
     leaf.pause = Math.max(0, leaf.pause - elapsed);
-    const drive = ahead ? pace * (1 + hurry * late) * braking : -1 / (turn.count > 1 || ends ? returnMs : returnAloneMs);
+    const drive = ahead ? pace * (1 + hurry * late) * braking : -1 / (ends ? settleMs : turn.count > 1 ? returnMs : returnAloneMs);
     const rushes = turn.count > 1 && (ahead || landing === -1) && !last;
     const wanted = leaf.pause > 0 ? 0 : drive * (rushes ? 1 + rush * Math.max(0, 1 - leaf.turned / rushUntil) : 1);
     const inertia = leaf.pause > 0 ? haltMs : last || leaf.hesitates ? hangMs : inertiaMs;
@@ -551,16 +553,6 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   return frame;
 }
 
-/* How much faster than usual the clock runs, for the turn to last as long as it should. */
-function tempoOf(turn: Turn): number {
-  const ends = turn.beyond && turn.pages.includes(blank);
-  const usual = ends ? (showsCover(turn) ? usualMs.cover : usualMs.blank) : turn.count > 1 ? usualMs.several : usualMs.alone;
-  // The leaf that comes back over the blank page counts as one more.
-  const turned = ends ? Math.max(turn.count, Math.min(farPages, turn.count + 1)) : turn.count;
-  const share = Math.max(0, turned - 1) / (farPages - 1);
-  return usual / (nearMs + (farMs - nearMs) * share ** growth);
-}
-
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
    (`load_chapters`, in script.py). How the site lists them is another matter. */
 function bookOrder(): string[] {
@@ -680,6 +672,14 @@ async function fetchArticle(href: string): Promise<HTMLElement | undefined> {
   if (!response.ok) return undefined;
   const parsed = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(articleSelector);
   return parsed ? (document.importNode(parsed, true) as HTMLElement) : undefined;
+}
+
+/* How much faster than usual the clock runs, for the turn to last as long as it should. */
+function tempoOf(turn: Turn): number {
+  const ends = turn.beyond && turn.pages.includes(blank);
+  const usual = ends ? (showsCover(turn) ? usualMs.cover : usualMs.blank) : turn.count > 1 ? usualMs.several : usualMs.alone;
+  const share = Math.max(0, turn.count - 1) / (farPages - 1);
+  return usual / (nearMs + (farMs - nearMs) * share ** growth);
 }
 
 function releaseLinks(): void {
