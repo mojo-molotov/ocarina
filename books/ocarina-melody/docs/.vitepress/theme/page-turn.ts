@@ -17,6 +17,10 @@ const motionQuery = '(prefers-reduced-motion: no-preference)';
 const articleSelector = '.VPDoc .content-container';
 const metaSelector = '.VPDoc .meta-des';
 
+/* What leads elsewhere waits for the end of a turn: the list of articles, which
+   fades meanwhile, the summary, and the page itself, hidden under the stage. */
+const heldSelector = '.VPSidebar .recommend-container, .VPDocAsideOutline, .VPDoc .content-container';
+
 /* A page alone takes `aloneMs`. Several take their time, each leaving `gapAt`
    behind the one before: close enough for one book, far enough apart to count
    them. The more there are, the faster each one goes. One that starts late
@@ -116,6 +120,7 @@ let request = 0;
 let vueApp: undefined | App;
 let scene: undefined | Scene;
 let current: undefined | Turn;
+let focused: HTMLElement | undefined;
 let coverImage: HTMLImageElement | undefined;
 let open: { picture: Promise<HTMLImageElement>; state: string } | undefined;
 
@@ -251,6 +256,9 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     box
   };
   document.body.append(root);
+  const { activeElement } = document;
+  focused = activeElement instanceof HTMLElement && activeElement.closest(heldSelector) ? activeElement : undefined;
+  holdLinks();
   pictureOfOpen(source).then(
     (picture) => {
       if (!turn.scene.textures.has(from)) turn.pictures.set(from, picture);
@@ -272,6 +280,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
       }
       draw(turn, elapsed);
       followPage(turn);
+      holdLinks();
     } catch {
       giveUp(turn);
       return;
@@ -600,6 +609,13 @@ async function fetchArticle(href: string): Promise<HTMLElement | undefined> {
   return parsed ? (document.importNode(parsed, true) as HTMLElement) : undefined;
 }
 
+function releaseLinks(): void {
+  for (const element of document.querySelectorAll<HTMLElement>(heldSelector)) element.inert = false;
+  // Holding the list took the focus away from the link that was followed.
+  if (focused?.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true });
+  focused = undefined;
+}
+
 /* The page under the stage still scrolls, and moves when its scrollbar or images
    come in: its picture is taken again, so nothing jumps when the stage goes. */
 function followPage(turn: Turn): void {
@@ -619,24 +635,25 @@ async function pictureOf(path: string, place: Place): Promise<HTMLImageElement |
   return picture;
 }
 
-function pagesBetween(from: string, to: string): string[] {
-  const order = [...docLinks().keys()];
-  const start = order.indexOf(from);
-  const end = order.indexOf(to);
-  if (start === -1 || end === -1) return [to];
-  return end > start ? order.slice(start + 1, end + 1) : order.slice(end, start).reverse();
-}
-
 function closeTurn(): void {
   request += 1;
   if (!current) return;
   const { scene: stage, root } = current;
   root.remove();
   current = undefined;
+  releaseLinks();
   pictures.clear();
   dropPages(stage, () => false);
   // The canvas keeps its memory as long as it keeps its size.
   fitScene(stage, 1, 1);
+}
+
+function pagesBetween(from: string, to: string): string[] {
+  const order = [...docLinks().keys()];
+  const start = order.indexOf(from);
+  const end = order.indexOf(to);
+  if (start === -1 || end === -1) return [to];
+  return end > start ? order.slice(start + 1, end + 1) : order.slice(end, start).reverse();
 }
 
 async function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
@@ -769,6 +786,11 @@ async function nextFrame(): Promise<void> {
       resolve();
     });
   });
+}
+
+/* Called at each frame: the page draws some of these again on the way. */
+function holdLinks(): void {
+  for (const element of document.querySelectorAll<HTMLElement>(heldSelector)) if (!element.inert) element.inert = true;
 }
 
 function layer(className: string): HTMLElement {

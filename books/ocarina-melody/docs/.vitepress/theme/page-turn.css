@@ -36,3 +36,12 @@
   top: 0;
   visibility: hidden;
 }
+
+/* The list of articles waits for the end of a turn, and shows it. */
+.VPSidebar .recommend-container {
+  transition: opacity 300ms ease;
+}
+
+.VPSidebar .recommend-container[inert] {
+  opacity: 0.45;
+}
