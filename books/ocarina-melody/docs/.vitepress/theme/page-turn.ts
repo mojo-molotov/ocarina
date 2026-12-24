@@ -100,10 +100,6 @@ const uploadMs = 8;
 const more = '#more';
 const moreMargin = 24;
 
-/* The edge of the pages still to be read, at the right of the article. */
-const pagePx = 2;
-const edgeAfterMs = 350;
-
 /* The picture is cut below the drawing. */
 const coverPicture = { height: 732, width: 1279, share: 0.88 };
 
@@ -176,14 +172,6 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
   vueApp = app;
   site = siteData;
   shown = normalizePath(location.pathname);
-
-  // Placed once the layout has settled, which the list takes a moment to do.
-  const placeEdge = (): void => {
-    setTimeout(showEdge, edgeAfterMs);
-  };
-  placeEdge();
-  window.addEventListener('resize', placeEdge, { passive: true });
-  new MutationObserver(placeEdge).observe(document.documentElement, { attributeFilter: ['class'] });
 
   const go = router.go.bind(router);
   router.go = async (href, options) => {
@@ -420,7 +408,6 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
     if (path !== from) closeTurn();
     await update();
     shown = normalizePath(location.pathname);
-    setTimeout(showEdge, edgeAfterMs);
     return;
   }
 
@@ -437,7 +424,6 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
   try {
     await update();
     await nextFrame();
-    showEdge();
   } finally {
     if (ticket === request && turn === current) {
       const incoming = document.querySelector(articleSelector);
@@ -623,29 +609,6 @@ async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   const shift = shiftOf(measured, window.innerHeight + offset, offset);
   probe.remove();
   return shift;
-}
-
-/* How many pages are left to read shows at the right edge, as on a book. */
-function showEdge(): void {
-  const article = document.querySelector(articleSelector);
-  const order = bookOrder();
-  const index = order.indexOf(shown);
-  let edge = document.querySelector<HTMLElement>('.page-turn-edge');
-  if (!(article instanceof HTMLElement) || index === -1 || !canTurn()) {
-    edge?.remove();
-    return;
-  }
-  if (!edge) {
-    edge = layer('page-turn-edge');
-    edge.setAttribute('aria-hidden', 'true');
-    document.body.append(edge);
-  }
-  const box = sheetBox(article);
-  const width = (order.length - 1 - index) * pagePx;
-  edge.style.top = `${box.top}px`;
-  edge.style.left = `${box.right - width}px`;
-  edge.style.width = `${width}px`;
-  edge.style.height = `${box.height}px`;
 }
 
 /* The top of what the bottom of the screen cuts through, a line of text or an image,

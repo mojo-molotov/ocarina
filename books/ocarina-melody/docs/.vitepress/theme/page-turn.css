@@ -45,11 +45,3 @@
 .VPSidebar .recommend-container[inert] {
   opacity: 0.45;
 }
-
-/* Sheets seen edge on, above the stage so that they stay through a turn. */
-.page-turn-edge {
-  background: repeating-linear-gradient(to right, var(--vp-c-divider) 0 1px, var(--vp-c-bg) 1px 2px);
-  pointer-events: none;
-  position: fixed;
-  z-index: 16;
-}
