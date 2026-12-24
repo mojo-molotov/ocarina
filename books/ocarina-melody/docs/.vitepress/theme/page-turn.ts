@@ -15,22 +15,36 @@ const metaSelector = '.VPDoc .meta-des';
 const maxTilt = 0.3;
 const bezier = { x1: 0.37, x2: 0.22, y1: 0.0, y2: 1 } as const;
 
-/* Each leaf leaves `gapAt` behind the one before: close enough for one book, far
-   enough apart to count them. One that starts late hurries until it has caught
-   up. The more leaves there are to turn, the faster each one goes, but edges that
-   pass the same spot within 3 frames would flicker. */
-const slowMs = 1680;
-const fastMs = 1450;
-const stepMs = 30;
-const gapAt = 0.042;
-const hurry = 3;
+/* A page alone takes `aloneMs`. Several take their time, each leaving `gapAt`
+   behind the one before: close enough for one book, far enough apart to count
+   them. The more there are, the faster each one goes. One that starts late
+   hurries until it has caught up. */
+const aloneMs = 1680;
+const slowMs = 3600;
+const fastMs = 3200;
+const stepMs = 70;
+const gapAt = 0.05;
+const hurry = 1;
 const inertiaMs = 110;
 const patienceMs = 700;
 
-/* Several pages go one too far: that last leaf is cut short at `beyondAt`, then
-   comes back and lays the target down. Past either end of the book is its cover. */
-const beyondAt = 0.3;
-const returnMs = 1300;
+/* Several pages go one too far: that last leaf brakes on its way to `beyondAt`,
+   hangs there, then comes back and lays the target down. Past either end of the
+   book is its cover. */
+const beyondAt = 0.32;
+const brake = 0.75;
+const hangMs = 340;
+const returnMs = 3000;
+const returnAloneMs = 2200;
+
+/* A click that sends a page the other way is a hesitation: the page brakes, stays
+   in the air for a moment, then leaves again slowly. */
+const hesitateMs = 650;
+const haltMs = 110;
+
+/* The first moments of a leaf hardly show: several pages go through them faster. */
+const rushUntil = 0.12;
+const rush = 1.5;
 const cover = '';
 
 /* The text of pages that only pass by is softened: at full strength it flickers. */
@@ -54,6 +68,7 @@ type Turn = {
   pages: string[];
   target: string;
   leaves: Leaf[];
+  count: number;
   shade: number;
   since: number;
   box: DOMRect;
@@ -64,9 +79,11 @@ type Leaf = {
   sheet: HTMLElement;
   paper: HTMLElement;
   shade: HTMLElement;
+  hesitates: boolean;
   back: HTMLElement;
   over: HTMLElement;
   turned: number;
+  pause: number;
   speed: number;
 };
 
@@ -129,8 +146,7 @@ function advance(turn: Turn, elapsed: number): boolean {
   const landing = pages.indexOf(turn.target);
   if (turn.beyond && (leaves[landing]?.turned ?? 1) >= beyondAt) turn.beyond = false;
   const goal = turn.beyond ? landing + 1 : landing;
-  const left = leaves.filter((leaf, index) => (index < goal ? leaf.turned < 1 : leaf.turned > 0)).length;
-  const pace = 1 / Math.max(fastMs, slowMs - stepMs * (left - 1));
+  const pace = 1 / (turn.count > 1 ? Math.max(fastMs, slowMs - stepMs * (turn.count - 2)) : aloneMs);
 
   // The first leaf waits until every page can be shown.
   const ready = pages.slice(1, goal + 1).every((path) => isReady(turn, path));
@@ -149,8 +165,14 @@ function advance(turn: Turn, elapsed: number): boolean {
 
     // Measured from the first leaf, so that latecomers close in as one block.
     const late = Math.max(0, (leaves[0]?.turned ?? 0) - index * gapAt - leaf.turned);
-    const wanted = ahead ? pace * (1 + hurry * late) : -1 / returnMs;
-    leaf.speed = leaf.turned === 0 ? wanted : leaf.speed + (wanted - leaf.speed) * Math.min(1, elapsed / inertiaMs);
+    const last = turn.count > 1 && index === landing;
+    const braking = last && turn.beyond ? 1 - brake * Math.min(1, leaf.turned / beyondAt) : 1;
+    leaf.pause = Math.max(0, leaf.pause - elapsed);
+    const drive = ahead ? pace * (1 + hurry * late) * braking : -1 / (turn.count > 1 ? returnMs : returnAloneMs);
+    const rushes = turn.count > 1 && (ahead || landing === -1) && !last;
+    const wanted = leaf.pause > 0 ? 0 : drive * (rushes ? 1 + rush * Math.max(0, 1 - leaf.turned / rushUntil) : 1);
+    const inertia = leaf.pause > 0 ? haltMs : last || leaf.hesitates ? hangMs : inertiaMs;
+    leaf.speed = leaf.turned === 0 ? wanted : leaf.speed + (wanted - leaf.speed) * Math.min(1, elapsed / inertia);
     const next = Math.min(1, Math.max(0, leaf.turned + leaf.speed * elapsed));
     leaf.turned = ahead ? Math.max(leaf.turned, Math.min(limit, next)) : next;
     applyTurn(turn, leaf);
@@ -271,6 +293,7 @@ function openTurn(source: HTMLElement, from: string): Turn {
     pages: [from],
     target: from,
     leaves: [],
+    count: 1,
     shade: 1,
     under,
     base,
@@ -388,6 +411,61 @@ function print(turn: Turn, side: HTMLElement, path: string): void {
   });
 }
 
+/* Pages on their way out or back are softened, but not the target, the page
+   being left, nor the one shown past the target. */
+function soften(turn: Turn): void {
+  const { leaves, pages } = turn;
+  const landing = pages.indexOf(turn.target);
+  const passes = (index: number): boolean => turn.count >= passingFrom && index > 0 && index !== landing && !(turn.beyond && index === landing + 1);
+  // What can already be read keeps its strength: it would fade under the eyes.
+  const mark = (element: HTMLElement, passing: boolean, seen: boolean): void => {
+    const { classList } = element;
+    classList.toggle('page-turn-passing', passing && (!seen || classList.contains('page-turn-passing')));
+  };
+  leaves.forEach((leaf, index) => {
+    mark(leaf.sheet, passes(index), (leaves[index - 1]?.turned ?? 1) > 0);
+    mark(leaf.over, passes(index + 1), leaf.turned > 0);
+  });
+}
+
+function aim(turn: Turn): void {
+  addLeaves(turn);
+  const landing = turn.pages.indexOf(turn.target);
+  turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
+  turn.leaves.forEach((leaf, index) => {
+    const ahead = index < landing + (turn.beyond ? 1 : 0);
+    if (leaf.turned === 0 || (ahead ? leaf.speed >= 0 : leaf.speed <= 0)) return;
+    leaf.hesitates = true;
+    leaf.pause = hesitateMs;
+  });
+  // A target dropped before its article came is now a page like the others.
+  for (const side of turn.root.querySelectorAll<HTMLElement>('[data-page]')) {
+    if (!side.hasChildNodes()) print(turn, side, side.dataset['page'] ?? turn.target);
+  }
+  soften(turn);
+}
+
+function addLeaf(turn: Turn, front: string, behind: string): Leaf {
+  const shadow = layer('page-turn-shadow');
+  const sheet = layer('page-turn-sheet');
+  const over = layer('page-turn-pile');
+  const lift = layer('page-turn-lift');
+  const paper = layer('page-turn-paper');
+  const back = layer('page-turn-back');
+  const shade = layer('page-turn-shade');
+
+  lift.append(paper);
+  over.append(lift, back, shade);
+  turn.base.after(shadow, sheet);
+  turn.over.append(over);
+  print(turn, sheet, front);
+  print(turn, back, behind);
+
+  const leaf: Leaf = { hesitates: false, turned: 0, pause: 0, speed: 0, shadow, sheet, paper, shade, back, over };
+  applyTurn(turn, leaf);
+  return leaf;
+}
+
 /* Adds the leaves that lead to the target, unless the stack already holds it or
    has to be turned back first. */
 function addLeaves(turn: Turn): void {
@@ -407,27 +485,6 @@ function addLeaves(turn: Turn): void {
   turn.beyond = true;
 }
 
-function addLeaf(turn: Turn, front: string, behind: string): Leaf {
-  const shadow = layer('page-turn-shadow');
-  const sheet = layer('page-turn-sheet');
-  const over = layer('page-turn-pile');
-  const lift = layer('page-turn-lift');
-  const paper = layer('page-turn-paper');
-  const back = layer('page-turn-back');
-  const shade = layer('page-turn-shade');
-
-  lift.append(paper);
-  over.append(lift, back, shade);
-  turn.base.after(shadow, sheet);
-  turn.over.append(over);
-  print(turn, sheet, front);
-  print(turn, back, behind);
-
-  const leaf: Leaf = { turned: 0, speed: 0, shadow, sheet, paper, shade, back, over };
-  applyTurn(turn, leaf);
-  return leaf;
-}
-
 /* The dev server has no built HTML: the page is drawn from its source instead,
    in the frame of the open one. */
 async function renderArticle(href: string): Promise<HTMLElement | undefined> {
@@ -442,19 +499,6 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
-}
-
-/* Pages on their way out or back are softened, but not the target, the page
-   being left, nor the one shown past the target. */
-function soften(turn: Turn): void {
-  const { leaves, pages } = turn;
-  const landing = pages.indexOf(turn.target);
-  const moving = leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
-  const passes = (index: number): boolean => moving >= passingFrom && index > 0 && index !== landing && !(turn.beyond && index === landing + 1);
-  leaves.forEach((leaf, index) => {
-    leaf.sheet.classList.toggle('page-turn-passing', passes(index));
-    leaf.over.classList.toggle('page-turn-passing', passes(index + 1));
-  });
 }
 
 /* The page under the stage still scrolls, and moves when its scrollbar or images
@@ -701,9 +745,4 @@ function closeTurn(): void {
   request += 1;
   current?.root.remove();
   current = undefined;
-}
-
-function aim(turn: Turn): void {
-  addLeaves(turn);
-  soften(turn);
 }
