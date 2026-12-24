@@ -163,8 +163,9 @@ Character-by-character loop that converts Markdown inline syntax to ReportLab Pa
 - **Table of Contents**: a real hierarchical ToC. Custom `ToCEntry` flowables render three levels — chapters (bold, with a `Chapter N` prefix), H2 and
   H3 sub-headings (indented, progressively smaller and lighter) — each with a dotted leader and a right-aligned page number. It may span several
   pages.
-- **Chapters**: ordered by frontmatter `date` field, each starting with a `ChapterMarker` sentinel. Every H2/H3 heading is preceded by a
-  `HeadingMarker` sentinel (a zero-size flowable) used to feed both the ToC and the PDF outline.
+- **Chapters**: ordered by frontmatter `date` field, each starting with a `ChapterMarker` sentinel. Every H2/H3 heading carries its own ToC data
+  (`tag_heading`), which feeds both the ToC and the PDF outline. A separate marker placed before the heading could stay one page behind when the
+  heading moves to the next page.
 
 Page numbering starts at 1 on the first chapter page. Cover and ToC are not numbered.
 
