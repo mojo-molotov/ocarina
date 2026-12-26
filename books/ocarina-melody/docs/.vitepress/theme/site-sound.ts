@@ -3,7 +3,7 @@ import type { Router } from 'vitepress';
 import { withBase } from 'vitepress';
 import { watch } from 'vue';
 
-import { searchResizeSound, navigationSound, downloadSound, hoverSound, preparePaper, audible } from './book-sound.ts';
+import { searchResizeSound, navigationSound, downloadSound, preparePaper, hoverSound, audible } from './book-sound.ts';
 import { isPhoneOrTablet } from './device.ts';
 
 const levels = {

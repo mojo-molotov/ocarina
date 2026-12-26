@@ -97,6 +97,12 @@ export function viewerMotionSound(action: 'reset' | 'right' | 'left' | 'out' | '
   else swell(310, 145, 275, 0.65, action === 'left' ? -0.5 : 0.5);
 }
 
+// Light, quiet and randomly pitched; hovers overlap instead of cutting each other.
+export function hoverSound(): void {
+  const pitch = 0.75 + Math.random() * 0.6;
+  swell(200 + Math.random() * 60, 310 * pitch, 110 * pitch, 0.4, 0, true);
+}
+
 export function searchResizeSound(expanding: boolean): void {
   if (expanding) swell(190, 130, 290, 0.39);
   else swell(180, 260, 100, 0.43);
@@ -114,12 +120,6 @@ export function inkSound(duration: number, closing: boolean): void {
 
 export function downloadSound(): void {
   swell(310, 110, 260, 1);
-}
-
-// Light, quiet and randomly pitched; hovers overlap instead of cutting each other.
-export function hoverSound(): void {
-  const pitch = 0.75 + Math.random() * 0.6;
-  swell(200 + Math.random() * 60, 310 * pitch, 110 * pitch, 0.4, 0, true);
 }
 
 function swell(duration: number, from: number, to: number, level: number, pan = 0, overlap = false): void {
@@ -212,15 +212,6 @@ function guardVisibility() {
   });
 }
 
-function freeBus() {
-  const ctx = (context ??= new AudioContext());
-  guardVisibility();
-  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
-  const bus = ctx.createGain();
-  bus.connect(ctx.destination);
-  return { ctx, bus };
-}
-
 function openBus() {
   const ctx = (context ??= new AudioContext());
   guardVisibility();
@@ -230,5 +221,14 @@ function openBus() {
   const bus = ctx.createGain();
   bus.connect(ctx.destination);
   output = bus;
+  return { ctx, bus };
+}
+
+function freeBus() {
+  const ctx = (context ??= new AudioContext());
+  guardVisibility();
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  const bus = ctx.createGain();
+  bus.connect(ctx.destination);
   return { ctx, bus };
 }
