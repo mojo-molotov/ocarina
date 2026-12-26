@@ -186,11 +186,20 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
     true
   );
 
+  // Opening the search is notice as well: its results lead to other pages.
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && canTurn() && isDocPath(shown)) void preload().then(prepare);
+    },
+    { passive: true }
+  );
+
   // Hovering the list is enough notice to have every page ready.
   document.addEventListener(
     'pointerover',
     (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.VPSidebar') || !canTurn()) return;
+      if (!(event.target instanceof Element) || !event.target.closest('.VPSidebar, .blog-search, .VPNavBarSearch') || !canTurn()) return;
       prepare();
     },
     { passive: true }
@@ -517,6 +526,45 @@ function ask(turn: Turn, path: string): void {
   });
 }
 
+/* A click during a turn redirects the stack from where it is: nothing restarts. */
+async function navigate(target: URL, update: () => Promise<void>): Promise<void> {
+  const path = normalizePath(target.pathname);
+  const from = shown;
+  const source = document.querySelector(articleSelector);
+  const turns = path !== from && canTurn() && isDocPath(from) && isDocPath(path);
+  const stage = turns ? stageReady() : undefined;
+  if (!stage || !(source instanceof HTMLElement)) {
+    // Leaving for the home page, or anywhere else, drops a turn under way.
+    if (path !== from) closeTurn();
+    await update();
+    shown = normalizePath(location.pathname);
+    // Arriving from a home page: warm the engine, so the next jump already turns.
+    if (canTurn() && isDocPath(shown)) void preload().then(prepare);
+    return;
+  }
+
+  request += 1;
+  const ticket = request;
+  shown = path;
+  current ??= openTurn(source, from, stage);
+  const turn = current;
+  turn.settled = false;
+  turn.since = performance.now();
+  turn.target = path;
+  aim(turn);
+
+  try {
+    await update();
+    await nextFrame();
+  } finally {
+    if (ticket === request && turn === current) {
+      const incoming = document.querySelector(articleSelector);
+      if (incoming instanceof HTMLElement) await receive(turn, incoming);
+      else closeTurn();
+    }
+  }
+}
+
 /* Adds the leaves that lead to the target, unless the stack already holds it or
    has to be turned back first. */
 function addLeaves(turn: Turn): void {
@@ -551,43 +599,6 @@ function addLeaves(turn: Turn): void {
     stack(turn, lining);
     stack(turn, desk);
     turn.extra = 'cover';
-  }
-}
-
-/* A click during a turn redirects the stack from where it is: nothing restarts. */
-async function navigate(target: URL, update: () => Promise<void>): Promise<void> {
-  const path = normalizePath(target.pathname);
-  const from = shown;
-  const source = document.querySelector(articleSelector);
-  const turns = path !== from && canTurn() && isDocPath(from) && isDocPath(path);
-  const stage = turns ? stageReady() : undefined;
-  if (!stage || !(source instanceof HTMLElement)) {
-    // Leaving for the home page, or anywhere else, drops a turn under way.
-    if (path !== from) closeTurn();
-    await update();
-    shown = normalizePath(location.pathname);
-    return;
-  }
-
-  request += 1;
-  const ticket = request;
-  shown = path;
-  current ??= openTurn(source, from, stage);
-  const turn = current;
-  turn.settled = false;
-  turn.since = performance.now();
-  turn.target = path;
-  aim(turn);
-
-  try {
-    await update();
-    await nextFrame();
-  } finally {
-    if (ticket === request && turn === current) {
-      const incoming = document.querySelector(articleSelector);
-      if (incoming instanceof HTMLElement) await receive(turn, incoming);
-      else closeTurn();
-    }
   }
 }
 
