@@ -1,3 +1,12 @@
+/* Keep the scrollbar's place from the first curtain to the final frame.
+   VitePress can still position the incoming article behind the canvas. */
+html:has(> body > .page-turn-stage),
+body:has(> .page-turn-stage) :is(.VPSidebar, .VPDoc .aside-container) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scroll-behavior: auto;
+}
+
 /* Book page turn between documentation pages, desktop only. The stage runs
    from the article list to the table of contents and clips the sheet there. */
 .page-turn-stage {
@@ -14,7 +23,10 @@
 }
 
 .page-turn-curtain {
+  background: var(--vp-c-bg);
   position: absolute;
+  width: 100vw;
+  height: 100vh;
 }
 
 .page-turn-copy {

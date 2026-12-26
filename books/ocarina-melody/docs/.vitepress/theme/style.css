@@ -4,8 +4,14 @@
   initial-value: 0px;
 }
 
-/* A page that is short until its image loads loses its scrollbar for a frame,
-   which shifts the navbar: keep the room for it at all times. */
+/* Keep the same line widths on short pages and while a page turn locks
+   scrolling. The outline lives inside the scrolling aside. */
+html,
+.VPSidebar,
+.VPDoc .aside-container {
+  scrollbar-gutter: stable;
+}
+
 html {
   overflow-y: scroll;
 }

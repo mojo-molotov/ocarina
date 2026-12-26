@@ -1,383 +1,376 @@
-/* Draws the turning pages with WebGL, in one canvas. A leaf is a sheet of paper
-   clamped at the spine: it starts out flat there, bends further out, and its free
-   edge leads. */
+import {
+  MeshStandardMaterial,
+  MeshPhongMaterial,
+  PerspectiveCamera,
+  DirectionalLight,
+  BufferAttribute,
+  Scene as World,
+  SRGBColorSpace,
+  CanvasTexture,
+  PlaneGeometry,
+  WebGLRenderer,
+  AmbientLight,
+  PCFShadowMap,
+  DoubleSide,
+  FrontSide,
+  BackSide,
+  Vector3,
+  Color,
+  Group,
+  Mesh
+} from 'three';
+
+import type { Pose } from './book-motion.ts';
+
+import { strips, smooth, sheet, shape, rows } from './book-motion.ts';
+import { fittings, cloth } from './book-details.ts';
 
 export type Scene = {
-  textures: Map<string, WebGLTexture>;
-  gl: WebGL2RenderingContext;
-  scratch: HTMLCanvasElement;
+  fittings: ReturnType<typeof fittings>;
+  textures: Map<string, CanvasTexture>;
   canvas: HTMLCanvasElement;
-  shadeProgram: Program;
-  leafProgram: Program;
-  empty: WebGLTexture;
-  colors: Colors;
+  camera: PerspectiveCamera;
+  renderer: WebGLRenderer;
+  lamp: DirectionalLight;
+  blank: CanvasTexture;
+  fill: AmbientLight;
+  leaves: Leaf[];
   height: number;
   width: number;
   scale: number;
+  world: World;
+  paper: Color;
+  book: Group;
+  edge: Color;
 };
-
-export type SceneLeaf = {
-  leading: boolean;
-  turned: number;
-  board: boolean;
-  front: Side;
-  back: Side;
+export type SceneFrame = {
+  leaves: SceneLeaf[];
+  flatBoard: boolean;
+  mirrored: boolean;
+  progress: number;
+  framing: number;
+  spread: number;
+  impact: number;
+  resting: Side;
+  hold: number;
+  sway: number;
+  flat: Side;
 };
-
-/* The leaves that are lifted, first turned first, over a page lying flat. */
-export type SceneFrame = { leaves: SceneLeaf[]; mirrored: boolean; flat: Side };
-
-/* `ink` is how strongly the page is printed, from 0 (bare paper) to 1. */
+export type SceneLeaf = { front: Side; back: Side } & Pose;
 export type Side = { page: string; ink: number };
+type Leaf = { reverse: Surface; face: Surface; rim: Surface };
+type Surface = Mesh<PlaneGeometry, MeshPhongMaterial>;
+const stride = strips + 1;
+const perimeter = [
+  ...Array.from({ length: stride }, (_, i) => i),
+  ...Array.from({ length: rows }, (_, i) => (i + 2) * stride - 1),
+  ...Array.from({ length: strips }, (_, i) => (rows + 1) * stride - 2 - i)
+];
 
-type Curve = { end: { angle: number; x: number; z: number }; points: Float32Array; fold: number };
-type Program = { at: (name: string) => WebGLUniformLocation | null; program: WebGLProgram };
-type Colors = { dark: boolean; paper: Color; text: Color };
-type Color = [number, number, number];
+export function drawScene(
+  scene: Scene,
+  { flatBoard, mirrored, progress, resting, framing, spread, leaves, impact, hold, sway, flat }: SceneFrame
+): void {
+  const { edge: dye, renderer, camera, world, book } = scene;
+  const sign = mirrored ? -1 : 1;
+  const last = leaves.at(-1);
+  const cover = last?.board ? last : undefined;
+  const h = scene.height / scene.width;
+  const lift = Math.max(0, ...leaves.map((leaf) => Math.sin(Math.PI * leaf.turned)));
+  const turn = cover?.turned ?? 0;
+  const close = smooth((turn - 0.42) / 0.58);
+  const drift = smooth(hold);
+  // Change to a longer lens *before* the last sheet crosses the gutter.
+  // The return takes a lower, wider arc while the paper settles.
+  const retreat = smooth(framing / 0.56);
+  const pan = smooth((framing - 0.09) / 0.89);
+  const arc = Math.sin(Math.PI * pan);
+  const reach = 0.5 - spread * (0.038 + 0.042 * lift);
+  const focus = reach * (1 - pan) - 0.5 * pan;
+  const distance = 4.65 + 12.35 * retreat;
+  const span = 1 + spread * (0.006 - 0.039 * lift - 0.012 * impact);
+  const orbit = close * (0.5 - drift);
+  const roll = Math.min(1, h, 1 / h);
+  camera.position.set(sign * focus, h * spread * ((0.012 + impact * 0.014) * (1 - pan) + arc * (0.046 - 0.074 * drift)), distance);
+  book.scale.x = sign;
+  book.rotation.set(
+    -spread * (0.095 - 0.068 * retreat + 0.15 * close - 0.105 * orbit + impact * 0.018),
+    sign * spread * (0.052 + 0.205 * close + 0.16 * orbit - 0.065 * progress + arc * (0.1 - 0.17 * drift)),
+    sign * spread * roll * (0.022 - 0.036 * progress - 0.091 * orbit + arc * (0.065 - 0.11 * drift) + impact * 0.016),
+    'ZYX'
+  );
+  const motion = spread + lift * (1 - spread);
+  // A change in the book's angle sweeps the light across the gilt fittings.
+  scene.lamp.position.x = -1.6 + sign * (close * 0.54 + 1.12 * orbit + impact * 0.25);
+  scene.fill.intensity = Math.PI * (1 - 0.54 * motion);
+  scene.lamp.intensity = Math.PI * 0.66 * motion;
 
-const freeAngle = 172;
-const baseAngle = 96;
-const bendFrom = 0.5;
-const bendOver = 0.55;
-const eyeAt = 2.6;
+  for (const leaf of scene.leaves) leaf.face.visible = leaf.reverse.visible = leaf.rim.visible = false;
+  const block = (left: boolean, side: Side, amount: number): void => {
+    const leaf = leafAt(scene, left ? 1 : 0);
+    const { reverse, face, rim } = leaf;
+    reverse.visible = false;
+    face.visible = true;
+    face.material.side = left ? BackSide : FrontSide;
+    face.material.shadowSide = DoubleSide;
+    rim.visible = spread > 0;
+    const load = left && cover ? smooth((cover.turned - 0.68) / 0.32) : 0;
+    shape(face.geometry, h, spread, { grip: cover?.grip ?? 0.72, turned: left ? 1 : 0, board: false, pull: 0 }, load);
+    print(scene, face, side, left !== mirrored);
+    if (rim.visible) {
+      const insideCover = !left && flatBoard;
+      edge(leaf, insideCover ? 0.033 : spread * (0.042 + 0.146 * amount), insideCover, dye);
+    }
+  };
 
-/* The paper bends most halfway: a turn slows down there, and hurries at both ends. */
-const linger = 0.5;
-
-const pieces = 64;
-const castPx = 220;
-const spinePx = 130;
-const contactPx = 60;
-const boardPx = 42;
-const backTint = 0.03;
-const tints = {
-  light: { spine: 0.13, bend: 0.17, cast: 0.15, desk: 0.34, edge: 0.14 },
-  dark: { spine: 0.38, bend: 0.07, desk: 0.62, edge: 0.13, cast: 0.4 }
-} as const;
-
-/* A dark cover shows its bend by what shines on it. */
-const coverShine = 0.16;
-const boardEdge: Color = [0.227, 0.227, 0.239];
-const black: Color = [0, 0, 0];
-const white: Color = [1, 1, 1];
-
-/* Each point of the curve is x, height, distance along the paper, and shade. */
-const leafVertex = `#version 300 es
-uniform vec4 points[${pieces + 1}];
-uniform vec2 size;
-uniform float eye;
-uniform float flip;
-out vec2 place;
-out float shade;
-void main() {
-  vec4 point = points[gl_VertexID >> 1];
-  float down = float(gl_VertexID & 1);
-  place = vec2(point.z, down);
-  shade = point.w;
-  gl_Position = vec4((point.x / size.x * 2.0 - 1.0) * flip, 1.0 - down * 2.0, 0.0, 1.0 - point.y / eye);
-}`;
-
-/* A touch of noise, below what the eye sees, keeps the shades free of bands. */
-const noise = `
-float noise() { return (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; }`;
-
-const leafFragment = `#version 300 es
-precision highp float;
-uniform sampler2D page;
-uniform vec2 size;
-uniform vec3 paper;
-uniform vec3 text;
-uniform vec3 shadeColor;
-uniform vec3 edgeColor;
-uniform float ink;
-uniform float tint;
-uniform float tone;
-uniform float reversed;
-uniform float edgeWidth;
-uniform float edgeStrength;
-in vec2 place;
-in float shade;
-out vec4 color;
-${noise}
-void main() {
-  float across = mix(place.x, 1.0 - place.x, reversed);
-  vec3 seen = mix(paper, texture(page, vec2(across, place.y)).rgb, ink);
-  seen = mix(seen, text, tint);
-  float dark = shade * tone;
-  seen = mix(seen, shadeColor, dark);
-  float toEdge = (1.0 - place.x) * size.x;
-  float pixel = max(fwidth(toEdge), 0.001);
-  float edge = clamp((edgeWidth - toEdge) / pixel + 0.5, 0.0, 1.0) * min(1.0, edgeWidth / pixel);
-  seen = mix(seen, edgeColor, edge * edgeStrength);
-  color = vec4(seen + noise() * step(0.0005, dark), 1.0);
-}`;
-
-const shadeVertex = `#version 300 es
-uniform vec2 span;
-uniform float flip;
-out float along;
-void main() {
-  along = float(gl_VertexID >> 1);
-  gl_Position = vec4((mix(span.x, span.y, along) * 2.0 - 1.0) * flip, 1.0 - float(gl_VertexID & 1) * 2.0, 0.0, 1.0);
-}`;
-
-const shadeFragment = `#version 300 es
-precision highp float;
-uniform float strength;
-uniform float falloff;
-in float along;
-out vec4 color;
-${noise}
-void main() {
-  color = vec4(0.0, 0.0, 0.0, clamp(pow(1.0 - along, falloff) * strength + noise(), 0.0, 1.0));
-}`;
-
-/* From the bottom up: the page lying flat, the leaves with the shadow each one casts
-   on what is under it, then the backs of those that have curled over. */
-export function drawScene(scene: Scene, { mirrored, leaves, flat }: SceneFrame): void {
-  const { colors, canvas, width, gl } = scene;
-  const tint = colors.dark ? tints.dark : tints.light;
-  const curves = leaves.map((leaf) => curveOf(width, leaf.turned));
-  gl.viewport(0, 0, canvas.width, canvas.height);
-
-  gl.disable(gl.CULL_FACE);
-  drawLeaf(scene, curveOf(width, 0), flat, { board: false, back: false, mirrored });
-  gl.enable(gl.CULL_FACE);
-
-  for (let index = leaves.length - 1; index >= 0; index -= 1) {
-    const leaf = leaves[index];
-    const curve = curves[index];
-    if (!leaf || !curve) continue;
-    // The light comes from above: past the fold falls a shadow that widens and pales
-    // as the page rises, over a tight dark one that is strongest near the ground.
-    const rise = Math.sin(Math.PI * leaf.turned);
-    const ground = Math.min(1, rise * 4) * (leaf.board ? tint.desk : tint.cast * (leaf.leading ? 1 : 0.3));
-    drawShade(scene, mirrored, curve.fold, castPx * (0.3 + rise), 2, ground * (1 - 0.35 * rise));
-    drawShade(scene, mirrored, curve.fold, contactPx * (0.4 + 0.6 * rise), 2, ground * (1 - 0.6 * rise));
-    gl.cullFace(mirrored ? gl.FRONT : gl.BACK);
-    drawLeaf(scene, curve, leaf.front, { board: leaf.board, back: false, mirrored });
-  }
-  gl.cullFace(mirrored ? gl.BACK : gl.FRONT);
-  leaves.forEach((leaf, index) => {
-    const curve = curves[index];
-    if (!curve) return;
-    drawLeaf(scene, curve, leaf.back, { board: leaf.board, back: true, mirrored });
-    if (leaf.board) drawBoardSide(scene, curve, mirrored);
+  if (spread > 0) block(true, resting, progress);
+  if (!cover) block(false, flat, 1 - progress);
+  leaves.forEach((state, i) => {
+    const leaf = leafAt(scene, i + 2);
+    const { reverse, face, rim } = leaf;
+    face.visible = reverse.visible = true;
+    rim.visible = state.board;
+    shape(face.geometry, h, spread, state);
+    if (state.board) edge(leaf, 0.033, true, dye);
+    else {
+      reverse.geometry.attributes.position.array.set(face.geometry.attributes.position.array);
+      reverse.geometry.attributes.normal.array.set(face.geometry.attributes.normal.array);
+      reverse.geometry.attributes.position.needsUpdate = true;
+      reverse.geometry.attributes.normal.needsUpdate = true;
+    }
+    print(scene, face, state.front, mirrored);
+    print(scene, reverse, state.back, !mirrored, state.board);
   });
-
-  const open = Math.max(0, ...leaves.map((leaf) => Math.sin(Math.PI * leaf.turned)));
-  drawShade(scene, mirrored, 0, spinePx, 1.5, Math.min(1, open * 2) * tint.spine);
+  const board = cover ? scene.leaves[leaves.length + 1].reverse.geometry : undefined;
+  const width = retreat > 0 ? frameCover(scene, span, retreat, pan, close, turn) : span;
+  camera.fov = (360 / Math.PI) * Math.atan((width * h) / (2 * distance));
+  camera.updateProjectionMatrix();
+  scene.fittings(board, h, spread, close, sway);
+  renderer.render(world, camera);
 }
 
-/* Puts a page on the graphics card. `paint` draws it on a canvas of the size of the
-   scene; `scale` is how many pixels it gets for each pixel of the page. */
-export function setPage(scene: Scene, page: string, scale: number, paint: (context: CanvasRenderingContext2D) => void): void {
-  const { textures, scratch, colors, gl } = scene;
-  scratch.width = Math.round(scene.width * scale);
-  scratch.height = Math.round(scene.height * scale);
-  const context = scratch.getContext('2d', { alpha: false });
-  if (!context) return;
-  context.fillStyle = `rgb(${colors.paper.map((part) => Math.round(part * 255)).join(' ')})`;
-  context.fillRect(0, 0, scratch.width, scratch.height);
-  context.setTransform(scratch.width / scene.width, 0, 0, scratch.height / scene.height, 0, 0);
-  paint(context);
-
-  const texture = textures.get(page) ?? gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  // Seen at an angle, text shimmers unless smaller copies of it are at hand.
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  const sharper = gl.getExtension('EXT_texture_filter_anisotropic');
-  if (sharper) gl.texParameteri(gl.TEXTURE_2D, sharper.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  textures.set(page, texture);
-}
-
-/* Without WebGL, or with one that the processor would have to imitate, there is no
-   scene, and pages change without turning. */
 export function createScene(): undefined | Scene {
   const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true, antialias: true, stencil: false, alpha: false, depth: false });
-  if (!gl) return undefined;
-  const leafProgram = compile(gl, leafVertex, leafFragment);
-  const shadeProgram = compile(gl, shadeVertex, shadeFragment);
-  const empty = gl.createTexture();
-  if (!leafProgram || !shadeProgram) return undefined;
-
-  gl.bindTexture(gl.TEXTURE_2D, empty);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.bindVertexArray(gl.createVertexArray());
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  return {
-    colors: { paper: white, text: black, dark: false },
-    scratch: document.createElement('canvas'),
+  const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true, antialias: true });
+  if (!context) return undefined;
+  const renderer = new WebGLRenderer({ antialias: true, context, canvas });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  const book = new Group();
+  const world = new World();
+  const camera = new PerspectiveCamera(35, 1, 0.1, 24);
+  const fill = new AmbientLight(0xffffff, Math.PI);
+  const lamp = new DirectionalLight(0xfff1db, 2);
+  lamp.position.set(-1.6, 2.1, 4.6);
+  lamp.castShadow = true;
+  lamp.shadow.mapSize.set(1024, 1024);
+  Object.assign(lamp.shadow.camera, { bottom: -1.55, left: -1.55, right: 1.55, top: 1.55, near: 1, far: 9 });
+  lamp.shadow.camera.updateProjectionMatrix();
+  lamp.shadow.normalBias = 0.005;
+  lamp.shadow.bias = -0.0004;
+  lamp.shadow.radius = 3;
+  const desk = new Mesh(new PlaneGeometry(5, 5), new MeshStandardMaterial({ map: cloth(), roughness: 1 }));
+  desk.position.z = -0.47;
+  desk.receiveShadow = true;
+  world.add(book, fill, lamp, desk);
+  const fallback = document.createElement('canvas');
+  fallback.width = fallback.height = 1;
+  const scene: Scene = {
+    blank: new CanvasTexture(fallback),
+    fittings: fittings(book),
     textures: new Map(),
-    shadeProgram,
-    leafProgram,
+    paper: new Color(),
+    edge: new Color(),
+    leaves: [],
     height: 1,
-    scale: 1,
+    renderer,
     width: 1,
+    scale: 1,
+    camera,
     canvas,
-    empty,
-    gl
+    world,
+    book,
+    lamp,
+    fill
   };
+  // The two fixed slots carry the stacks. Only the airborne leaves are pooled.
+  leafAt(scene, 0);
+  leafAt(scene, 1);
+  return scene;
+}
+
+export function setPage(scene: Scene, key: string, scale: number, paint: (context: CanvasRenderingContext2D) => void): void {
+  const texture = scene.textures.get(key) ?? new CanvasTexture(document.createElement('canvas'));
+  const canvas = texture.image as HTMLCanvasElement;
+  canvas.width = Math.round(scene.width * scale);
+  canvas.height = Math.round(scene.height * scale);
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+  ctx.fillStyle = scene.paper.getStyle();
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(canvas.width / scene.width, canvas.height / scene.height);
+  paint(ctx);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = Math.min(8, scene.renderer.capabilities.getMaxAnisotropy());
+  texture.needsUpdate = true;
+  scene.renderer.initTexture(texture);
+  scene.textures.set(key, texture);
 }
 
 export function fitScene(scene: Scene, width: number, height: number): void {
-  const { canvas } = scene;
-  scene.scale = Math.min(2, window.devicePixelRatio);
   scene.width = width;
   scene.height = height;
-  canvas.width = Math.round(width * scene.scale);
-  canvas.height = Math.round(height * scene.scale);
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
-  scene.colors = {
-    dark: document.documentElement.classList.contains('dark'),
-    text: readColor('--vp-c-text-1'),
-    paper: readColor('--vp-c-bg')
+  scene.scale = Math.min(2, window.devicePixelRatio);
+  scene.camera.aspect = width / height;
+  if (scene.renderer.getPixelRatio() !== scene.scale) scene.renderer.setPixelRatio(scene.scale);
+  scene.renderer.setSize(width, height);
+  const style = getComputedStyle(document.documentElement);
+  scene.paper.setStyle(style.getPropertyValue('--vp-c-bg').trim());
+  scene.edge.setStyle(style.getPropertyValue('--vp-c-brand-2').trim());
+}
+
+export function dropPages(scene: Scene, keep: (key: string) => boolean): void {
+  for (const [key, texture] of scene.textures) {
+    if (keep(key)) continue;
+    for (const { reverse, face } of scene.leaves) {
+      if (face.material.map === texture) face.material.map = scene.blank;
+      if (reverse.material.map === texture) reverse.material.map = scene.blank;
+    }
+    texture.dispose();
+    scene.textures.delete(key);
+  }
+}
+
+/* The blue dye belongs to the three cut edges of the text block. Cover
+   leather runs around its own board and the bound edge is never dyed. */
+function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color): void {
+  const { reverse, face, rim } = leaf;
+  const { position, normal } = face.geometry.attributes;
+  const bottom = reverse.geometry.attributes.position;
+  const { position: wall, color } = rim.geometry.attributes;
+  const count = perimeter.length;
+  // Squares: the boards project beyond the paper at head, tail and fore
+  // edge. Keep the inside print at page size and wrap leather over the lip.
+  const height = position.getY(0) - position.getY(rows * stride);
+  const square = 0.031 * Math.min(height, 1);
+  const lengthScale = 1 + square;
+  const heightScale = 1 + (2 * square) / height;
+  const leather = new Color(0x301b20);
+  const brass = new Color(0xc08b43);
+  for (let r = 0; r <= 24; r++) {
+    const t = r / 24;
+    const line = 0.76 + 0.21 * Math.cos(r * 2.7);
+    for (let i = 0; i < count; i++) {
+      const n = perimeter[i];
+      const j = r * count + i;
+      const corner = Math.min(Math.abs(i - strips), Math.abs(i - strips - rows)) < 3;
+      const binding = board || r >= 21;
+      const tone = binding ? (corner || r === 23 ? brass : leather) : dye;
+      const light = binding ? 0.98 : line;
+      color.setXYZ(j, tone.r * light, tone.g * light, tone.b * light);
+      if (board) {
+        const lip = Math.min(1, r / 3);
+        const depth = Math.max(0, (r - 3) / 21) * thickness;
+        wall.setXYZ(
+          j,
+          position.getX(n) * (1 + lip * square) - depth * normal.getX(n),
+          position.getY(n) * (1 + lip * (heightScale - 1)) - depth * normal.getY(n),
+          position.getZ(n) * (1 + lip * square) - depth * normal.getZ(n)
+        );
+      } else {
+        const cut = 1 - 0.007 * Math.sin(Math.PI * t);
+        wall.setXYZ(
+          j,
+          position.getX(n) * (binding ? lengthScale : cut),
+          position.getY(n) * (binding ? heightScale : cut),
+          position.getZ(n) - t * thickness
+        );
+      }
+    }
+  }
+  if (board) {
+    for (let i = 0; i < position.count; i++)
+      bottom.setXYZ(
+        i,
+        position.getX(i) * lengthScale - thickness * normal.getX(i),
+        position.getY(i) * heightScale - thickness * normal.getY(i),
+        position.getZ(i) * lengthScale - thickness * normal.getZ(i)
+      );
+    bottom.needsUpdate = true;
+    reverse.geometry.computeVertexNormals();
+  }
+  wall.needsUpdate = true;
+  color.needsUpdate = true;
+  rim.geometry.computeVertexNormals();
+}
+
+/* Anchor the shot to the text block. A moving silhouette is an unreliable
+   zoom target: the edge nearest the lens changes throughout the swing. */
+function frameCover({ camera, book }: Scene, span: number, retreat: number, pan: number, close: number, turn: number): number {
+  book.updateMatrix();
+  const centre = new Vector3(-0.5, 0, 0).applyMatrix4(book.matrix);
+  camera.position.x += (centre.x - camera.position.x) * pan;
+  // Lead the upper corner slightly as it sweeps across the binding.
+  const clearance = Math.sin(Math.PI * turn);
+  camera.position.y += (centre.y + 0.024 * clearance - 0.008 * close) * pan;
+  // Ease closer after the board has covered the page. Leave clearance
+  // for the turn-ins and the lower board, including on landscape screens.
+  const allowance = 0.048 * Math.max(0, camera.aspect - 1);
+  const frame = 1.208 + allowance - 0.016 * close;
+  return span + (frame - span) * retreat;
+}
+
+function surface(geometry: PlaneGeometry, back = false): Surface {
+  const material = new MeshPhongMaterial({ side: back ? BackSide : FrontSide, vertexColors: true, specular: 0x000000 });
+  // Keep the theme's paper colour when a passing article is only faintly inked.
+  const ink = { value: 1 };
+  const paper = { value: new Color() };
+  material.userData = { paper, ink };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.ink = ink;
+    shader.uniforms.paper = paper;
+    shader.fragmentShader =
+      'uniform float ink; uniform vec3 paper;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(paper, diffuseColor.rgb, ink);');
   };
+  return mesh(geometry, material);
 }
 
-export function dropPages(scene: Scene, keep: (page: string) => boolean): void {
-  for (const [page, texture] of scene.textures) {
-    if (keep(page)) continue;
-    scene.gl.deleteTexture(texture);
-    scene.textures.delete(page);
+function print(scene: Scene, mesh: Surface, side: Side, flip: boolean, leather = false): void {
+  const { material } = mesh;
+  const texture = scene.textures.get(side.page);
+  material.map = texture ?? scene.blank;
+  if (texture) {
+    texture.repeat.x = flip ? -1 : 1;
+    texture.offset.x = flip ? 1 : 0;
   }
+  material.userData.ink.value = texture ? side.ink : 0;
+  material.userData.paper.value.copy(scene.paper);
+  material.specular.setHex(leather ? 0x2a231c : 0);
+  material.shininess = leather ? 46 : 4;
+  if (!leather && scene.paper.r < 0.1) material.specular.setHex(0x191623);
 }
 
-function drawLeaf(scene: Scene, curve: Curve, side: Side, { mirrored, board, back }: { mirrored: boolean; board: boolean; back: boolean }): void {
-  const { leafProgram, textures, colors, height, width, empty, gl } = scene;
-  const { program, at } = leafProgram;
-  const tint = colors.dark ? tints.dark : tints.light;
-  const texture = textures.get(side.page);
-  const outside = board && back;
-  gl.useProgram(program);
-  gl.disable(gl.BLEND);
-  gl.bindTexture(gl.TEXTURE_2D, texture ?? empty);
-  gl.uniform4fv(at('points'), curve.points);
-  gl.uniform2f(at('size'), width, height);
-  gl.uniform1f(at('eye'), width * eyeAt);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
-  gl.uniform3fv(at('paper'), colors.paper);
-  gl.uniform3fv(at('text'), colors.text);
-  gl.uniform3fv(at('shadeColor'), outside || colors.dark ? white : black);
-  gl.uniform3fv(at('edgeColor'), colors.dark ? white : black);
-  gl.uniform1f(at('ink'), texture ? side.ink : 0);
-  gl.uniform1f(at('tint'), back && !outside ? backTint : 0);
-  gl.uniform1f(at('tone'), outside ? coverShine : tint.bend);
-  gl.uniform1f(at('reversed'), back === mirrored ? 0 : 1);
-  gl.uniform1f(at('edgeWidth'), 1);
-  gl.uniform1f(at('edgeStrength'), board || curve.fold === width ? 0 : tint.edge);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (pieces + 1));
+function leafAt(scene: Scene, index: number): Leaf {
+  const known = scene.leaves[index];
+  if (known) return known;
+  const face = surface(sheet());
+  const reverse = surface(sheet(), true);
+  const rim = mesh(
+    new PlaneGeometry(1, 1, perimeter.length - 1, 24),
+    new MeshPhongMaterial({ vertexColors: true, specular: 0x111111, side: DoubleSide })
+  );
+  scene.book.add(face, reverse, rim);
+  const leaf = { reverse, face, rim };
+  scene.leaves[index] = leaf;
+  return leaf;
 }
 
-/* The thickness of a cover: a face of its own, square to the board at its free
-   edge. It shows when the cover stands, and not when it lies flat. Drawn with the
-   leaf's program, all of it painted as an edge. */
-function drawBoardSide(scene: Scene, { end }: Curve, mirrored: boolean): void {
-  const { leafProgram, width, empty, gl } = scene;
-  const { program, at } = leafProgram;
-  const { angle, x, z } = end;
-  // Turned away from the eye, the side is hidden by the board itself.
-  if (Math.cos(angle) * (width / 2 - x) + Math.sin(angle) * (width * eyeAt - z) <= 0) return;
-  gl.useProgram(program);
-  gl.disable(gl.CULL_FACE);
-  gl.disable(gl.BLEND);
-  gl.bindTexture(gl.TEXTURE_2D, empty);
-  gl.uniform4fv(at('points'), [x, z, 0, 0, x + boardPx * Math.sin(angle), z - boardPx * Math.cos(angle), 0, 0]);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
-  gl.uniform3fv(at('edgeColor'), boardEdge);
-  gl.uniform1f(at('edgeWidth'), 2 * width);
-  gl.uniform1f(at('edgeStrength'), 1);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.enable(gl.CULL_FACE);
-}
-
-/* Walks along the paper from the spine to the free edge. `fold` is how far from the
-   spine the leaf reaches, as seen from above. */
-function curveOf(width: number, turned: number): Curve {
-  const points = new Float32Array(4 * (pieces + 1));
-  const eye = width * eyeAt;
-  const step = width / pieces;
-  let x = 0;
-  let z = 0;
-  let fold = 0;
-  for (let index = 0; index <= pieces; index += 1) {
-    const along = index / pieces;
-    points.set([x, z, along, turned === 0 ? 0 : 1 - Math.abs(Math.cos(bend(along, turned)))], index * 4);
-    fold = Math.max(fold, width / 2 + ((x - width / 2) * eye) / (eye - z));
-    const angle = turned === 0 ? 0 : bend((index + 0.5) / pieces, turned);
-    x += step * Math.cos(angle);
-    z += step * Math.sin(angle);
-  }
-  const end = { angle: turned === 0 ? 0 : bend(1, turned), z: points[4 * pieces + 1] ?? 0, x: points[4 * pieces] ?? 0 };
-  return { fold: turned === 0 ? width : fold, points, end };
-}
-
-function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string): undefined | Program {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment]
-  ] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) return undefined;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-  const known = new Map<string, WebGLUniformLocation | null>();
-  return {
-    at: (name) => {
-      if (!known.has(name)) known.set(name, gl.getUniformLocation(program, name));
-      return known.get(name) ?? null;
-    },
-    program
-  };
-}
-
-function drawShade(scene: Scene, mirrored: boolean, from: number, length: number, falloff: number, strength: number): void {
-  if (strength <= 0) return;
-  const { shadeProgram, width, gl } = scene;
-  const { program, at } = shadeProgram;
-  gl.useProgram(program);
-  gl.disable(gl.CULL_FACE);
-  gl.enable(gl.BLEND);
-  gl.uniform2f(at('span'), from / width, (from + length) / width);
-  gl.uniform1f(at('flip'), mirrored ? -1 : 1);
-  gl.uniform1f(at('strength'), strength);
-  gl.uniform1f(at('falloff'), falloff);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  gl.enable(gl.CULL_FACE);
-}
-
-function readColor(name: string): Color {
-  const context = document.createElement('canvas').getContext('2d');
-  if (!context) return white;
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name);
-  context.fillRect(0, 0, 1, 1);
-  const [red = 255, green = 255, blue = 255] = context.getImageData(0, 0, 1, 1).data;
-  return [red / 255, green / 255, blue / 255];
-}
-
-/* The angle of the paper, in radians, `along` the page: 0 at the spine, 1 at the
-   free edge. The edge leads, the bend runs down to the spine, the base follows. */
-function bend(along: number, progress: number): number {
-  const turned = progress + (linger * Math.sin(2 * Math.PI * progress)) / (2 * Math.PI);
-  const free = freeAngle * smooth(turned / 0.7);
-  const base = baseAngle * smooth((turned - 0.4) / 0.6);
-  const from = bendFrom * (1 - smooth(turned / 0.8));
-  return ((base + (free - base) * smooth((along - from) / bendOver)) * Math.PI) / 180;
-}
-
-function smooth(value: number): number {
-  const t = Math.min(1, Math.max(0, value));
-  return t * t * (3 - 2 * t);
+function mesh(geometry: PlaneGeometry, material: MeshPhongMaterial): Surface {
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).fill(1), 3));
+  const result = new Mesh(geometry, material);
+  result.castShadow = true;
+  result.receiveShadow = true;
+  result.frustumCulled = false;
+  return result;
 }

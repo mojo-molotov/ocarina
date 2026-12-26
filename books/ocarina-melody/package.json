@@ -16,7 +16,8 @@
     "prepare": "is-ci || husky"
   },
   "dependencies": {
-    "@sugarat/theme": "0.5.34"
+    "@sugarat/theme": "0.5.34",
+    "three": "0.188.0"
   },
   "directories": {
     "doc": "docs"
@@ -26,6 +27,7 @@
     "@commitlint/cz-commitlint": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
     "commitizen": "4.3.2",
     "editorconfig": "4.0.3",
     "eslint": "10.17.0",
