@@ -23,7 +23,7 @@ import {
 import type { Pose } from './book-motion.ts';
 
 import { strips, smooth, sheet, shape, rows } from './book-motion.ts';
-import { fittings, cloth } from './book-details.ts';
+import { fittings, walnut } from './book-details.ts';
 
 export type Scene = {
   fittings: ReturnType<typeof fittings>;
@@ -88,7 +88,9 @@ export function drawScene(
   const reach = 0.5 - spread * (0.038 + 0.042 * lift);
   const focus = reach * (1 - pan) - 0.5 * pan;
   const distance = 4.65 + 12.35 * retreat;
-  const span = 1 + spread * (0.006 - 0.039 * lift - 0.012 * impact);
+  // Keep the paper just beyond the viewport while the last fractions of
+  // a pixel of the binding collapse. The crop reaches zero on the flat frame.
+  const span = 1 - spread * (0.078 + 0.016 * lift + 0.012 * impact);
   const orbit = close * (0.5 - drift);
   const roll = Math.min(1, h, 1 / h);
   camera.position.set(sign * focus, h * spread * ((0.012 + impact * 0.014) * (1 - pan) + arc * (0.046 - 0.074 * drift)), distance);
@@ -113,13 +115,19 @@ export function drawScene(
     face.visible = true;
     face.material.side = left ? BackSide : FrontSide;
     face.material.shadowSide = DoubleSide;
+    // At lift-off and landing the two prints are nearly coplanar.
+    // Break depth ties in favour of the moving leaf.
+    face.material.polygonOffset = true;
+    face.material.polygonOffsetUnits = 4;
     rim.visible = spread > 0;
     const load = left && cover ? smooth((cover.turned - 0.68) / 0.32) : 0;
     shape(face.geometry, h, spread, { grip: cover?.grip ?? 0.72, turned: left ? 1 : 0, board: false, pull: 0 }, load);
     print(scene, face, side, left !== mirrored);
     if (rim.visible) {
       const insideCover = !left && flatBoard;
-      edge(leaf, insideCover ? 0.033 : spread * (0.042 + 0.146 * amount), insideCover, dye);
+      // The dye recedes with the cut edges as we return to the article.
+      const cut = new Color(0xb9a687).lerp(dye, smooth(spread) * (1 - drift * (1 - pan)));
+      edge(leaf, spread * (insideCover ? 0.033 : 0.042 + 0.146 * amount), insideCover, cut, spread);
     }
   };
 
@@ -131,19 +139,32 @@ export function drawScene(
     face.visible = reverse.visible = true;
     rim.visible = state.board;
     shape(face.geometry, h, spread, state);
-    if (state.board) edge(leaf, 0.033, true, dye);
-    else {
+    const tint = reverse.geometry.attributes.color;
+    if (state.board) {
+      tint.array.fill(1);
+      edge(leaf, 0.033, true, dye);
+    } else {
+      tint.array.set(face.geometry.attributes.color.array);
       reverse.geometry.attributes.position.array.set(face.geometry.attributes.position.array);
       reverse.geometry.attributes.normal.array.set(face.geometry.attributes.normal.array);
       reverse.geometry.attributes.position.needsUpdate = true;
       reverse.geometry.attributes.normal.needsUpdate = true;
     }
+    tint.needsUpdate = true;
     print(scene, face, state.front, mirrored);
     print(scene, reverse, state.back, !mirrored, state.board);
+    // Let the moving light cross the foil as the camera passes the spine.
+    if (state.board) reverse.material.userData.foil.value = drift;
   });
   const board = cover ? scene.leaves[leaves.length + 1].reverse.geometry : undefined;
   const width = retreat > 0 ? frameCover(scene, span, retreat, pan, close, turn) : span;
-  camera.fov = (360 / Math.PI) * Math.atan((width * h) / (2 * distance));
+  // A page fills the reading area. During the retreat the whole cover
+  // must fit inside it. Adjust the lens, never the shape of the binding.
+  const viewportHeight = 1 / camera.aspect;
+  const reading = Math.min(h, viewportHeight);
+  const framed = Math.max(h, viewportHeight);
+  const viewHeight = reading + (framed - reading) * retreat;
+  camera.fov = (360 / Math.PI) * Math.atan((width * viewHeight) / (2 * distance));
   camera.updateProjectionMatrix();
   scene.fittings(board, h, spread, close, sway);
   renderer.render(world, camera);
@@ -158,7 +179,7 @@ export function createScene(): undefined | Scene {
   renderer.shadowMap.type = PCFShadowMap;
   const book = new Group();
   const world = new World();
-  const camera = new PerspectiveCamera(35, 1, 0.1, 24);
+  const camera = new PerspectiveCamera(35, 1, 1, 24);
   const fill = new AmbientLight(0xffffff, Math.PI);
   const lamp = new DirectionalLight(0xfff1db, 2);
   lamp.position.set(-1.6, 2.1, 4.6);
@@ -169,7 +190,7 @@ export function createScene(): undefined | Scene {
   lamp.shadow.normalBias = 0.005;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.radius = 3;
-  const desk = new Mesh(new PlaneGeometry(5, 5), new MeshStandardMaterial({ map: cloth(), roughness: 1 }));
+  const desk = new Mesh(new PlaneGeometry(5, 5), new MeshStandardMaterial({ roughness: 0.56, map: walnut() }));
   desk.position.z = -0.47;
   desk.receiveShadow = true;
   world.add(book, fill, lamp, desk);
@@ -217,9 +238,9 @@ export function setPage(scene: Scene, key: string, scale: number, paint: (contex
   scene.textures.set(key, texture);
 }
 
-export function fitScene(scene: Scene, width: number, height: number): void {
-  scene.width = width;
-  scene.height = height;
+// Width and height on the scene are the original sheet dimensions. Only
+// the viewport and its pixel density follow browser zoom during a turn.
+export function resizeViewport(scene: Scene, width: number, height: number): void {
   scene.scale = Math.min(2, window.devicePixelRatio);
   scene.camera.aspect = width / height;
   if (scene.renderer.getPixelRatio() !== scene.scale) scene.renderer.setPixelRatio(scene.scale);
@@ -241,9 +262,25 @@ export function dropPages(scene: Scene, keep: (key: string) => boolean): void {
   }
 }
 
+// Project a point on the moving fore edge after rendering. The first
+// two meshes belong to the stationary stacks on either side of the spine.
+export function sheetEdge(scene: Scene, index: number, fraction: number) {
+  const mesh = scene.leaves[index + 2].face;
+  const vertex = Math.round(rows * fraction) * stride + strips;
+  const point = new Vector3().fromBufferAttribute(mesh.geometry.attributes.position, vertex);
+  point.applyMatrix4(mesh.matrixWorld).project(scene.camera);
+  return { x: (1 + point.x) / 2, y: (1 - point.y) / 2 };
+}
+
+export function fitScene(scene: Scene, width: number, height: number): void {
+  scene.width = width;
+  scene.height = height;
+  resizeViewport(scene, width, height);
+}
+
 /* The blue dye belongs to the three cut edges of the text block. Cover
    leather runs around its own board and the bound edge is never dyed. */
-function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color): void {
+function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread = 1): void {
   const { reverse, face, rim } = leaf;
   const { position, normal } = face.geometry.attributes;
   const bottom = reverse.geometry.attributes.position;
@@ -252,7 +289,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color): void {
   // Squares: the boards project beyond the paper at head, tail and fore
   // edge. Keep the inside print at page size and wrap leather over the lip.
   const height = position.getY(0) - position.getY(rows * stride);
-  const square = 0.031 * Math.min(height, 1);
+  const square = 0.031 * spread * Math.min(height, 1);
   const lengthScale = 1 + square;
   const heightScale = 1 + (2 * square) / height;
   const leather = new Color(0x301b20);
@@ -278,7 +315,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color): void {
           position.getZ(n) * (1 + lip * square) - depth * normal.getZ(n)
         );
       } else {
-        const cut = 1 - 0.007 * Math.sin(Math.PI * t);
+        const cut = 1 - 0.007 * spread * Math.sin(Math.PI * t);
         wall.setXYZ(
           j,
           position.getX(n) * (binding ? lengthScale : cut),
@@ -304,9 +341,42 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color): void {
   rim.geometry.computeVertexNormals();
 }
 
+function surface(geometry: PlaneGeometry, back = false): Surface {
+  const material = new MeshPhongMaterial({ side: back ? BackSide : FrontSide, vertexColors: true, specular: 0x000000 });
+  // Keep the theme's paper colour when a passing article is only faintly inked.
+  const ink = { value: 1 };
+  const paper = { value: new Color() };
+  const foil = { value: -1 };
+  material.userData = { paper, foil, ink };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.foil = foil;
+    shader.uniforms.ink = ink;
+    shader.uniforms.paper = paper;
+    shader.fragmentShader =
+      'uniform float ink; uniform float foil; uniform vec3 paper;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+        #include <map_fragment>
+        diffuseColor.rgb = mix(paper, diffuseColor.rgb, ink);
+        if (foil >= 0.0) {
+          // The gold print is warm. Leave the monochrome illustration alone.
+          float metal = smoothstep(0.06, 0.32, diffuseColor.r - diffuseColor.b);
+          float angle = vMapUv.x + 0.38 * vMapUv.y;
+          float d = abs(angle - mix(-0.3, 1.68, foil));
+          float gloss = 0.42 * (1.0 - smoothstep(0.0, 0.29, d))
+                      + 0.56 * (1.0 - smoothstep(0.0, 0.065, d));
+          diffuseColor.rgb += vec3(1.0, 0.82, 0.48) * metal * gloss;
+        }
+      `
+      );
+  };
+  return mesh(geometry, material);
+}
+
 /* Anchor the shot to the text block. A moving silhouette is an unreliable
    zoom target: the edge nearest the lens changes throughout the swing. */
-function frameCover({ camera, book }: Scene, span: number, retreat: number, pan: number, close: number, turn: number): number {
+function frameCover({ camera, height, width, book }: Scene, span: number, retreat: number, pan: number, close: number, turn: number): number {
   book.updateMatrix();
   const centre = new Vector3(-0.5, 0, 0).applyMatrix4(book.matrix);
   camera.position.x += (centre.x - camera.position.x) * pan;
@@ -315,25 +385,9 @@ function frameCover({ camera, book }: Scene, span: number, retreat: number, pan:
   camera.position.y += (centre.y + 0.024 * clearance - 0.008 * close) * pan;
   // Ease closer after the board has covered the page. Leave clearance
   // for the turn-ins and the lower board, including on landscape screens.
-  const allowance = 0.048 * Math.max(0, camera.aspect - 1);
+  const allowance = 0.048 * Math.max(0, width / height - 1);
   const frame = 1.208 + allowance - 0.016 * close;
   return span + (frame - span) * retreat;
-}
-
-function surface(geometry: PlaneGeometry, back = false): Surface {
-  const material = new MeshPhongMaterial({ side: back ? BackSide : FrontSide, vertexColors: true, specular: 0x000000 });
-  // Keep the theme's paper colour when a passing article is only faintly inked.
-  const ink = { value: 1 };
-  const paper = { value: new Color() };
-  material.userData = { paper, ink };
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.ink = ink;
-    shader.uniforms.paper = paper;
-    shader.fragmentShader =
-      'uniform float ink; uniform vec3 paper;\n' +
-      shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(paper, diffuseColor.rgb, ink);');
-  };
-  return mesh(geometry, material);
 }
 
 function print(scene: Scene, mesh: Surface, side: Side, flip: boolean, leather = false): void {
@@ -344,6 +398,7 @@ function print(scene: Scene, mesh: Surface, side: Side, flip: boolean, leather =
     texture.repeat.x = flip ? -1 : 1;
     texture.offset.x = flip ? 1 : 0;
   }
+  material.userData.foil.value = -1;
   material.userData.ink.value = texture ? side.ink : 0;
   material.userData.paper.value.copy(scene.paper);
   material.specular.setHex(leather ? 0x2a231c : 0);

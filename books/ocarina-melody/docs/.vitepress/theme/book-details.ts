@@ -57,9 +57,12 @@ export function fittings(book: Group) {
       const t = Math.floor(i / 7) / 16;
       const u = (i % 7) / 6 - 0.5;
       const notch = 0.065 * (1 - 2 * Math.abs(u)) * t ** 12;
-      const x = -0.14 - 0.09 * t + 0.058 * u + 0.09 * sway * t * t;
+      // A tug travels down the silk. The sewn end stays fixed.
+      const bend = Math.sin(t * Math.PI * 0.75) * sway;
+      const twist = 0.35 * Math.sin(5 * t) + 1.6 * bend;
+      const x = -0.14 - 0.09 * t + 0.058 * u * Math.cos(twist) + 0.19 * bend;
       const y = -h / 2 + 0.045 - spread * (0.24 * t - notch);
-      const z = -0.035 * close - 0.022 - 0.07 * t + 0.018 * Math.sin(6 * t + 4 * sway) + 0.01 * Math.cos(5 * u);
+      const z = -0.035 * close - 0.022 - 0.07 * t + 0.018 * Math.sin(6 * t + 6 * bend) + 0.058 * u * Math.sin(twist);
       position.setXYZ(i, x, y, z);
     }
     position.needsUpdate = true;
@@ -67,19 +70,33 @@ export function fittings(book: Group) {
   };
 }
 
-/* A pool of lamplight on dark woven cloth. The shadow is cast by the
+/* Lamplight on waxed walnut. The shadow is cast by the
    actual meshes, so the edge stays attached as the camera moves. */
-export function cloth(): CanvasTexture {
+export function walnut(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 1024;
   const ctx = canvas.getContext('2d')!;
   const pool = ctx.createRadialGradient(480, 472, 15, 508, 502, 460);
-  pool.addColorStop(0, '#705345');
-  pool.addColorStop(0.5, '#352937');
-  pool.addColorStop(1, '#0e101d');
+  pool.addColorStop(0, '#98633b');
+  pool.addColorStop(0.5, '#674027');
+  pool.addColorStop(1, '#321d12');
   ctx.fillStyle = pool;
   ctx.fillRect(0, 0, 1024, 1024);
-  ctx.strokeStyle = '#e7a7620b';
+  // Long bands run with the grain. Vary their spacing around two knots.
+  for (let y = -24; y < 1050; y += 1.6) {
+    ctx.beginPath();
+    const knot = (x: number, cx: number, cy: number) => {
+      const d = (y - cy) / 38;
+      return 36 * d * Math.exp(-(((x - cx) / 115) ** 2 + d * d));
+    };
+    for (let x = 0; x <= 1024; x += 4) {
+      const flow = 6 * Math.sin(x / 120 + y / 75) + 1.8 * Math.sin(x / 52 + y / 13);
+      ctx.lineTo(x, y + flow + knot(x, 405, 414) + knot(x, 665, 617) + Math.sin(x * 13 + y) * 0.45);
+    }
+    ctx.strokeStyle = Math.sin(y / 5) > 0 ? '#ffd28c15' : '#26110233';
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#e7a76212';
   for (let i = -1024; i < 2048; i += 5) {
     ctx.beginPath();
     ctx.moveTo(i, 0);

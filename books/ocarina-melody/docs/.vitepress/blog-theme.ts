@@ -72,7 +72,6 @@ const blogTheme = getThemeConfig({
       }
     }
   },
-
   // Pagefind indexes during `pnpm build`; try search with `pnpm serve`.
   search: {
     locales: {
@@ -95,12 +94,15 @@ const blogTheme = getThemeConfig({
     },
     excludeSelector: ['code span.line', 'span.lang', '.good-work-mojo-msg', '.inspiring-quote', '.inspiring-quote-author']
   },
-
   footer: {
     copyright: 'MIT License | Игорь Казанова (Igor Casanova)'
   },
 
+  imagePreview: { hideOnClickModal: true, minScale: 1 },
+
   author: 'Игорь Казанова',
+
+  darkTransition: false,
 
   themeColor: 'el-blue',
 

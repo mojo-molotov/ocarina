@@ -1,0 +1,158 @@
+import type { Router } from 'vitepress';
+
+import { withBase } from 'vitepress';
+import { watch } from 'vue';
+
+import { searchResizeSound, navigationSound, preparePaper, audible } from './book-sound.ts';
+import { isPhoneOrTablet } from './device.ts';
+
+const levels = {
+  'background-music-loop': 0.055,
+  'search-menu-close': 0.14,
+  'search-menu-open': 0.07,
+  'home-transition': 0.15,
+  'image-change': 0.055,
+  'article-open': 0.11,
+  'theme-change': 0.12,
+  'home-return': 0.11
+};
+type Track = keyof typeof levels;
+const tracks = new Map<Track, HTMLAudioElement>();
+const music = 'background-music-loop';
+let installed = false;
+
+export function installSiteSound(router: Router): void {
+  if (typeof window === 'undefined' || installed || isPhoneOrTablet()) return;
+  installed = true;
+  // The short clips are ready before the first shortcut. Music still waits
+  // for a user gesture and streams independently of the effects.
+  for (const name of Object.keys(levels) as Track[]) if (name !== music) track(name).load();
+  preparePaper();
+
+  const root = document.documentElement;
+  let collapsed = root.classList.contains('sidebar-collapsed');
+  new MutationObserver(() => {
+    const next = root.classList.contains('sidebar-collapsed');
+    if (next !== collapsed && root.classList.contains('sidebar-animating')) navigationSound(!next);
+    collapsed = next;
+  }).observe(root, { attributeFilter: ['class'] });
+  new MutationObserver((changes) => {
+    if (changes.some(({ target }) => target instanceof Element && target.matches('.VPNavTranslations button[aria-expanded="true"]')))
+      navigationSound(true);
+  }).observe(document.body, { attributeFilter: ['aria-expanded'], subtree: true });
+
+  // The cards preventDefault and use router.go. Only play once the requested
+  // page actually loads, even if a disabled card receives a keyboard click.
+  let pending: HTMLAnchorElement | null = null;
+  window.addEventListener(
+    'click',
+    (event) => {
+      pending = event.target instanceof Element ? event.target.closest('a.blog-item, .VPNavBarTitle a.title') : null;
+      if (
+        pending &&
+        (event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey ||
+          pending.matches('[aria-disabled="true"], .disabled, [disabled]') ||
+          pending.target === '_blank')
+      )
+        pending = null;
+    },
+    true
+  );
+  watch(
+    () => router.route.path,
+    () => {
+      const link = pending;
+      pending = null;
+      if (!link || router.route.data.isNotFound || link.pathname !== location.pathname) return;
+      if (link.matches('.blog-item') && document.querySelector('.VPDoc')) playEffect('article-open');
+      else if (link.matches('.title') && document.querySelector('.VPHome')) playEffect('home-return');
+    },
+    { flush: 'post' }
+  );
+
+  function activate(event: Event): void {
+    if (!event.isTrusted || (event.target instanceof Element && event.target.closest('.book-sound'))) return;
+    play(music);
+  }
+  window.addEventListener('click', activate, true);
+  window.addEventListener('keydown', activate, true);
+
+  function sync(): void {
+    if (!audible.value || document.hidden) {
+      tracks.forEach((audio) => audio.pause());
+    } else if (tracks.has(music)) {
+      play(music);
+    }
+  }
+  watch(audible, (enabled) => (enabled ? play(music) : sync()), { flush: 'sync' });
+  document.addEventListener('visibilitychange', sync);
+
+  // Follow Pagefind's scroll lock so Escape also stops height tracking.
+  let panel: HTMLElement | null = null;
+  let height = 0;
+  let inputTime = -Infinity;
+  let lastSound = -Infinity;
+  function onSearchInput(): void {
+    inputTime = performance.now();
+  }
+  // Measure the dialog itself: the results list may scroll inside a fixed panel.
+  // Group the frames of the height transition and rapid successive updates.
+  const resize = new ResizeObserver(([entry]) => {
+    if (!panel || entry.target !== panel) return;
+    const next = entry.contentRect.height;
+    const delta = next - height;
+    height = next;
+    const now = performance.now();
+    if (Math.abs(delta) < 1 || now - inputTime > 1500 || now - lastSound < 180) return;
+    inputTime = -Infinity;
+    lastSound = now;
+    searchResizeSound(delta > 0);
+  });
+  new MutationObserver(() => {
+    const open =
+      document.body.style.overflow === 'hidden'
+        ? (document.querySelector('.search-bar')?.closest<HTMLElement>('[command-dialog-wrapper]') ?? null)
+        : null;
+    if (open === panel) return;
+    tracks.get(open ? 'search-menu-close' : 'search-menu-open')?.pause();
+    playEffect(open ? 'search-menu-open' : 'search-menu-close');
+    panel?.removeEventListener('input', onSearchInput);
+    resize.disconnect();
+    panel = open;
+    if (panel) {
+      inputTime = -Infinity;
+      height = panel.clientHeight;
+      panel.addEventListener('input', onSearchInput);
+      resize.observe(panel);
+    }
+  }).observe(document.body, { attributeFilter: ['style'], childList: true });
+}
+
+export function playEffect(name: Exclude<Track, typeof music>): void {
+  play(name);
+}
+
+function track(name: Track): HTMLAudioElement {
+  let audio = tracks.get(name);
+  if (!audio) {
+    audio = new Audio(withBase(`/assets/sounds/${name}.ogg`));
+    audio.preload = 'auto';
+    audio.volume = levels[name] * (name === music ? 1 : 0.28);
+    audio.loop = name === music;
+    tracks.set(name, audio);
+  }
+  return audio;
+}
+
+function play(name: Track): void {
+  if (!audible.value || document.hidden) return;
+  const audio = track(name);
+  if (audio.loop && !audio.paused) return;
+  if (!audio.loop && audio.currentTime) audio.currentTime = 0;
+  // Playback can still be blocked until a trusted gesture.
+  void audio.play().catch(() => {});
+}

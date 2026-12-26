@@ -7,6 +7,12 @@ body:has(> .page-turn-stage) :is(.VPSidebar, .VPDoc .aside-container) {
   scroll-behavior: auto;
 }
 
+/* A zoom across a breakpoint must expose the final sidebar bounds in the
+   same frame that the camera measures the new reading area. */
+body:has(> .page-turn-stage) :is(.VPSidebar, .VPContent, .VPDoc, .VPDoc .aside-container) {
+  transition: none;
+}
+
 /* Book page turn between documentation pages, desktop only. The stage runs
    from the article list to the table of contents and clips the sheet there. */
 .page-turn-stage {
@@ -56,4 +62,23 @@ body:has(> .page-turn-stage) :is(.VPSidebar, .VPDoc .aside-container) {
 
 .VPSidebar .recommend-container[inert] {
   opacity: 0.45;
+}
+
+html .sidebar-toggle-trigger {
+  transition:
+    opacity 220ms ease,
+    width 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+html:has(.page-turn-stage) .sidebar-toggle-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+html:has(.page-turn-stage) :is(.VPNavTranslations, .VPNavBarTitle, .blog-search, .VPSwitchAppearance, .VPNavBarExtra, .VPNavBarHamburger) {
+  pointer-events: none;
+}
+html:has(.page-turn-stage) .VPNavTranslations .menu {
+  visibility: hidden;
 }

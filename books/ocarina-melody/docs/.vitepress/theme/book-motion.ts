@@ -36,7 +36,10 @@ export function shape(geometry: PlaneGeometry, height: number, spread: number, p
       const support = board ? Math.abs(Math.cos(phase)) * (1 - closed) : 1 - load;
       position.setXYZ(n, x, y, z + 0.58 * support * gutter);
       const light = 1 - spread * (0.49 * Math.exp(-24 * s) + 0.085 * s ** 6);
-      color.setXYZ(n, light, light * (1 - 0.056 * spread), light * (1 - 0.17 * spread));
+      // A broad satin highlight travels with the curl, even on a single turn.
+      const ridge = (s + 0.16 * (v - 0.5) - 1.1 + 1.18 * clock) * 5;
+      const sheen = board ? 0 : 0.18 * lift * Math.exp(-ridge * ridge);
+      color.setXYZ(n, light + sheen, light * (1 - 0.056 * spread) + 0.84 * sheen, light * (1 - 0.17 * spread) + 0.55 * sheen);
       if (i === strips) break;
       const u = (i + 0.5) / strips;
       let angle = phase;

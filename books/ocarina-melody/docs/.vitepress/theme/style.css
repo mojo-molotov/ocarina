@@ -9,6 +9,10 @@
 html,
 .VPSidebar,
 .VPDoc .aside-container {
+  /* Use native sizing. The theme's ::-webkit-scrollbar forces a gutter
+     even on overlay systems, then drops it when overflow is hidden. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-brand-1) transparent;
   scrollbar-gutter: stable;
 }
 
@@ -22,9 +26,24 @@ body {
   overflow-x: clip;
 }
 
+/* The home artwork stays behind the cards and their pagination gestures. */
+.VPHome > .home {
+  position: relative;
+}
+
+/* Paint the artwork on the viewport canvas, including the reserved gutter. */
+html:has(.VPHome) {
+  background: var(--vp-c-bg) url(./assets/bg.png) left top / cover fixed no-repeat;
+}
+body:has(.VPHome) {
+  background-color: transparent;
+}
 .VPHome::before {
-  background-image: url(./assets/bg.png);
-  background-size: cover;
+  display: none;
+}
+html.changing-theme::view-transition {
+  background-color: var(--vp-c-bg);
+  pointer-events: none;
 }
 
 .blog-info-wrapper {
@@ -139,29 +158,81 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
     rotate 0.3s !important;
 }
 
-/* Close like ImageZoom in figatellultimate: the image shrinks, tips back and fades,
-   while everything around it only fades. */
-.vitepress-image-viewer__wrapper.viewer-fade-leave-active > * {
-  animation: image-viewer-fade-out 200ms ease-in forwards !important;
-  scale: none !important;
-  transition: none !important;
-  translate: none !important;
+/* Vue reads the root transition to decide when the viewer can unmount.
+   The backdrop settles first, then the paper levels out under the ink. */
+html:has(.vitepress-image-viewer__wrapper) {
+  overflow: hidden;
 }
 
-.vitepress-image-viewer__wrapper.viewer-fade-leave-active > .vitepress-image-viewer__canvas {
-  animation-name: image-viewer-shrink !important;
-}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper.viewer-fade-enter-active {
+    transition: opacity 1.55s cubic-bezier(0.16, 0.72, 0.24, 1);
+  }
 
-@keyframes image-viewer-fade-out {
-  to {
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper.viewer-fade-leave-active {
+    transition: opacity 1.18s cubic-bezier(0.65, 0, 0.65, 1);
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, .viewer-fade-leave-to) {
     opacity: 0;
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) > * {
+    scale: none !important;
+    translate: none !important;
+    transition: none !important;
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper .vitepress-image-viewer__mask {
+    opacity: 1 !important;
+  }
+
+  html:not(.mobile-device) .viewer-fade-enter-active > .vitepress-image-viewer__canvas {
+    animation: unfold-print 1.55s cubic-bezier(0.23, 0.61, 0.18, 1) both;
+  }
+
+  html:not(.mobile-device) .viewer-fade-leave-active > .vitepress-image-viewer__canvas {
+    animation: lift-print 1.18s cubic-bezier(0.43, 0.03, 0.43, 1) both;
+  }
+
+  html:not(.mobile-device)
+    .viewer-fade-enter-active
+    > :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__progress) {
+    animation: settle-tools 780ms 360ms ease-out backwards;
+  }
+
+  html:not(.mobile-device)
+    .viewer-fade-leave-active
+    > :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__progress) {
+    animation: settle-tools 480ms ease-in reverse forwards;
   }
 }
 
-@keyframes image-viewer-shrink {
-  to {
+@keyframes settle-tools {
+  from {
     opacity: 0;
-    transform: perspective(800px) rotateX(10deg) scale(0.8);
+    filter: blur(3px);
+  }
+}
+
+@keyframes unfold-print {
+  from {
+    transform: perspective(1500px) translateY(4vh) rotateX(7deg) scale(0.87);
+  }
+  76% {
+    transform: perspective(1500px) translateY(-0.4vh) rotateX(-0.6deg) scale(1.004);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes lift-print {
+  from {
+    transform: none;
+  }
+  to {
+    transform: perspective(1500px) translateY(5vh) rotateX(8deg) scale(0.85);
   }
 }
 
@@ -185,4 +256,199 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
   content: '';
   inset: 0;
   position: absolute;
+}
+
+.ocarina-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ocarina-air span {
+  position: absolute;
+  color: #ffe192;
+  font-family: Georgia, serif;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px #79421c,
+    0 0 8px #fbb044;
+}
+
+.ocarina-air .note {
+  color: #000;
+  text-shadow: 0 1px 3px #fff3;
+}
+.dark .ocarina-air .note {
+  color: #fff;
+  text-shadow: 0 1px 4px #0006;
+}
+
+.ocarina-air span:empty {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #ffe49f;
+  box-shadow: 0 0 5px 1px #e7973799;
+}
+
+.vitepress-image-viewer__actions__inner [aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.viewer-outgoing {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+}
+
+.vitepress-image-viewer__img.viewer-loading {
+  visibility: hidden;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitepress-image-viewer__wrapper > *,
+  .vitepress-image-viewer__wrapper.viewer-fade-leave-active > *,
+  .vitepress-image-viewer__img:not(:active) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.viewer-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active, [aria-busy='true'])
+  :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__icon) {
+  pointer-events: none;
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Keep the handheld transition to a simple dissolve. */
+html.changing-theme::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+}
+html.changing-theme::view-transition-new(root) {
+  z-index: 2;
+  mix-blend-mode: normal;
+  animation: develop 300ms ease-in-out both;
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+/* Reveal the stationary page through a gently arched horizon. Both
+   snapshots retain their actual colors and the same scroll position. */
+html.changing-theme,
+html.changing-theme :is(.VPSidebar, .VPDoc .aside-container) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scroll-behavior: auto;
+}
+@supports (mask-image: radial-gradient(black, transparent)) {
+  html.changing-theme:not(.mobile-device)::view-transition-old(root),
+  html.changing-theme:not(.mobile-device)::view-transition-new(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  html.changing-theme.dark:not(.mobile-device)::view-transition-new(root),
+  html.changing-theme:not(.dark, .mobile-device)::view-transition-old(root) {
+    z-index: 2;
+    mask-image: radial-gradient(ellipse 75% 50% at 50% 100%, transparent 85%, #0001 88%, #000e 97%, black 100%);
+    mask-size: 230% 300%;
+    mask-repeat: no-repeat;
+    animation: dusk 1.85s cubic-bezier(0.44, 0.03, 0.24, 1) both;
+  }
+  html.changing-theme:not(.dark, .mobile-device)::view-transition-old(root) {
+    animation-direction: reverse;
+    animation-timing-function: cubic-bezier(0.76, 0, 0.56, 0.97);
+  }
+}
+@keyframes dusk {
+  from {
+    mask-position: 65% 95%;
+  }
+  to {
+    mask-position: 37% 24%;
+  }
+}
+.VPSwitchAppearance:disabled {
+  cursor: wait;
+}
+
+/* Vue observes the root duration while the panel settles on the veil. */
+html .algolia.command-dialog-enter-active {
+  position: relative;
+  z-index: 200;
+  --search-duration: 480ms;
+  transition: opacity var(--search-duration) ease-out;
+}
+html .algolia.command-dialog-leave-active {
+  display: none;
+}
+html .algolia.command-dialog-enter-from {
+  opacity: 0;
+}
+html .algolia.command-dialog-enter-active [command-dialog-mask] {
+  transition: none;
+  opacity: 1;
+}
+html .algolia.command-dialog-enter-active [command-dialog-wrapper] {
+  transition:
+    transform var(--search-duration) cubic-bezier(0.22, 0.72, 0.22, 1),
+    filter var(--search-duration) ease;
+  translate: none;
+  opacity: 1;
+  transform-origin: 50% 10%;
+}
+html .algolia.command-dialog-enter-from [command-dialog-wrapper] {
+  transform: translateY(14px) perspective(950px) rotateX(-5deg) scale(0.978);
+  filter: blur(2px);
+}
+html.mobile-device .algolia.command-dialog-enter-active {
+  --search-duration: 230ms;
+}
+html.mobile-device .algolia.command-dialog-enter-from [command-dialog-wrapper] {
+  transform: none;
+  filter: none;
+}
+html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) {
+  transition: opacity 0.25s ease;
+}
+html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, .viewer-fade-leave-to) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .algolia.command-dialog-enter-active,
+  html .algolia.command-dialog-enter-active [command-dialog-wrapper],
+  html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) {
+    transition: none;
+  }
+}
+
+/* A narrow desktop still has both preferences in the bar. */
+@media (width < 48rem) {
+  html:not(.mobile-device) .VPNavBar .VPNavBarAppearance {
+    display: flex;
+    align-items: center;
+    margin-inline: 5px;
+  }
+  html:not(.mobile-device) .VPNavScreenAppearance {
+    display: none;
+  }
+  html:not(.mobile-device) .VPNavBar .VPNavBarAppearance::before {
+    content: none;
+  }
 }

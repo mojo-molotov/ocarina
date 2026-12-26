@@ -1,3 +1,6 @@
+import { isPhoneOrTablet } from './device.ts';
+import { playEffect } from './site-sound.ts';
+
 const motionQuery = '(prefers-reduced-motion: no-preference)';
 const slideClass = 'home-pager-slide';
 const leavingClass = 'home-pager-leaving';
@@ -27,7 +30,7 @@ let allowNative = false;
 let nativeScrollTo: typeof window.scrollTo | undefined;
 
 export function installHomePager(): void {
-  if (typeof window === 'undefined' || installed) return;
+  if (typeof window === 'undefined' || installed || isPhoneOrTablet()) return;
   installed = true;
   nativeScrollTo = window.scrollTo.bind(window);
   window.scrollTo = patchedScrollTo;
@@ -199,6 +202,20 @@ function clearTime(items: HTMLElement[], pager: HTMLElement, back: boolean): num
   return Math.max(0, ...times);
 }
 
+function onPagerClick(event: MouseEvent): void {
+  if (allowNative) return;
+  const button = pagerButton(event.target);
+  if (!button || button.disabled) return;
+  if (listCards().length === 0) return;
+  if (!sliding) playEffect('home-transition');
+  if (!window.matchMedia(motionQuery).matches) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (sliding) return;
+  void runSlide(button);
+}
+
 function placeIncoming(items: HTMLElement[], back: boolean): void {
   const viewport = document.documentElement.clientWidth;
   items.forEach((item) => {
@@ -220,19 +237,6 @@ function unlockPager(): void {
   const input = pager?.querySelector('input');
   if (input) input.disabled = false;
   if (pager) pager.inert = false;
-}
-
-function onPagerClick(event: MouseEvent): void {
-  if (allowNative) return;
-  const button = pagerButton(event.target);
-  if (!button || button.disabled) return;
-  if (!window.matchMedia(motionQuery).matches) return;
-  if (listCards().length === 0) return;
-
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if (sliding) return;
-  void runSlide(button);
 }
 
 function pagerButtons(): HTMLButtonElement[] {

@@ -20,6 +20,11 @@ suite — running it is the user's motion.
 
 ## When visual review is the right call
 
+For a motion report, give the observer a short reproduction cue in the existing prompt. Include the starting state, gesture and one visible
+relationship to watch. For example, “Open the panel, resize halfway through and watch whether the label stays attached to its control.” Normal
+playback reveals pacing. Ordered frames around the transition help locate a flash. A final screenshot only establishes the visible end state. If
+playback is unavailable, name the unverified behavior when handing off the command.
+
 - **Diagnosing an unexpected symptom.** A test went red and the DOCX proof / JSON result / screenshots don't fully explain why. Watching the journey
   at runtime shows the transient states (a toast that flashes, a modal that dismisses itself, focus stealing) that snapshots miss between frames.
 - **Sanity-checking a refactor.** After a POM rewrite, a selector swap, a connector consolidation — headless green is correctness; a visual

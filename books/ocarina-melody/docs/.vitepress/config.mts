@@ -16,6 +16,38 @@ export default defineConfig({
   vite: {
     plugins: [
       {
+        // Keep both preferences in the same measured group, including the
+        // overflow menu and mobile navigation. VPNavAppearance has no slot.
+        name: 'book-sound-beside-appearance',
+        enforce: 'pre',
+        transform(source, id) {
+          if (id.endsWith('/theme-default/components/VPNavAppearance.vue')) {
+            return source
+              .replace(
+                '<script setup>',
+                `<script setup>
+import { inject } from 'vue'
+const appearanceBusy = inject('appearance-busy')`
+              )
+              .replace('<VPSwitchAppearance ', '<BookSound /><VPSwitchAppearance :disabled="appearanceBusy" ');
+          }
+        }
+      },
+      {
+        // Let Vue wait for the wrapper transition, including reduced motion.
+        // The plugin otherwise unmounts the image unconditionally at 300 ms.
+        name: 'dialog-css-duration',
+        enforce: 'pre',
+        transform(source, id) {
+          if (id.includes('vitepress-plugin-pagefind') && id.endsWith('/CommandDialog.vue')) {
+            return source.replace('appear :duration="250"', 'appear');
+          }
+          if (id.includes('vitepress-plugin-image-preview') && id.endsWith('/ImagePreview.vue')) {
+            return source.replace('appear :duration="300"', 'appear');
+          }
+        }
+      },
+      {
         load(id) {
           if (id.includes('@sugarat/theme') && id.includes('Pagination.vue')) {
             return fs.readFileSync(path.resolve(import.meta.dirname, 'theme/components/Pagination.vue'), 'utf-8');
