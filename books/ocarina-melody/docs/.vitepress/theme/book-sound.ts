@@ -116,10 +116,16 @@ export function downloadSound(): void {
   swell(310, 110, 260, 1);
 }
 
-function swell(duration: number, from: number, to: number, level: number, pan = 0): void {
+// Light, quiet and randomly pitched; hovers overlap instead of cutting each other.
+export function hoverSound(): void {
+  const pitch = 0.75 + Math.random() * 0.6;
+  swell(200 + Math.random() * 60, 310 * pitch, 110 * pitch, 0.4, 0, true);
+}
+
+function swell(duration: number, from: number, to: number, level: number, pan = 0, overlap = false): void {
   if (!audible.value || document.hidden || typeof AudioContext === 'undefined') return;
   try {
-    const { ctx, bus } = openBus();
+    const { ctx, bus } = overlap ? freeBus() : openBus();
     const start = ctx.currentTime;
     const length = duration / 1000;
     const stereo = pan ? ctx.createStereoPanner() : undefined;
@@ -204,6 +210,15 @@ function guardVisibility() {
       void context.suspend().catch(() => undefined);
     } else void context.resume().catch(() => undefined);
   });
+}
+
+function freeBus() {
+  const ctx = (context ??= new AudioContext());
+  guardVisibility();
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  const bus = ctx.createGain();
+  bus.connect(ctx.destination);
+  return { ctx, bus };
 }
 
 function openBus() {

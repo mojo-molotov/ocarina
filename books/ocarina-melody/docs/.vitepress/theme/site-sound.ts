@@ -3,7 +3,7 @@ import type { Router } from 'vitepress';
 import { withBase } from 'vitepress';
 import { watch } from 'vue';
 
-import { searchResizeSound, navigationSound, downloadSound, preparePaper, audible } from './book-sound.ts';
+import { searchResizeSound, navigationSound, downloadSound, hoverSound, preparePaper, audible } from './book-sound.ts';
 import { isPhoneOrTablet } from './device.ts';
 
 const levels = {
@@ -179,7 +179,7 @@ export function installSiteSound(router: Router): void {
     lastBreath = el;
     if (!el || (el.matches('.VPNavBarTitle a.title') && document.querySelector('.VPHome'))) return;
     if (el.matches('.book-sound') && !audible.value) return;
-    downloadSound();
+    hoverSound();
   }
   document.addEventListener('pointerover', breathHover, true);
   document.addEventListener('focusin', breathHover, true);
