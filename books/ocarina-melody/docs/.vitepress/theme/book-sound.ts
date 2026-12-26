@@ -182,8 +182,26 @@ function filteredAir(ctx: AudioContext, bus: AudioNode) {
   return { filter, gain, air };
 }
 
+// Animations freeze in a background tab, so their looping wind noise would
+// keep playing forever. Silence the running gesture and pause audio instead.
+let guarded = false;
+function guardVisibility() {
+  if (guarded || typeof document === 'undefined') return;
+  guarded = true;
+  document.addEventListener('visibilitychange', () => {
+    if (!context) return;
+    if (document.hidden) {
+      output?.gain.cancelScheduledValues(context.currentTime);
+      output?.gain.setValueAtTime(0, context.currentTime);
+      output = undefined;
+      void context.suspend().catch(() => undefined);
+    } else void context.resume().catch(() => undefined);
+  });
+}
+
 function openBus() {
   const ctx = (context ??= new AudioContext());
+  guardVisibility();
   if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
   // Fade a previous gesture out quickly when zoom is tapped repeatedly.
   output?.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
