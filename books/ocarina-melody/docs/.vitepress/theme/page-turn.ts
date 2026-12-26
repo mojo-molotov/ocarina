@@ -75,6 +75,7 @@ let loading: Promise<void> | undefined;
 /* A stack of leaves over the last page. Leaf n shows pages[n], its back what follows
    on the same article: see `behindOf`. */
 type Turn = {
+  landing?: { elapsed: number; zoom: number; left: number; top: number; x: number; y: number };
   pictures: Map<string, { picture: HTMLImageElement; crop: DOMRect }>;
   sound: ReturnType<typeof bookSound>;
   extra: undefined | 'cover' | 'peek';
@@ -91,6 +92,7 @@ type Turn = {
   order: string[];
   pages: string[];
   framing: number;
+  toTop: boolean;
   impact: Spring;
   spread: number;
   target: string;
@@ -179,9 +181,13 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
     'popstate',
     () => {
       const target = new URL(location.href);
-      void navigate(target, async () => {
-        await waitForRoute(router, normalizePath(target.pathname));
-      });
+      void navigate(
+        target,
+        async () => {
+          await waitForRoute(router, normalizePath(target.pathname));
+        },
+        true
+      );
     },
     true
   );
@@ -355,6 +361,7 @@ function draw(turn: Turn, elapsed: number): void {
     leaves: drawn.slice(0, lifted),
     impact: turn.impact.value,
     framing: turn.framing,
+    landing: turn.landing,
     sway: turn.sway.value,
     hold: turn.hold,
     resting,
@@ -404,6 +411,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     origin: from,
     target: from,
     scene: stage,
+    toTop: true,
     leaves: [],
     framing: 0,
     spread: 0,
@@ -426,6 +434,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     () => giveUp(turn)
   );
 
+  let stable = 0;
   let handoff = 0;
   let last = performance.now();
   const frame = (now: number): void => {
@@ -433,21 +442,26 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     last = now;
     if (current !== turn) return;
     try {
-      if (turn.signature !== layoutSignature()) {
-        refitTurn(turn);
-        handoff = 0;
-      }
-      followPage(turn);
-      // Start on a flat sheet and blend the last flat frame into real text.
-      // Keep the scroll lock until the browser has taken over completely.
+      const article = document.querySelector(articleSelector);
+      if (!(article instanceof HTMLElement)) throw new Error('Missing article');
+      const box = sheetBox(article);
+      const changed = turn.signature !== layoutSignature() || !sameBox(box, turn.box);
+      if (changed) refitTurn(turn, article, box);
       const moving = advance(turn, turn.curtain ? 0 : elapsed);
-      handoff = moving || turn.refreshing || turn.pictures.has(turn.target) ? 0 : Math.min(1, handoff + elapsed / 150);
+      const landing = alignPage(turn, elapsed);
+      followPage(turn);
+      const pending = turn.refreshing || turn.pictures.has(turn.target);
+      draw(turn, elapsed);
+      // Verify the rendered pose again on the next frame and throughout the
+      // blend. A second zoom invalidates even a nearly completed handoff.
+      const ready = !changed && !moving && !landing && !pending && aligned(turn, article);
+      stable = ready ? stable + 1 : 0;
+      handoff = stable >= 2 ? Math.min(1, handoff + elapsed / 150) : 0;
       if (handoff === 1) {
         closeTurn();
         return;
       }
       if (handoff || root.style.opacity) root.style.opacity = handoff ? String(1 - handoff) : '';
-      draw(turn, elapsed);
       holdLinks();
     } catch {
       giveUp(turn);
@@ -466,11 +480,14 @@ function print(turn: Turn, path: string, picture: HTMLImageElement, crop: DOMRec
   const { height, width } = stage;
   const index = pages.indexOf(path);
   const passes = index > 0 && index < leaves.length && leaves[index]?.frontPasses === true;
-  engine!.setPage(stage, path, passes ? Math.max(1, stage.scale / 2) : stage.scale, (context) => {
+  // The lens expands a letterboxed crop. Preserve one texture pixel per
+  // output pixel on the reading page, including after a large zoom change.
+  const fit = Math.min(width / crop.width, height / crop.height);
+  const scale = path === turn.target ? stage.scale / fit : passes ? Math.max(1, stage.scale / 2) : stage.scale;
+  engine!.setPage(stage, path, scale, (context) => {
     if (!path.startsWith(cover)) {
       // Inverse of the camera's reading crop. When the sheet lands the
       // visible rectangle matches the live article, including after reflow.
-      const fit = Math.min(width / crop.width, height / crop.height);
       const w = crop.width * fit;
       const h = crop.height * fit;
       context.drawImage(picture, crop.left, crop.top, crop.width, crop.height, (width - w) / 2, (height - h) / 2, w, h);
@@ -527,7 +544,7 @@ function ask(turn: Turn, path: string): void {
 }
 
 /* A click during a turn redirects the stack from where it is: nothing restarts. */
-async function navigate(target: URL, update: () => Promise<void>): Promise<void> {
+async function navigate(target: URL, update: () => Promise<void>, history = false): Promise<void> {
   const path = normalizePath(target.pathname);
   const from = shown;
   const source = document.querySelector(articleSelector);
@@ -551,6 +568,8 @@ async function navigate(target: URL, update: () => Promise<void>): Promise<void>
   turn.settled = false;
   turn.since = performance.now();
   turn.target = path;
+  turn.toTop = !history && !target.hash;
+  turn.landing = undefined;
   aim(turn);
 
   try {
@@ -621,6 +640,26 @@ function sheetBox(source: HTMLElement): DOMRect {
   return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, window.innerHeight - top));
 }
 
+function alignPage(turn: Turn, elapsed: number): boolean {
+  if (!turn.settled || turn.leaves.length || turn.framing) return false;
+  if (turn.toTop && !turn.landing && (window.scrollY || window.scrollX)) startLanding(turn, 0);
+  // Blend into the correction during the first third of the existing
+  // pullback. Sample scroll here, after the router and layout have settled.
+  if (turn.spread > 0.66) return true;
+  const approach = turn.landing;
+  if (!approach) return false;
+  if (!approach.elapsed && turn.toTop) {
+    approach.top = window.scrollY;
+    approach.left = window.scrollX;
+  }
+  approach.elapsed = Math.min(1, approach.elapsed + elapsed / 460);
+  const t = approach.elapsed;
+  const remaining = (1 - t) ** 2 * (1 + 2 * t);
+  if (turn.toTop) window.scrollTo({ left: approach.left * remaining, top: approach.top * remaining, behavior: 'instant' });
+  if (t === 1) turn.landing = undefined;
+  return true;
+}
+
 async function readArticle(href: string): Promise<HTMLElement | undefined> {
   const article = import.meta.env.DEV ? await renderArticle(href) : await fetchArticle(href);
   const live = document.querySelector(articleSelector);
@@ -663,6 +702,23 @@ async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   return shift;
 }
 
+function startLanding(turn: Turn, shift: number): void {
+  const left = turn.toTop ? window.scrollX : 0;
+  const top = turn.toTop ? window.scrollY : 0;
+  // Limit travel to the printed area. A long document scroll runs behind
+  // the top-of-page print, with only the final approach visible on paper.
+  const x = Math.max(-0.06, Math.min(0.06, shift + left / turn.box.width));
+  const y = Math.max(-0.06, Math.min(0.06, top / turn.box.height));
+  // The lens already accounts for the new aspect. Only zoom further
+  // when the pan needs extra paper at the edge of the frame.
+  const zoom = 1 / (1 - 2 * Math.max(Math.abs(x), Math.abs(y)));
+  if (zoom === 1 && !left && !top) {
+    turn.landing = undefined;
+    return;
+  }
+  turn.landing = { elapsed: 0, zoom, left, top, x, y };
+}
+
 /* Pages on their way out or back are softened, but not the target, the page
    being left, or the cover. */
 function soften(turn: Turn): void {
@@ -699,6 +755,42 @@ function cutOf(root: Element, limit: number): number {
     if (crosses(box)) cut = Math.min(cut, box.top);
   }
   return cut;
+}
+
+async function receive(turn: Turn, article: HTMLElement): Promise<void> {
+  const path = turn.target;
+  const ticket = request;
+  const state = stateOf(article, turn);
+  const crop = turn.box;
+  try {
+    const picture = await takeSnapshot(copyArticle(article, turn.toTop), surroundings(article));
+    if (current !== turn || request !== ticket) return;
+    turn.settled = true;
+    if (crop !== turn.box || state !== stateOf(article, turn)) {
+      turn.state = '';
+      return;
+    }
+    turn.pictures.set(path, { picture, crop });
+    turn.asked.add(path);
+    turn.state = state;
+  } catch {
+    if (ticket === request) giveUp(turn);
+  }
+}
+
+function aligned(turn: Turn, article: HTMLElement): boolean {
+  const { textures, camera, height, width } = turn.scene;
+  const reading = Math.min(height / width, 1 / camera.aspect);
+  const visible = (2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360)) / camera.zoom;
+  return (
+    (!turn.toTop || (!window.scrollX && !window.scrollY)) &&
+    Math.abs(visible - reading) < 1e-6 &&
+    camera.position.y === 0 &&
+    camera.position.x === (turn.direction === 'back' ? -0.5 : 0.5) &&
+    sameBox(turn.root.getBoundingClientRect(), turn.box) &&
+    textures.has(turn.target) &&
+    stateOf(article, turn) === turn.state
+  );
 }
 
 /* Everything a click may need: the open page as it stands, the others, the cover. */
@@ -748,6 +840,22 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   return frame;
 }
 
+// Browser zoom changes both the CSS viewport and the drawing buffer. Keep
+// the moving sheets, their clocks and the audio alive across that reflow.
+function refitTurn(turn: Turn, article: HTMLElement, box: DOMRect): void {
+  if (!box.width || !box.height) return;
+  const old = turn.box;
+  const rect = article.getBoundingClientRect();
+  const previous = (turn.place.left + turn.place.width / 2 - old.left) / old.width;
+  const shift = (rect.left + rect.width / 2 - box.left) / box.width - previous;
+  turn.signature = layoutSignature();
+  turn.place = placeOf(article);
+  turn.box = box;
+  startLanding(turn, shift);
+  positionStage(turn.root, box, turn.curtain);
+  engine!.resizeViewport(turn.scene, box.width, box.height);
+}
+
 async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {
   try {
     const further = path.endsWith(more);
@@ -787,22 +895,6 @@ function bookOrder(): string[] {
   const dates = new Map(articles.map(({ route, meta }) => [normalizePath(withBase(route)), meta.date]));
   const dateOf = (path: string): string => dates.get(path) ?? undated;
   return [...docLinks().keys()].sort((one, other) => dateOf(one).localeCompare(dateOf(other)));
-}
-
-async function receive(turn: Turn, article: HTMLElement): Promise<void> {
-  const path = turn.target;
-  const state = stateOf(article);
-  const crop = turn.box;
-  try {
-    const picture = await takeSnapshot(copyArticle(article), surroundings(article));
-    if (current !== turn || turn.target !== path) return;
-    turn.pictures.set(path, { picture, crop });
-    turn.asked.add(path);
-    turn.state = state;
-    turn.settled = true;
-  } catch {
-    giveUp(turn);
-  }
 }
 
 /* Articles run to 13,000px: what starts below the window is not worth painting. */
@@ -854,20 +946,6 @@ function stageReady(): undefined | Scene {
   return scene;
 }
 
-// Browser zoom changes both the CSS viewport and the drawing buffer. Keep
-// the moving sheets, their clocks and the audio alive across that reflow.
-function refitTurn(turn: Turn): void {
-  const article = document.querySelector(articleSelector);
-  if (!(article instanceof HTMLElement)) return;
-  const box = sheetBox(article);
-  if (!box.width || !box.height) return;
-  turn.signature = layoutSignature();
-  turn.place = placeOf(article);
-  turn.box = box;
-  positionStage(turn.root, box, turn.curtain);
-  engine!.resizeViewport(turn.scene, box.width, box.height);
-}
-
 // Integrate the pull and reaction in short steps so a slow frame can't
 // destabilize the springs. The heavier binding reacts after the paper.
 function respond(spring: Spring, target: number, ms: number, frequency: number, damping: number): void {
@@ -880,6 +958,22 @@ function respond(spring: Spring, target: number, ms: number, frequency: number, 
   }
 }
 
+function stateOf(article: Element, turn?: Turn): string {
+  const { height, width, left, top } = article.getBoundingClientRect();
+  return [
+    location.pathname,
+    layoutSignature(),
+    height,
+    width,
+    left + (turn?.toTop ? window.scrollX : 0),
+    top + (turn?.toTop ? window.scrollY : 0),
+    turn?.box.x,
+    turn?.box.y,
+    turn?.box.width,
+    turn?.box.height
+  ].join(' ');
+}
+
 function docLinks(): Map<string, string> {
   const links = new Map<string, string>();
   for (const link of document.querySelectorAll('.VPSidebar a[href], .recommend-container a[href]')) {
@@ -888,6 +982,19 @@ function docLinks(): Map<string, string> {
     if (isDocPath(path) && !links.has(path)) links.set(path, link.pathname);
   }
   return links;
+}
+
+function copyArticle(source: HTMLElement, toTop = false): HTMLElement {
+  const copy = source.cloneNode(true) as HTMLElement;
+  const box = source.getBoundingClientRect();
+  if (toTop) {
+    box.y += window.scrollY;
+    box.x += window.scrollX;
+  }
+  dropBelow(source, copy, window.innerHeight * 2 - (toTop ? window.scrollY : 0));
+  detach(copy);
+  put(copy, box);
+  return copy;
 }
 
 function closeTurn(): void {
@@ -969,23 +1076,23 @@ function stack(turn: Turn, path: string): void {
   turn.pages.push(path);
 }
 
+/* Router positioning and late images can still change the article behind
+   the stage. Refresh its picture so it lines up when the stage goes. */
+function followPage(turn: Turn): void {
+  const article = document.querySelector(articleSelector);
+  if (!turn.settled || turn.refreshing || !(article instanceof HTMLElement) || stateOf(article, turn) === turn.state) return;
+  turn.refreshing = true;
+  void receive(turn, article).finally(() => {
+    turn.refreshing = false;
+  });
+}
+
 function aim(turn: Turn): void {
   addLeaves(turn);
   const landing = turn.pages.indexOf(turn.target);
   turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
   soften(turn);
   for (const path of [...turn.pages, ...turn.leaves.map((leaf) => leaf.behind)]) ask(turn, path);
-}
-
-/* Router positioning and late images can still change the article behind
-   the stage. Refresh its picture so it lines up when the stage goes. */
-function followPage(turn: Turn): void {
-  const article = document.querySelector(articleSelector);
-  if (!turn.settled || turn.refreshing || !(article instanceof HTMLElement) || stateOf(article) === turn.state) return;
-  turn.refreshing = true;
-  void receive(turn, article).finally(() => {
-    turn.refreshing = false;
-  });
 }
 
 async function pictureOf(path: string, place: Place): Promise<HTMLImageElement | undefined> {
@@ -1025,6 +1132,11 @@ function normalizePath(path: string): string {
   return withoutHtml || '/';
 }
 
+function sameBox(a: DOMRect, b: DOMRect): boolean {
+  // Browser zoom can round a fixed CSS edge to a fraction of a pixel.
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.width - b.width), Math.abs(a.height - b.height)) < 0.5;
+}
+
 function put(copy: HTMLElement, { width, left, top }: { width: number; left: number; top: number }): void {
   copy.classList.add('page-turn-copy');
   copy.style.width = `${width}px`;
@@ -1039,14 +1151,6 @@ function turnDirection(from: string, to: string): TurnDirection {
   return start !== -1 && end !== -1 && end < start ? 'back' : 'forward';
 }
 
-function copyArticle(source: HTMLElement): HTMLElement {
-  const copy = source.cloneNode(true) as HTMLElement;
-  dropBelow(source, copy, window.innerHeight * 2);
-  detach(copy);
-  put(copy, source.getBoundingClientRect());
-  return copy;
-}
-
 function layoutSignature(): string {
   const { classList } = document.documentElement;
   return [window.innerWidth, window.innerHeight, window.devicePixelRatio, isListClosed(classList), classList.contains('dark')].join(' ');
@@ -1055,11 +1159,6 @@ function layoutSignature(): string {
 async function waitForRoute(router: Router, path: string): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < 3000 && normalizePath(router.route.path) !== path) await nextFrame();
-}
-
-function stateOf(article: Element): string {
-  const { height, width, left, top } = article.getBoundingClientRect();
-  return [location.pathname, layoutSignature(), height, width, left, top].join(' ');
 }
 
 function placeOf(article: Element): Place {

@@ -8,6 +8,7 @@ import { generateSkills } from './plugins/skills.ts';
 import { generateManual } from './plugins/manual.ts';
 import { generateLlms } from './plugins/llm.ts';
 import { generatePub } from './plugins/pub.ts';
+import { articleMarks } from './plugins/article-marks.ts';
 import { blogTheme } from './blog-theme.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/';
@@ -180,7 +181,9 @@ const appearanceBusy = inject('appearance-busy')`
   },
   markdown: {
     config: (md) => {
-      webpConfig.markdown!.config!(md); // ← délègue à webp.ts
+      webpConfig.markdown!.config!(md);
+      const text = md.renderer.rules.text!;
+      md.renderer.rules.text = (...args) => articleMarks(text(...args));
     }
   },
   async buildEnd({ outDir }) {

@@ -44,6 +44,7 @@ export type Scene = {
   edge: Color;
 };
 export type SceneFrame = {
+  landing?: { elapsed: number; zoom: number; x: number; y: number };
   leaves: SceneLeaf[];
   flatBoard: boolean;
   mirrored: boolean;
@@ -69,7 +70,7 @@ const perimeter = [
 
 export function drawScene(
   scene: Scene,
-  { flatBoard, mirrored, progress, resting, framing, spread, leaves, impact, hold, sway, flat }: SceneFrame
+  { flatBoard, mirrored, progress, landing, resting, framing, spread, leaves, impact, hold, sway, flat }: SceneFrame
 ): void {
   const { edge: dye, renderer, camera, world, book } = scene;
   const sign = mirrored ? -1 : 1;
@@ -165,6 +166,20 @@ export function drawScene(
   const framed = Math.max(h, viewportHeight);
   const viewHeight = reading + (framed - reading) * retreat;
   camera.fov = (360 / Math.PI) * Math.atan((width * viewHeight) / (2 * distance));
+  camera.zoom = 1;
+  if (landing && !leaves.length && !framing) {
+    // Cubic Bézier from the displaced crop to the reading pose. Lead
+    // horizontally, then settle vertically with the scroll and lens.
+    const t = landing.elapsed;
+    const u = 1 - t;
+    const weight = smooth((1 - spread) / 0.26);
+    const y = weight * u * u * (1 + 2 * t);
+    const x = weight * u * u * (1 + 1.1 * t);
+    const margin = (1 - 1 / landing.zoom) * y;
+    camera.zoom = 1 / (1 - margin);
+    camera.position.x += landing.x * x * reading * camera.aspect;
+    camera.position.y -= landing.y * y * reading;
+  }
   camera.updateProjectionMatrix();
   scene.fittings(board, h, spread, close, sway);
   renderer.render(world, camera);
@@ -221,12 +236,19 @@ export function createScene(): undefined | Scene {
 }
 
 export function setPage(scene: Scene, key: string, scale: number, paint: (context: CanvasRenderingContext2D) => void): void {
-  const texture = scene.textures.get(key) ?? new CanvasTexture(document.createElement('canvas'));
+  const density = Math.min(scale, scene.renderer.capabilities.maxTextureSize / Math.max(scene.width, scene.height));
+  const width = Math.round(scene.width * density);
+  const height = Math.round(scene.height * density);
+  const previous = scene.textures.get(key);
+  // WebGL texture storage has immutable dimensions. Updating a smaller
+  // canvas in place leaves the old print around the new subimage.
+  const reuse = previous && previous.image.width === width && previous.image.height === height;
+  const texture = reuse ? previous : new CanvasTexture(document.createElement('canvas'));
   const canvas = texture.image as HTMLCanvasElement;
-  canvas.width = Math.round(scene.width * scale);
-  canvas.height = Math.round(scene.height * scale);
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) return;
+  if (!ctx) throw new Error('Page canvas unavailable');
   ctx.fillStyle = scene.paper.getStyle();
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.scale(canvas.width / scene.width, canvas.height / scene.height);
@@ -235,6 +257,7 @@ export function setPage(scene: Scene, key: string, scale: number, paint: (contex
   texture.anisotropy = Math.min(8, scene.renderer.capabilities.getMaxAnisotropy());
   texture.needsUpdate = true;
   scene.renderer.initTexture(texture);
+  if (previous && !reuse) dropPages(scene, (page) => page !== key);
   scene.textures.set(key, texture);
 }
 
