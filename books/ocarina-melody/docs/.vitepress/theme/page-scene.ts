@@ -1,4 +1,5 @@
 import {
+  MirroredRepeatWrapping,
   MeshStandardMaterial,
   MeshPhongMaterial,
   PerspectiveCamera,
@@ -15,6 +16,7 @@ import {
   FrontSide,
   BackSide,
   Vector3,
+  Vector2,
   Color,
   Group,
   Mesh
@@ -26,6 +28,7 @@ import { strips, smooth, sheet, shape, rows } from './book-motion.ts';
 import { fittings, walnut } from './book-details.ts';
 
 export type Scene = {
+  desk: Mesh<PlaneGeometry, MeshStandardMaterial>;
   fittings: ReturnType<typeof fittings>;
   textures: Map<string, CanvasTexture>;
   canvas: HTMLCanvasElement;
@@ -61,6 +64,8 @@ export type SceneLeaf = { front: Side; back: Side } & Pose;
 export type Side = { page: string; ink: number };
 type Leaf = { reverse: Surface; face: Surface; rim: Surface };
 type Surface = Mesh<PlaneGeometry, MeshPhongMaterial>;
+const deskSize = 5;
+const deskView = new Vector2();
 const stride = strips + 1;
 const perimeter = [
   ...Array.from({ length: stride }, (_, i) => i),
@@ -181,6 +186,15 @@ export function drawScene(
     camera.position.y -= landing.y * y * reading;
   }
   camera.updateProjectionMatrix();
+  // The lens stays parallel to the desk. Include the pan on both axes
+  // and a little overscan so the perimeter stays outside the last pixel.
+  const { desk } = scene;
+  camera.getViewSize(camera.position.z - desk.position.z, deskView);
+  const x = Math.max(1, ((deskView.x + 2 * Math.abs(camera.position.x)) * 1.01) / deskSize);
+  const y = Math.max(1, ((deskView.y + 2 * Math.abs(camera.position.y)) * 1.01) / deskSize);
+  desk.scale.set(x, y, 1);
+  // Keep the grain anchored to the origin as the plane grows.
+  desk.material.map!.repeat.set(x, y);
   scene.fittings(board, h, spread, close, sway);
   renderer.render(world, camera);
 }
@@ -205,7 +219,10 @@ export function createScene(): undefined | Scene {
   lamp.shadow.normalBias = 0.005;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.radius = 3;
-  const desk = new Mesh(new PlaneGeometry(5, 5), new MeshStandardMaterial({ roughness: 0.56, map: walnut() }));
+  const map = walnut();
+  map.wrapS = map.wrapT = MirroredRepeatWrapping;
+  map.center.set(0.5, 0.5);
+  const desk = new Mesh(new PlaneGeometry(deskSize, deskSize), new MeshStandardMaterial({ roughness: 0.56, map }));
   desk.position.z = -0.47;
   desk.receiveShadow = true;
   world.add(book, fill, lamp, desk);
@@ -226,6 +243,7 @@ export function createScene(): undefined | Scene {
     canvas,
     world,
     book,
+    desk,
     lamp,
     fill
   };
