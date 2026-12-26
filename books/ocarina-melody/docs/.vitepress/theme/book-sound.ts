@@ -8,7 +8,7 @@ let context: AudioContext | undefined;
 let output: undefined | GainNode;
 let samples: Promise<AudioBuffer | undefined> | undefined;
 let previous = -1;
-const paperGain = 0.045; // -23 dB relative to the original page mix.
+const paperGain = 0.017; // Quiet, soft page mix.
 let noise: AudioBuffer | undefined;
 
 export function bookSound() {
@@ -40,8 +40,11 @@ export function bookSound() {
           const offset = Math.max(0, accents[index] - (at - start) * rate);
           const level = ctx.createGain();
           level.gain.setValueAtTime(0, start);
-          level.gain.linearRampToValueAtTime(paperGain * (partial ? 0.29 : 0.46), start + 0.025);
-          source.connect(level).connect(bus);
+          level.gain.linearRampToValueAtTime(paperGain * (partial ? 0.29 : 0.46), start + 0.07);
+          const soften = ctx.createBiquadFilter();
+          soften.type = 'lowpass';
+          soften.frequency.value = 1800;
+          source.connect(soften).connect(level).connect(bus);
           source.start(start, index + offset, 1 - offset);
         });
       },
