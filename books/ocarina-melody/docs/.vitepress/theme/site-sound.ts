@@ -161,6 +161,29 @@ export function installSiteSound(router: Router): void {
   document.addEventListener('pointerover', downloadHover, true);
   document.addEventListener('focusin', downloadHover, true);
   document.addEventListener('focusout', () => (lastDownload = false), true);
+  // Same breath as the language menu opening, on hover or focus of these controls.
+  const breathSelector = [
+    '.VPNavTranslations .VPMenuLink a:not(.active):not([aria-current])',
+    '.VPNavBarTitle a.title',
+    '.VPNavBar .blog-search',
+    '.book-sound',
+    '.VPSwitchAppearance',
+    '.VPSocialLink',
+    '.recommend-container li:not(.active) a',
+    '.VPDocAsideOutline .outline-link:not(.active)'
+  ].join(',');
+  let lastBreath: Element | null = null;
+  function breathHover(event: Event): void {
+    const el = event.target instanceof Element ? event.target.closest(breathSelector) : null;
+    if (el === lastBreath) return;
+    lastBreath = el;
+    if (!el || (el.matches('.VPNavBarTitle a.title') && document.querySelector('.VPHome'))) return;
+    if (el.matches('.book-sound') && !audible.value) return;
+    downloadSound();
+  }
+  document.addEventListener('pointerover', breathHover, true);
+  document.addEventListener('focusin', breathHover, true);
+  document.addEventListener('focusout', () => (lastBreath = null), true);
   function itemSound(item: Element | null): void {
     if (!item || item === lastItem) return;
     lastItem = item;
