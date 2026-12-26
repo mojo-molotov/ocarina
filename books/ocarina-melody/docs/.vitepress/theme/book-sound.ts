@@ -34,7 +34,8 @@ export function bookSound() {
           const choices = previous < 0 ? accents.length : accents.length - 1;
           const index = (previous + 1 + Math.floor(Math.random() * choices)) % accents.length;
           previous = index;
-          const rate = 1;
+          const rate = 1.1;
+          source.playbackRate.value = rate;
           const start = ctx.currentTime;
           const offset = Math.max(0, accents[index] - (at - start) * rate);
           const level = ctx.createGain();
