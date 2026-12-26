@@ -140,13 +140,34 @@ export function installSiteSound(router: Router): void {
     },
     { flush: 'post' }
   );
+  // After clicking a card, the page may flicker or lag before the doc loads:
+  // don't replay the hover sound meanwhile.
+  let cardLocked = false;
+  let cardUnlock = 0;
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.VPHome a.blog-item')) return;
+      cardLocked = true;
+      clearTimeout(cardUnlock);
+      cardUnlock = window.setTimeout(() => (cardLocked = false), 4000);
+    },
+    true
+  );
+  watch(
+    () => router.route.path,
+    () => {
+      clearTimeout(cardUnlock);
+      cardUnlock = window.setTimeout(() => (cardLocked = false), 600);
+    }
+  );
   let lastCard: Element | null = null;
   const cardOf = (target: EventTarget | null): Element | null => (target instanceof Element ? target.closest('.VPHome a.blog-item') : null);
   function cardSound(event: Event): void {
     const card = cardOf(event.target);
     if (card === lastCard) return;
     lastCard = card;
-    if (card) playEffect('focus-or-hover-article-preview-on-homepage');
+    if (card && !cardLocked) playEffect('focus-or-hover-article-preview-on-homepage');
   }
   document.addEventListener('pointerover', cardSound, true);
   document.addEventListener('focusin', cardSound, true);
