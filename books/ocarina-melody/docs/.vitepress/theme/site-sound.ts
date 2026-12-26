@@ -169,6 +169,8 @@ export function installSiteSound(router: Router): void {
     '.book-sound',
     '.VPSwitchAppearance',
     '.VPSocialLink',
+    '.VPHome .sugar-pagination button:not(:disabled)',
+    '.VPHome .sugar-pagination .el-pager li:not(.is-active)',
     '.recommend-container li:not(.active) a',
     '.VPDocAsideOutline .outline-link:not(.active)'
   ].join(',');
