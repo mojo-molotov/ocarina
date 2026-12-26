@@ -170,7 +170,7 @@ export function installSiteSound(router: Router): void {
     '.VPSwitchAppearance',
     '.VPSocialLink',
     '.VPHome .sugar-pagination button:not(:disabled)',
-    '.VPHome .sugar-pagination .el-pager li:not(.is-active)',
+    '.VPHome .sugar-pagination .sugar-pager li.number:not(.is-active)',
     '.recommend-container li:not(.active) a',
     '.VPDocAsideOutline .outline-link:not(.active)'
   ].join(',');
