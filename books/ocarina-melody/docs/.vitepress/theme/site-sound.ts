@@ -7,6 +7,7 @@ import { searchResizeSound, navigationSound, preparePaper, audible } from './boo
 import { isPhoneOrTablet } from './device.ts';
 
 const levels = {
+  'focus-or-hover-result-in-search-modal': 0.1,
   'background-music-loop': 0.055,
   'search-menu-close': 0.14,
   'search-menu-open': 0.07,
@@ -14,8 +15,7 @@ const levels = {
   'image-change': 0.055,
   'article-open': 0.11,
   'theme-change': 0.12,
-  'home-return': 0.11,
-  'focus-or-hover-result-in-search-modal': 0.1
+  'home-return': 0.11
 };
 type Track = keyof typeof levels;
 const tracks = new Map<Track, HTMLAudioElement>();
