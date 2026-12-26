@@ -19,6 +19,7 @@ import {
   Vector2,
   Color,
   Group,
+  Box3,
   Mesh
 } from 'three';
 
@@ -64,6 +65,7 @@ export type SceneLeaf = { front: Side; back: Side } & Pose;
 export type Side = { page: string; ink: number };
 type Leaf = { reverse: Surface; face: Surface; rim: Surface };
 type Surface = Mesh<PlaneGeometry, MeshPhongMaterial>;
+const bounds = new Box3();
 const deskSize = 5;
 const deskView = new Vector2();
 const stride = strips + 1;
@@ -109,7 +111,7 @@ export function drawScene(
   );
   const motion = spread + lift * (1 - spread);
   // A change in the book's angle sweeps the light across the gilt fittings.
-  scene.lamp.position.x = -1.6 + sign * (close * 0.54 + 1.12 * orbit + impact * 0.25);
+  scene.lamp.position.set(-1.6 + sign * (close * 0.54 + 1.12 * orbit + impact * 0.25), 2.1, 4.6);
   scene.fill.intensity = Math.PI * (1 - 0.54 * motion);
   scene.lamp.intensity = Math.PI * 0.66 * motion;
 
@@ -185,6 +187,9 @@ export function drawScene(
     camera.position.x += landing.x * x * reading * camera.aspect;
     camera.position.y -= landing.y * y * reading;
   }
+  scene.fittings(board, h, spread, close, sway);
+  fitLighting(scene);
+  camera.far = Math.max(24, distance - scene.desk.position.z + 1);
   camera.updateProjectionMatrix();
   // The lens stays parallel to the desk. Include the pan on both axes
   // and a little overscan so the perimeter stays outside the last pixel.
@@ -195,7 +200,6 @@ export function drawScene(
   desk.scale.set(x, y, 1);
   // Keep the grain anchored to the origin as the plane grows.
   desk.material.map!.repeat.set(x, y);
-  scene.fittings(board, h, spread, close, sway);
   renderer.render(world, camera);
 }
 
@@ -211,11 +215,8 @@ export function createScene(): undefined | Scene {
   const camera = new PerspectiveCamera(35, 1, 1, 24);
   const fill = new AmbientLight(0xffffff, Math.PI);
   const lamp = new DirectionalLight(0xfff1db, 2);
-  lamp.position.set(-1.6, 2.1, 4.6);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
-  Object.assign(lamp.shadow.camera, { bottom: -1.55, left: -1.55, right: 1.55, top: 1.55, near: 1, far: 9 });
-  lamp.shadow.camera.updateProjectionMatrix();
   lamp.shadow.normalBias = 0.005;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.radius = 3;
@@ -380,6 +381,34 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
   wall.needsUpdate = true;
   color.needsUpdate = true;
   rim.geometry.computeVertexNormals();
+}
+
+function fitLighting({ book, desk, lamp }: Scene): void {
+  // The sheets deform in place. Cached bounds and pooled, hidden leaves
+  // describe earlier frames, sometimes at a different browser zoom.
+  book.updateMatrixWorld();
+  bounds.makeEmpty();
+  for (const part of book.children) if (part.visible) bounds.expandByObject(part, true);
+  desk.position.z = Math.min(-0.47, bounds.min.z - 0.02);
+
+  // A directional light can move back along its axis without changing
+  // illumination. Keep even the highest corner in front of its near plane.
+  const light = lamp.shadow.camera;
+  const radius = Math.hypot(Math.max(-bounds.min.x, bounds.max.x), Math.max(-bounds.min.y, bounds.max.y), Math.max(-bounds.min.z, bounds.max.z));
+  lamp.position.setLength(Math.max(lamp.position.length(), radius + 1));
+  light.position.copy(lamp.position);
+  light.lookAt(lamp.target.position);
+  light.updateMatrixWorld();
+  // Include the furthest receiver along each ray, then leave room for PCF.
+  const depth = ((bounds.max.z - desk.position.z) * lamp.position.length()) / lamp.position.z;
+  bounds.applyMatrix4(light.matrixWorldInverse).expandByScalar(0.05);
+  light.left = Math.min(-1.55, bounds.min.x);
+  light.right = Math.max(1.55, bounds.max.x);
+  light.bottom = Math.min(-1.55, bounds.min.y);
+  light.top = Math.max(1.55, bounds.max.y);
+  light.near = 0.5;
+  light.far = Math.max(9, depth - bounds.min.z);
+  light.updateProjectionMatrix();
 }
 
 function surface(geometry: PlaneGeometry, back = false): Surface {
