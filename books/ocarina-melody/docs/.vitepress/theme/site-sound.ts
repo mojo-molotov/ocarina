@@ -14,7 +14,8 @@ const levels = {
   'image-change': 0.055,
   'article-open': 0.11,
   'theme-change': 0.12,
-  'home-return': 0.11
+  'home-return': 0.11,
+  'focus-or-hover-result-in-search-modal': 0.1
 };
 type Track = keyof typeof levels;
 const tracks = new Map<Track, HTMLAudioElement>();
@@ -112,12 +113,60 @@ export function installSiteSound(router: Router): void {
     lastSound = now;
     searchResizeSound(delta > 0);
   });
+  // Hover, focus and keyboard selection (aria-selected) of a result.
+  let lastItem: Element | null = null;
+  // Choosing a result closes the modal and navigates: play the home-return
+  // sound once the page changes instead of the modal close sound.
+  let chosen = false;
+  let navigated = false;
+  let fromDoc = false;
+  window.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      fromDoc = !!document.querySelector('.VPDoc');
+      chosen = target instanceof Element && !!panel?.contains(target) && !!target.closest('[command-item]');
+    },
+    true
+  );
+  watch(
+    () => router.route.path,
+    () => {
+      if (!navigated) return;
+      navigated = false;
+      // Doc to doc already has the page-turn sound.
+      if (!router.route.data.isNotFound && !(fromDoc && document.querySelector('.VPDoc'))) playEffect('home-return');
+    },
+    { flush: 'post' }
+  );
+  function itemSound(item: Element | null): void {
+    if (!item || item === lastItem) return;
+    lastItem = item;
+    playEffect('focus-or-hover-result-in-search-modal');
+  }
+  const itemOf = (target: EventTarget | null): Element | null =>
+    target instanceof Element && panel?.contains(target) ? target.closest('[command-item]') : null;
+  document.addEventListener('pointerover', (event) => itemSound(itemOf(event.target)), true);
+  document.addEventListener('focusin', (event) => itemSound(itemOf(event.target)), true);
+  new MutationObserver((changes) => {
+    for (const { target } of changes)
+      if (target instanceof Element && panel?.contains(target) && target.matches('[command-item][aria-selected="true"]')) itemSound(target);
+  }).observe(document.body, { attributeFilter: ['aria-selected'], subtree: true });
   new MutationObserver(() => {
     const open =
       document.body.style.overflow === 'hidden'
         ? (document.querySelector('.search-bar')?.closest<HTMLElement>('[command-dialog-wrapper]') ?? null)
         : null;
     if (open === panel) return;
+    lastItem = null;
+    if (!open && chosen) {
+      chosen = false;
+      navigated = true;
+      panel?.removeEventListener('input', onSearchInput);
+      resize.disconnect();
+      panel = null;
+      return;
+    }
     tracks.get(open ? 'search-menu-close' : 'search-menu-open')?.pause();
     playEffect(open ? 'search-menu-open' : 'search-menu-close');
     panel?.removeEventListener('input', onSearchInput);
