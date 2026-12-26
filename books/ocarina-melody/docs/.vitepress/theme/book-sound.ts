@@ -8,7 +8,7 @@ let context: AudioContext | undefined;
 let output: undefined | GainNode;
 let samples: Promise<AudioBuffer | undefined> | undefined;
 let previous = -1;
-const paperGain = 0.068; // -23 dB relative to the original page mix.
+const paperGain = 0.045; // -23 dB relative to the original page mix.
 let noise: AudioBuffer | undefined;
 
 export function bookSound() {

@@ -452,3 +452,26 @@ html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, 
     content: none;
   }
 }
+
+/* Glow around a home article preview on hover or focus (desktop only). */
+@media (hover: hover) and (pointer: fine) {
+  .VPHome a.blog-item {
+    transition:
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .VPHome a.blog-item:hover,
+  .VPHome a.blog-item:focus-visible {
+    box-shadow:
+      0 0 14px 2px rgb(255 214 120 / 55%),
+      0 0 34px 6px rgb(255 190 80 / 30%) !important;
+  }
+
+  .dark .VPHome a.blog-item:hover,
+  .dark .VPHome a.blog-item:focus-visible {
+    box-shadow:
+      0 0 14px 2px rgb(150 200 255 / 50%),
+      0 0 34px 6px rgb(110 160 255 / 28%) !important;
+  }
+}

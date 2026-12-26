@@ -7,8 +7,9 @@ import { searchResizeSound, navigationSound, preparePaper, audible } from './boo
 import { isPhoneOrTablet } from './device.ts';
 
 const levels = {
+  'focus-or-hover-article-preview-on-homepage': 0.1,
   'focus-or-hover-result-in-search-modal': 0.1,
-  'background-music-loop': 0.055,
+  'background-music-loop': 0.035,
   'search-menu-close': 0.14,
   'search-menu-open': 0.07,
   'home-transition': 0.15,
@@ -139,6 +140,17 @@ export function installSiteSound(router: Router): void {
     },
     { flush: 'post' }
   );
+  let lastCard: Element | null = null;
+  const cardOf = (target: EventTarget | null): Element | null => (target instanceof Element ? target.closest('.VPHome a.blog-item') : null);
+  function cardSound(event: Event): void {
+    const card = cardOf(event.target);
+    if (card === lastCard) return;
+    lastCard = card;
+    if (card) playEffect('focus-or-hover-article-preview-on-homepage');
+  }
+  document.addEventListener('pointerover', cardSound, true);
+  document.addEventListener('focusin', cardSound, true);
+  document.addEventListener('focusout', () => (lastCard = null), true);
   function itemSound(item: Element | null): void {
     if (!item || item === lastItem) return;
     lastItem = item;
@@ -190,7 +202,7 @@ function track(name: Track): HTMLAudioElement {
   if (!audio) {
     audio = new Audio(withBase(`/assets/sounds/${name}.ogg`));
     audio.preload = 'auto';
-    audio.volume = levels[name] * (name === music ? 1 : 0.28);
+    audio.volume = levels[name] * (name === music ? 1 : 0.16);
     audio.loop = name === music;
     tracks.set(name, audio);
   }
