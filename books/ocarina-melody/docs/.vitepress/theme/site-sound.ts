@@ -212,6 +212,13 @@ function track(name: Track): HTMLAudioElement {
 function play(name: Track): void {
   if (!audible.value || document.hidden) return;
   const audio = track(name);
+  // Search results overlap: each hover plays on its own copy instead of restarting.
+  if (name === 'focus-or-hover-result-in-search-modal') {
+    const copy = new Audio(audio.src);
+    copy.volume = audio.volume;
+    void copy.play().catch(() => {});
+    return;
+  }
   if (audio.loop && !audio.paused) return;
   if (!audio.loop && audio.currentTime) audio.currentTime = 0;
   // Playback can still be blocked until a trusted gesture.
