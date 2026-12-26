@@ -464,8 +464,8 @@ html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, 
   .VPHome a.blog-item:hover,
   .VPHome a.blog-item:focus-visible {
     box-shadow:
-      0 0 14px 2px rgb(255 214 120 / 55%),
-      0 0 34px 6px rgb(255 190 80 / 30%) !important;
+      0 0 14px 2px rgb(60 130 246 / 50%),
+      0 0 34px 6px rgb(40 100 230 / 28%) !important;
   }
 
   .dark .VPHome a.blog-item:hover,
