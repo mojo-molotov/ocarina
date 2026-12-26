@@ -109,6 +109,10 @@ export function inkSound(duration: number, closing: boolean): void {
   swell(duration, closing ? 138 : 72, closing ? 68 : 154, 1);
 }
 
+export function downloadSound(): void {
+  swell(310, 110, 260, 1);
+}
+
 function swell(duration: number, from: number, to: number, level: number, pan = 0): void {
   if (!audible.value || document.hidden || typeof AudioContext === 'undefined') return;
   try {

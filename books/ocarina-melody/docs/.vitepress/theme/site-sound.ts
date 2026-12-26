@@ -3,7 +3,7 @@ import type { Router } from 'vitepress';
 import { withBase } from 'vitepress';
 import { watch } from 'vue';
 
-import { searchResizeSound, navigationSound, preparePaper, audible } from './book-sound.ts';
+import { searchResizeSound, navigationSound, downloadSound, preparePaper, audible } from './book-sound.ts';
 import { isPhoneOrTablet } from './device.ts';
 
 const levels = {
@@ -151,6 +151,16 @@ export function installSiteSound(router: Router): void {
   document.addEventListener('pointerover', cardSound, true);
   document.addEventListener('focusin', cardSound, true);
   document.addEventListener('focusout', () => (lastCard = null), true);
+  let lastDownload = false;
+  const downloadOf = (target: EventTarget | null): boolean => target instanceof Element && !!target.closest('a.download-button');
+  function downloadHover(event: Event): void {
+    const on = downloadOf(event.target);
+    if (on && !lastDownload) downloadSound();
+    lastDownload = on;
+  }
+  document.addEventListener('pointerover', downloadHover, true);
+  document.addEventListener('focusin', downloadHover, true);
+  document.addEventListener('focusout', () => (lastDownload = false), true);
   function itemSound(item: Element | null): void {
     if (!item || item === lastItem) return;
     lastItem = item;
