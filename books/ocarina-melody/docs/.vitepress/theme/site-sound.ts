@@ -197,18 +197,6 @@ export function playEffect(name: Exclude<Track, typeof music>): void {
   play(name);
 }
 
-function track(name: Track): HTMLAudioElement {
-  let audio = tracks.get(name);
-  if (!audio) {
-    audio = new Audio(withBase(`/assets/sounds/${name}.ogg`));
-    audio.preload = 'auto';
-    audio.volume = levels[name] * (name === music ? 1 : 0.16);
-    audio.loop = name === music;
-    tracks.set(name, audio);
-  }
-  return audio;
-}
-
 function play(name: Track): void {
   if (!audible.value || document.hidden) return;
   const audio = track(name);
@@ -223,4 +211,16 @@ function play(name: Track): void {
   if (!audio.loop && audio.currentTime) audio.currentTime = 0;
   // Playback can still be blocked until a trusted gesture.
   void audio.play().catch(() => {});
+}
+
+function track(name: Track): HTMLAudioElement {
+  let audio = tracks.get(name);
+  if (!audio) {
+    audio = new Audio(withBase(`/assets/sounds/${name}.ogg`));
+    audio.preload = 'auto';
+    audio.volume = levels[name] * (name === music ? 1 : 0.16);
+    audio.loop = name === music;
+    tracks.set(name, audio);
+  }
+  return audio;
 }
