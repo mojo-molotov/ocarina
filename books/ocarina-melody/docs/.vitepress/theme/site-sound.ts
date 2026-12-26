@@ -144,16 +144,15 @@ export function installSiteSound(router: Router): void {
   // don't replay the hover sound meanwhile.
   let cardLocked = false;
   let cardUnlock = 0;
-  window.addEventListener(
-    'click',
-    (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest('.VPHome a.blog-item')) return;
-      cardLocked = true;
-      clearTimeout(cardUnlock);
-      cardUnlock = window.setTimeout(() => (cardLocked = false), 4000);
-    },
-    true
-  );
+  // Pressing the card already moves focus onto it (before the click event).
+  const lockCard = (event: Event): void => {
+    if (!(event.target instanceof Element) || !event.target.closest('.VPHome a.blog-item')) return;
+    cardLocked = true;
+    clearTimeout(cardUnlock);
+    cardUnlock = window.setTimeout(() => (cardLocked = false), 4000);
+  };
+  window.addEventListener('pointerdown', lockCard, true);
+  window.addEventListener('click', lockCard, true);
   watch(
     () => router.route.path,
     () => {
@@ -171,7 +170,14 @@ export function installSiteSound(router: Router): void {
   }
   document.addEventListener('pointerover', cardSound, true);
   document.addEventListener('focusin', cardSound, true);
-  document.addEventListener('focusout', () => (lastCard = null), true);
+  document.addEventListener(
+    'focusout',
+    (event) => {
+      // Moving focus within the same card is not leaving it.
+      if (!cardOf((event as FocusEvent).relatedTarget) || cardOf((event as FocusEvent).relatedTarget) !== lastCard) lastCard = null;
+    },
+    true
+  );
   let lastDownload = false;
   const downloadOf = (target: EventTarget | null): boolean => target instanceof Element && !!target.closest('a.download-button');
   function downloadHover(event: Event): void {
