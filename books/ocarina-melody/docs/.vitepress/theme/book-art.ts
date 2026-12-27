@@ -115,10 +115,25 @@ export function bindCover(
   ctx.restore();
 }
 
+export function leatherTile(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 192;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 192, 192);
+  const texture = leatherGrain(ctx);
+  if (texture) {
+    ctx.fillStyle = texture;
+    ctx.fillRect(0, 0, 192, 192);
+  }
+  return canvas;
+}
+
 // One square at the fore edge, two at the head and tail. The mesh,
 // its print and the bosses must all use the same finished size.
 export function boardSize(width: number, height: number, spread = 1) {
-  const square = 0.031 * Math.min(width, height) * spread;
+  const square = 0.016 * Math.min(width, height) * spread;
   return { height: height + 2 * square, width: width + square, square };
 }
 
@@ -227,7 +242,7 @@ export function bindInside(ctx: CanvasRenderingContext2D, width: number, height:
   const w = width / scale;
   const h = height / scale;
   ctx.scale(scale, scale);
-  ctx.fillStyle = '#341917';
+  ctx.fillStyle = '#1e100f';
   ctx.fillRect(0, 0, w, h);
   const panel = ctx.createRadialGradient(w / 2 - 100, h / 2 - 180, 40, w / 2 - 30, h / 2, Math.hypot(w, h) / 2);
   panel.addColorStop(0, '#764032');
@@ -282,15 +297,22 @@ export function bindInside(ctx: CanvasRenderingContext2D, width: number, height:
       ctx.restore();
     }
   }
-  const joint = ctx.createLinearGradient(0, 0, 75, 0);
-  for (const [i, shade] of ['#150c0b', '#88533a', '#351d14', '#190e0c', '#603728', '#291410'].entries()) joint.addColorStop(i / 5, shade);
+  const joint = ctx.createLinearGradient(0, 0, 68, 0);
+  for (const [stop, shade] of [
+    [0, '#1e100f'],
+    [0.18, '#160b0a'],
+    [0.46, '#261412'],
+    [0.72, '#170c0b'],
+    [1, '#1e100f']
+  ] as const)
+    joint.addColorStop(stop, shade);
   ctx.fillStyle = joint;
   ctx.fillRect(0, 0, 68, h);
   ctx.strokeStyle = '#dfb67c';
   ctx.setLineDash([9, 6]);
   ctx.beginPath();
-  ctx.moveTo(52, 16);
-  ctx.lineTo(52, h - 16);
+  ctx.moveTo(52, 46);
+  ctx.lineTo(52, h - 46);
   ctx.stroke();
   ctx.restore();
 

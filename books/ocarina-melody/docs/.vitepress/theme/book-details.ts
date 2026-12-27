@@ -17,7 +17,7 @@ import { strips, rows } from './book-motion.ts';
 import { boardSize } from './book-art.ts';
 
 export function fittings(book: Group) {
-  const cap = new SphereGeometry(0.019, 16, 10);
+  const cap = new SphereGeometry(0.0085, 16, 10);
   const brass = new MeshPhongMaterial({ specular: 0xffe6a3, color: 0xb77832, shininess: 22 });
   const studs = Array.from({ length: 4 }, () => new Mesh(cap, brass));
   const fabric = new PlaneGeometry(1, 1, 6, 16);
@@ -35,13 +35,13 @@ export function fittings(book: Group) {
   ribbon.castShadow = true;
   book.add(...studs, ribbon);
   const point = new Vector3();
-  return (cover: PlaneGeometry | undefined, h: number, spread: number, close: number, sway: number): void => {
-    // Each boss follows the normal of its own corner of the bent cover.
+  return (cover: PlaneGeometry | undefined, h: number, spread: number, depth: number, sway: number): void => {
+    // Each boss follows the normal of its own corner of the cover.
     studs.forEach((stud, index) => {
       stud.visible = !!cover;
       if (!cover) return;
       // Interpolate at the centre of the printed corner star.
-      const { height, width } = boardSize(1, h);
+      const { height, width } = boardSize(1, h, spread);
       const unit = Math.min(width / 1000, height / 1280);
       const u = strips * (index % 2 ? 1 - (51 * unit) / width : (51 * unit) / width);
       const v = rows * (index < 2 ? (51 * unit) / height : 1 - (51 * unit) / height);
@@ -66,7 +66,7 @@ export function fittings(book: Group) {
       const twist = 0.35 * Math.sin(5 * t) + 1.6 * bend;
       const x = -0.14 - 0.09 * t + 0.058 * u * Math.cos(twist) + 0.19 * bend;
       const y = -h / 2 + 0.045 - spread * (0.24 * t - notch);
-      const z = -0.035 * close - 0.022 - 0.07 * t + 0.018 * Math.sin(6 * t + 6 * bend) + 0.058 * u * Math.sin(twist);
+      const z = -depth * 0.5 - 0.024 * t * t + t * (0.008 * Math.sin(6 * t + 6 * bend) + 0.058 * u * Math.sin(twist));
       position.setXYZ(i, x, y, z);
     }
     position.needsUpdate = true;

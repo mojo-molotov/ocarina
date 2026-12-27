@@ -358,8 +358,10 @@ function draw(turn: Turn, elapsed: number): void {
   // approach when the book opens.
   engine!.drawScene(scene, {
     progress: Math.max(0, Math.min(1, (position + travelled) / Math.max(1, turn.order.length - 1))),
+    lowerCover: { page: turn.direction === 'back' ? rearCover(turn.target) : cover, ink: 1 },
     spread: turn.spread ** 2 * (3 - 2 * turn.spread),
     mirrored: turn.direction === 'back',
+    lining: { page: lining, ink: 1 },
     flatBoard: flat.page === lining,
     leaves: drawn.slice(0, lifted),
     impact: turn.impact.value,
@@ -563,7 +565,11 @@ function ask(turn: Turn, path: string): void {
   turn.asked.add(path);
   if (path === lining) {
     const { scene } = turn;
-    engine!.setPage(scene, lining, Math.max(scene.scale, 0.5), (ctx) => bindInside(ctx, scene.width, scene.height, turn.direction === 'back'));
+    engine!.setPage(scene, lining, Math.max(scene.scale, 0.5), (ctx) => {
+      const board = boardSize(scene.width, scene.height);
+      ctx.scale(scene.width / board.width, scene.height / board.height);
+      bindInside(ctx, board.width, board.height, turn.direction === 'back');
+    });
     return;
   }
   if (path === titlePage || path === colophon) {
@@ -922,6 +928,16 @@ async function loadCover(key: string): Promise<HTMLImageElement | undefined> {
   }
 }
 
+function aim(turn: Turn): void {
+  addLeaves(turn);
+  const landing = turn.pages.indexOf(turn.target);
+  turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
+  soften(turn);
+  if (turn.extra === 'cover') ask(turn, turn.direction === 'back' ? rearCover(turn.target) : cover);
+  if (turn.count >= 3 || turn.extra === 'cover') ask(turn, lining);
+  for (const path of [...turn.pages, ...turn.leaves.map((leaf) => leaf.behind)]) ask(turn, path);
+}
+
 /* The pages of the book, from the oldest article to the newest, as in the PDFs
    (`load_chapters`, in script.py). How the site lists them is another matter. */
 function bookOrder(): string[] {
@@ -1118,14 +1134,6 @@ function followPage(turn: Turn): void {
   void receive(turn, article).finally(() => {
     turn.refreshing = false;
   });
-}
-
-function aim(turn: Turn): void {
-  addLeaves(turn);
-  const landing = turn.pages.indexOf(turn.target);
-  turn.count = turn.leaves.filter((leaf, index) => (index < landing ? leaf.turned < 1 : leaf.turned > 0)).length;
-  soften(turn);
-  for (const path of [...turn.pages, ...turn.leaves.map((leaf) => leaf.behind)]) ask(turn, path);
 }
 
 async function pictureOf(path: string, place: Place): Promise<HTMLImageElement | undefined> {
