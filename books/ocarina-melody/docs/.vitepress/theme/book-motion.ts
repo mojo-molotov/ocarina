@@ -8,6 +8,10 @@ export const smooth = (t: number): number => {
   return x * x * (3 - 2 * x);
 };
 
+// Compress the gutter before the descending board reaches the paper.
+// The inside face, the last sheet and the stack share the same crown.
+export const pressure = (turn: number): number => smooth((turn - 0.42) / 0.3);
+
 /* A row of inextensible strips runs from the hinge to the fore edge.
    A fingertip low on the sheet leads the motion. Above and below the
    grip, delayed rows produce a diagonal curl, without scaling the print. */
@@ -16,11 +20,12 @@ export function shape(geometry: PlaneGeometry, height: number, spread: number, p
   const { turned, board, pull, grip } = pose;
   const swing = Math.sin(Math.PI * turned);
   const closed = smooth((turned - 0.68) / 0.32);
+  const compression = board ? pressure(turned) : load;
   for (let row = 0; row <= rows; row++) {
     const v = row / rows;
     const finger = Math.exp(-11 * (v - grip) ** 2);
     const lag = (0.5 - v) * 0.82 + (0.5 - finger) * 0.16;
-    const clock = turned - swing * pull * lag * (board ? 0.014 : 0.049);
+    const clock = board ? turned : turned - swing * pull * lag * 0.049;
     // Round the start and landing without rushing through the vertical.
     // Spend more of the lid's arc on the visible side of the spine.
     // The same mapping slows the initial lift on the way back.
@@ -33,7 +38,7 @@ export function shape(geometry: PlaneGeometry, height: number, spread: number, p
       const s = i / strips;
       const gutter = spread * s * Math.exp(-7 * s);
       const y = height * (0.5 - v) + s * s * lift * (board ? 0.006 : 0.024) * pull;
-      const support = board ? Math.abs(Math.cos(phase)) * (1 - closed) : 1 - load;
+      const support = board ? 0 : 1 - load;
       position.setXYZ(n, x, y, z + 0.58 * support * gutter);
       const light = 1 - spread * (0.49 * Math.exp(-24 * s) + 0.085 * s ** 6);
       // A broad satin highlight travels with the curl, even on a single turn.
@@ -44,17 +49,16 @@ export function shape(geometry: PlaneGeometry, height: number, spread: number, p
       const u = (i + 0.5) / strips;
       let angle = phase;
       if (board || load > 0) {
-        // A narrow leather joint takes the rotation. On the board itself,
-        // integrate the decreasing bending moment from a load near the edge.
-        const joint = 1 - smooth((u - 0.014) / 0.065);
+        // Keep the hinge straight across the cover. Let the board flex
+        // gradually beyond it so its outer skin does not stretch at the fold.
         const arm = Math.max(0, 1 - u / 0.9);
         const moment = 0.3 - arm * arm;
         const force = (0.32 * Math.cos(phase) + 0.16 * pull) * (0.82 + 0.18 * finger);
-        const lag = lift * (force * moment - 0.44 * joint);
+        const lag = lift * force * moment * smooth(u / 0.24);
         // As the lid seats, the paper supports it, with a slight crown
         // from the sewn spine. Both surfaces meet without a permanent wave.
-        const crown = 0.23 * joint + 0.087 * (1 - 2 * u);
-        angle = board ? phase + lag - closed * crown : phase - load * crown;
+        const crown = 0.087 * (1 - 2 * u);
+        angle = phase + (board ? lag : 0) - compression * crown;
       } else {
         // A broad arc distributes the bend over the whole sheet. The
         // fingertip lifts the corner first, then releases it into the arc.

@@ -25,7 +25,7 @@ import {
 
 import type { Pose } from './book-motion.ts';
 
-import { strips, smooth, sheet, shape, rows } from './book-motion.ts';
+import { pressure, strips, smooth, sheet, shape, rows } from './book-motion.ts';
 import { fittings, walnut } from './book-details.ts';
 import { boardSize } from './book-art.ts';
 
@@ -71,6 +71,8 @@ const bounds = new Box3();
 const deskSize = 5;
 const deskView = new Vector2();
 const stride = strips + 1;
+const boardThickness = 0.033;
+const blockThickness = 0.188;
 const spineRows = rows * 8;
 const spineColumns = 12;
 const bands = [9, 28, 55, 73, 100, 119];
@@ -123,11 +125,16 @@ export function drawScene(
   scene.lamp.intensity = Math.PI * 0.66 * motion;
 
   for (const leaf of scene.leaves) leaf.face.visible = leaf.reverse.visible = leaf.rim.visible = false;
-  const block = (left: boolean, side: Side, amount: number): void => {
+  const load = pressure(turn);
+  // The returning sheet is already moving when the lid lands. Keep the
+  // binding fully rolled until that sheet crosses the vertical on its way back.
+  const reveal = cover ? 1 : flatBoard ? smooth(2 * (last?.turned ?? 0)) : 0;
+  const block = (left: boolean, side: Side, amount: number, setback = 0): void => {
     const leaf = leafAt(scene, left ? 1 : 0);
     const { reverse, face, rim } = leaf;
     reverse.visible = false;
-    face.visible = true;
+    // The landed sheet and its support share a surface. Draw it only once.
+    face.visible = !left || leaves[0]?.turned !== 1;
     face.material.side = left ? BackSide : FrontSide;
     face.material.shadowSide = DoubleSide;
     // At lift-off and landing the two prints are nearly coplanar.
@@ -135,29 +142,29 @@ export function drawScene(
     face.material.polygonOffset = true;
     face.material.polygonOffsetUnits = 4;
     rim.visible = spread > 0;
-    const load = left && cover ? smooth((cover.turned - 0.68) / 0.32) : 0;
-    shape(face.geometry, h, spread, { grip: cover?.grip ?? 0.72, turned: left ? 1 : 0, board: false, pull: 0 }, load);
+    const insideCover = !left && flatBoard;
+    shape(face.geometry, h, spread, { turned: left ? 1 : 0, board: insideCover, grip: 0.72, pull: 0 }, left ? load : 0);
     print(scene, face, side, left !== mirrored);
     if (rim.visible) {
-      const insideCover = !left && flatBoard;
       // The dye recedes with the cut edges as we return to the article.
       const cut = new Color(0xb9a687).lerp(dye, smooth(spread) * (1 - drift * (1 - pan)));
-      edge(leaf, spread * (insideCover ? 0.033 : 0.042 + 0.146 * amount), insideCover, cut, spread);
+      const stack = 0.042 + (blockThickness - 0.042) * amount;
+      const thickness = insideCover ? stack + (boardThickness - stack) * reveal : stack;
+      edge(leaf, spread * thickness, insideCover, cut, spread, setback);
     }
   };
 
-  if (spread > 0) block(true, resting, progress);
   if (!cover) block(false, flat, 1 - progress);
   leaves.forEach((state, i) => {
     const leaf = leafAt(scene, i + 2);
     const { reverse, face, rim } = leaf;
     face.visible = reverse.visible = true;
     rim.visible = state.board;
-    shape(face.geometry, h, spread, state);
+    shape(face.geometry, h, spread, state, state.turned === 1 && !state.board ? load : 0);
     const tint = reverse.geometry.attributes.color;
     if (state.board) {
       tint.array.fill(1);
-      edge(leaf, 0.033, true, dye);
+      edge(leaf, boardThickness, true, dye);
     } else {
       tint.array.set(face.geometry.attributes.color.array);
       reverse.geometry.attributes.position.array.set(face.geometry.attributes.position.array);
@@ -173,8 +180,12 @@ export function drawScene(
   });
   const board = cover ? scene.leaves[leaves.length + 1].reverse.geometry : undefined;
   scene.spine.visible = spread > 0;
-  if (spread > 0)
-    bindSpine(scene.spine, scene.leaves[1].rim, board ?? (flatBoard ? scene.leaves[0].reverse.geometry : undefined), scene.leaves[0].rim, spread);
+  if (spread > 0) {
+    const lid = board ?? (flatBoard ? scene.leaves[0].reverse.geometry : undefined);
+    const setback = lid ? hingeSetback(lid) * reveal : 0;
+    block(true, resting, progress, setback);
+    bindSpine(scene.spine, scene.leaves[1].rim, lid, scene.leaves[0].rim, spread, reveal);
+  }
   const width = retreat > 0 ? frameCover(scene, span, retreat, pan, close, turn) : span;
   // A page fills the reading area. During the retreat the whole cover
   // must fit inside it. Adjust the lens, never the shape of the binding.
@@ -327,7 +338,7 @@ export function fitScene(scene: Scene, width: number, height: number): void {
 
 /* The blue dye belongs to the three cut edges of the text block. Cover
    leather runs around its own board and the bound edge is never dyed. */
-function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread = 1): void {
+function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread = 1, setback = 0): void {
   const { reverse, face, rim } = leaf;
   const { position, normal } = face.geometry.attributes;
   const bottom = reverse.geometry.attributes.position;
@@ -365,7 +376,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
         const cut = 1 - 0.007 * spread * Math.sin(Math.PI * t);
         wall.setXYZ(
           j,
-          position.getX(n) * (binding ? lengthScale : cut),
+          position.getX(n) * (binding ? lengthScale : cut) - setback * t * (1 - Math.abs(position.getX(n))),
           position.getY(n) * (binding ? heightScale : cut),
           position.getZ(n) - t * thickness
         );
@@ -390,7 +401,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
 
 // Read the actual outer edges on each frame. As the upper board rises,
 // the rounded back follows its hinge. The last two fans close head and tail.
-function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefined, right: Surface, spread: number): void {
+function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefined, right: Surface, spread: number, reveal: number): void {
   const { position, color } = spine.geometry.attributes;
   const bottom = left.geometry.attributes.position;
   const top = (board ?? right.geometry).attributes.position;
@@ -406,25 +417,28 @@ function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefin
     const fraction = sample - Math.floor(sample);
     const xEnd = top.getX(first) * (1 - fraction) + top.getX(second) * fraction;
     const zEnd = top.getZ(first) * (1 - fraction) + top.getZ(second) * fraction;
-    // Bend perpendicular to the line between the two hinges. The leather
-    // rolls towards the lifted board and rounds out as the book closes.
+    // Rotate the whole rounded section in the frame of the two seams.
+    const xStart = bottom.getX(start);
     const zStart = bottom.getZ(start);
     const depth = zEnd - zStart;
-    const span = Math.hypot(xEnd, depth) || 1;
-    const thickness = Math.hypot(xEnd, zEnd);
-    const closure = board && thickness ? smooth((zEnd / thickness + 1) / 2) : 0;
-    const y = a * (1 - 2 * v);
-    const cap = row === 0 || row === spineRows + 2;
+    const width = xEnd - xStart;
+    const span = Math.hypot(width, depth);
     let distance = Infinity;
     for (const band of bands) distance = Math.min(distance, Math.abs(row - 1 - band));
     const tone = distance === 2 ? gilt : leather;
     const relief = distance < 2 ? 0.006 * (2 - distance) : 0;
+    // Between stacks the strip disappears before it changes sides.
+    const strip = 0.008 * smooth(span / 0.055);
+    const rise = strip + (0.052 + relief - strip) * reveal;
+    const scale = span ? (rise * spread) / span : 0;
+    const y = a * (1 - 2 * v);
+    const cap = row === 0 || row === spineRows + 2;
     for (let i = 0; i <= spineColumns; i++) {
       const n = row * (spineColumns + 1) + i;
       const t = i / spineColumns;
-      const bow = Math.sin(Math.PI * t) * spread * (board ? 0.008 + 0.044 * closure + relief : 0.008);
-      const x = xEnd * t + (bow * depth) / span;
-      const z = zStart + depth * t - (bow * xEnd) / span;
+      const bow = Math.sin(Math.PI * t) * scale;
+      const x = xStart + width * t + bow * depth;
+      const z = zStart + depth * t - bow * width;
       position.setXYZ(n, cap ? 0 : x, y, cap ? 0 : z);
       color.setXYZ(n, tone.r, tone.g, tone.b);
     }
@@ -558,4 +572,14 @@ function mesh(geometry: PlaneGeometry, material: MeshPhongMaterial): Surface {
   result.receiveShadow = true;
   result.frustumCulled = false;
   return result;
+}
+
+// The two seams are a fixed chord apart. The upper one follows the
+// outside of the board. Solve for the lower one on the underside of
+// the stack, keeping the fore edge still as the sewn edges fan out.
+function hingeSetback(board: PlaneGeometry): number {
+  const { position } = board.attributes;
+  const depth = blockThickness + position.getZ(0);
+  const chord = blockThickness + boardThickness;
+  return Math.sqrt(Math.max(0, chord * chord - depth * depth)) - position.getX(0);
 }
