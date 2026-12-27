@@ -26,6 +26,21 @@ body {
   overflow-x: clip;
 }
 
+/* VitePress locks body on opening the outline. With a scrolling root,
+   that makes body the sticky bar's scroll container and sends it offscreen.
+   Keep the lock on the viewport throughout the dropdown transition. */
+html:has(.VPLocalNavOutlineDropdown .items) {
+  overflow-y: hidden;
+}
+
+body:has(.VPLocalNavOutlineDropdown .items) {
+  overflow: clip !important;
+}
+
+html.mobile-device .back-to-top {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
 /* The home artwork stays behind the cards and their pagination gestures. */
 .VPHome > .home {
   position: relative;

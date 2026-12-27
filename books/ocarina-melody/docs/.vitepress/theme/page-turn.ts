@@ -2,6 +2,7 @@ import type { EnhanceAppContext, SiteData, Router } from 'vitepress';
 import type { Component, App, Ref } from 'vue';
 import type {} from 'vitepress/client';
 
+import countWord from 'theme-word-count';
 import { withBase } from 'vitepress';
 import { render, h } from 'vue';
 
@@ -519,6 +520,43 @@ function print(turn: Turn, path: string, picture: HTMLImageElement, crop: DOMRec
   });
 }
 
+async function readArticle(href: string): Promise<HTMLElement | undefined> {
+  const article = import.meta.env.DEV ? await renderArticle(href) : await fetchArticle(href);
+  const live = document.querySelector(articleSelector);
+  if (!live || !article) return undefined;
+
+  // The theme adds this row only on mount. Measure the complete chapter
+  // before trimming the snapshot, using BlogArticleAnalyze's timing rules.
+  const line = document.querySelector(metaSelector)?.cloneNode(true);
+  const main = article.querySelector('.main');
+  if (line instanceof HTMLElement && main) {
+    const link = [...document.querySelectorAll<HTMLAnchorElement>('.recommend-container a.title')].find((item) => item.pathname === href);
+    const date = link?.closest('li')?.querySelector('.suffix .tag')?.textContent;
+    const words = countWord(main.textContent ?? '');
+    const images = main.querySelectorAll('img').length;
+    const seconds = images <= 10 ? 13 * images + (images * (images - 1)) / 2 : 175 + (images - 10) * 3;
+    const minutes = Math.ceil((Math.floor((words * 60) / 275) + seconds) / 60);
+    const published = line.querySelector('.publishDate');
+    if (published) {
+      if (published.lastChild) published.lastChild.textContent = date ?? '';
+      const count = published.nextElementSibling;
+      const duration = count?.nextElementSibling;
+      if (count?.lastChild) count.lastChild.textContent = count.lastChild.textContent?.replace(/\d+/, String(words)) ?? '';
+      if (duration?.lastChild) duration.lastChild.textContent = duration.lastChild.textContent?.replace(/\d+/, String(minutes)) ?? '';
+    }
+    article.querySelector('h1')?.after(line);
+  }
+
+  const probe = layer('page-turn-probe');
+  probe.style.width = `${live.getBoundingClientRect().width}px`;
+  probe.append(article);
+  document.body.append(probe);
+  dropBelow(article, article, probe.getBoundingClientRect().top + 2 * window.screen.height);
+  probe.remove();
+  detach(article);
+  return article;
+}
+
 /* Has the picture of a page made, unless that is under way. */
 function ask(turn: Turn, path: string): void {
   if (!path || path === desk || turn.asked.has(path)) return;
@@ -692,27 +730,6 @@ function alignPage(turn: Turn, elapsed: number): boolean {
   if (turn.toTop) window.scrollTo({ left: approach.left * remaining, top: approach.top * remaining, behavior: 'instant' });
   if (t === 1) turn.landing = undefined;
   return true;
-}
-
-async function readArticle(href: string): Promise<HTMLElement | undefined> {
-  const article = import.meta.env.DEV ? await renderArticle(href) : await fetchArticle(href);
-  const live = document.querySelector(articleSelector);
-  if (!live || !article) return undefined;
-
-  const line = document.querySelector(metaSelector)?.cloneNode(true);
-  if (line instanceof HTMLElement) {
-    for (const item of line.children) if (item instanceof HTMLElement && !item.matches('.author')) item.style.visibility = 'hidden';
-    article.querySelector('h1')?.after(line);
-  }
-
-  const probe = layer('page-turn-probe');
-  probe.style.width = `${live.getBoundingClientRect().width}px`;
-  probe.append(article);
-  document.body.append(probe);
-  dropBelow(article, article, probe.getBoundingClientRect().top + 2 * window.screen.height);
-  probe.remove();
-  detach(article);
-  return article;
 }
 
 /* The same, for an article that is not on the page: it is laid out out of sight. */
@@ -1030,9 +1047,7 @@ function closeTurn(): void {
   engine!.fitScene(stage, 1, 1);
 }
 
-/* The article of a page that is not open, read from its built HTML. The line
-   under the title is added by the browser, so it keeps the author and room
-   for the rest. */
+/* Cache each intermediate chapter once for both sides of the sheet. */
 async function builtArticle(path: string): Promise<HTMLElement | undefined> {
   const known = built.get(path);
   if (known) return known;

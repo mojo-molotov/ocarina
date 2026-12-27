@@ -34,7 +34,7 @@ const blogTheme = getThemeConfig({
       },
 
       recommend: {
-        title: 'Voir aussi'
+        title: 'Chapitres'
       }
     },
 
@@ -68,7 +68,7 @@ const blogTheme = getThemeConfig({
         }
       },
       recommend: {
-        title: 'Related articles'
+        title: 'Chapters'
       }
     }
   },

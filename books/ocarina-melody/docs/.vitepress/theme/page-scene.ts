@@ -406,6 +406,13 @@ function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefin
     const fraction = sample - Math.floor(sample);
     const xEnd = top.getX(first) * (1 - fraction) + top.getX(second) * fraction;
     const zEnd = top.getZ(first) * (1 - fraction) + top.getZ(second) * fraction;
+    // Bend perpendicular to the line between the two hinges. The leather
+    // rolls towards the lifted board and rounds out as the book closes.
+    const zStart = bottom.getZ(start);
+    const depth = zEnd - zStart;
+    const span = Math.hypot(xEnd, depth) || 1;
+    const thickness = Math.hypot(xEnd, zEnd);
+    const closure = board && thickness ? smooth((zEnd / thickness + 1) / 2) : 0;
     const y = a * (1 - 2 * v);
     const cap = row === 0 || row === spineRows + 2;
     let distance = Infinity;
@@ -415,9 +422,9 @@ function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefin
     for (let i = 0; i <= spineColumns; i++) {
       const n = row * (spineColumns + 1) + i;
       const t = i / spineColumns;
-      const bow = Math.sin(Math.PI * t) * spread;
-      const x = xEnd * t + bow * (board ? 0.052 + relief : 0.008);
-      const z = bottom.getZ(start) * (1 - t) + zEnd * t;
+      const bow = Math.sin(Math.PI * t) * spread * (board ? 0.008 + 0.044 * closure + relief : 0.008);
+      const x = xEnd * t + (bow * depth) / span;
+      const z = zStart + depth * t - (bow * xEnd) / span;
       position.setXYZ(n, cap ? 0 : x, y, cap ? 0 : z);
       color.setXYZ(n, tone.r, tone.g, tone.b);
     }

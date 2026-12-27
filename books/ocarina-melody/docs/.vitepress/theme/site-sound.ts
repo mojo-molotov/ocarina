@@ -127,6 +127,8 @@ export function installSiteSound(router: Router): void {
       const target = event.target;
       fromDoc = !!document.querySelector('.VPDoc');
       chosen = target instanceof Element && !!panel?.contains(target) && !!target.closest('[command-item]');
+      // Closing search exposes the home card under the pointer before routing.
+      if (chosen) lockCard();
     },
     true
   );
@@ -145,14 +147,16 @@ export function installSiteSound(router: Router): void {
   let cardLocked = false;
   let cardUnlock = 0;
   // Pressing the card already moves focus onto it (before the click event).
-  const lockCard = (event: Event): void => {
-    if (!(event.target instanceof Element) || !event.target.closest('.VPHome a.blog-item')) return;
+  const lockCard = (): void => {
     cardLocked = true;
     clearTimeout(cardUnlock);
     cardUnlock = window.setTimeout(() => (cardLocked = false), 4000);
   };
-  window.addEventListener('pointerdown', lockCard, true);
-  window.addEventListener('click', lockCard, true);
+  const onCardPress = (event: Event): void => {
+    if (event.target instanceof Element && event.target.closest('.VPHome a.blog-item')) lockCard();
+  };
+  window.addEventListener('pointerdown', onCardPress, true);
+  window.addEventListener('click', onCardPress, true);
   watch(
     () => router.route.path,
     () => {

@@ -15,7 +15,20 @@ const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/'
 
 export default defineConfig({
   vite: {
+    resolve: {
+      alias: { 'theme-word-count': path.resolve(import.meta.dirname, '../../node_modules/@sugarat/theme/dist/utils/client/index.mjs') }
+    },
     plugins: [
+      {
+        name: 'chapter-numbers',
+        enforce: 'pre',
+        transform(source, id) {
+          if (id.endsWith('/BlogRecommendArticle.vue')) {
+            // Keep the chapter number even when the sidebar is filtered.
+            return source.replace('(isSearchActive ? 0 : startIdx) + idx + 1', 'recommendList.length - recommendList.indexOf(v)');
+          }
+        }
+      },
       {
         // Keep both preferences in the same measured group, including the
         // overflow menu and mobile navigation. VPNavAppearance has no slot.
@@ -113,7 +126,7 @@ const appearanceBusy = inject('appearance-busy')`
         },
         returnToTopLabel: 'Retour en haut de page',
         skipToContentLabel: 'Passer au contenu',
-        sidebarMenuLabel: 'Voir aussi'
+        sidebarMenuLabel: 'Chapitres'
       },
       description: "Ocarina est le framework de test de navigateur web automatisé d'Igor.",
       title: "Le livre sacré d'Ocarina",
@@ -130,7 +143,7 @@ const appearanceBusy = inject('appearance-busy')`
           label: 'Table of contents'
         },
         skipToContentLabel: 'Skip to content',
-        sidebarMenuLabel: 'Related articles',
+        sidebarMenuLabel: 'Chapters',
         returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
