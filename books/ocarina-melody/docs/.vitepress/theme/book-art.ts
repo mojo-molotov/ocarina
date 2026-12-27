@@ -12,30 +12,30 @@ export function bindCover(
   dark: boolean
 ): void {
   ctx.save();
-  ctx.scale(width / 1000, height / 1280);
-  const ground = ctx.createRadialGradient(510, 600, 110, 510, 600, 810);
+  const scale = Math.min(width / 1000, height / 1280);
+  const wBoard = width / scale;
+  const hBoard = height / scale;
+  ctx.scale(scale, scale);
+  ctx.translate(wBoard / 2, hBoard / 2);
+  const ground = ctx.createRadialGradient(10, -40, 110, 10, -40, Math.hypot(wBoard, hBoard) / 2);
   ground.addColorStop(0, '#080810');
   ground.addColorStop(0.7, leather);
   ground.addColorStop(1, '#0c090f');
   ctx.fillStyle = ground;
-  ctx.fillRect(0, 0, 1000, 1280);
-  // Dry grain, deterministic so the finish doesn't crawl between turns.
+  ctx.fillRect(-wBoard / 2, -hBoard / 2, wBoard, hBoard);
   let seed = 127;
   const random = (): number => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
   ctx.fillStyle = '#ffcf9420';
-  for (let n = 0; n < 28000; n++) ctx.fillRect(random() * 1000, random() * 1280, random() * 3, 1.5);
+  for (let n = 0; n < 28000; n++) ctx.fillRect((random() - 0.5) * wBoard, (random() - 0.5) * hBoard, random() * 3, 1.5);
   ctx.strokeStyle = gold;
   for (const inset of [26, 35, 75, 82]) {
     ctx.lineWidth = inset === 35 ? 5 : 2;
-    ctx.strokeRect(inset, inset, 1000 - 2 * inset, 1280 - 2 * inset);
+    ctx.strokeRect(inset - wBoard / 2, inset - hBoard / 2, wBoard - 2 * inset, hBoard - 2 * inset);
   }
-  ctx.translate(500, 640);
-  // Reserve two bands inside the frame for the inscriptions.
-  const aspect = width / height;
-  const unit = Math.min(1, 1 / (1.28 * aspect));
+  extraTooling(ctx, wBoard, hBoard, front);
   // The program and its types face the corresponding categorical language.
   // "in" is the initial F-algebra. The margin on the reverse uses monad laws.
   const bands = front
@@ -51,28 +51,25 @@ export function bindCover(
     const sign = index === 0 ? -1 : 1;
     ctx.save();
     ctx.translate(0, sign * 475);
-    ctx.scale(unit, unit * 1.28 * aspect);
     ctx.font = 'italic 43px "Cambria Math", "STIX Two Math", Georgia, serif';
-    engravedLine(ctx, band.text, 328 / unit - 75);
+    engravedLine(ctx, band.text, 253);
     ctx.restore();
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.translate(side * 328, sign * 475);
-      ctx.scale(unit, unit * 1.28 * aspect);
       seal(ctx, side < 0 ? band.left : band.right);
       ctx.restore();
     }
     ctx.save();
     ctx.translate(sign * 340, 0);
-    ctx.scale(unit, unit * 1.28 * aspect);
     ctx.rotate((sign * Math.PI) / 2);
     ctx.font = 'italic 34px "Cambria Math", "STIX Two Math", Georgia, serif';
-    engravedLine(ctx, band.margin, 475 / (unit * 1.28 * aspect) - 90);
+    engravedLine(ctx, band.margin, 385);
     ctx.restore();
   }
   ctx.save();
-  const fit = Math.min(0.735, (front ? 0.756 : 0.684) / aspect);
-  ctx.scale(fit, fit * aspect * 1.28);
+  const fit = front ? 0.735 : 0.684;
+  ctx.scale(fit, fit);
   ctx.fillStyle = gold;
   // A pair of astrolabe rings surrounds the instrument on the front.
   if (front) {
@@ -104,7 +101,7 @@ export function bindCover(
     for (const y of [-1, 1]) {
       ctx.save();
       ctx.scale(x, y);
-      ctx.translate(-500, -640);
+      ctx.translate(-wBoard / 2, -hBoard / 2);
       corner(ctx);
       ctx.restore();
     }
@@ -112,8 +109,48 @@ export function bindCover(
     ctx.save();
     ctx.scale(1, y);
     ctx.fillStyle = gold;
-    for (let x = -270; x <= 270; x += 30) star(ctx, x, 585, x % 90 === 0 ? 12 : 5);
+    for (let x = -270; x <= 270; x += 30) star(ctx, x, hBoard / 2 - 55, x % 90 === 0 ? 12 : 5);
     ctx.restore();
+  }
+  ctx.restore();
+}
+
+// One square at the fore edge, two at the head and tail. The mesh,
+// its print and the bosses must all use the same finished size.
+export function boardSize(width: number, height: number, spread = 1) {
+  const square = 0.031 * Math.min(width, height) * spread;
+  return { height: height + 2 * square, width: width + square, square };
+}
+
+// Only the spare dimension grows. Keep the gilding clear of the main
+// seals and the inner rule, even at the first pixel of a new band.
+function extraTooling(ctx: CanvasRenderingContext2D, w: number, h: number, front: boolean): void {
+  const horizontal = h > 1280.5;
+  const space = horizontal ? (h - 1280) / 2 : (w - 1000) / 2;
+  const pairs = front
+    ? [
+        ['Γ, x : A ⊢ x : A', '(ab)⁻¹ = b⁻¹a⁻¹'],
+        ['A × B ≅ B × A', 'a(b + c) = ab + ac'],
+        ['(A + B → C) ≅ (A → C) × (B → C)', '(ab)c = a(bc)']
+      ]
+    : [
+        ['F(id A) = id (F A)', 'G / ker φ ≅ im φ'],
+        ['F(g ∘ f) = F(g) ∘ F(f)', '|G| = [G : H] · |H|'],
+        ['(h ∘ g) ∘ f = h ∘ (g ∘ f)', 'a · e = e · a = a']
+      ];
+  const count = Math.min(pairs.length, Math.floor(space / 88));
+  ctx.save();
+  ctx.globalAlpha = 0.68;
+  ctx.font = 'italic 30px "Cambria Math", "STIX Two Math", Georgia, serif';
+  for (let i = 0; i < count; i++) {
+    for (const side of [-1, 1]) {
+      const offset = (horizontal ? 555 : 410) + (space * (i + 1)) / (count + 1);
+      ctx.save();
+      if (!horizontal) ctx.rotate((-side * Math.PI) / 2);
+      ctx.translate(0, horizontal ? side * offset : offset);
+      engravedLine(ctx, pairs[i][side < 0 ? 0 : 1], horizontal ? 280 : 370);
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -131,7 +168,13 @@ function lambdaKnights(ctx: CanvasRenderingContext2D): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 16px Georgia, serif';
-  ctx.fillText('(Y F) = (F (Y F))', 0, -25, 96);
+  const motto = '(Y F) = (F (Y F))';
+  ctx.save();
+  ctx.translate(0, -25);
+  const factor = Math.min(1, 96 / ctx.measureText(motto).width);
+  ctx.scale(factor, factor);
+  ctx.fillText(motto, 0, 0);
+  ctx.restore();
   ctx.font = 'bold 64px Georgia, serif';
   for (let depth = 0; depth < 3; depth++) {
     ctx.lineWidth = 4 + depth * 3;
@@ -147,8 +190,13 @@ function engravedLine(ctx: CanvasRenderingContext2D, text: string, span: number)
   ctx.textBaseline = 'middle';
   ctx.fillStyle = gold;
   const limit = 2 * span - 76;
-  ctx.fillText(text, 0, 3, limit);
-  const start = Math.min(ctx.measureText(text).width, limit) / 2 + 22;
+  const width = ctx.measureText(text).width;
+  const scale = Math.min(1, limit / width);
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.fillText(text, 0, 3);
+  ctx.restore();
+  const start = (width * scale) / 2 + 22;
   for (const sign of [-1, 1]) {
     ctx.save();
     ctx.scale(sign, 1);
@@ -175,15 +223,18 @@ export function bindInside(ctx: CanvasRenderingContext2D, width: number, height:
     ctx.translate(width, 0);
     ctx.scale(-1, 1);
   }
-  ctx.scale(width / 1000, height / 1280);
+  const scale = Math.min(width / 1000, height / 1280);
+  const w = width / scale;
+  const h = height / scale;
+  ctx.scale(scale, scale);
   ctx.fillStyle = '#341917';
-  ctx.fillRect(0, 0, 1000, 1280);
-  const panel = ctx.createRadialGradient(400, 460, 40, 470, 640, 760);
+  ctx.fillRect(0, 0, w, h);
+  const panel = ctx.createRadialGradient(w / 2 - 100, h / 2 - 180, 40, w / 2 - 30, h / 2, Math.hypot(w, h) / 2);
   panel.addColorStop(0, '#764032');
   panel.addColorStop(0.65, '#582922');
   panel.addColorStop(1, '#361619');
   ctx.fillStyle = panel;
-  ctx.fillRect(70, 46, 884, 1188);
+  ctx.fillRect(70, 46, w - 116, h - 92);
   // A rounded shoulder enclosed by a hot crease and a fine inner filet.
   for (const [inset, weight, color] of [
     [0, 6, '#180b0c'],
@@ -197,25 +248,25 @@ export function bindInside(ctx: CanvasRenderingContext2D, width: number, height:
   ] as const) {
     ctx.lineWidth = weight;
     ctx.strokeStyle = color;
-    ctx.strokeRect(70 + inset, 46 + inset, 884 - 2 * inset, 1188 - 2 * inset);
+    ctx.strokeRect(70 + inset, 46 + inset, w - 116 - 2 * inset, h - 92 - 2 * inset);
   }
-  saddleStitches(ctx);
+  saddleStitches(ctx, w / 2 - 94, h / 2 - 82);
   ctx.lineWidth = 2;
   for (const sign of [1, -1]) {
     ctx.save();
     if (sign < 0) {
-      ctx.translate(0, 1280);
+      ctx.translate(0, h);
       ctx.scale(1, -1);
     }
     ctx.strokeStyle = '#160e0a';
     ctx.beginPath();
-    ctx.moveTo(1000, 0);
-    ctx.lineTo(954, 46);
+    ctx.moveTo(w, 0);
+    ctx.lineTo(w - 46, 46);
     ctx.stroke();
     ctx.restore();
     for (const side of [1, -1]) {
       ctx.save();
-      ctx.translate(side === 1 ? 122 : 902, sign === 1 ? 98 : 1182);
+      ctx.translate(side === 1 ? 122 : w - 98, sign === 1 ? 98 : h - 98);
       ctx.scale(side, sign);
       ctx.strokeStyle = '#d4a36a';
       ctx.fillStyle = '#391416';
@@ -234,12 +285,12 @@ export function bindInside(ctx: CanvasRenderingContext2D, width: number, height:
   const joint = ctx.createLinearGradient(0, 0, 75, 0);
   for (const [i, shade] of ['#150c0b', '#88533a', '#351d14', '#190e0c', '#603728', '#291410'].entries()) joint.addColorStop(i / 5, shade);
   ctx.fillStyle = joint;
-  ctx.fillRect(0, 0, 68, 1280);
+  ctx.fillRect(0, 0, 68, h);
   ctx.strokeStyle = '#dfb67c';
   ctx.setLineDash([9, 6]);
   ctx.beginPath();
   ctx.moveTo(52, 16);
-  ctx.lineTo(52, 1264);
+  ctx.lineTo(52, h - 16);
   ctx.stroke();
   ctx.restore();
 
@@ -500,6 +551,34 @@ function leatherStamp(logo: HTMLImageElement): HTMLCanvasElement | undefined {
   return stamp;
 }
 
+function saddleStitches(ctx: CanvasRenderingContext2D, xSpan: number, ySpan: number): void {
+  ctx.save();
+  ctx.translate(xSpan + 106, ySpan + 82);
+  for (let edge = 0; edge < 4; edge++) {
+    const thread = new Path2D();
+    const horizontal = edge % 2 === 0;
+    const span = horizontal ? xSpan : ySpan;
+    const count = Math.round(span / 9);
+    ctx.save();
+    ctx.rotate((edge * Math.PI) / 2);
+    ctx.translate(-span, horizontal ? -ySpan : -xSpan);
+    for (let i = 0; i < count; i++) {
+      const x = (2 * span * i) / count;
+      thread.moveTo(x + 2, 1.5);
+      thread.lineTo(x + 15, -1.5);
+    }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#240e0b';
+    ctx.lineWidth = 6;
+    ctx.stroke(thread);
+    ctx.strokeStyle = '#c28a58';
+    ctx.lineWidth = 2.8;
+    ctx.stroke(thread);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 function corner(ctx: CanvasRenderingContext2D): void {
   const metal = ctx.createLinearGradient(0, 0, 125, 125);
   for (const [i, tone] of ['#704322', '#ffe5a0', '#b17a39', '#553422', '#edc075'].entries()) metal.addColorStop(i / 4, tone);
@@ -528,34 +607,6 @@ function corner(ctx: CanvasRenderingContext2D): void {
     ctx.fill();
     ctx.stroke();
   }
-}
-
-function saddleStitches(ctx: CanvasRenderingContext2D): void {
-  ctx.save();
-  ctx.translate(512, 640);
-  for (let edge = 0; edge < 4; edge++) {
-    const thread = new Path2D();
-    const horizontal = edge % 2 === 0;
-    const span = horizontal ? 406 : 558;
-    const count = Math.round(span / 9);
-    ctx.save();
-    ctx.rotate((edge * Math.PI) / 2);
-    ctx.translate(-span, horizontal ? -558 : -406);
-    for (let i = 0; i < count; i++) {
-      const x = (2 * span * i) / count;
-      thread.moveTo(x + 2, 1.5);
-      thread.lineTo(x + 15, -1.5);
-    }
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#240e0b';
-    ctx.lineWidth = 6;
-    ctx.stroke(thread);
-    ctx.strokeStyle = '#c28a58';
-    ctx.lineWidth = 2.8;
-    ctx.stroke(thread);
-    ctx.restore();
-  }
-  ctx.restore();
 }
 
 function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {

@@ -8,7 +8,7 @@ import { render, h } from 'vue';
 import type { SceneLeaf, Scene } from './page-scene.ts';
 import type * as PageScene from './page-scene.ts';
 
-import { printInscription, loadLettering, bindInside, bindCover } from './book-art.ts';
+import { printInscription, loadLettering, bindInside, bindCover, boardSize } from './book-art.ts';
 import { surroundings, takeSnapshot } from './page-snapshot.ts';
 import { preparePaper, bookSound } from './book-sound.ts';
 import { lockScroll } from './interaction-lock.ts';
@@ -77,6 +77,7 @@ let loading: Promise<void> | undefined;
 type Turn = {
   landing?: { elapsed: number; zoom: number; left: number; top: number; x: number; y: number };
   pictures: Map<string, { picture: HTMLImageElement; crop: DOMRect }>;
+  printed: Map<string, { picture: HTMLImageElement; crop: DOMRect }>;
   sound: ReturnType<typeof bookSound>;
   extra: undefined | 'cover' | 'peek';
   air?: ReturnType<typeof coverAir>;
@@ -321,6 +322,7 @@ function draw(turn: Turn, elapsed: number): void {
   for (const [path, { picture, crop }] of turn.pictures) {
     if (performance.now() - started > uploadMs) break;
     turn.pictures.delete(path);
+    turn.printed.set(path, { picture, crop });
     print(turn, path, picture, crop);
   }
 
@@ -402,6 +404,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     place: placeOf(source),
     direction: 'forward',
     pictures: new Map(),
+    printed: new Map(),
     sound: bookSound(),
     order: bookOrder(),
     refreshing: false,
@@ -484,7 +487,8 @@ function print(turn: Turn, path: string, picture: HTMLImageElement, crop: DOMRec
   // output pixel on the reading page, including after a large zoom change.
   const fit = Math.min(width / crop.width, height / crop.height);
   const scale = path === turn.target ? stage.scale / fit : passes ? Math.max(1, stage.scale / 2) : stage.scale;
-  engine!.setPage(stage, path, scale, (context) => {
+  // Supersample the fine gilt lines when zoom reduces the drawing buffer.
+  engine!.setPage(stage, path, path.startsWith(cover) ? Math.max(scale, 0.5) : scale, (context) => {
     if (!path.startsWith(cover)) {
       // Inverse of the camera's reading crop. When the sheet lands the
       // visible rectangle matches the live article, including after reflow.
@@ -508,7 +512,10 @@ function print(turn: Turn, path: string, picture: HTMLImageElement, crop: DOMRec
       }
       return;
     }
-    bindCover(context, width, height, picture, picture === covers.get(cover), document.documentElement.classList.contains('dark'));
+    // The outside leather wraps the overhang on three edges.
+    const board = boardSize(width, height);
+    context.scale(width / board.width, height / board.height);
+    bindCover(context, board.width, board.height, picture, picture === covers.get(cover), document.documentElement.classList.contains('dark'));
   });
 }
 
@@ -518,7 +525,7 @@ function ask(turn: Turn, path: string): void {
   turn.asked.add(path);
   if (path === lining) {
     const { scene } = turn;
-    engine!.setPage(scene, lining, scene.scale, (ctx) => bindInside(ctx, scene.width, scene.height, turn.direction === 'back'));
+    engine!.setPage(scene, lining, Math.max(scene.scale, 0.5), (ctx) => bindInside(ctx, scene.width, scene.height, turn.direction === 'back'));
     return;
   }
   if (path === titlePage || path === colophon) {
@@ -618,6 +625,33 @@ function addLeaves(turn: Turn): void {
     stack(turn, lining);
     stack(turn, desk);
     turn.extra = 'cover';
+  }
+}
+
+// Browser zoom changes both the CSS viewport and the drawing buffer. Keep
+// the moving sheets, their clocks and the audio alive across that reflow.
+function refitTurn(turn: Turn, article: HTMLElement, box: DOMRect): void {
+  if (!box.width || !box.height) return;
+  const old = turn.box;
+  const rect = article.getBoundingClientRect();
+  const previous = (turn.place.left + turn.place.width / 2 - old.left) / old.width;
+  const shift = (rect.left + rect.width / 2 - box.left) / box.width - previous;
+  turn.signature = layoutSignature();
+  turn.place = placeOf(article);
+  turn.box = box;
+  startLanding(turn, shift);
+  positionStage(turn.root, box, turn.curtain);
+  engine!.fitScene(turn.scene, box.width, box.height);
+  // Refit decoded artwork immediately. Requeue article snapshots within
+  // the normal upload budget, giving any newer live snapshot priority.
+  for (const [path, source] of turn.printed) {
+    if (path.startsWith(cover)) print(turn, path, source.picture, source.crop);
+    else if (!turn.pictures.has(path)) turn.pictures.set(path, source);
+  }
+  for (const path of [lining, titlePage, colophon]) {
+    if (!turn.scene.textures.has(path)) continue;
+    turn.asked.delete(path);
+    ask(turn, path);
   }
 }
 
@@ -838,22 +872,6 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
-}
-
-// Browser zoom changes both the CSS viewport and the drawing buffer. Keep
-// the moving sheets, their clocks and the audio alive across that reflow.
-function refitTurn(turn: Turn, article: HTMLElement, box: DOMRect): void {
-  if (!box.width || !box.height) return;
-  const old = turn.box;
-  const rect = article.getBoundingClientRect();
-  const previous = (turn.place.left + turn.place.width / 2 - old.left) / old.width;
-  const shift = (rect.left + rect.width / 2 - box.left) / box.width - previous;
-  turn.signature = layoutSignature();
-  turn.place = placeOf(article);
-  turn.box = box;
-  startLanding(turn, shift);
-  positionStage(turn.root, box, turn.curtain);
-  engine!.resizeViewport(turn.scene, box.width, box.height);
 }
 
 async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {

@@ -27,6 +27,7 @@ import type { Pose } from './book-motion.ts';
 
 import { strips, smooth, sheet, shape, rows } from './book-motion.ts';
 import { fittings, walnut } from './book-details.ts';
+import { boardSize } from './book-art.ts';
 
 export type Scene = {
   desk: Mesh<PlaneGeometry, MeshStandardMaterial>;
@@ -38,6 +39,7 @@ export type Scene = {
   lamp: DirectionalLight;
   blank: CanvasTexture;
   fill: AmbientLight;
+  spine: Surface;
   leaves: Leaf[];
   height: number;
   width: number;
@@ -69,6 +71,9 @@ const bounds = new Box3();
 const deskSize = 5;
 const deskView = new Vector2();
 const stride = strips + 1;
+const spineRows = rows * 8;
+const spineColumns = 12;
+const bands = [9, 28, 55, 73, 100, 119];
 const perimeter = [
   ...Array.from({ length: stride }, (_, i) => i),
   ...Array.from({ length: rows }, (_, i) => (i + 2) * stride - 1),
@@ -100,12 +105,14 @@ export function drawScene(
   // a pixel of the binding collapse. The crop reaches zero on the flat frame.
   const span = 1 - spread * (0.078 + 0.016 * lift + 0.012 * impact);
   const orbit = close * (0.5 - drift);
-  const roll = Math.min(1, h, 1 / h);
+  // Level the spread while both boards share the frame. Restore the
+  // oblique view as the lid closes to reveal the rounded back.
+  const roll = Math.min(1, h, 1 / h) * (1 - retreat * (1 - close));
   camera.position.set(sign * focus, h * spread * ((0.012 + impact * 0.014) * (1 - pan) + arc * (0.046 - 0.074 * drift)), distance);
   book.scale.x = sign;
   book.rotation.set(
-    -spread * (0.095 - 0.068 * retreat + 0.15 * close - 0.105 * orbit + impact * 0.018),
-    sign * spread * (0.052 + 0.205 * close + 0.16 * orbit - 0.065 * progress + arc * (0.1 - 0.17 * drift)),
+    -spread * (0.095 * (1 - retreat) + 0.177 * close - 0.105 * orbit + impact * 0.018),
+    sign * spread * ((0.052 - 0.065 * progress) * (1 - retreat) + 0.205 * close + 0.16 * orbit + arc * close * (0.1 - 0.17 * drift)),
     sign * spread * roll * (0.022 - 0.036 * progress - 0.091 * orbit + arc * (0.065 - 0.11 * drift) + impact * 0.016),
     'ZYX'
   );
@@ -165,6 +172,9 @@ export function drawScene(
     if (state.board) reverse.material.userData.foil.value = drift;
   });
   const board = cover ? scene.leaves[leaves.length + 1].reverse.geometry : undefined;
+  scene.spine.visible = spread > 0;
+  if (spread > 0)
+    bindSpine(scene.spine, scene.leaves[1].rim, board ?? (flatBoard ? scene.leaves[0].reverse.geometry : undefined), scene.leaves[0].rim, spread);
   const width = retreat > 0 ? frameCover(scene, span, retreat, pan, close, turn) : span;
   // A page fills the reading area. During the retreat the whole cover
   // must fit inside it. Adjust the lens, never the shape of the binding.
@@ -229,6 +239,12 @@ export function createScene(): undefined | Scene {
   world.add(book, fill, lamp, desk);
   const fallback = document.createElement('canvas');
   fallback.width = fallback.height = 1;
+  // Two extra rows close the ends of the leather against the hinge.
+  const spine = mesh(
+    new PlaneGeometry(1, 1, spineColumns, spineRows + 2),
+    new MeshPhongMaterial({ vertexColors: true, specular: 0x493423, side: DoubleSide, shininess: 24 })
+  );
+  book.add(spine);
   const scene: Scene = {
     blank: new CanvasTexture(fallback),
     fittings: fittings(book),
@@ -242,6 +258,7 @@ export function createScene(): undefined | Scene {
     scale: 1,
     camera,
     canvas,
+    spine,
     world,
     book,
     desk,
@@ -278,18 +295,6 @@ export function setPage(scene: Scene, key: string, scale: number, paint: (contex
   scene.renderer.initTexture(texture);
   if (previous && !reuse) dropPages(scene, (page) => page !== key);
   scene.textures.set(key, texture);
-}
-
-// Width and height on the scene are the original sheet dimensions. Only
-// the viewport and its pixel density follow browser zoom during a turn.
-export function resizeViewport(scene: Scene, width: number, height: number): void {
-  scene.scale = Math.min(2, window.devicePixelRatio);
-  scene.camera.aspect = width / height;
-  if (scene.renderer.getPixelRatio() !== scene.scale) scene.renderer.setPixelRatio(scene.scale);
-  scene.renderer.setSize(width, height);
-  const style = getComputedStyle(document.documentElement);
-  scene.paper.setStyle(style.getPropertyValue('--vp-c-bg').trim());
-  scene.edge.setStyle(style.getPropertyValue('--vp-c-brand-2').trim());
 }
 
 export function dropPages(scene: Scene, keep: (key: string) => boolean): void {
@@ -331,7 +336,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
   // Squares: the boards project beyond the paper at head, tail and fore
   // edge. Keep the inside print at page size and wrap leather over the lip.
   const height = position.getY(0) - position.getY(rows * stride);
-  const square = 0.031 * spread * Math.min(height, 1);
+  const { square } = boardSize(1, height, spread);
   const lengthScale = 1 + square;
   const heightScale = 1 + (2 * square) / height;
   const leather = new Color(0x301b20);
@@ -353,7 +358,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
         wall.setXYZ(
           j,
           position.getX(n) * (1 + lip * square) - depth * normal.getX(n),
-          position.getY(n) * (1 + lip * (heightScale - 1)) - depth * normal.getY(n),
+          position.getY(n) * (1 + lip * (heightScale - 1)),
           position.getZ(n) * (1 + lip * square) - depth * normal.getZ(n)
         );
       } else {
@@ -372,7 +377,7 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
       bottom.setXYZ(
         i,
         position.getX(i) * lengthScale - thickness * normal.getX(i),
-        position.getY(i) * heightScale - thickness * normal.getY(i),
+        position.getY(i) * heightScale,
         position.getZ(i) * lengthScale - thickness * normal.getZ(i)
       );
     bottom.needsUpdate = true;
@@ -381,6 +386,44 @@ function edge(leaf: Leaf, thickness: number, board: boolean, dye: Color, spread 
   wall.needsUpdate = true;
   color.needsUpdate = true;
   rim.geometry.computeVertexNormals();
+}
+
+// Read the actual outer edges on each frame. As the upper board rises,
+// the rounded back follows its hinge. The last two fans close head and tail.
+function bindSpine(spine: Surface, left: Surface, board: PlaneGeometry | undefined, right: Surface, spread: number): void {
+  const { position, color } = spine.geometry.attributes;
+  const bottom = left.geometry.attributes.position;
+  const top = (board ?? right.geometry).attributes.position;
+  const start = 24 * perimeter.length;
+  const a = bottom.getY(start);
+  const leather = new Color(0x301b26);
+  const gilt = new Color(0xe0b56c);
+  for (let row = 0; row <= spineRows + 2; row++) {
+    const v = Math.max(0, Math.min(1, (row - 1) / spineRows));
+    const sample = v * rows;
+    const first = board ? Math.floor(sample) * stride : start;
+    const second = board ? Math.ceil(sample) * stride : start;
+    const fraction = sample - Math.floor(sample);
+    const xEnd = top.getX(first) * (1 - fraction) + top.getX(second) * fraction;
+    const zEnd = top.getZ(first) * (1 - fraction) + top.getZ(second) * fraction;
+    const y = a * (1 - 2 * v);
+    const cap = row === 0 || row === spineRows + 2;
+    let distance = Infinity;
+    for (const band of bands) distance = Math.min(distance, Math.abs(row - 1 - band));
+    const tone = distance === 2 ? gilt : leather;
+    const relief = distance < 2 ? 0.006 * (2 - distance) : 0;
+    for (let i = 0; i <= spineColumns; i++) {
+      const n = row * (spineColumns + 1) + i;
+      const t = i / spineColumns;
+      const bow = Math.sin(Math.PI * t) * spread;
+      const x = xEnd * t + bow * (board ? 0.052 + relief : 0.008);
+      const z = bottom.getZ(start) * (1 - t) + zEnd * t;
+      position.setXYZ(n, cap ? 0 : x, y, cap ? 0 : z);
+      color.setXYZ(n, tone.r, tone.g, tone.b);
+    }
+  }
+  position.needsUpdate = color.needsUpdate = true;
+  spine.geometry.computeVertexNormals();
 }
 
 function fitLighting({ book, desk, lamp }: Scene): void {
@@ -474,6 +517,16 @@ function print(scene: Scene, mesh: Surface, side: Side, flip: boolean, leather =
   material.specular.setHex(leather ? 0x2a231c : 0);
   material.shininess = leather ? 46 : 4;
   if (!leather && scene.paper.r < 0.1) material.specular.setHex(0x191623);
+}
+
+function resizeViewport(scene: Scene, width: number, height: number): void {
+  scene.scale = Math.min(2, window.devicePixelRatio);
+  scene.camera.aspect = width / height;
+  if (scene.renderer.getPixelRatio() !== scene.scale) scene.renderer.setPixelRatio(scene.scale);
+  scene.renderer.setSize(width, height);
+  const style = getComputedStyle(document.documentElement);
+  scene.paper.setStyle(style.getPropertyValue('--vp-c-bg').trim());
+  scene.edge.setStyle(style.getPropertyValue('--vp-c-brand-2').trim());
 }
 
 function leafAt(scene: Scene, index: number): Leaf {

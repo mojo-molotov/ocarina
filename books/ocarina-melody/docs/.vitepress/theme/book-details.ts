@@ -14,6 +14,7 @@ import {
 } from 'three';
 
 import { strips, rows } from './book-motion.ts';
+import { boardSize } from './book-art.ts';
 
 export function fittings(book: Group) {
   const cap = new SphereGeometry(0.019, 16, 10);
@@ -40,8 +41,11 @@ export function fittings(book: Group) {
       stud.visible = !!cover;
       if (!cover) return;
       // Interpolate at the centre of the printed corner star.
-      const u = strips * (index % 2 ? 0.949 : 0.051);
-      const v = rows * (index < 2 ? 51 / 1280 : 1 - 51 / 1280);
+      const { height, width } = boardSize(1, h);
+      const unit = Math.min(width / 1000, height / 1280);
+      const u = strips * (index % 2 ? 1 - (51 * unit) / width : (51 * unit) / width);
+      const v = rows * (index < 2 ? (51 * unit) / height : 1 - (51 * unit) / height);
+      stud.scale.setScalar(unit * 1000);
       stud.position.set(0, 0, 0);
       for (const row of [Math.floor(v), Math.ceil(v)])
         for (const col of [Math.floor(u), Math.ceil(u)]) {
