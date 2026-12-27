@@ -86,6 +86,7 @@ type Turn = {
   unlockScroll: () => void;
   direction: TurnDirection;
   resting: PageScene.Side;
+  curtainFading: boolean;
   refreshing: boolean;
   asked: Set<string>;
   signature: string;
@@ -375,11 +376,15 @@ function draw(turn: Turn, elapsed: number): void {
   turn.sound?.camera(scene.camera.position.x, scene.camera.position.z, scene.book.rotation.y, elapsed);
   if (turn.spread > 0 && turn.extra === 'cover') turn.air ??= coverAir(turn.root, leaves.slice(0, -2));
   turn.air?.(elapsed, turn.spread, turn.framing, turn.extra === 'cover', leaves, (index, row) => engine!.sheetEdge(scene, index, row), turn.box);
-  if (turn.curtain && textures.has(turn.pages[0] ?? '')) {
+  if (turn.curtain && !turn.curtainFading && textures.has(turn.pages[0] ?? '')) {
     const curtain = turn.curtain;
+    turn.curtainFading = true;
     turn.root.prepend(scene.canvas);
-    curtain.animate([{ opacity: 1 }, { opacity: 0 }], { fill: 'forwards', duration: 120 }).onfinish = () => curtain.remove();
-    turn.curtain = undefined;
+    const fade = curtain.animate([{ opacity: 1 }, { opacity: 0 }], { fill: 'forwards', duration: 120 });
+    fade.onfinish = fade.oncancel = () => {
+      curtain.remove();
+      if (turn.curtain === curtain) turn.curtain = undefined;
+    };
   }
 }
 
@@ -393,7 +398,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
   root.inert = true;
   const curtain = layer('page-turn-curtain');
   positionStage(root, box, curtain);
-  curtain.append(copyArticle(source));
+  curtain.append(copyCurtain(source));
   root.append(curtain);
 
   const turn: Turn = {
@@ -405,6 +410,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
     since: performance.now(),
     asked: new Set([from]),
     place: placeOf(source),
+    curtainFading: false,
     direction: 'forward',
     pictures: new Map(),
     printed: new Map(),
@@ -520,6 +526,60 @@ function print(turn: Turn, path: string, picture: HTMLImageElement, crop: DOMRec
     context.scale(width / board.width, height / board.height);
     bindCover(context, board.width, board.height, picture, picture === covers.get(cover), document.documentElement.classList.contains('dark'));
   });
+}
+
+/* On a hard refresh, a cloned <img> revalidates and collapses to 0×0 until
+   decoded. Freeze decoded images onto canvases and lock rendered dimensions
+   so the curtain matches the live page on its very first frame. */
+function copyCurtain(source: HTMLElement): HTMLElement {
+  const copy = source.cloneNode(true) as HTMLElement;
+  const originals = [...source.querySelectorAll('img')];
+  const clones = [...copy.querySelectorAll('img')];
+  const box = source.getBoundingClientRect();
+  dropBelow(source, copy, window.innerHeight * 2);
+  detach(copy);
+  const scale = Math.min(2, window.devicePixelRatio);
+  originals.forEach((orig, index) => {
+    const clone = clones[index];
+    if (!clone || !copy.contains(clone)) return;
+    const rect = orig.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (orig.complete && orig.naturalWidth > 0) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(rect.width * scale));
+      canvas.height = Math.max(1, Math.round(rect.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        try {
+          ctx.drawImage(orig, 0, 0, canvas.width, canvas.height);
+          const style = getComputedStyle(orig);
+          canvas.className = clone.className;
+          canvas.style.boxSizing = 'border-box';
+          canvas.style.display = style.display;
+          canvas.style.width = `${rect.width}px`;
+          canvas.style.height = `${rect.height}px`;
+          canvas.style.maxWidth = 'none';
+          canvas.style.maxHeight = 'none';
+          canvas.style.margin = style.margin;
+          canvas.style.padding = style.padding;
+          canvas.style.border = style.border;
+          canvas.style.borderRadius = style.borderRadius;
+          canvas.style.boxShadow = style.boxShadow;
+          canvas.style.verticalAlign = style.verticalAlign;
+          canvas.style.opacity = style.opacity;
+          canvas.style.filter = style.filter;
+          clone.replaceWith(canvas);
+          return;
+        } catch {
+          // Fall through to preserving the image box dimensions.
+        }
+      }
+    }
+    clone.style.setProperty('width', `${rect.width}px`, 'important');
+    clone.style.setProperty('height', `${rect.height}px`, 'important');
+  });
+  put(copy, box);
+  return copy;
 }
 
 async function readArticle(href: string): Promise<HTMLElement | undefined> {
