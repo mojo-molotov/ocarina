@@ -1,13 +1,9 @@
 ---
 name: question-state
 description:
-  Diagnostic checklist for when a test or run behaves unexpectedly — **question the environment state before blaming the SUT or the code**. Walks the
-  load-bearing state surfaces of the run environment (hosting-platform warm/cold, account/session persistence, leftover `.reports/` /
-  `.ocarina_logs_*` / `.webdriver_profile_*` artifacts, browser-profile cleanliness, `--workers 3` concurrent access to a shared demo account,
-  deployed-SUT vs source drift, chromedriver/geckodriver/browser version skew, recent driver or browser updates) and surfaces what to verify first.
-  The environment is often "bouchonné" — half-configured, half-cached, half-warm — and a noisy failure that gets blamed on the test code is frequently
-  a state artifact. Use whenever the user asks why a test misbehaves, why one run differs from another, why a flake appeared, why a fresh dispatch
-  surprises, or before reaching for "the SUT must have changed". Cross-references the project's gap inventory for catalogued environmental artifacts.
+  'Check the environment before blaming the SUT or the code: cold hosting, leftover artifacts, shared accounts, version skew, deployment drift. Use
+  when a test misbehaves unexpectedly, one run differs from another, or before saying the SUT must have changed. Skip for installing or repairing the
+  setup (`setup-environment`).'
 ---
 
 # Question the environment state before blaming the SUT

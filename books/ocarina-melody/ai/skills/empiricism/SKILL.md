@@ -1,14 +1,9 @@
 ---
 name: empiricism
 description:
-  'Authoring discipline for **new** tests — before writing any assertion, verify empirically what the SUT actually does (read the source when
-  available, probe the live page, inspect rendered HTML, capture cookies/headers), and only then write the test against the observed behaviour. The
-  shorthand: *"Fair point — I''m assuming. Let me verify empirically."* This skill walks you through that loop. It is for **adding new tests**, never
-  for "fixing" intentionally-failing ones — gap tests and documented cross-browser reds are red **by design** and stay red until the SUT changes. Use
-  whenever the user asks to add a test, write a scenario, cover a new flow, harden coverage, or capture a behaviour the suite doesn''t yet exercise.
-  Pairs with `write-a-probe` — empiricism is the *discipline* (verify before you encode a test); the probe is one *instrument* it reaches for when the
-  question needs live runtime state (rendered HTML, a redirect chain, network traffic), distinct from this skill, which is the authoring loop itself.
-  Verify; do not theorise.'
+  'Check what the SUT really does before writing a new test, then assert the observed behaviour. Use when adding a test, writing a scenario, covering
+  a new flow or capturing a behaviour. Skip for "fixing" intentionally failing gap tests, which stay red by design, and for writing the throwaway
+  script itself (`write-a-probe`).'
 ---
 
 # Empiricism — author new tests by evidence, not by assumption

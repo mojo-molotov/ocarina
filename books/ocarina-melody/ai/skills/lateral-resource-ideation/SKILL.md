@@ -1,16 +1,9 @@
 ---
 name: lateral-resource-ideation
 description:
-  "**Black-hat skill in the spirit of IDOR (Insecure Direct Object Reference), restricted to URL-only manipulation through the normal address bar.**
-  No request interception, no header forgery, no curl, no proxy. The user has legitimate access to resource `/appointment/123`; they type
-  `/appointment/124` into the address bar; what happens? The SUT might redirect cleanly, return 403, return 404, or quietly render someone else's
-  appointment. The audit walks every URL-addressable resource in the SUT and asks, per resource, *'is access enforced when the user just guesses a
-  neighbouring identifier?'*. Covers sequential IDs, predictable patterns (date-based, padded sequences), lateral resource-type swaps
-  (`/appointment/123` → `/history/123`), query-parameter manipulation (`?user_id=mine` → `?user_id=other`), pagination beyond owned range, and filter
-  parameter flips — all observable through the address bar alone, no protocol-level tools. Generates a catalogue of lateral-access scenarios with the
-  test shape (functional, UI-only) that observes whether the SUT enforces access at the resource level or only at the navigation level. Use whenever
-  the user asks to audit lateral access, find IDOR-shaped exposures, brainstorm URL-guessing scenarios, or harden resource-access tests beyond the
-  happy-path."
+  'List IDOR-style exposures reachable from the address bar alone: neighbouring IDs, swapped resource types, query parameters, pagination. Use when
+  auditing lateral access, brainstorming URL guessing, or hardening resource-access tests. Skip for roles that may have too much access by design
+  (`permission-appropriateness-audit`).'
 ---
 
 # Lateral-resource ideation — neighbouring IDs through the address bar

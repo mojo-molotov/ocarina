@@ -11,7 +11,7 @@ const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
 const PUBLISHER = 'mojo-molotov.github.io';
 const HOST_NAME = 'The Ocarina Holy Book';
 const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DESCRIPTION_MAX = 1024;
+const DESCRIPTION_MAX = 350;
 const INDEX_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 type CatalogEntry = {
@@ -103,6 +103,9 @@ function readSkills(): Skill[] {
     if (description === '') {
       throw new Error(`Skill ${name} has an empty description`);
     }
+    if (description.length > DESCRIPTION_MAX) {
+      throw new Error(`The description of skill ${name} has ${description.length} characters: shorten it to ${DESCRIPTION_MAX} or fewer`);
+    }
 
     skills.push({
       digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
@@ -186,19 +189,6 @@ function readQuoted(lines: string[], start: number, first: string): string {
   return text;
 }
 
-function skillIndex(skills: Skill[]): { skills: SkillIndexEntry[]; $schema: string } {
-  return {
-    skills: skills.map((skill) => ({
-      description: indexDescription(skill.description),
-      url: skillUrl(skill.name),
-      digest: skill.digest,
-      name: skill.name,
-      type: 'skill-md'
-    })),
-    $schema: INDEX_SCHEMA
-  };
-}
-
 function unwrapQuotes(value: string): string {
   if (value.length < 2) return value;
   const quote = value[0];
@@ -207,12 +197,17 @@ function unwrapQuotes(value: string): string {
   return quote === "'" ? inner.replaceAll("''", "'") : inner.replaceAll('\\"', '"');
 }
 
-function indexDescription(description: string): string {
-  if (description.length <= DESCRIPTION_MAX) return description;
-  const cut = description.slice(0, DESCRIPTION_MAX - 1);
-  const boundary = cut.lastIndexOf(' ');
-  const kept = (boundary > 0 ? cut.slice(0, boundary) : cut).trimEnd();
-  return `${kept}…`;
+function skillIndex(skills: Skill[]): { skills: SkillIndexEntry[]; $schema: string } {
+  return {
+    skills: skills.map((skill) => ({
+      description: skill.description,
+      url: skillUrl(skill.name),
+      digest: skill.digest,
+      name: skill.name,
+      type: 'skill-md'
+    })),
+    $schema: INDEX_SCHEMA
+  };
 }
 
 function firstSentence(description: string): string {

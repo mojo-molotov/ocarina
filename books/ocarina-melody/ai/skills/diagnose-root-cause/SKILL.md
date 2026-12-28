@@ -1,15 +1,8 @@
 ---
 name: diagnose-root-cause
 description:
-  "Structured root-cause analysis for a **deterministic** test failure that is not (or not yet known to be) a flake — a genuine red: a real
-  regression, a true SUT defect, a cross-browser divergence, a deployment drift, a tool artifact. Walks the failure from symptom to root cause without
-  inheriting prior diagnoses, escalating along the synthetic→real interaction ladder, reading the SUT source when a server-side claim is load-bearing,
-  and confirming with a probe. Produces a structured RCA report with a **causal-chain diagram** (Mermaid) and a root cause classified into one of five
-  buckets — real user-facing defect / browser-driver defect / test scaffolding / environment / flake. The sibling of `diagnose-flake-root-cause`: that
-  skill root-causes *intermittent* failures (a distribution-based discipline); this one root-causes *deterministic* reds, and hands off to it the
-  moment Step 0 shows the failure is intermittent. Use whenever the user asks to root-cause a failure, diagnose why a test fails, explain a surprise
-  red, troubleshoot a regression, or decide which side of the line a cross-browser failure is on. The hard rule — re-derive from this run's evidence;
-  a prior run's diagnosis is a hypothesis, never a conclusion."
+  "Find the root cause of a deterministic test failure, re-derived from this run's evidence, with a causal diagram. Use when asked why a test fails,
+  to explain a surprise red, a regression or a cross-browser difference. Skip for tests that fail only sometimes (`diagnose-flake-root-cause`)."
 ---
 
 # Diagnose root cause — symptom to cause, re-derived

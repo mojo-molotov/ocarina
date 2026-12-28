@@ -1,11 +1,8 @@
 ---
 name: pr-report
 description:
-  "Write the PR description for the current branch, picking the right *shape* of report for the PR. The discipline: a refactoring PR gets a
-  **refactoring report** (what was reshaped, what stayed the same, net delta, risk surface, minimal test plan) — not the test-strategy template
-  (hierarchy slice, suite/campaign tree, expected pass/fail) that's appropriate when test boundaries shift. Use whenever the user asks to write a PR
-  description, draft a PR body, summarise a branch for review, prepare a release-candidate PR, or run `gh pr create`. Detect the PR type before
-  reaching for a template; if the diff doesn't add/remove/relocate any test, it's a refactor — the report frames the *reshape*, not the *test plan*."
+  'Write the PR description that fits the type of PR: refactor, test change, bug fix or docs. Use when asked to write or draft a PR body, summarise a
+  branch for review, or before `gh pr create`. Skip for reporting on a test run (`review-report`).'
 ---
 
 # Write a PR report — the right shape for the PR

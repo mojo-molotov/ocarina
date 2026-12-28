@@ -1,13 +1,8 @@
 ---
 name: propose-visual-review
 description:
-  'Surface the headed / headless choice **before** the user dispatches a local run — should they watch the browser play out (`--not-headless`) or run
-  headless (CI-shaped, the default). Visual review is for diagnosis, demos, pairing, sanity-checking a refactor, building intuition about the SUT;
-  headless is the canonical shape that matches CI. Walk the trade-off in one short prompt, compose the final `python src/main.py ...` command, hand it
-  back — the user runs it. Use whenever the user is about to dispatch a run: _"I''m going to launch the tests"_, _"rerun X"_, _"kick off a cycle
-  locally"_, _"let me see what happens on Y"_. Also after `write-a-probe` lands a finding the user wants to see by eye, before a pairing session, or
-  before a demo where the visual _is_ the artifact. Do not dispatch the run yourself — the choice is the user''s, and a windowed run usually wants the
-  user already at the keyboard.'
+  'Offer a headed (`--not-headless`) or headless run, compose the command and hand it back; the user runs it. Use when the user is about to launch or
+  rerun tests locally, wants to watch the browser, or prepares a demo or pairing session. Skip for repeated stability runs (`review-suite-stability`).'
 ---
 
 # Propose visual review — headed or headless?

@@ -1,12 +1,9 @@
 ---
 name: review-submit-dispatchers
 description:
-  Audit POMs for **commit-style actions** (form submits, confirm buttons, anything a user "sends") that should be driven through a **random
-  dispatcher** covering the legitimate browser interaction paths — click on the submit button, Enter on a focused text input (HTML implicit
-  submission), Enter on the focused submit button — rather than hardcoded to one path. The random-dispatcher + `--workers N` cloning pattern is how
-  this suite covers Enter-on-button regressions and Enter-on-input quirks without re-running every combination every test. Use whenever the user asks
-  to review submit interactions, audit dispatcher coverage, check Enter-key coverage, review POM submit/confirm methods, or harden a form-handling
-  POM. Surface gaps with the proposed dispatcher block; never auto-rewrite the POM.
+  'Find form submits and confirm actions tied to one path instead of a random dispatcher (click, Enter in a field, Enter on the button). Use when
+  asked to review submit methods, Enter-key coverage or form-handling POMs. Proposes the block, never rewrites. Skip for page checks after submit
+  (`review-unverified-transitions`).'
 ---
 
 # Review — submit/confirm dispatcher coverage

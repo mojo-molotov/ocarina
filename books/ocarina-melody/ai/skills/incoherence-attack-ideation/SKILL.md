@@ -1,15 +1,9 @@
 ---
 name: incoherence-attack-ideation
 description:
-  "**Black-hat ideation focused on *incoherent* combinations** — actions where each step is individually valid but the **set** is impossible against
-  physical, biographical, or real-world constraints the SUT doesn't model. The canonical example: same person books a hotel room in Paris and one in
-  Tokyo with check-in times 30 minutes apart — neither booking is illegal on its own, but the pair contradicts geography. For an appointment SUT: same
-  patient at two clinics 200 km apart in overlapping windows. Same identity declared as both 25-year-old and 70-year-old on adjacent forms. Same
-  insurance number registered to two different birthdates. Each step passes whatever validation the SUT runs *per-form*; the SUT has no notion of
-  cross-form / cross-time / cross-space coherence, so the combination is silently accepted. Generates a catalogue of incoherence patterns with the
-  business-impact narrative and the **functional** test shape that would observe whether the SUT detects them — strictly through the normal UI, no
-  injection / no protocol tricks. Use whenever the user asks to find logic-incoherence attacks, brainstorm 'physically impossible but allowed'
-  scenarios, audit cross-context consistency, or extend coverage with reality-violating-but-input-legal flows."
+  'Brainstorm sets of actions that are each valid but impossible together (two cities at once, two ages for one person), tested through the normal UI.
+  Use when looking for logic incoherence, impossible-but-accepted scenarios or cross-form consistency gaps. Skip for volume or hoarding abuse
+  (`business-logic-vulnerability-ideation`).'
 ---
 
 # Incoherence-attack ideation — each step legitimate, the set impossible
@@ -71,7 +65,7 @@ The actor commits to being in two places whose travel time exceeds the gap betwe
 The actor declares contradictory facts about themselves across forms.
 
 - **Concrete example**: register profile with birthdate 1990; later submit a form declaring age 70. Or: declare two different insurance numbers under
-  the same user account, both individually valid.
+  the same user account, both individually valid. Or the reverse: one insurance number registered with two different birthdates.
 - **Real-world inspiration**: same person declaring two different birth countries on visa-adjacent forms.
 - **Test shape**: submit form A, submit form B with contradictory value; observe whether the SUT cross-checks. Most SUTs don't.
 - **Business impact**: insurance fraud, identity-laundering, compliance failure.

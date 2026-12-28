@@ -1,15 +1,9 @@
 ---
 name: update-frd-and-tests
 description:
-  Workflow for updating an item in the FRD (a requirement, a known-bug entry, an element ID, a business rule) and propagating the change to every
-  affected POM, connector, scenario, the test-strategy doc, and the gap inventory — verifying empirically before writing any new assertion, and never
-  silently flipping a gap test green when the SUT appears to have fixed something. **The "FRD" here is the project-internal artifact carried by the
-  automated-tests repository** (the local file the suite reads as its source of truth — typically a Markdown file like `CURA_FRD.md`); this skill
-  never reaches into upstream systems (Confluence, Jira, an external OpenAPI registry, a PDF in a SharePoint) — those are read-only sources the
-  internal FRD may be derived from, edited by their own owners. Plan first, surface for review (the changes are authoring data), then apply per the
-  user's sign-off. Use whenever the user asks to update the project's internal spec copy, amend a requirement in it, mark a gap resolved, change an
-  element ID, or adapt tests after a SUT spec change. Never auto-apply; never "fix" a gap test to green without explicit gap-resolution evidence and a
-  spec + gap-inventory update.
+  "Update an item in the project's own FRD and carry it through POMs, scenarios, strategy and gap inventory, plan first; gap tests are never silently
+  turned green. Use when a requirement, rule or element ID changes, or a gap is resolved. Skip for upstream specs (Jira, Confluence) and for only
+  listing questions (`review-spec-gaps`)."
 ---
 
 # Update a spec item and adapt the affected tests

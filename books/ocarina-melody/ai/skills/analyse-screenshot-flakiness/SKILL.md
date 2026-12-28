@@ -1,18 +1,9 @@
 ---
 name: analyse-screenshot-flakiness
 description:
-  "**Hunt flakiness by visually comparing screenshots** from repeated runs of the same test — looking for overlays, pop-ups, banners, modals, toasts,
-  or any chrome that appears in some captures but not others and has *nothing to do with the test's intent*. The same step, same browser, same
-  fixture: in 5 of 10 runs the page is clean; in 3 of 10 a cookie banner covers the submit button; in 2 of 10 a 'session refreshed' toast slides in
-  mid-action. That intermittent overlay is the flake. The skill picks the relevant screenshot sets (per `pick-screenshots`), groups them by test +
-  step + browser, surfaces the visually anomalous frames, and **triages each anomaly into an adaptation strategy**: (a) a non-blocking overlay
-  (notification, ad, toast) → candidate for an Ocarina `Watcher` that observes-and-reports without interrupting; (b) a structurally recognizable
-  intermediate page (cookie banner with Accept, an interstitial modal, a consent gate) → candidate for an Ocarina `match_page` branch that dismisses
-  it deterministically; (c) a transient artifact of the run (mid-redirect frame, BFcache stale frame) → no adaptation, cross-reference to the gap
-  inventory. Use whenever the user asks to compare screenshots across runs, find what's making screenshots different, decide whether to add a watcher
-  or a match_page branch, or triage visual flakes. Distinct from its `analyse-*` siblings: it works from *captured frames*, not by instrumenting a
-  code path (`analyse-flakiness` widens the transient net in test bodies, `analyse-fixture-flakiness` the setup/teardown boundary,
-  `analyse-watcher-flakiness` the watcher threads). Usually routed to from `diagnose-flake-root-cause`."
+  'Compare screenshots of the same step across runs to spot intermittent overlays, then triage each one: `Watcher`, `match_page` branch, or known gap.
+  Use when asked why screenshots differ between runs, or to triage visual flakes and stray banners or pop-ups. Skip for just listing screenshots
+  (`pick-screenshots`).'
 ---
 
 # Analyse screenshot flakiness — what's in the picture that shouldn't be?
@@ -253,6 +244,7 @@ Each recommendation resolves as:
 
 ## What this skill does NOT do
 
+- It does not choose the experiment. `diagnose-flake-root-cause` usually does, from the flake's signature, and routes here.
 - It does not write the watcher or the match*page branch. It \_describes* the adaptation; the user authors it.
 - It does not pull screenshots blindly from a directory — it follows `pick-screenshots`'s rules (mtime sort, log cross-reference, group by test/step).
 - It does not run probes. If an anomaly's DOM origin is unclear, the next motion is `write-a-probe` (capture `outerHTML` at the suspected moment), not

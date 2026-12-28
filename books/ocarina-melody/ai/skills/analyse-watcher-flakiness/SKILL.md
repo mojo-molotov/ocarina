@@ -1,16 +1,9 @@
 ---
 name: analyse-watcher-flakiness
 description:
-  "**Hunt flakiness in Ocarina watchers** — the background daemon threads that poll a callback alongside the test chain (`Watcher[Driver]` in
-  `ocarina.dsl.testing.watcher`). Watchers introduce a concurrency surface the test body doesn't own: the daemon thread reads `driver.*` while the
-  main thread drives the browser, the callback's exceptions are *silently suppressed* by design, `report()` triggers a screenshot that can race with
-  main-thread captures, the dedup `cache` can grow unbounded, and the stop/join boundary leaks across tests if mishandled. The skill audits each
-  registered watcher for these failure shapes, instruments the watcher lifecycle, runs the suite with and without the watcher attached (and at
-  multiple poll intervals), and surfaces watchers that destabilise the test body, miss the signal they were built to catch, or contaminate adjacent
-  tests. Use whenever the user asks to audit watchers, suspect a watcher is causing the flake, evaluate a new watcher before adding it to a scenario,
-  or investigate ghost screenshots / spurious reports. Distinct from the *static* watcher reviews — `review-watcher-misuse` (callback convention) and
-  `review-watcher-emissions` (emitted signals in run output): this skill *runs* the suite with and without the watcher to catch concurrency-induced
-  flakes. Usually routed to from `diagnose-flake-root-cause`."
+  'Run the suite with and without each Ocarina watcher, at several poll intervals, to catch flakes the watcher itself causes. Use when a watcher is
+  suspected of a flake, for ghost screenshots, or before adding a new watcher. Skip for reading callbacks (`review-watcher-misuse`) or past emissions
+  (`review-watcher-emissions`).'
 ---
 
 # Analyse watcher flakiness — concurrency at the test boundary
@@ -308,6 +301,7 @@ Each finding can resolve as:
 
 ## What this skill does NOT do
 
+- It does not choose the experiment. `diagnose-flake-root-cause` usually does, from the flake's signature, and routes here.
 - It does not run automatically. The user signs off on the experiment plan.
 - It does not leave instrumentation behind. Both the project and Ocarina source revert.
 - It does not fix the watcher. Fixes are a follow-up motion (a deliberate PR with the analysis cited).

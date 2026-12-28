@@ -1,14 +1,8 @@
 ---
 name: review-hierarchy-naming
 description:
-  Audit the **naming of nodes in the `TestCycle → TestCampaign → TestSuite → Test` hierarchy** for the lazy-naming antipattern where a child carries
-  the same (or near-same) name as its parent — most commonly a `TestCampaign` containing a `TestSuite` of the same name. A suite is meant to be a
-  *segment* of the campaign it belongs to; a same-name child collapses the hierarchy in the reader's head ("Authentication › Authentication") and
-  tells you nothing about what makes that segment distinct from the campaign. Almost always a symptom of authoring under time pressure with a single
-  feature suite in the campaign and no second axis to name it on. Use whenever the user asks to audit hierarchy naming, find lazy / redundant names in
-  the cycle, review the strategy doc's tree for clarity, or harden the suite tree before a release-readiness pass. Surface candidates with one-line
-  rationales and naming hints; never rename a node. Renames touch the strategy doc, scenario imports, and PR-description hierarchy slices — they
-  belong with the user.
+  "Find campaigns, suites and tests that repeat their parent's name, and suggest clearer ones; never renames. Use when asked to audit names in the
+  cycle tree, find redundant names, or clarify the hierarchy before a release. Skip for generating the strategy document (`write-test-strategy`)."
 ---
 
 # Review — hierarchy naming (parent ⊃ same-name child)

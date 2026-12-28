@@ -1,17 +1,9 @@
 ---
 name: review-watcher-emissions
 description:
-  "**Watcher emissions hide in plain sight in reports and logs** — an Ocarina `Watcher` doesn't FAIL the test, doesn't SKIP the test, and doesn't fit
-  any of the standard incident classes. It just *quietly emits* a log line + screenshot via `watcher.report(msg)` while the test passes. The result is
-  a stray screenshot file in the burst that 'doesn't look like it belongs', or a log line that doesn't match any test step, or an entry in the report
-  that's neither PASS, FAIL, nor SKIP. The skill teaches the reader to **recognise watcher emissions as the negative signals they are**, because — by
-  Ocarina convention — *a watcher never reports something positive*. A watcher exists to flag the undesirable; if it fired, something undesirable was
-  observed, even if the test still passed. Walks the report + log + screenshot set looking for these emissions, cross-references each one to its
-  watcher, and surfaces them as **deferred-investigation items** that the standard `review-report` pass misses. Use whenever the user asks to audit
-  watcher output, look for hidden negative signals, review the 'extra stuff' in a report, or sanity-check that nothing watcher-emitted was overlooked.
-  Distinct from `review-watcher-misuse` (which reviews the watcher callback *source* for convention compliance) and `analyse-watcher-flakiness` (which
-  *runs* the suite to hunt watcher-induced flakes): this skill reads the *run output* — report, logs, screenshot burst — for emitted signals, no
-  source read or re-run needed."
+  "Find what watchers reported in a run's logs, screenshots and report, even on passing tests: every emission is a negative signal. Use when asked
+  about watcher output, stray screenshots or unexplained log lines in a run. Skip for reviewing callback code (`review-watcher-misuse`) or
+  watcher-caused flakes (`analyse-watcher-flakiness`)."
 ---
 
 # Review watcher emissions — the quiet negative signals

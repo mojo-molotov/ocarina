@@ -1,13 +1,9 @@
 ---
 name: pick-reports
 description:
-  Locate and surface reports after a cycle run — both the **DOCX proofs** (one per test, embedding screenshots) and the **JSON results** (one per run,
-  machine-readable pass/fail per test). The report directories aren't a fixed convention — they're configured in `main.py` (the file that calls
-  `bootstrap(...)` and wires `generate_docx_proof(output_root=...)` / `generate_json_results(output_dir=...)`). The skill **reads `main.py` to find
-  the configured paths**, then falls back to a filesystem walk if the wiring is opaque. Once located, run subdirs (`<run-id>/`) and JSON filenames
-  (`<uuid>.json`) carry random suffixes, so the latest run is **always** picked by **mtime**, never by filename. Same discipline as `pick-screenshots`
-  and `pick-logs`. Use whenever the user asks to read the latest DOCX proof, eyeball a report visually, grab the latest JSON result, parse pass/fail,
-  audit report-quality after a screenshot-rule change, or pair with `review-suite-stability` for stability analysis.
+  'Find the latest Ocarina reports (DOCX proofs, JSON results), sorted by modification time, never by name. Use when asked for the latest report or
+  proof, the JSON results, or pass/fail per test. Skip for classifying the failures (`review-report`), logs (`pick-logs`) and screenshots
+  (`pick-screenshots`).'
 ---
 
 # Pick reports — by mtime, never by filename

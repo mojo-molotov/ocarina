@@ -1,17 +1,9 @@
 ---
 name: introduce-pom-retries
 description:
-  "**Anti-flakiness skill for introducing retries *inside POM methods*** — distinct from the Ocarina test-life retry budget that wraps the whole test,
-  this is finer-grained: a single POM operation (login click, form submit, page-load wait) gets a **separate `_with_retries` wrapper method** that
-  re-attempts it N times, while the idempotent base method stays untouched — the established `ocarina-example` pattern. The skill surfaces candidate
-  POM methods whose flake signature suggests in-method retry treatment (same operation fails intermittently with the same inputs, succeeds after a
-  short delay) and recommends the **two-test split** discipline: when a POM operation needs a retry to be reliable, that's a flake demonstration —
-  split the test into a *first-try* variant (no retries, intentional fail until the SUT is fixed; keeps pressure on the team) and a *with-retries*
-  variant (passes via the wrapper; keeps coverage stable while waiting for the fix). The base operation method must be **idempotent** — it clears its
-  own fields and dismisses its own overlays each call, since nothing guarantees the SUT resets between attempts and Selenium's `send_keys` appends
-  rather than replaces; the wrapper just re-calls it. The machine never decides to add retries unilaterally — it observes the signature and proposes;
-  the user signs off. Use whenever the user asks to add POM retries, audit POM methods for flake signatures, plan a retry-and-split refactor, or
-  harden a specific POM operation that's been flaking."
+  'Propose retries for a flaky POM operation through a separate `_with_retries` wrapper, split into a first-try test and a with-retries test. Use when
+  asked to add POM retries, find POM methods that need them, or harden a flaky POM operation. Skip for whole-test retries and transient-error
+  classification (`analyse-flakiness`).'
 ---
 
 # Introduce POM retries — and split the test in two to prove the flake

@@ -1,15 +1,9 @@
 ---
 name: bfcache-exposure-ideation
 description:
-  "**Black-hat skill focused on back-button / BFcache exposures** — every place in the SUT where pressing the browser's Back button (or Forward, or
-  restoring a tab, or revisiting via history) might display sensitive state from *before* an access-changing event. The canonical example, documented
-  in CURA's gap inventory as `§B-BROWSER-1`: user on the authenticated history page → logs out → presses Back → Chrome's back-forward cache restores
-  the history page with all its content, even though the server-side session is gone and a refresh redirects correctly. The skill generalises that
-  single finding into a systematic ideation lens: walk every access-changing event (logout, session expiry, role switch, consent withdrawal, record
-  deletion, cancel, save) and ask *'is the pre-event page reachable via Back after the event?'*. Each exposure is observable through the normal
-  browser — no curl, no DevTools, no protocol tricks. Generates a catalogue of exposure scenarios with the test shape (functional, UI-only) that would
-  observe each, cross-referenced to the existing `BackForwardCacheExposureError` work and `§B-BROWSER-1`. Use whenever the user asks to audit
-  back-button exposures, find BFcache attack surfaces, extend the BFcache coverage beyond `§B-BROWSER-1`, or harden navigation-related access tests."
+  'List the places where Back, Forward or a restored tab can show sensitive pages after logout, expiry, a role switch or a deletion, with a UI-only
+  test shape for each. Use when auditing back-button or BFcache exposures, or hardening navigation-related access tests. Skip for guessing URLs
+  (`lateral-resource-ideation`).'
 ---
 
 # BFcache-exposure ideation — what's reachable via Back after an access change?

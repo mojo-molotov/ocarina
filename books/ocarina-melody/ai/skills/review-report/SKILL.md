@@ -1,13 +1,9 @@
 ---
 name: review-report
 description:
-  '**Read an Ocarina run report and the matching logs as a careful reviewer would** — surface every FAIL and every SKIP, then **classify each by
-  reason** because the reading is different in each case. A FAIL in the test body reads differently from a FAIL in setup; a SKIP because the smoke
-  gate cut the main campaign reads differently from a SKIP because the test was statically marked `skipped=True`; a SKIP because setup raised reads
-  differently from either. The skill walks the report (JSON + DOCX from `.reports/`, picked per `pick-reports`), cross-references each FAIL / SKIP to
-  its log line (per `pick-logs`) and screenshot burst (per `pick-screenshots`), and produces a **classified incident list** with the right diagnostic
-  next step for each class. Use whenever the user asks to read a report, audit a CI run, triage failures and skips, prepare a post-run summary, or
-  onboard a contributor to what the suite produced today.'
+  "Read a run's report, logs and screenshots, and classify every FAIL and SKIP by cause with its next step. Use when asked to read a report, audit a
+  CI run, triage failures and skips, or summarise a run. Skip for the root cause of one failure (`diagnose-root-cause`) or for locating the files
+  (`pick-reports`)."
 ---
 
 # Review a run report — FAIL is not FAIL, SKIP is not SKIP

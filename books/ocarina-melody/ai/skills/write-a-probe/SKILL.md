@@ -1,23 +1,16 @@
 ---
 name: write-a-probe
 description:
-  'Author a one-off **probe** — a throwaway Python script that drives the browser through a suspect flow with whichever instrument fits the question
-  (Selenium, raw HTTP, Chrome DevTools Protocol, or Playwright for reactive SPAs) and prints concrete runtime state (URL, page title, rendered DOM,
-  hidden inputs, cookies, XHR/fetch traffic, timing) so you can see what the SUT actually does before encoding it as a test or accepting a claim about
-  it. Probes bypass Ocarina entirely (no `create_*_test`, no suites, no assertions), live in a gitignored directory (`<gitignored>/`), are never
-  committed, and are deleted once the finding lands in a durable artifact (a test, a source-cited comment, the gap inventory, the FRD). Use whenever
-  the user asks to probe a flow, verify a behaviour empirically, capture rendered HTML, observe a redirect chain, inspect SPA network calls, measure
-  inter-request timing, confirm a deployment-vs-source discrepancy, or settle a "does the SUT actually do X?" question. The hard rule for any probe
-  that **reproduces** a production interaction path: exercise the **exact** locator, screen, wait condition, and action the production code uses —
-  never an "equivalent". Observation probes pick the best instrument for the concern. The *discipline* that calls for a probe — verify before encoding
-  — is `empiricism`; this skill is the instrument it reaches for when the answer needs live runtime state rather than a source read or a static check.'
+  'Write a throwaway, gitignored script that shows what the SUT really does: DOM, redirects, cookies, network, timing. Use when asked to probe a flow,
+  capture rendered HTML, inspect network calls or settle a "does the SUT do X?" question. Skip for writing the test itself (`empiricism`) or a guide
+  for humans (`manual-reproduction-guide`).'
 ---
 
 # Write a probe — experiment on the app before formalising
 
 A **probe** is a one-off Python script for empirical investigation: drive the browser (or HTTP) through a suspect flow, print runtime state, settle a
-question. It is not a test, it is not part of the suite, it is not parallel-safe, it does not assert. It runs _once_ or _a handful of times_, you read
-the output, you write down the finding, you delete the script.
+question. It is not a test, it is not part of the suite, it is not parallel-safe, it does not assert, and it bypasses Ocarina entirely (no
+`create_*_test`). It runs _once_ or _a handful of times_, you read the output, you write down the finding, you delete the script.
 
 This skill walks the probe-authoring workflow. It complements `CLAUDE.md` → "Throwaway probes" (when to reach for one) and "A probe must exercise the
 exact target" (how to write one) — this skill is the _workflow_ that ties them together.

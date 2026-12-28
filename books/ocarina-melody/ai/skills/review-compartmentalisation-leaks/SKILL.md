@@ -1,14 +1,8 @@
 ---
 name: review-compartmentalisation-leaks
 description:
-  "**Static review for compartmentalisation leaks** — places in the codebase where a literal that *should* live in its canonical module appears inline
-  elsewhere, breaking the project's separation-of-concerns policy. The project keeps URLs in `src/constants/urls.py`, credentials in
-  `src/constants/credentials.py`, transient-error classifications in `src/constants/transient_errors.py`, selectors inside POMs only, etc. A leak is
-  when a URL string appears hard-coded in a scenario, a selector tuple is written outside a POM, a magic timeout sits inline in a connector, a
-  credential value is typed directly rather than imported. The skill greps each canonical module's *expected residents* and flags every off-residence
-  occurrence, classified by leak kind (URL leak, selector leak, credential leak, magic-number leak, configuration leak, cross-layer leak) with the
-  recommended canonical home and the move shape. Use whenever the user asks to audit compartmentalisation, find leaks, check that constants stay
-  constant, audit URL/selector residence, or review the codebase's separation-of-concerns hygiene."
+  'Find URLs, selectors, credentials, timeouts and other literals written outside their canonical module, with where each should move. Use when asked
+  to audit hard-coded values, constants, selector residence or separation of concerns. Skip for constants nothing uses (`review-dead-code`).'
 ---
 
 # Review compartmentalisation leaks — literals that escaped their module

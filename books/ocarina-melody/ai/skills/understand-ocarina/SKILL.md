@@ -1,18 +1,9 @@
 ---
 name: understand-ocarina
 description:
-  "**Deep-comprehension skill for Ocarina — the test framework an Ocarina suite is built on.** Two complementary public doc sites lead. For
-  *reference* questions — a primitive's signature, contract, lifecycle (TestChain, drive_page, match_page, Watcher, fragments, scenarios, suites,
-  campaigns, cycles) — the primary source is the **Ocarina Holy Book** (`https://mojo-molotov.github.io/ocarina-holy-book`). For *intent / cartography
-  / philosophy / cross-repo* questions — why the framework is shaped the way it is, how the six ecosystem repos relate, the Railway/functional design
-  rationale, CI/CD across the ecosystem — the primary source is the book **from-ocarina-to-igor**
-  (`https://mojo-molotov.github.io/from-ocarina-to-igor/`), a chaptered reverse-engineering of the whole ecosystem. The skill fetches either site
-  directly when reachable; if a site isn't (unpublished, offline, redirect failure), it **clones** that repo, builds it locally (both are Hugo), and
-  reads the built artifacts. Secondary sources — the Ocarina source clone (`<gitignored>/ocarina/`) plus the worked-example clones (`ocarina-example`
-  and `ocarina-with-ai-example` for the **Selenium** adapter, `ocarina-with-playwright-example` for the **Playwright** adapter) — supplement the docs
-  for code-level questions and canonical shape. Use whenever the user asks to understand Ocarina, look up a framework primitive, grasp the ecosystem
-  or design intent, audit a project's Ocarina usage, or onboard onto the framework. The skill answers the *framework* question; project-specific
-  questions (POMs, scenarios in the project root) are out of scope — those are covered by `assess-test-base`."
+  "Answer questions about the Ocarina framework from its docs, companion book, source and examples. Use when asked how a primitive works
+  (`drive_page`, `match_page`, `Watcher`, fragments, cycles), why Ocarina is shaped this way, or to onboard onto it. Skip for questions about this
+  project's own tests (`assess-test-base`)."
 ---
 
 # Understand Ocarina — start with the two doc sites

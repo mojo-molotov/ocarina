@@ -1,16 +1,9 @@
 ---
 name: assess-ecosystem
 description:
-  "**Stalk the ecosystem** — go read what the wider internet says about the SUT, its dependencies, and the third-party technologies the test suite
-  leans on, so the project's view of its own environment widens beyond the repo. Pulls from public docs (the driver adapter — Selenium or Playwright,
-  Chrome / Firefox release notes, Heroku platform docs, the SUT's upstream repo, framework release notes), blog posts / Stack Overflow / GitHub issues
-  that mention the SUT or a load-bearing dependency, and similar public testbeds. Produces an **ecosystem map** — what's out there, what's
-  load-bearing on the project, what might be re-usable (a published selector list, a known-quirk catalogue, an upstream issue that explains a flake).
-  The depth is **bounded by a token budget**, not by a page count: at invocation, estimate the remaining context-window tokens and allocate a fraction
-  (default **1/3**) to the assessment; stop fetching when that budget is spent. Use whenever the user asks to scan the ecosystem, look for prior art,
-  find upstream context for a flake, check what other people say about the SUT / the driver adapter (Selenium or Playwright) / the hosting platform /
-  a specific Chrome version, or onboard onto a new technology in the stack. Never confuse what an external source claims with what the SUT actually
-  does — the empirical-verification rule still owns the truth."
+  'Research public sources on the SUT and its stack (driver, browsers, hosting, upstream issues) within a token budget, and produce an ecosystem map.
+  Use when asked for prior art, upstream context for a flake, known issues of a browser or driver version, or a new technology. Skip for checking what
+  the SUT does (`empiricism`).'
 ---
 
 # Assess the ecosystem — bounded public-research pass

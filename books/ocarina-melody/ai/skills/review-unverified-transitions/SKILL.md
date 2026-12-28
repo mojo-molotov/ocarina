@@ -1,12 +1,8 @@
 ---
 name: review-unverified-transitions
 description:
-  Audit Ocarina scenario files for `drive_page` blocks that transition to (or to-and-from) a page without verifying the resulting page. The rule is
-  absolute — **every transitioning `drive_page` must be followed by a verify of where it landed**, either as a verify act in the same `drive_page` or
-  as the first act of the next `drive_page` (or, equivalently, chained inside the connector). A transition without a verify proceeds blind; the next
-  act runs in an unconfirmed state, and a regression there manifests as a confusing downstream timeout rather than a clear "we never reached the
-  page". Use whenever the user asks to review scenarios, audit `drive_page` discipline, find unverified transitions, or harden a scenario file. Run
-  defensively after writing or modifying any scenario — that's when these slip in.
+  'Find `drive_page` blocks that change page without verifying where they landed. Use when asked to review scenarios or `drive_page` discipline, and
+  after writing or changing a scenario. Skip for how a form is submitted (`review-submit-dispatchers`).'
 ---
 
 # Review — transitions without verify

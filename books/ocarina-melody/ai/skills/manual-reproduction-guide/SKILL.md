@@ -1,11 +1,8 @@
 ---
 name: manual-reproduction-guide
 description:
-  Produce a structured, step-by-step **manual reproduction guide** that a human can follow in a real browser to reproduce a behaviour, a bug, or a
-  documented finding — **plus** the hypothesis-confirmation paths (DevTools, `curl`, PHP read, comparison to the gap inventory) the user can run when
-  their first observation is fuzzy — **plus**, when a cross-browser contrast is part of the finding, the same steps repeated in the contrasting
-  browser with the differences called out. Use whenever the user asks to write a repro recipe, document a manual repro, capture a finding so a human
-  can verify it, share a bug for review, or build the user-facing companion to an automated probe.
+  'Write step-by-step instructions for a human to reproduce a behaviour or bug in a real browser, with ways to confirm it and cross-browser
+  differences. Use when asked for a repro recipe, a manual repro, or a bug write-up others can verify. Skip for an automated script (`write-a-probe`).'
 ---
 
 # Manual reproduction guide

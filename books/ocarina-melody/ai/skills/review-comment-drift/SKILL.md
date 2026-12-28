@@ -1,12 +1,8 @@
 ---
 name: review-comment-drift
 description:
-  Audit Python comments and docstrings for **drift** — claims that no longer match the code or the SUT. Walk POMs first (call-site comments asserting
-  SUT behaviour are the highest-rot risk — they outlive the deployment that motivated them), then scenario inline comments and dataset annotations,
-  then the scenario top docstring (the `Flow:` arrow chain and the `Pre-fragments:` list — these are also mechanically checkable against the actual
-  `drive_page` sequence and the `pre_test_scenarios_fragments` kwarg). Surface drifted comments with the empirical contradiction; never silently
-  rewrite a comment — a stale comment may signal a stale *test*, and "fixing" the comment to match the code can paper over the real defect. Use
-  whenever the user asks to audit comments, review documentation drift, vet comment freshness, or harden after a refactor / deployment change.
+  'Find comments and docstrings that no longer match the code or the SUT, POMs first; never rewrites them silently. Use when asked to audit comments
+  or documentation drift, or after a refactor or deployment change. Skip for ambiguities in the specs (`review-spec-gaps`).'
 ---
 
 # Review — comment drift

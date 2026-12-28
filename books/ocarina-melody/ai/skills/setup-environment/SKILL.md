@@ -1,20 +1,9 @@
 ---
 name: setup-environment
 description:
-  Stand up the local dev environment for an Ocarina suite — Python venv, runtime + dev tooling (ruff, mypy, pre-commit), the project's driver adapter
-  choice (Ocarina ships **two** adapters — Selenium and Playwright, the latter since v1.1.3 — or a locally-built one if the user wants something
-  Ocarina doesn't ship; the choice is the user's, neither is a silent default), per-machine driver paths, the quality-check loop run before every
-  commit, the Ocarina skill battery (the Holy Book's `ai/skills/`) copied into Claude Code's skills directory so the workflows are invokable, and the
-  suite's **adapter-resolved `CLAUDE.md`** assembled from the Holy Book (the framework-neutral core concatenated with the chosen adapter's appendix —
-  `CLAUDE.selenium.md` or `CLAUDE.playwright.md` — as a regenerable artifact). Use this skill on first checkout, after a `pip install`-breaking change
-  (new dependency, Python upgrade, lockfile rewrite), when switching driver adapter (Selenium ↔ Playwright ↔ a custom one — the generated `CLAUDE.md`
-  is re-assembled with the other appendix), whenever `pre-commit` / `ruff` / `mypy` invocations need to be re-grounded, or after the Holy Book's
-  `ai/skills/` or `ai/CLAUDE*.md` changes (the Claude Code skill copy and the suite's generated `CLAUDE.md` must be refreshed). The skill stays narrow
-  on CI — it does not modify the CI workflow — but it does verify (and create if missing) the project's strict `ruff` (in `pyproject.toml`), `mypy`
-  (in `mypy.ini`), and pre-commit (`.pre-commit-config.yaml`) configuration, so a fresh project gets the `select = ["ALL"]` + strict-mypy +
-  ruff/mypy-pre-commit baseline of the worked examples instead of the tools' lenient defaults. Use it also when that strict config has drifted or been
-  reset. Pairs with `CLAUDE.local.md` (per-machine driver paths + adapter choice) and the `--driver-path` flag documented in `CLAUDE.md` → "Running
-  tests".
+  "Set up or refresh a suite's local environment: venv, driver adapter, ruff/mypy/pre-commit, skills and the assembled `CLAUDE.md`. Use on first
+  checkout, after a dependency, Python or Holy Book update, when switching adapter, or when the strict config has drifted. Skip for what the AI may do
+  (`profile-environment`)."
 ---
 
 # Setup environment — local venv, tooling, driver paths, quality checks

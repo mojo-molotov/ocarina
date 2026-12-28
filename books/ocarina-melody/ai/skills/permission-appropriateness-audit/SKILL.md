@@ -1,14 +1,9 @@
 ---
 name: permission-appropriateness-audit
 description:
-  "**Black-hat skill that questions whether existing access *is appropriate***, not whether it's enforced. The classic shape: a permission matrix
-  grants role A and role B the same access level to the same resource — and the audit surfaces, calmly, *'is this really what the team wants?'*. A
-  call-centre teleadvisor and a police officer both reading a citizen's case file at the same criticality level. A finance analyst and a
-  customer-service rep both editing an order. A junior dev and a security admin both rotating production secrets. Each access is **per the spec** —
-  the SUT enforces what the FRD declares. The audit doesn't try to *bypass* anything; it reads the permission matrix as written and asks, role-pair by
-  role-pair, *'should these two ever have parity here?'*. Surfaces appropriateness questions as benevolent, non-accusatory items the way
-  `review-spec-gaps` does, then hands off — encoding (if any) is a `extend-coverage` motion once the team has decided. Use whenever the user asks to
-  audit a permission matrix, review role-vs-resource appropriateness, find suspicious access parities, or read the access model with fresh eyes."
+  'Question whether the access each role has is appropriate, even when correctly enforced, and raise it as neutral questions. Use when asked to audit
+  a permission matrix, find suspicious parity between roles, or review the access model. Skip for testing enforcement (`lateral-resource-ideation`,
+  `persistence-attack-ideation`).'
 ---
 
 # Permission-appropriateness audit — is the access right, even when enforced?
@@ -50,7 +45,8 @@ For each lens, walk the SUT's access surface and surface the questions it produc
 ### 1. Role-pair parity on sensitive resources
 
 Two distinct roles with **identical access level** to the same resource. The parity itself is the question — distinct roles usually exist to make
-distinct access choices.
+distinct access choices. For example: a finance analyst and a customer-service rep both editing an order, or a junior dev and a security admin both
+rotating production secrets.
 
 - _"Roles A and B both have full read on R. Why are they distinct roles?"_
 - _"If they need distinct names, do they need distinct access?"_
@@ -58,7 +54,7 @@ distinct access choices.
 ### 2. Cross-context role overlap
 
 Roles from **different business contexts** with overlapping resource access. The classic shape: a customer-service rep and a compliance officer both
-viewing the same investigation file.
+viewing the same investigation file, or a call-centre adviser and a police officer reading a citizen's case file at the same criticality level.
 
 - _"Role A's purpose is X; role B's purpose is Y. Why do they meet on resource R?"_
 - _"Is the overlap a legacy artifact, a deliberate cross-cutting choice, or a drift?"_

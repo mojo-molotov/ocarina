@@ -1,17 +1,9 @@
 ---
 name: persistence-attack-ideation
 description:
-  "**Black-hat skill for hardening existing access / permission / auth tests** by adding the dimension a polite user wouldn't add: *insistence*. The
-  polite test types the wrong password once and observes the rejection. The hardened test types it five times, then ten, then a hundred — and checks
-  whether the SUT degrades gracefully or starts behaving strangely. The polite test clicks a disabled button by waiting for it to enable; the hardened
-  test forces a click via the UI (the button might *visually look* disabled but still respond to a focus + Enter keypress). The polite test navigates
-  to a forbidden URL once and accepts the redirect; the hardened test navigates 50 times in 5 seconds, refreshes between each, opens the URL in three
-  tabs, presses Back after each redirect. Every action is one a real user could perform through a normal browser — no curl, no fuzzer, no injection.
-  The harm is that the SUT silently weakens: a button that visually-disables but functionally-doesn't, a rate-limit that exists in theory but doesn't
-  trigger, an auth redirect that has a one-frame window where the protected page renders before the redirect. Generates hardening proposals for each
-  existing access-style test (or as new tests adjacent to them). Use whenever the user asks to harden access tests, add insistence to permission
-  tests, brainstorm 'what if the user just refuses to stop' scenarios, or audit whether rate-limits / disabled states / auth gates are *functionally*
-  enforced or only *visually* enforced."
+  "Harden access, permission and auth tests by insisting as a stubborn user would: repeated attempts, forced clicks, refreshes, several tabs. Use when
+  asked to harden access tests, or check that rate limits, disabled buttons and auth redirects really hold. Skip for guessing other users' URLs
+  (`lateral-resource-ideation`)."
 ---
 
 # Persistence-attack ideation — hardening through legitimate insistence

@@ -1,23 +1,9 @@
 ---
 name: profile-environment
 description:
-  "**Profile the engagement envelope — how much latitude the human grants the LLM on this SUT — and emit it as governance rules the rest of the
-  battery obeys.** The Holy Book's `CLAUDE.md`, the skills, and the worked examples are all written at *maximum latitude* (CURA is an open-source
-  public demo: read the SUT's source via `gh api`, probe the live app, public credentials, open-web research). A real engagement is narrower. This
-  skill runs the *profiling interview* — like profiling a client before a commercial operation — across seven latitude dimensions (source access,
-  live-system probing, data sensitivity, egress & confidentiality, the security-testing ceiling, autonomy & approval cadence, the repo/CI/PR change
-  surface), resolves each *with the human* (stakeholder decisions, not code-derivable facts), and writes a tracked **`CLAUDE.profile.md`** appendix
-  that `setup-environment` concatenates into the suite's `CLAUDE.md`. It is a **ratchet toward restriction** — it only ever *tightens* the defaults
-  and the security hard line, never loosens them. TRIGGER when starting or onboarding an engagement that isn't the open public-demo case (a client
-  site, an internal app, an NDA, a regulated/live-PII SUT); when the user says the assistant 'can't read the source / can't probe prod / staging-only
-  / can't go on the web / it's under NDA / that's real customer data / needs sign-off before runs / is surface-only' on a SUT; or when asked to set
-  the ground rules, boundaries, latitude, or 'what the AI is allowed to do' before testing — and re-run when the terms change (demo→client,
-  staging→prod, an NDA lands, the repo goes private). SKIP — these belong to neighbours, not here: standing up the venv / tooling / driver adapter
-  (`setup-environment`); mapping SUT parallel-safety bounds like session caps or rate limits (`understand-sut-constraints`); actually researching the
-  SUT on the web (`assess-ecosystem`); writing a probe (`write-a-probe`) or verifying SUT behaviour (`empiricism`); recording driver paths in
-  `CLAUDE.local.md`; configuring Claude Code permissions / allowlists so the harness stops prompting on commands (that's harness settings, not the
-  engagement envelope); moving credentials into `constants` (code hygiene); or one-off chores like redacting a single screenshot. This skill sets the
-  *policy*; those skills do the *work* inside it."
+  'Profile how much latitude the AI gets on a SUT and emit `CLAUDE.profile.md`. Use when a SUT isn''t an open public demo (client, NDA, real data),
+  when told "can''t read the source", "can''t probe prod" or "sign-off before runs", or to set what the AI may do. Skip for tooling
+  (`setup-environment`), SUT limits (`understand-sut-constraints`).'
 ---
 
 # Profile the environment — set the engagement envelope before the battery runs at full latitude
@@ -271,6 +257,8 @@ deliverable; everything downstream (which tests get written, which probes get ru
 
 ## What this skill does NOT do
 
+- It does not configure Claude Code permissions or allowlists (harness settings), move credentials into `constants` (code hygiene), or do one-off
+  chores like redacting a screenshot.
 - It does not loosen anything. No setting it produces grants more latitude than the Holy Book default; the security hard line is untouchable. (See the
   invariant.)
 - It does not assemble `CLAUDE.md`. It writes the `CLAUDE.profile.md` appendix; `setup-environment` Step 7 concatenates it. The split mirrors the

@@ -1,12 +1,9 @@
 ---
 name: review-suite-stability
 description:
-  Run the e2e cycle multiple times across the browser matrix (Firefox + Chrome) and verify the **per-test outcome** stays consistent and matches the
-  documented expected categories — pass-everywhere tests staying green, the documented intentional-fail gap tests staying red on both browsers, the
-  documented Chrome BFcache reds staying red on Chrome / green on Firefox, and **nothing else flapping**. Locally or via `gh workflow run`; default 3
-  replays per browser. Reports per-test stability (`PASSED 3/3`, `FAILED 3/3 (intentional gap)`, `FLAKE — PASSED 2/3 / FAILED 1/3`) — never a total
-  count, because `--workers` clones inflate any total. Use whenever the user asks to verify suite determinism, run a release-baseline check, hunt for
-  flaky tests, audit before cutting a release, or confirm a refactor didn't introduce non-determinism.
+  'Replay the cycle several times per browser and check that each test keeps its documented outcome. Use when asked to verify determinism, find flaky
+  tests across the suite, or check a baseline before a release or after a refactor. Skip for a single run (`review-report`) or explaining a known
+  flake (`diagnose-flake-root-cause`).'
 ---
 
 # Review — suite stability across replays and browsers

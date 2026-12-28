@@ -1,13 +1,9 @@
 ---
 name: extend-coverage
 description:
-  "Compare the declared test strategy (the test-strategy doc) and the actual test inventory against the codebase to surface **adjacent test cases that
-  aren't covered yet** — variants one input/parameter away from an existing test, sibling pages where the same operation is also possible, dispatcher
-  paths not exercised, documented gaps without an intentional-fail test, edge values at the boundaries of inputs. The output is a structured list of
-  *candidate* tests with rationale and priority — never a written scenario. The user decides what's worth adding. Use whenever the user asks to find
-  coverage gaps, extend the suite, look for missing test cases, hunt for adjacent scenarios, harden before release, or do a coverage pass. Surfaces
-  *candidate* tests to choose from — distinct from `write-test-strategy` (which authors the strategy *document*) and `assess-test-base` (which
-  inventories what already exists): this skill finds what's *missing* and proposes it, never writing the scenario itself."
+  'Find test cases next to existing ones that are not covered yet, and propose them with rationale and priority; never writes the scenario. Use when
+  asked for coverage gaps, missing or adjacent tests, or a coverage pass before a release. Skip for the strategy document (`write-test-strategy`) or
+  an inventory (`assess-test-base`).'
 ---
 
 # Extend coverage — find unexercised adjacent cases

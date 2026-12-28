@@ -1,18 +1,9 @@
 ---
 name: understand-sut-constraints
 description:
-  "**Map the SUT-side constraints that shape how tests can safely run in parallel** — the bounded resources and global-state interactions that, if
-  hit, cause undefined behaviour in *the test code itself* rather than in the app under test. Classic examples: max concurrent sessions per account (a
-  heavily-parallelised suite reuses the demo account; at saturation, the SUT rejects new logins and the test code mistakes that for an app bug); OTP
-  login where the matching information is coarse (time-windowed with poor precision) so parallel tests race for the same code; per-tenant rate limits;
-  database-row locks on shared records; deployment-wide write quotas. For each constraint, the skill walks: *is it specified anywhere? if not, is it
-  an anomaly or a deliberate-but-undocumented limit?* and then proposes mitigations **aware of Ocarina's horizontal-scaling discipline — applied where
-  shared scarcity exists**: when the fleet contends on a finite SUT-side resource, never in-process state at the scale of one Ocarina worker (that
-  breaks at the next scale-out), always distributed primitives (a Redis-backed counter, a distributed lock, a delta-timer reservation) at the scale of
-  the whole test fleet; when no shared scarcity applies, a worker-local in-memory cache is acceptable *only* if its keys are uniquely generated and
-  the generation mechanism is thread-safe enough for the contention level. Use whenever the user asks to understand the SUT's parallel-safety
-  envelope, find constraints that could flake the test code itself, audit shared resources for race conditions, or design distributed coordination for
-  a flaky-under-parallelism test."
+  'Map SUT limits that break parallel tests (session caps, OTP windows, rate limits, locks, quotas) and propose safe coordination. Use when asked what
+  limits parallel runs, to audit shared resources for races, or to coordinate workers. Skip for local or stale state (`question-state`) and AI
+  permissions (`profile-environment`).'
 ---
 
 # Understand the SUT's constraints — what the app limits, the tests must coordinate

@@ -1,17 +1,8 @@
 ---
 name: review-dead-code
 description:
-  "**Review for dead code in an Ocarina suite** — connectors no scenario calls, POMs no scenario constructs, scenarios no suite wires in, tests no
-  campaign / cycle picks up, fragments no `pre_test_scenarios_fragments` / `post_test_scenarios_fragments` references, datasets no factory consumes,
-  constants nothing imports, helpers nothing calls. The skill grep-walks the source tree (default `src/`; detected from project config when present),
-  classifies every unreferenced symbol by kind, surfaces its internal dependency tree (functions / classes / constants it transitively pulls in from
-  the same project), and asks the user — per finding — for one of three motions: **delete**, **incubate**, or **keep**. _Delete_ removes the symbol
-  and its now-orphan project-internal dependencies (after a second confirmation). _Incubate_ moves the symbol plus its full project-internal
-  dependency tree into `<source-root>/incubator/`, rebuilds the imports so the moved code is self-contained, and cleans up the imports left orphaned
-  in the original module. _Keep_ records the decision and moves on. After every applied motion the skill re-runs the project's lint / format /
-  type-check loop (Ruff + mypy by default, the project's actual tools when configured otherwise) and reports green/red. Use whenever the user asks to
-  audit dead code, find unused connectors / POMs / fragments / tests / constants, prune the codebase, prepare an incubator pass, or harden before a
-  release."
+  'Find unused connectors, POMs, scenarios, tests, fragments and constants, then delete, incubate or keep each one as the user decides. Use when asked
+  to audit dead code, prune the codebase or clean up before a release. Skip for misplaced literals (`review-compartmentalisation-leaks`).'
 ---
 
 # Review dead code — surface unused code, then delete or incubate it

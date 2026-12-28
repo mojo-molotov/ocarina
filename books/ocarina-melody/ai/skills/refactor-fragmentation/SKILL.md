@@ -1,15 +1,8 @@
 ---
 name: refactor-fragmentation
 description:
-  "**Refactoring skill for extracting repeated test-chain pieces into Ocarina `TestScenarioFragment`s** — the `pre_test_scenarios_fragments` /
-  `post_test_scenarios_fragments` / inline-fragment composition surface that lets the same sub-chain (login, navigate-to-form, accept-banner) be
-  reused across scenarios. The skill identifies repeated chain patterns and proposes fragmentations — but **only after two gates pass**: (1) the
-  codebase is large enough that fragmentation pays for itself (a four-test suite gains nothing by extracting a two-step login fragment), and (2) the
-  **user has stated their DRY policy** explicitly. The policy ranges from 'no DRY, repetition is fine' through 'strict DRY everywhere' to 'a balanced
-  middle the user refines over time'. The skill never decides the policy unilaterally; it asks. Once the policy is set, the audit applies it to the
-  repeated patterns it found, surfaces the candidates ranked by repetition count + cost-of-non-DRY, and stops — the user picks which to fragment. Use
-  whenever the user asks to extract fragments, audit chain repetition, plan a fragmentation refactor, or set up the pre/post-test fragment surface for
-  the first time."
+  'Propose extracting repeated scenario steps into `TestScenarioFragment`s, once the suite is large enough and the user has stated a DRY policy. Use
+  when asked to extract fragments, audit repeated chains, or set up pre/post-test fragments. Skip for unused fragments (`review-dead-code`).'
 ---
 
 # Refactor through fragmentation — only after the gates pass

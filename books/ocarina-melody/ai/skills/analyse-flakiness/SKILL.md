@@ -1,15 +1,9 @@
 ---
 name: analyse-flakiness
 description:
-  '**Hunt flakiness in the Ocarina test codebase** by deliberately widening the transient-error net so that *every* exception becomes retryable, then
-  running the suite under its normal test-lives (retry budget) and watching where tests **still** die despite the retries. The pattern that emerges —
-  same test, same step, same exception class, dying across N lives across M replays — is the real flake (or the real defect masquerading as one).
-  Conversely, tests that pass after 2/3 lives once the net is widened tell you where the **existing** transient-error classification is too narrow.
-  Use whenever the user asks to hunt flakes, audit transient-vs-non-transient classification, find chronic failure spots, or investigate why a test
-  still dies under retries. The hard rule: this is a **temporary, local experiment** — never commit the widened net; restore the original
-  classification once the analysis lands. Distinct from its `analyse-*` siblings by *surface*: `analyse-fixture-flakiness` instruments the
-  setup/teardown boundary, `analyse-watcher-flakiness` the watcher threads, `analyse-screenshot-flakiness` compares captured frames — this one widens
-  the transient-error net inside test *bodies*. Usually routed to from `diagnose-flake-root-cause`, which picks the experiment.'
+  'Temporarily make every exception retryable and see which tests still die: the real flakes. Never committed. Use when hunting flakes in test bodies,
+  asking why a test dies despite retries, or auditing transient-error classification. Skip for setup/teardown (`analyse-fixture-flakiness`) and
+  watchers (`analyse-watcher-flakiness`).'
 ---
 
 # Analyse flakiness — widen the transient net, watch what still dies
@@ -260,6 +254,7 @@ The analysis doesn't apply. It surfaces.
 
 ## What this skill does NOT do
 
+- It does not choose the experiment. `diagnose-flake-root-cause` usually does, from the flake's signature, and routes here.
 - It does not run automatically without the user's go on the experiment plan.
 - It does not commit the widened classifier. Never.
 - It does not flip `is_transient` on a class as a _fix_. That's a separate, signed-off motion via `update-frd-and-tests`.

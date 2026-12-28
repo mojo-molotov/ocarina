@@ -1,11 +1,8 @@
 ---
 name: review-match-candidates
 description:
-  Audit Python source for `if/elif/elif` chains that would read better as a `match` statement — while being judicious. `match` is the right tool for
-  structural / literal / type-based dispatch on a single expression, not for arbitrary boolean predicates. Use whenever the user asks to review
-  `match` usage, find `match` candidates, audit `elif` chains, modernise conditionals, or harden a refactor. Surface candidates with reasoning; never
-  auto-rewrite. A skill that says "every elif could be a match" is wrong and produces churn — the value is in distinguishing genuine candidates from
-  chains that should stay `if/elif`.
+  "Find Python `if/elif` chains that would read better as `match`, and say which should stay as they are; never rewrites. Use when asked to review
+  `match` usage, audit `elif` chains or modernise conditionals. Skip for Ocarina's `match_page` branches, which handle pages, not Python values."
 ---
 
 # Review — `match` candidates

@@ -1,14 +1,9 @@
 ---
 name: analyse-fixture-flakiness
 description:
-  '**Hunt flakiness at the setup / teardown boundary** of the Ocarina test suite — the dance that happens *around* each test (driver acquisition from
-  the pool, browser warm-up, login fixture, cookie state, base URL navigation, post-test cleanup, driver release back to the pool, screenshot capture
-  on failure). Flakes here look different from in-test flakes: a test that fails on its *first action* probably failed in setup; a test that passes
-  but leaks state into the next one probably failed in teardown; a worker that wedges between tests is a release-step bug. The skill instruments the
-  setup and teardown paths with extra observation (logs, screenshots, state dumps), runs the suite under stress (high replay, `--workers` saturation),
-  and surfaces **fixture-localised** chronic failures distinct from in-test deaths. Use whenever the user asks to investigate per-test setup flakes,
-  suspect the login fixture, see cross-test contamination, debug a wedged worker, or audit teardown leaks. Distinct from `analyse-flakiness`: that
-  widens the transient net inside test bodies; this instruments the boundaries.'
+  'Instrument the setup/teardown boundary (driver pool, warm-up, login fixture, cleanup) and stress it to find flakes around the test, not in it. Use
+  when setup is flaky, the login fixture is suspect, state leaks between tests, or a worker wedges. Skip for test bodies (`analyse-flakiness`) and
+  watchers (`analyse-watcher-flakiness`).'
 ---
 
 # Analyse fixture flakiness — instrument the setup / teardown boundary
@@ -330,6 +325,7 @@ Each chronic anomaly can resolve as:
 
 ## What this skill does NOT do
 
+- It does not choose the experiment. `diagnose-flake-root-cause` usually does, from the flake's signature, and routes here.
 - It does not run automatically. The user signs off on the instrumentation plan.
 - It does not leave instrumentation behind. Restore is non-optional.
 - It does not fix the fixture code as part of the analysis. Fixes are a follow-up motion (often via `update-frd-and-tests` or a direct edit signed off

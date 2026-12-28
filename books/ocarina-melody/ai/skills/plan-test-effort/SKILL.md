@@ -1,15 +1,8 @@
 ---
 name: plan-test-effort
 description:
-  Produce a **lightweight, first-pass test-effort plan** — the naïve baseline before any deeper estimation method (risk-based testing, ISO 25010
-  quality-model weighting, historical-defect analysis, capacity modelling) is brought in. Enumerates the FRD's requirements with a coarse criticality
-  grade (critical / major / minor) anchored in **business impact on the SUT as it actually exists** (not on category priors about what an app of this
-  kind "should" do); evaluates risk with a two-axis shape (likelihood × impact, three buckets each) per requirement or feature cluster; folds those
-  into a relative effort weight (S / M / L) per area; surfaces the open questions that would justify a deeper pass. The deliverable is a single
-  document (`TEST_EFFORT.md` by default) — explicitly labelled as a *first cut*, not the final word. Use when the user asks to scope test effort on a
-  new project, sketch a budget, prioritise where to invest tests first, draft a baseline that a later risk-based / quality-model / capacity pass will
-  refine, or onboard a team to the shape of the test investment. Surface as a proposal; never auto-commit; pairs upstream with `assess-ecosystem`
-  (what the SUT *is*) and `write-test-strategy` (what the suite *exercises*); pairs downstream with deeper effort skills as they're added.
+  'Draft a first-pass test-effort plan: criticality per requirement, a light risk register, S/M/L weights and open questions. Use when asked to scope
+  or budget testing on a project, or to decide what to test first. Skip for documenting what the suite already covers (`write-test-strategy`).'
 ---
 
 # Plan the test effort — first-pass, naïve baseline
