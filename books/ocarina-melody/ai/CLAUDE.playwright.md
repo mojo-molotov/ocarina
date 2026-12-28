@@ -177,6 +177,11 @@ tests". Playwright-specific:
 There is **no `--driver-path`** — Playwright manages its own browser binaries (`playwright install`). `--video-dir` / `--trace-dir` replace it as the
 adapter's artefact flags. Headless is the default; `--not-headless` shows the UI.
 
+**Repairing a Playwright browser: run the full `playwright install` from the activated venv, never `playwright install --force <browser>`.** On a
+Windows machine, the forced form exited `0` after refreshing only the small `winldd` helper: Firefox stayed broken, and "reinstalling changed nothing"
+was read as an OS block. Read the output, whatever the exit code: a `Downloading <browser> <version>` line must name the broken browser. If there is
+none, nothing was repaired: see `references/user-shell-hand-off.md` in the `setup-environment` skill.
+
 ## `CLAUDE.local.md` — Playwright per-machine config
 
 The adapter line is `playwright`. It consumes **no driver path**. Record instead:
