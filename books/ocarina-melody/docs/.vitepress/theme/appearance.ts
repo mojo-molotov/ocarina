@@ -20,14 +20,25 @@ export function useAppearance(): void {
     };
     const root = document.documentElement;
     const unlock = lockScroll();
+    let horizon: HTMLDivElement | undefined;
     try {
       if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         await change();
         return;
       }
       root.classList.add('changing-theme');
-      await document.startViewTransition(change).finished;
+      const withHorizon = !root.classList.contains('mobile-device');
+      await document.startViewTransition(async () => {
+        await change();
+        if (withHorizon && isDark.value === target) {
+          horizon = document.createElement('div');
+          horizon.className = 'theme-horizon';
+          horizon.setAttribute('aria-hidden', 'true');
+          document.body.append(horizon);
+        }
+      }).finished;
     } finally {
+      horizon?.remove();
       root.classList.remove('changing-theme');
       unlock();
       busy.value = false;

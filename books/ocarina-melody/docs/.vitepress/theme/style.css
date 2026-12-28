@@ -363,40 +363,138 @@ html.changing-theme::view-transition-new(root) {
     opacity: 0;
   }
 }
-/* Reveal the stationary page through a gently arched horizon. Both
-   snapshots retain their actual colors and the same scroll position. */
+/* Registered so the horizon's radius, shape, and band interpolate smoothly. */
+@property --theme-horizon {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@property --theme-horizon-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 150%;
+}
+@property --theme-horizon-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 120%;
+}
+@property --theme-horizon-band {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 22%;
+}
+
+/* Reveal the new page top-to-bottom behind a sunset or sunrise horizon arc,
+   inspired by figatellultimate's maquis theme transition. */
 html.changing-theme,
 html.changing-theme :is(.VPSidebar, .VPDoc .aside-container) {
   overflow: hidden;
   overscroll-behavior: none;
   scroll-behavior: auto;
 }
+.theme-horizon {
+  display: none;
+}
 @supports (mask-image: radial-gradient(black, transparent)) {
   html.changing-theme:not(.mobile-device)::view-transition-old(root),
   html.changing-theme:not(.mobile-device)::view-transition-new(root) {
-    z-index: 1;
+    animation-duration: 1600ms;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1);
+    animation-fill-mode: both;
     mix-blend-mode: normal;
-    animation: none;
   }
-  html.changing-theme.dark:not(.mobile-device)::view-transition-new(root),
-  html.changing-theme:not(.dark, .mobile-device)::view-transition-old(root) {
+  html.changing-theme:not(.mobile-device)::view-transition-old(root) {
+    z-index: 1;
+  }
+  html.changing-theme:not(.mobile-device)::view-transition-new(root) {
     z-index: 2;
-    mask-image: radial-gradient(ellipse 75% 50% at 50% 100%, transparent 85%, #0001 88%, #000e 97%, black 100%);
-    mask-size: 230% 300%;
-    mask-repeat: no-repeat;
-    animation: dusk 1.85s cubic-bezier(0.44, 0.03, 0.24, 1) both;
+    -webkit-mask-image: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      #000 calc(var(--theme-horizon) - 12%),
+      transparent var(--theme-horizon)
+    );
+    mask-image: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      #000 calc(var(--theme-horizon) - 12%),
+      transparent var(--theme-horizon)
+    );
+    animation-name: theme-horizon;
+  }
+  html.changing-theme.dark:not(.mobile-device)::view-transition-old(root) {
+    animation-name: theme-dusk;
   }
   html.changing-theme:not(.dark, .mobile-device)::view-transition-old(root) {
-    animation-direction: reverse;
-    animation-timing-function: cubic-bezier(0.76, 0, 0.56, 0.97);
+    animation-name: theme-dawn;
+  }
+  html.changing-theme:not(.mobile-device) .theme-horizon {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    view-transition-name: theme-horizon;
+    animation-name: theme-horizon, theme-horizon-fade;
+    animation-duration: 1600ms;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1);
+    animation-fill-mode: both;
+  }
+  html.changing-theme.dark:not(.mobile-device) .theme-horizon {
+    background: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      transparent calc(var(--theme-horizon) - var(--theme-horizon-band)),
+      rgb(96 62 160 / 0.32) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.6),
+      rgb(226 112 140 / 0.34) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.27),
+      rgb(255 168 92 / 0.4) var(--theme-horizon),
+      transparent calc(var(--theme-horizon) + var(--theme-horizon-band) * 0.35)
+    );
+  }
+  html.changing-theme:not(.dark, .mobile-device) .theme-horizon {
+    background: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      transparent calc(var(--theme-horizon) - var(--theme-horizon-band)),
+      rgb(255 168 92 / 0.4) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.6),
+      rgb(226 112 140 / 0.34) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.27),
+      rgb(96 62 160 / 0.32) var(--theme-horizon),
+      transparent calc(var(--theme-horizon) + var(--theme-horizon-band) * 0.35)
+    );
+  }
+  html.changing-theme:not(.mobile-device)::view-transition-group(theme-horizon),
+  html.changing-theme:not(.mobile-device)::view-transition-new(theme-horizon) {
+    animation-name: none;
   }
 }
-@keyframes dusk {
+@keyframes theme-horizon {
   from {
-    mask-position: 65% 95%;
+    --theme-horizon: 0%;
+    --theme-horizon-x: 70%;
+    --theme-horizon-y: 140%;
+    --theme-horizon-band: 8%;
   }
   to {
-    mask-position: 37% 24%;
+    --theme-horizon: 150%;
+    --theme-horizon-x: 230%;
+    --theme-horizon-y: 95%;
+    --theme-horizon-band: 30%;
+  }
+}
+@keyframes theme-horizon-fade {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes theme-dusk {
+  to {
+    filter: sepia(0.5) saturate(1.6) hue-rotate(-20deg) brightness(0.75);
+  }
+}
+@keyframes theme-dawn {
+  to {
+    filter: sepia(0.6) saturate(1.8) hue-rotate(-25deg) brightness(1.2);
   }
 }
 .VPSwitchAppearance:disabled {
