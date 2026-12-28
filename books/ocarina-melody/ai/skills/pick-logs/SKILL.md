@@ -122,7 +122,7 @@ Always include:
 
 ## Opening a log
 
-Reading a log is a separate motion (a `Read` call on the full path). The skill produces the listing; the user picks which to open.
+Reading a log is a separate motion (open the full path). The skill produces the listing; the user picks which to open.
 
 A common pattern when investigating a failure: open the failing test's log (full), then open the autoscreen-burst screenshots it cites (via
 `pick-screenshots`'s cross-reference). The log gives chronology + cause; the shots give visual state.
@@ -184,7 +184,7 @@ suffixes do not encode time.
 
 - It does not sort by filename. Ever.
 - It does not delete or move log files.
-- It does not open logs itself — the listing is the deliverable; opening is a follow-up `Read` call.
+- It does not open logs itself — the listing is the deliverable; opening is a follow-up action.
 - It does not parse semantic structure beyond PASS/FAIL inference — extracting "what step failed" / "what was the assertion" / "what was the
   traceback" is the user's read, not the skill's parse.
 - It does not aggregate stats (count of PASS/FAIL) — that's `review-suite-stability` working from the JSON report, which is more reliable than parsing

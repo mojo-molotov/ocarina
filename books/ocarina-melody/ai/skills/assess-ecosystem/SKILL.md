@@ -32,7 +32,7 @@ The web is unbounded. The budget is the only thing keeping this skill from downl
    footprint so far. If you can't estimate, default to **30% of the model's nominal window**.
 2. **Allocate a fraction** — default **1/3** of remaining tokens for the whole assessment (all fetches + reading + producing the map). The user can
    override: `1/2`, `1/4`, an absolute cap like `30k tokens`.
-3. **Plan fetches against the budget.** A typical WebFetch of a docs page lands in the 2k–10k-token range; a Stack Overflow thread, 1k–5k; a GitHub
+3. **Plan fetches against the budget.** A typical fetch of a docs page lands in the 2k–10k-token range; a Stack Overflow thread, 1k–5k; a GitHub
    issue, 1k–8k. Build a **fetch shortlist** sized to fit, with priority order.
 4. **Stop when the budget is spent.** Surface what you have. Don't keep fetching past the cap — the user invoked with a bound on purpose.
 
@@ -167,7 +167,7 @@ Surface the shortlist before fetching anything heavy. The user can prune / reord
 
 ### Step 4 — Fetch within the budget
 
-Use `WebFetch` for known URLs. Use `WebSearch` for "find me what people say about X". One fetch at a time; after each, update the spent count:
+Fetch known URLs directly. Search the web for "find me what people say about X". One fetch at a time; after each, update the spent count:
 
 ```
 Spent: ~6k / 20k after upstream repo fetch. Continuing.

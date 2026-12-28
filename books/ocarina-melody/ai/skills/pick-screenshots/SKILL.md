@@ -145,8 +145,8 @@ Mark each row by its cross-reference outcome: **(earlier run)** when an older `.
 
 ## Opening a shot
 
-Reading an image is a separate motion (the framework's `Read` tool handles images). The skill produces the listing; the user (or a follow-up action)
-opens the specific shots they care about.
+Reading an image is a separate motion (open the file with a tool that can display images). The skill produces the listing; the user (or a follow-up
+action) opens the specific shots they care about.
 
 A common follow-up pattern: a failure burst is four shots taken in ~milliseconds — the differences across the four are sometimes the diagnostic (a
 toast appears in shot 2, gone by shot 4). Open all four when investigating one failure.

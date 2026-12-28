@@ -170,8 +170,8 @@ Always include:
 
 ## Opening a DOCX or reading the JSON
 
-Reading the JSON is a separate motion (`Read` the path). Opening a DOCX is the user's call — `Read` can extract text but the _visual_ journey is what
-makes the DOCX valuable, and that's local-app territory.
+Reading the JSON is a separate motion (open the path). Opening a DOCX is the user's call — an agent can extract its text but the _visual_ journey is
+what makes the DOCX valuable, and that's local-app territory.
 
 The standard motion: pick the right DOCX (one row from the per-test listing), then have the user open it with their viewer; or pick the JSON, parse it
 with the snippet above, hand off to `review-suite-stability` for stability analysis across replays.

@@ -98,8 +98,8 @@ exfiltration. This is the dimension most likely to cause real harm, so it's the 
 - **Open** (CURA): `assess-ecosystem` researches the SUT on the open web; findings can go in a public GitHub PR; the SUT name and URLs are public.
 - **Limited** — web research allowed in general but the SUT's name/URLs/internal details must not be sent to external services (so
   `assess-ecosystem`'s queries are scrubbed, or it's run only against the SUT's _own_ public docs).
-- **Air-gapped / NDA** — no egress. `assess-ecosystem` and any `WebFetch` / `WebSearch` of SUT-related material are suspended; nothing about the SUT
-  goes to a public repo; even the conversation is confidential. PRs and findings stay in the private repo.
+- **Air-gapped / NDA** — no egress. `assess-ecosystem` and any web fetch or search of SUT-related material are suspended; nothing about the SUT goes
+  to a public repo; even the conversation is confidential. PRs and findings stay in the private repo.
 
 **Why it matters:** several skills reach outward by default (web research, public PR descriptions). Under an NDA those defaults breach the engagement.
 The profile names what may cross the boundary so the LLM doesn't have to guess mid-task.
@@ -178,7 +178,7 @@ For each dimension set below "open", write down _which `CLAUDE.md` sections and 
 - Source closed → suspends _"Verify SUT behaviour — read the source"_ and _"Inspect the SUT for gaps"_; verification falls back to browser + contract.
 - Live probing off → suspends `write-a-probe` against the SUT; `empiricism` verifies from artifacts and **labels unverified claims as unverified**.
 - Real data → redaction on screenshots/DOCX, reports stay in `<named location>`, no real values in names/logs/datasets.
-- Air-gapped → suspends `assess-ecosystem` / `WebFetch` / `WebSearch` on SUT material; PRs and findings stay private.
+- Air-gapped → suspends `assess-ecosystem` / web fetches / web searches on SUT material; PRs and findings stay private.
 - Security narrowed → which test categories are now out of scope.
 - Autonomy narrowed → which actions now need sign-off (author / run / any write).
 - Change surface narrowed → where work may land; what's never pushed/edited.

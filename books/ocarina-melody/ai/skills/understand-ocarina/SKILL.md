@@ -47,7 +47,7 @@ home at the time this skill was authored.)
 The Holy Book is **the primary source for reference questions** when reachable. It's structured for LLM consumption: page-per-concept, examples, type
 signatures, contracts.
 
-**Reach via `WebFetch`** for specific pages once the page-list is known. Use `WebSearch` only when looking for a concept whose page name is unknown.
+**Fetch specific pages directly** once the page-list is known. Search the web only when looking for a concept whose page name is unknown.
 
 ### Tier 1B — the book `from-ocarina-to-igor` (intent, cartography, philosophy, public)
 
@@ -59,7 +59,7 @@ https://mojo-molotov.github.io/from-ocarina-to-igor/
 
 This is **the primary source for the _why_** — design intent, the six-repo cartography, the functional/Railway rationale, ecosystem-wide CI/CD, the
 philosophy of tester independence. It's a Hugo + hugo-book site (EN default, FR via the language switcher) with Pagefind search (`⌘K` / `Ctrl+K`). The
-chapter map, useful for targeting a `WebFetch`:
+chapter map, useful for choosing the page to fetch:
 
 | Chap. | Subject                                                     |
 | :---: | ----------------------------------------------------------- |
@@ -78,7 +78,7 @@ chapter map, useful for targeting a `WebFetch`:
 |  12   | The manifesto, deciphered                                   |
 |  99   | Glossary, file index                                        |
 
-**Reach via `WebFetch`** at `https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/` once the chapter is known; `WebSearch` (or the live
+**Fetch the chapter page** at `https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/` once the chapter is known; a web search (or the live
 `⌘K` Pagefind index) when the chapter is unknown. The folder slugs match the table (`00-big-picture/`, `03-functional/`, …).
 
 ### Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
@@ -162,8 +162,8 @@ the lay of the land" questions are the book's job.
 For a **reference** question, fetch the Holy Book; for an **intent / cartography** question, fetch the book; for a mixed question, both.
 
 ```text
-WebFetch: https://mojo-molotov.github.io/ocarina-holy-book/<page-or-section>       # reference
-WebFetch: https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/        # intent / cartography
+Fetch: https://mojo-molotov.github.io/ocarina-holy-book/<page-or-section>       # reference
+Fetch: https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/        # intent / cartography
 ```
 
 If the page doesn't exist or the site is unreachable, capture the failure mode (DNS failure, 404, redirect chain) — that decides whether Tier 2 is
@@ -172,9 +172,9 @@ needed or whether a different page name is the issue.
 If the structure of a site is unknown (first invocation, or the layout changed), fetch the index / sitemap first:
 
 ```text
-WebFetch: https://mojo-molotov.github.io/ocarina-holy-book/
-WebFetch: https://mojo-molotov.github.io/ocarina-holy-book/sitemap.xml
-WebFetch: https://mojo-molotov.github.io/from-ocarina-to-igor/        # then use the chapter table above
+Fetch: https://mojo-molotov.github.io/ocarina-holy-book/
+Fetch: https://mojo-molotov.github.io/ocarina-holy-book/sitemap.xml
+Fetch: https://mojo-molotov.github.io/from-ocarina-to-igor/        # then use the chapter table above
 ```
 
 Use the index to find the right page; then fetch.
@@ -212,7 +212,7 @@ ls <gitignored>/ocarina-with-playwright-example  # Playwright
 The Ocarina source and the Selenium examples should be present per the local-clones memory; the Playwright example may not be yet. If any needed clone
 is absent, surface the gap and ask the user before cloning (the URLs are not unilaterally confirmed by this skill).
 
-`grep` for the symbol; `Read` for the file. Grep the example matching the project's adapter — there's no point reading Selenium `By.*` locators for a
+Search for the symbol, then open the file. Grep the example matching the project's adapter — there's no point reading Selenium `By.*` locators for a
 Playwright project, or vice versa:
 
 ```bash
