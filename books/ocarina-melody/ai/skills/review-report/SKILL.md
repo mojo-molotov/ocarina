@@ -93,6 +93,10 @@ Add the burst paths to the incident.
 
 Use the template and the rules in `references/report-template.md`.
 
+If `RISK_MATRIX.md` exists, add a report by risk: each risk with its status (closed, materialised, not verified) and the tests that block it, as in
+`assess-product-risks` → `references/risk-reporting.md`. A closed risk whose test fails again is **reopened**: say it first. You give the evidence,
+the stakeholders decide on the release.
+
 ### Step 8 — Stop. The user picks the next motion.
 
 Each incident class maps to a different next motion:

@@ -98,6 +98,8 @@ End-to-end workflows. Each produces a deliverable (test, PR description, gap ent
 - [write-a-probe](write-a-probe/SKILL.md) — throwaway script in `<gitignored>/`, exact-target rule, instrument matched to the question (Selenium / raw HTTP / CDP / Playwright — server-rendered or reactive SPA), deleted after finding lands.
 - [write-test-strategy](write-test-strategy/SKILL.md) — produce the test-strategy doc end-to-end: scope, ISTQB-flavoured types, per-feature coverage tables, the cycle/campaign/suite tree, pass/fail criteria, known gaps, CI matrix. Generated from the suite, not invented.
 - [plan-test-effort](plan-test-effort/SKILL.md) — first-pass, naïve test-effort plan: requirements graded critical / major / minor, lightweight risk register (likelihood × impact, three buckets), relative effort weights (S / M / L), open questions for the deeper pass. Explicitly labelled as a first cut; precursor to deeper methods (ISO 31000 risk-based, ISO 25010 quality-model, FMEA, capacity modelling).
+- [assess-product-risks](assess-product-risks/SKILL.md) — PRISMA risk matrix with the stakeholders (impact and likelihood never multiplied), computed by a script, and a differentiated test approach per quadrant. The calibrated successor of `plan-test-effort`.
+- [design-pairwise-datasets](design-pairwise-datasets/SKILL.md) — compact datasets for 3 or more interacting parameters: a model approved by a human, a covering array computed and proved by a script, expected outcomes approved by a human.
 - [extend-coverage](extend-coverage/SKILL.md) — six adjacency dimensions for finding uncovered cases.
 - [update-frd-and-tests](update-frd-and-tests/SKILL.md) — spec change propagation; gap tests reframed, never silently flipped.
 - [manual-reproduction-guide](manual-reproduction-guide/SKILL.md) — human-runnable browser repro; up to three layers.
@@ -133,6 +135,9 @@ Surface the pre-run choices before a local dispatch; compose the command, hand i
 ## Cross-family dispatch (which skill follows which)
 
 A few recurring chains:
+
+- Risk-driven tests → `assess-product-risks` (matrix, approach per quadrant) → `design-pairwise-datasets` for the forms with many parameters (model approved, rows computed, rows approved) → `write-test-strategy` (coverage tables, risk ids).
+- Coverage of a form with many parameters → `extend-coverage` finds 3 or more interacting parameters → `design-pairwise-datasets`, with the existing rows as seeds → `write-test-strategy`.
 
 - `review-report` → `diagnose-root-cause` for a deterministic body-failure red, `diagnose-flake-root-cause` for an intermittent one; the flake skill then orchestrates the `analyse-*` experiments and `write-a-probe` confirms any hypothesis.
 - `review-suite-stability` → `review-report` for the per-run unit → `diagnose-root-cause` for a surprise red that survives re-runs, `diagnose-flake-root-cause` for one that doesn't.

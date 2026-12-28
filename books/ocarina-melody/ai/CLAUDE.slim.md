@@ -82,8 +82,8 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
 ## Datasets
 
 - **Datasets are authoring decisions — stop and ask before running.** When you create or modify a dataset (explicit case tuples, value lists used as
-  test data, module-level constants used as inputs, new credentials), report what changed and wait for sign-off before running. Mechanical refactors
-  (renames, reordering) don't trigger this; only changes to _what is being tested_ do.
+  test data, module-level constants used as inputs, new credentials, pairwise models and the rows computed from them), report what changed and wait
+  for sign-off before running. Mechanical refactors (renames, reordering) don't trigger this; only changes to _what is being tested_ do.
 - **Test names must not contain `/` or `\`.** Ocarina writes the test name as a filename; either slash creates a missing subdirectory and the run
   fails at step 1 with `[Errno 2] No such file or directory`. Use `-` instead.
 

@@ -103,6 +103,11 @@ sub-sections (Filesystem, CLAUDE.md, Net delta) when they earn space.
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
+## Risks, only when the PR touches a risk of `RISK_MATRIX.md`
+
+Add three lines before the test plan: the risks now covered, with the evidence; those that a failing test proves real; those that nothing verifies
+yet. No verdict on the release. The rules are in `assess-product-risks` → `references/risk-reporting.md`.
+
 ## Procedure
 
 1. **Run the detection commands above** and decide the PR type. If unsure, ask the user — better than guessing wrong and writing the wrong template.

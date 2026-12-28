@@ -22,6 +22,8 @@ to refine.
 actually exists in the FRD or in the deployed SUT. No category priors about "what an app of this kind should have" — if the SUT doesn't have the
 surface, it doesn't appear in this plan. (Same discipline as `write-test-strategy` §1 Scope: invented surfaces are noise.)
 
+**The next step is `assess-product-risks`**, as soon as stakeholders can give their view: it replaces the register below with a risk matrix.
+
 Default target: `TEST_EFFORT.md` at the repo root. For a different location, ask.
 
 ## What the doc contains

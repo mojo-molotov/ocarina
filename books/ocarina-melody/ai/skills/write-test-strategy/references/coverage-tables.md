@@ -42,3 +42,13 @@ authoritative for the name and the wiring.
 
 Add a §5 sub-table header per feature, in §6 order. The mapping from scenario-directory to campaign is derived from the suite factories — open each
 `create_<x>_suite(...)` and look at which `tests/scenarios/<dir>/` modules it imports. Don't assume a directory naming convention; derive it.
+
+## Pairwise datasets and risks
+
+When a dataset comes from `design-pairwise-datasets`, put one line above its table: the model, the strength, the number of constraints and impossible
+tuples, the valid rows out of the valid combinations, and the negative rows apart. This describes the design, not a test result.
+
+Keep three things apart: input combinations are here in §5, submit paths in §4, browsers in §9.
+
+When `RISK_MATRIX.md` exists, add the risk ids to each row, and check that the depth of the tests follows the quadrant (`assess-product-risks`). A Q1
+risk without a test is a finding.

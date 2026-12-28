@@ -123,6 +123,20 @@ def create_suite(
     )
 ```
 
+### Quand les combinaisons se multiplient
+
+Un formulaire de 5 champs à 4 valeurs chacun donne 1&nbsp;024 combinaisons. Un jeu de données _pairwise_ en garde une vingtaine de lignes, où chaque
+paire de valeurs apparaît au moins une fois. Pour Ocarina, c'est une `Sequence` comme une autre&nbsp;: la closure et la compréhension de liste ne
+changent pas.
+
+Deux points à garder en tête&nbsp;:
+
+- un bug qui demande trois valeurs en même temps peut encore passer&nbsp;;
+- chaque ligne a besoin de son résultat attendu, et c'est une décision humaine.
+
+On fait calculer les lignes par un outil, jamais à la main. Le [skill](/fr/using-ocarina-with-ai) `design-pairwise-datasets` contient un script pour
+cela.
+
 ## Tests de fumée
 
 <llm-exclude>

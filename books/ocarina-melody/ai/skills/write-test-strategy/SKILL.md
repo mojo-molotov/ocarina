@@ -139,6 +139,7 @@ The doc drifts the moment the suite changes. Re-run when:
 - `mode=` changes on the cycle.
 - A dispatcher is added or removed.
 - A gap is resolved (the gap test is reframed by `update-frd-and-tests`, then this skill refreshes §5 + §8).
+- A pairwise model or its rows change (`design-pairwise-datasets`), or the risk matrix changes (`assess-product-risks`).
 - A new browser joins the CI matrix.
 - An environmental flake is documented in the gap inventory.
 

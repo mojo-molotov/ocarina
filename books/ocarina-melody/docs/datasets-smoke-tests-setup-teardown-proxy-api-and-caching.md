@@ -123,6 +123,18 @@ def create_suite(
     )
 ```
 
+### When the combinations multiply
+
+A form with 5 fields and 4 values each has 1,024 combinations. A _pairwise_ dataset keeps about 20 rows, in which every pair of values appears at
+least once. For Ocarina, it is a `Sequence` like any other: the closure and the list comprehension above do not change.
+
+Two things to keep in mind:
+
+- a bug that needs three values at the same time can still escape;
+- each row needs its expected result, and that is a human decision.
+
+A tool computes the rows, never a person by hand. The `design-pairwise-datasets` [skill](/using-ocarina-with-ai) has a script for this.
+
 ## Smoke tests
 
 <llm-exclude>

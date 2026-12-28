@@ -86,6 +86,8 @@ Once the user signs off:
 5. Run the affected scenarios on both browsers. The outcome should match the new expected category (the reframed gap test now passes; pass-everywhere
    tests still pass; etc.).
 
+If `RISK_MATRIX.md` exists, a changed requirement or a resolved gap asks for a review of its risks: propose `assess-product-risks`, step 7.
+
 Do not commit. Surface the diff to the user — they commit when ready (or invoke the `pr-report` skill).
 
 ### Step 8 — Stop

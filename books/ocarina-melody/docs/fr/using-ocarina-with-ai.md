@@ -102,7 +102,7 @@ Par mtime, jamais par nom de fichier.
 
 - `pick-screenshots`, `pick-logs`, `pick-reports`.
 
-### Author (9)
+### Author (11)
 
 Chacun produit un livrable.
 
@@ -112,6 +112,8 @@ Chacun produit un livrable.
   pass/fail, gaps, matrice CI).
 - `plan-test-effort`&nbsp;—&nbsp;plan d'effort de test « premier jet », naïf&nbsp;;&nbsp;criticité (critique/majeure/mineure), registre de risques
   léger, poids S&nbsp;/&nbsp;M&nbsp;/&nbsp;L, questions ouvertes pour la passe approfondie.
+- `assess-product-risks`&nbsp;—&nbsp;matrice de risques avec les parties prenantes (PRISMA), et l'effort de test pour chaque quadrant.
+- `design-pairwise-datasets`&nbsp;—&nbsp;jeu de données compact pour 3 paramètres liés ou plus&nbsp;;&nbsp;un script calcule et prouve les lignes.
 - `extend-coverage`&nbsp;—&nbsp;étend la couverture à partir du patrimoine existant.
 - `update-frd-and-tests`&nbsp;—&nbsp;propage une mise à jour de spec dans la SFD interne au projet&nbsp;;&nbsp;les systèmes amont (Confluence, Jira,
   …) restent en lecture seule.

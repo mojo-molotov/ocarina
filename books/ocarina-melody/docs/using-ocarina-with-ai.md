@@ -99,7 +99,7 @@ By mtime, never filename.
 
 - `pick-screenshots`, `pick-logs`, `pick-reports`.
 
-### Author (9)
+### Author (11)
 
 Each produces a deliverable.
 
@@ -109,6 +109,8 @@ Each produces a deliverable.
   matrix).
 - `plan-test-effort`&nbsp;—&nbsp;first-pass, naïve effort plan; criticality (critical/major/minor), lightweight risk register,
   S&nbsp;/&nbsp;M&nbsp;/&nbsp;L weights, open questions for the deeper pass.
+- `assess-product-risks`&nbsp;—&nbsp;risk matrix with the stakeholders (PRISMA), and how hard to test each quadrant.
+- `design-pairwise-datasets`&nbsp;—&nbsp;compact dataset for 3+ interacting parameters; a script computes and proves the rows.
 - `extend-coverage`&nbsp;—&nbsp;extend coverage from existing assets.
 - `update-frd-and-tests`&nbsp;—&nbsp;propagate a spec update in the project-internal FRD; upstream systems (Confluence, Jira, …) stay read-only.
 - `manual-reproduction-guide`&nbsp;—&nbsp;human-runnable repro.

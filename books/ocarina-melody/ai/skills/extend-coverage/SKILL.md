@@ -33,6 +33,10 @@ Walk these in order; surface candidates per dimension.
 5. Documented gap with no intentional-fail test
 6. Edge value at an input boundary
 
+**Dimension 1, when combinations multiply.** With 3 or more interacting parameters and more than 12 valid combinations, stop listing cases by hand and
+hand over to `design-pairwise-datasets`, with the existing rows as seeds so that the current tests keep their data. **Dimension 6, several invalid
+fields**: the same skill puts one invalid value in each row, because the app would reject the first and never look at the second.
+
 Read `references/adjacency-dimensions.md` before you start: it has the details.
 
 ## Procedure

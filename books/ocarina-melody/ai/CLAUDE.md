@@ -727,7 +727,8 @@ changed Q from A to B"), and wait for the user to review and approve — _then_ 
 - explicit case tuples (dataset rows, inline failure-case lists),
 - lists of values used as test data (date matrices, batch inputs),
 - module-level constants used as test inputs (named values, comments embedded in submissions),
-- new credentials or usernames.
+- new credentials or usernames,
+- pairwise models, and the rows that a script computes from them: two approvals, one for the model and one for the rows.
 
 Mechanical refactors that don't change the data (renaming a field, reordering, restyling) don't trigger this — only changes to _what is being tested_.
 When in doubt, treat it as a dataset change and ask.
