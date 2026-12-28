@@ -1,13 +1,11 @@
 # Ocarina Test Suite — Claude Context (slim)
 
-This is the **hot-context** version of `CLAUDE.md` — the rules that constrain action on every turn, stripped of the descriptive material (project
-layout, hierarchy, naming conventions, CI workflow shape, PR template). Load this when your context window is already heavy with code, logs, or FRD
-content; load the full `CLAUDE.md` for onboarding, review tasks, anything that asks _"how is this project shaped?"_.
+This is the **default context**: the rules that constrain action on every turn. The full `CLAUDE.md` adds the reasons, the examples and the shape of a
+project (layout, hierarchy, CI, PR template). Open it at the matching section name when a rule here is not enough, and for the cases listed at the
+end.
 
-When the slim file and the full file disagree, the full file wins — this is a condensation, not a fork. If a rule here feels incomplete, open the full
-file at the matching section name. **Driver-level mechanics (the wait API, selector form, submission primitives, navigation, CLI flags) are
-adapter-specific and live in `CLAUDE.selenium.md` / `CLAUDE.playwright.md`.** The rules below state the adapter-neutral principle; open the appendix
-for the adapter on your `CLAUDE.local.md` line for the concrete form.
+When the two disagree, the full file wins: this is a condensation, not a fork. **Driver-level mechanics (the wait API, selector form, submission
+primitives, navigation, CLI flags) live in `CLAUDE.selenium.md` / `CLAUDE.playwright.md`**; `setup-environment` puts the right one after this file.
 
 These rules assume **maximum latitude** (open-source SUT, live probing, public creds, web research — the CURA demo). When the engagement is narrower,
 a `CLAUDE.profile.md` appendix (from `profile-environment`) **tightens** them — it may forbid source-reading, live probing, web egress, or unredacted
@@ -119,3 +117,24 @@ bare `AssertionError` or a raw driver exception. Must never land in `transient_e
 - **Don't extract preemptively.** Wait for **3+ scenarios** with the same block.
 - The block must be a **precondition/postcondition, not the focus** of any test.
 - **Unhappy-path tests stay self-contained** — `failed_logins`, `unauthenticated_*_access` don't use the auth fragment.
+
+## Smaller rules
+
+- **Shared UI components** (sidebar, header, banner) are POMs in `src/pages/components/`, named for the component. Never `commons.py`.
+- **Check every `TYPE_CHECKING` import against the real module**: with `ignore_missing_imports`, mypy accepts a wrong path in silence.
+- **Alias an import that shadows a kwarg or a local name** under a private name (`run_plugins as _run_plugins`).
+- **Split long messages** with adjacent string literals.
+- **A probe is throwaway**: gitignored, never committed, deleted once its answer lands in a durable file (`write-a-probe`).
+- **Three paths submit a form**: click, Enter in a text input, Enter on the button. The one exception is an input whose widget intercepts Enter.
+- **Never turn an intentional-fail gap test green.** It stays red until the SUT changes (`empiricism`, `update-frd-and-tests`).
+
+## When to open the full file
+
+| You are about to                              | Read these sections of the full `CLAUDE.md`                                |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| Discover the project, or review its shape     | Project-shaped documents, Ocarina hierarchy, Conventions                   |
+| Write a scenario, a data-driven test or a POM | Scenario file structure, Data-driven tests, Shared back/forward navigation |
+| Run the suite, or read its output             | Running tests, Reports and screenshots                                     |
+| Create `CLAUDE.local.md`                      | CLAUDE.local.md template                                                   |
+| Touch the CI, or open a PR                    | CI workflows, PR descriptions                                              |
+| Argue that a failure is a tool artifact       | Evidence is local, Probe sequences vs ritual workarounds                   |

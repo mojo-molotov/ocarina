@@ -7,7 +7,6 @@ import fs from 'node:fs';
 import { frontmatterField, DESCRIPTION_MAX, SKILL_NAME, oneLine } from '../docs/.vitepress/plugins/well-known.ts';
 
 export type Finding = {
-  level: 'warning' | 'error';
   message: string;
   file: string;
   rule: string;
@@ -196,13 +195,11 @@ function readSkills(root: string): Skill[] {
 }
 
 function checkContext(root: string): Finding[] {
-  const core = Buffer.byteLength(read(root, 'ai/CLAUDE.md'));
+  const core = Buffer.byteLength(read(root, 'ai/CLAUDE.slim.md'));
   return ['ai/CLAUDE.selenium.md', 'ai/CLAUDE.playwright.md'].flatMap((file) => {
     const size = core + Buffer.byteLength(read(root, file));
     if (size <= CONTEXT_CAP) return [];
-    return [
-      warning('CONTEXT_CAP', file, `${size} bytes once joined to ai/CLAUDE.md, over ${CONTEXT_CAP}`, 'move details from ai/CLAUDE.md into the skills')
-    ];
+    return [error('CONTEXT_CAP', file, `${size} bytes once joined to ai/CLAUDE.slim.md, over ${CONTEXT_CAP}`, 'move details into ai/CLAUDE.md')];
   });
 }
 
@@ -228,16 +225,12 @@ function checkUnused(root: string, skill: Skill): Finding[] {
     .map(({ file }) => error('ORPHAN_REFERENCE', file, 'SKILL.md does not mention it', `say in ${skill.file} when to read it, or delete it`));
 }
 
-function warning(rule: string, file: string, message: string, fix: string): Finding {
-  return { level: 'warning', message, file, rule, fix };
-}
-
 function backticked(text: string): string[] {
   return [...text.matchAll(/`\/?([a-z0-9]+(?:-[a-z0-9]+)*)`/g)].map((match) => match[1] ?? '');
 }
 
 function error(rule: string, file: string, message: string, fix: string): Finding {
-  return { level: 'error', message, file, rule, fix };
+  return { message, file, rule, fix };
 }
 
 function read(root: string, file: string): string {
@@ -246,10 +239,9 @@ function read(root: string, file: string): string {
 
 if (import.meta.main) {
   const findings = await inspect(path.resolve(import.meta.dirname, '..'));
-  for (const { message, level, file, rule, fix } of findings) {
-    console.log(`${level} ${rule} ${file}: ${message}\n  Fix: ${fix}.`);
+  for (const { message, file, rule, fix } of findings) {
+    console.log(`${rule} ${file}: ${message}\n  Fix: ${fix}.`);
   }
-  const errors = findings.filter(({ level }) => level === 'error').length;
-  console.log(`${errors} errors, ${findings.length - errors} warnings`);
-  if (errors > 0 && process.argv.includes('--strict')) process.exitCode = 1;
+  console.log(`${findings.length} errors`);
+  if (findings.length > 0 && process.argv.includes('--strict')) process.exitCode = 1;
 }

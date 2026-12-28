@@ -59,7 +59,10 @@ export function generateWellKnown(): Plugin[] {
         const skillsRoot = path.join(wellKnown, 'agent-skills');
 
         for (const skill of skills) {
-          fs.cpSync(path.dirname(skill.source), path.join(skillsRoot, skill.name), { recursive: true });
+          fs.cpSync(path.dirname(skill.source), path.join(skillsRoot, skill.name), {
+            filter: (source) => path.basename(source) !== '__pycache__',
+            recursive: true
+          });
         }
 
         const catalog = `${JSON.stringify(agentCatalog(skills), null, 2)}\n`;

@@ -53,10 +53,9 @@ Read `references/per-machine-config.md` before this step: it has the details.
 
 ## Step 7 — Assemble the suite's adapter-resolved `CLAUDE.md`
 
-The Holy Book ships the Claude context as **three files**: `ai/CLAUDE.md` (framework-neutral core) + `ai/CLAUDE.selenium.md` +
-`ai/CLAUDE.playwright.md` (the driver-level appendices). A suite only needs the core **plus the one appendix** for the adapter chosen in Step 5. This
-step assembles that into the suite's own root `CLAUDE.md` — the file Claude Code auto-loads — so a fresh checkout actually gets the Holy Book's rules
-instead of nothing.
+The Holy Book ships a slim context (`ai/CLAUDE.slim.md`, the default), a full one (`ai/CLAUDE.md`, read on demand) and one appendix per adapter.
+`scripts/assemble_context.py` joins the slim one, the appendix chosen in Step 5 and `CLAUDE.profile.md` if it exists. It never overwrites a file that
+it did not write.
 
 Read `references/assemble-the-suite-s-adapter-resolved-claude-md.md` before this step: it has the details.
 

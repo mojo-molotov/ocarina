@@ -7,7 +7,7 @@ network. Each finding comes with a `Fix:` line.
 
 - **Errors** stop the CI (`pnpm garden --strict`): a skill over 8 KB, a dead skill name, a reference file missing or never mentioned, a count that is
   no longer true, a bad header.
-- **Warnings** do not: an assembled `CLAUDE.md` over 32 KB.
+- So is a default context, `ai/CLAUDE.slim.md` with either appendix, over 32 KB.
 
 `SKILL.md` keeps the purpose, the steps and the hard rules. Checklists, report templates and examples go into `references/`, and `SKILL.md` says when
 to read each file.

@@ -24,11 +24,12 @@ Un setup de travail&nbsp;:&nbsp;un cycle de test complet construit avec Claude C
 
 ## `CLAUDE.md`
 
-Deux variantes. `CLAUDE.md` est complet (règles&nbsp;+&nbsp;organisation du projet, hiérarchie, conventions, forme CI, gabarit de PR).
-`CLAUDE.slim.md` ne contient que les règles. Slim quand le contexte est chargé&nbsp;;&nbsp;complet pour l'onboarding et les revues. En cas de
+Deux variantes. `CLAUDE.slim.md` contient les règles&nbsp;:&nbsp;c'est la version par défaut, chargée à chaque tour. `CLAUDE.md` est complet (raisons,
+organisation du projet, hiérarchie, forme CI, gabarit de PR)&nbsp;:&nbsp;on l'ouvre à la demande, pour l'onboarding et les revues. En cas de
 divergence, le complet l'emporte.
 
-Une annexe par driver&nbsp;:&nbsp;`CLAUDE.selenium.md` ou `CLAUDE.playwright.md`. `setup-environment` ajoute la bonne au `CLAUDE.md` du projet.
+Une annexe par driver&nbsp;:&nbsp;`CLAUDE.selenium.md` ou `CLAUDE.playwright.md`. `setup-environment` la joint au texte slim dans le `CLAUDE.md` du
+projet, ou dans `AGENTS.md`.
 
 Les étapes d'onboarding (venv, `pip install`, la batterie de skills copiée dans Claude Code, `ruff`&nbsp;/&nbsp;`mypy`&nbsp;/&nbsp;`pre-commit`,
 smoke-check du runner) vivent dans `setup-environment`.

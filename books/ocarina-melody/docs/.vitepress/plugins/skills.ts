@@ -50,6 +50,20 @@ function appendToLlms(files: { abs: string; rel: string }[]) {
   if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, indexBlock);
 }
 
+function collectFiles(root: string): { abs: string; rel: string }[] {
+  const out: { abs: string; rel: string }[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.name === '__pycache__') continue;
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.isFile()) out.push({ rel: path.relative(root, abs).replace(/\\/g, '/'), abs });
+    }
+  };
+  walk(root);
+  return out;
+}
+
 function appendClaudeFilesToLlms(names: readonly string[]) {
   const lines = ['', '## Claude Context', ''];
   for (const name of names) {
@@ -61,19 +75,6 @@ function appendClaudeFilesToLlms(names: readonly string[]) {
 
   const llmsTxt = path.join(DIST_DIR, 'llms.txt');
   if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, block);
-}
-
-function collectFiles(root: string): { abs: string; rel: string }[] {
-  const out: { abs: string; rel: string }[] = [];
-  const walk = (dir: string) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const abs = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(abs);
-      else if (entry.isFile()) out.push({ rel: path.relative(root, abs).replace(/\\/g, '/'), abs });
-    }
-  };
-  walk(root);
-  return out;
 }
 
 function copyToPublic(files: { abs: string; rel: string }[]) {

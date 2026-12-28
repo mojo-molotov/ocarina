@@ -33,7 +33,7 @@ function change(file: string, from: string | RegExp, to: string): void {
 async function errors(): Promise<string[]> {
   const findings = await inspect(copy);
   assert.ok(findings.every(({ fix }) => fix.length > 10));
-  return findings.filter(({ level }) => level === 'error').map(({ rule, file }) => `${rule} ${file}`);
+  return findings.map(({ rule, file }) => `${rule} ${file}`);
 }
 
 function append(file: string, text: string): void {
@@ -52,6 +52,7 @@ const broken: [string, string, () => void][] = [
     () => fs.writeFileSync(path.join(copy, 'ai/skills/setup-environment/references/lost.md'), '# Lost')
   ],
   ['a skill over 8 KB', `SKILL_OVER_CODEX_CAP ${SKILL}`, () => append(SKILL, 'word '.repeat(200))],
+  ['a default context over 32 KB', 'CONTEXT_CAP ai/CLAUDE.selenium.md', () => append('ai/CLAUDE.selenium.md', 'word '.repeat(2000))],
   ['a dead skill name', `DEAD_CROSS_REF ${SKILL}`, () => append(SKILL, 'Then `review-nothing`.')],
   ['a dead skill link', 'DEAD_CROSS_REF ai/skills/README.md', () => append('ai/skills/README.md', '[x](nothing/SKILL.md)')],
   ['a Claude tool between backticks', `CLAUDE_TOOL_REFS ${SKILL}`, () => append(SKILL, 'Call `Grep`.')],

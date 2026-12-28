@@ -24,10 +24,11 @@ A working setup: a full test cycle built alongside Claude Code and Ocarina, agai
 
 ## `CLAUDE.md`
 
-Two variants. `CLAUDE.md` is full (rules + project layout, hierarchy, conventions, CI shape, PR template). `CLAUDE.slim.md` is rules only. Slim when
-context is heavy; full for onboarding and reviews. Full wins on disagreement.
+Two variants. `CLAUDE.slim.md` holds the rules: it is the default, loaded on every turn. `CLAUDE.md` is full (reasons, project layout, hierarchy, CI
+shape, PR template): opened on demand, for onboarding and reviews. Full wins on disagreement.
 
-One appendix per driver: `CLAUDE.selenium.md` or `CLAUDE.playwright.md`. `setup-environment` adds the right one to the project's `CLAUDE.md`.
+One appendix per driver: `CLAUDE.selenium.md` or `CLAUDE.playwright.md`. `setup-environment` joins it to the slim text in the project's `CLAUDE.md`,
+or `AGENTS.md`.
 
 Onboarding steps (venv, `pip install`, the skill battery copied into Claude Code, `ruff`&nbsp;/&nbsp;`mypy`&nbsp;/&nbsp;`pre-commit`, runner
 smoke-check) live in `setup-environment`.
