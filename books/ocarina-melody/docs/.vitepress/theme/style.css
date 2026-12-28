@@ -501,6 +501,60 @@ html.changing-theme :is(.VPSidebar, .VPDoc .aside-container) {
   cursor: wait;
 }
 
+/* Action-oriented icons everywhere: show the destination theme (moon on light, sun on dark). */
+html:not(.dark) .VPSwitchAppearance .sun,
+html.dark .VPSwitchAppearance .moon {
+  opacity: 0;
+}
+html:not(.dark) .VPSwitchAppearance .moon,
+html.dark .VPSwitchAppearance .sun {
+  opacity: 1;
+}
+
+/* On desktop, use a plain icon button matching BookSound instead of a two-position toggle. */
+html:not(.mobile-device) .VPSwitchAppearance {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--vp-c-text-2);
+}
+html:not(.mobile-device) .VPSwitchAppearance:hover {
+  color: var(--vp-c-brand-2);
+}
+html:not(.mobile-device) .VPSwitchAppearance .check,
+html.dark:not(.mobile-device) .VPSwitchAppearance .check {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: none !important;
+}
+html:not(.mobile-device) .VPSwitchAppearance .icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  overflow: visible;
+}
+html:not(.mobile-device) .VPSwitchAppearance .icon [class^='vpi-'] {
+  position: static;
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+  transition: opacity 0.25s !important;
+}
+
 /* Vue observes the root duration while the panel settles on the veil. */
 html .algolia.command-dialog-enter-active {
   position: relative;
