@@ -20,69 +20,12 @@ deterministically"**.
 
 For each anomaly the skill surfaces, the user picks one of three responses. The skill recommends; the user decides.
 
-### Path A — `Watcher` (non-blocking observability)
+1. Path A — `Watcher` (non-blocking observability)
+2. Path B — `match_page` branch (deterministic dismissal)
+3. Path C — Transient run artifact (no adaptation; cross-reference)
+4. The triage at a glance
 
-When the overlay is a **non-blocking** signal that doesn't change the user's flow:
-
-- A `session refreshed` toast that auto-dismisses.
-- A telemetry / cookie-consent banner that the user can ignore.
-- A console error / warning surfaced as an in-page banner.
-- A "new feature!" notification overlay that doesn't block clicks.
-
-These don't break the test (the click still lands), but they **should be observed and reported** so the team knows they exist. The Ocarina `Watcher`
-(see `analyse-watcher-flakiness`) is built for exactly this — daemon thread, polls for the overlay, reports + screenshots without interrupting the
-test chain.
-
-Recommend `Watcher` when: the overlay is intermittent, doesn't block the next test action, and the team would want to _know_ it appears.
-
-### Path B — `match_page` branch (deterministic dismissal)
-
-When the overlay **does** block the user's flow but is structurally recognizable:
-
-- A cookie-consent banner that hides the page until Accept is clicked.
-- An interstitial "are you sure?" modal that intercepts a navigation.
-- A login-extension prompt: "Stay logged in? [Yes] [No]".
-- A consent gate: "I am over 18".
-
-These need to be **handled deterministically** — the test can't proceed until the overlay is dismissed. Ocarina's `match_page` (see
-`<gitignored>/ocarina/.../dsl/testing_with_railway/match_page.py`) is built for this: declare branches, dismiss the overlay when matched, fall through
-when it doesn't appear.
-
-Recommend `match_page` when: the overlay blocks the next action, has a stable structure (selector + dismiss button), and appears predictably enough
-that a branch can match it.
-
-### Path C — Transient run artifact (no adaptation; cross-reference)
-
-When the overlay is **not** a real UI element but an artifact of the _capture moment_:
-
-- A mid-redirect frame (the screenshot landed during a `302`-then-load).
-- A BFcache stale frame (Chrome restored a snapshot of a previous page) — already documented as `§B-BROWSER-1`.
-- A driver-level rendering glitch (chromedriver captured before paint).
-
-No Ocarina adaptation fixes this — it's not a UI element to handle. The adaptation is a cross-reference: the symptom already lives in the gap
-inventory, or it should be filed as a new entry.
-
-Recommend cross-reference when: the anomaly isn't a real DOM element but a transport / cache / timing artifact.
-
-### The triage at a glance
-
-Two questions decide the path. Render it in the skill's surfaced report so the recommendation is auditable (that Markdown deliverable only; never
-commit it into the repo):
-
-```mermaid
-flowchart TD
-    A["Anomalous frame — overlay present in some runs, not others"]
-    Q1{"A real DOM element?"}
-    Q2{"Does it block the user's flow?"}
-    PA["Path A — Watcher: observe + report, non-blocking"]
-    PB["Path B — match_page branch: dismiss deterministically"]
-    PC["Path C — transient artifact: no adaptation, cross-reference"]
-    A --> Q1
-    Q1 -- no --> PC
-    Q1 -- yes --> Q2
-    Q2 -- no --> PA
-    Q2 -- yes --> PB
-```
+Read `references/adaptation-paths.md` before you start: it has the details.
 
 ## Procedure
 
@@ -125,18 +68,7 @@ a different browser policy.
 
 ### Step 4 — Visually compare within each group
 
-For each group, view all N shots side-by-side (or in sequence). For each shot, capture three observations:
-
-- **Page content** — is the expected element present and in the expected state?
-- **Overlay / chrome present** — banners, toasts, modals, iframes, widgets, system dialogs.
-- **Anomaly score** — does this shot match the "clean" majority, or does it have an outlier element?
-
-The most frequent image is a comparison point. Check it against the expected state. A rare frame may be the only correct one.
-
-For moving content, align shots by gesture and phase before comparing pixels. Record theme, viewport, pixel density and reduced motion when available.
-Compare a stable landmark and the affected region. For example, a moving label with a stationary hit area can look correct at rest. If every shot
-differs, check for changing data, intentional variation and capture order. Use Path C when timing evidence supports it. Otherwise state what remains
-unknown and which adjacent frames or event timestamps could resolve it. Without image access, report only what the logs show.
+Read `references/visually-compare-within-each-group.md` before this step: it has the details.
 
 ### Step 5 — For each anomaly, recommend a path
 
@@ -154,61 +86,7 @@ Triage criteria, in order:
 
 ### Step 6 — Surface the findings
 
-```markdown
-# Screenshot-flakiness analysis — <one-sentence question>
-
-## Sets compared
-
-- `<test> / <step> / <browser>` — <N> shots, <date range>.
-- ... (one bullet per group)
-
-## Anomalies
-
-### `<test> / <step> / <browser>`
-
-- **Mode (baseline)**: <description> — <N>/<total> shots.
-- **Anomaly 1**: `<concrete overlay description>` — <K>/<total> shots.
-  - Sample frames: `<file>`, `<file>`, `<file>` (paths under `<gitignored>/screenshots/`).
-  - Blocks next action? <yes | no>.
-  - Real DOM element? <yes | no | unclear>.
-  - **Recommended path**: <A: Watcher | B: match_page | C: cross-reference>.
-  - Rationale: <one sentence>.
-
-- **Anomaly 2**: `<…>` — …
-
-## Recommended adaptations
-
-### Path A — `Watcher` candidates
-
-- `<name>` for `<overlay>`. Suggested poll_interval: `<s>`. Audit before merging per `analyse-watcher-flakiness`.
-
-### Path B — `match_page` branches
-
-- In `<scenario file>` at the `<step>` step, add a branch matching `<selector>` and dismissing via `<click on …>`. Cross-reference: Ocarina
-  `match_page` docs (`<gitignored>/ocarina/.../match_page.py`).
-
-### Path C — Cross-references (no adaptation)
-
-- `<anomaly>` matches `the gap inventory <entry-ref>` — already documented.
-- `<anomaly>` is new → file as `B-*` / `A-ENV-*` / `G-*` (user picks the prefix).
-
-## Cross-references
-
-- the gap inventory <entry-refs>.
-- `analyse-watcher-flakiness` (for Path A planning).
-- `pick-screenshots` (for the source rule used to pick these shots).
-
-## Open follow-ups
-
-- <anomaly without enough samples> — pull more runs, re-audit.
-- <ambiguous overlay (could be DOM or render artifact)> — invoke `write-a-probe` to capture `outerHTML` at the suspected moment.
-
-## Verdict
-
-<one-line: N anomalies, K → Watcher, J → match_page, M → cross-ref, nothing material>.
-```
-
-Print the findings. Do not write to a file unless the user asks.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 7 — Stop. The user decides.
 

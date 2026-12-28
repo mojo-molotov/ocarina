@@ -16,69 +16,20 @@ cookie). Without dedicated instrumentation, those flakes look like in-test bugs 
 
 ## The boundary surfaces (where flakes hide)
 
-Eight surfaces, in roughly the order they execute around a test:
+1. Driver pool acquisition
+2. Browser warm-up
+3. Login fixture / authentication state
+4. Base URL / starting page
+5. Test body executes — out of scope here, see `analyse-flakiness`.
+6. Teardown — post-action cleanup
+7. Driver release back to the pool
+8. Worker idle → next acquisition
 
-### 1. Driver pool acquisition
-
-Ocarina pulls a driver from a pool (`create_drivers_pool.py`). Flake shapes here:
-
-- Pool exhaustion (more concurrent tests than drivers) — symptom: timeout before the first action.
-- Stale driver returned (previous test left it in a dirty state) — symptom: first action fails on a page that "shouldn't" exist.
-- Driver crashed between tests (Chrome / geckodriver subprocess died) — symptom: first WebDriver call raises `WebDriverException: invalid session id`.
-
-### 2. Browser warm-up
-
-The driver is open but the browser hasn't navigated yet:
-
-- Cold profile vs warm profile (clean Chrome with password-manager off vs profile-reuse).
-- Hosting-tier cold-start, e.g. Heroku eco dyno (the _server_ not warm — surfaces as a slow first GET).
-
-### 3. Login fixture / authentication state
-
-The test arrives expecting `DEMO_USERNAME` to be logged in (or expecting _not_ to be):
-
-- Previous test logged out cleanly? Or left a session cookie?
-- The login dance itself flaked (the `§A-ENV-2` password-modal symptom is exactly this).
-- A redirect didn't complete — the test "is logged in" but lands on the wrong page.
-
-### 4. Base URL / starting page
-
-The test assumes the browser is at `LOGIN_URL` / `HOME_URL` / wherever. Flake shape:
-
-- Previous test left the browser elsewhere; setup forgot to navigate.
-- The fixture navigated but Chrome's BFcache served a stale snapshot (§B-BROWSER-1 shape).
-
-### 5. Test body executes — out of scope here, see `analyse-flakiness`.
-
-### 6. Teardown — post-action cleanup
-
-- Did logout actually fire?
-- Did the test leave state in a shared backend (a record, an artifact)? Leaked state contaminates downstream history-like tests.
-- Did the test set cookies that the next test will mis-interpret?
-- Did the screenshot-on-failure step itself fail silently and lose evidence?
-
-### 7. Driver release back to the pool
-
-- Did the driver close cleanly? Or is it returned in a half-broken state?
-- Did the worker correctly mark the slot free?
-- Did the driver leak processes (orphan chromedriver / geckodriver)?
-
-### 8. Worker idle → next acquisition
-
-Between two tests on the same worker, what's the state? An "empty" gap is the easiest place for a bug to hide — there's no test running, so there's no
-log line to surface it.
+Read `references/boundary-surfaces.md` before you start: it has the details.
 
 ## The mechanism
 
-Two motions, used together:
-
-- **Instrumentation** — add log calls at the boundary (entry/exit of each setup step, entry/exit of each teardown step, plus a state dump:
-  `driver.current_url`, `driver.get_cookies()`, `driver.title`). Temporary. Removed at the end.
-- **Stress** — run the suite under conditions that **amplify** boundary flakes: high replay count, `--workers` saturation (more workers than tests
-  cleanly), back-to-back rapid runs (no dyno cool-down).
-
-With both in place, the logs let you draw a timeline per worker: _driver picked up → warm-up done → login → test ran → teardown started → driver
-returned_. Gaps, repeats, or wrong-order entries are the flakes.
+Read `references/mechanism.md` before you start: it has the details.
 
 ## Procedure
 
@@ -107,41 +58,7 @@ Make a note of every file you'd need to instrument.
 
 ### Step 3 — Surface the experiment plan
 
-```markdown
-# Fixture-flakiness analysis plan
-
-## Hypothesis
-
-<one-sentence>
-
-## Surfaces under scrutiny
-
-- <pool acquisition | warm-up | login | base URL | teardown | release | idle gap> — <why suspect>.
-
-## Instrumentation (temporary, will be reverted)
-
-- `src/<file>.py:<line>` — add log call at <entry|exit> of <step>. Captures: <`current_url`, `cookies`, `title`, timestamp, worker id>.
-- ... (one bullet per insertion)
-
-## Stress shape
-
-- Replays: <N, default 5>.
-- Workers: <as configured | bumped to amplify contention>.
-- Browsers: <chrome | firefox | both>.
-- Back-to-back: <one run after another with no pause | spaced>.
-
-## Output capture
-
-- Logs root per `pick-logs` (mtime, not name).
-- Reports per `pick-reports`.
-- Screenshots per `pick-screenshots`.
-
-## Restore
-
-- Revert all instrumentation at the end. Do not commit.
-```
-
-Wait for the user's go. Instrumentation is authoring data — the user signs off per "Datasets are authoring decisions".
+Use the template and the rules in `references/experiment-plan.md`.
 
 ### Step 4 — Instrument
 
@@ -178,59 +95,7 @@ Don't mix replays in your head. Each one is its own observation.
 
 ### Step 6 — Reconstruct the per-worker timeline
 
-For each worker, across all replays, build the sequence:
-
-```
-worker 1, replay 1:
-  T+0.00s  acquire_driver  enter
-  T+0.42s  acquire_driver  exit          (clean)
-  T+0.43s  login           enter         url=/login cookies=0
-  T+2.18s  login           exit          url=/ cookies=1 (SESSION)
-  T+2.20s  test_A          (starts)
-  T+12.4s  test_A          (passed)
-  T+12.4s  teardown        enter         url=/history cookies=1
-  T+13.1s  teardown        exit          url=/ cookies=0
-  T+13.1s  release         enter
-  T+13.2s  release         exit          (clean)
-  ...
-  T+15.0s  acquire_driver  enter
-  T+15.0s  acquire_driver  exit          (clean)
-  T+15.1s  login           enter         url=/ cookies=0     <- previous teardown was clean
-  T+17.5s  login           exit          url=/ cookies=1
-  ...
-```
-
-For the skill's surfaced report, render that same timeline as a Mermaid `gantt` — long gaps and wedged workers read at a glance, and `crit` marks each
-anomaly (it belongs in that Markdown deliverable only; never commit it into the repo):
-
-```mermaid
-gantt
-    title Per-worker fixture timeline — replay 1
-    dateFormat X
-    axisFormat %Ss
-    section Worker 1
-    acquire driver           :w1a, 0, 1
-    login                    :w1l, 2, 2
-    test_A                   :w1t, 4, 10
-    teardown                 :w1d, 14, 1
-    release                  :w1r, 15, 1
-    section Worker 2
-    acquire driver           :w2a, 0, 1
-    login — cookies=1 leaked :crit, w2l, 1, 3
-    test_B fails 1st action  :crit, w2t, 4, 2
-    section Worker 3
-    acquire driver           :w3a, 0, 1
-    release                  :w3r, 13, 1
-    wedged — 8s gap          :crit, w3g, 14, 8
-```
-
-Then look for:
-
-- **Long gaps** between teardown-exit and next acquire-enter — worker stalled.
-- **Non-zero cookie count** at login-enter on a fresh acquisition — previous teardown leaked.
-- **Wrong URL** at login-enter — previous teardown left the browser elsewhere (BFcache restore? Stuck on a half-redirected page?).
-- **Missing exit** for any phase — the worker died mid-fixture; the next test is going to start on a corrupt driver.
-- **Repeated enter without exit** — a phase entered, didn't finish, was retried, and the original is dangling.
+Read `references/reconstruct-the-per-worker-timeline.md` before this step: it has the details.
 
 ### Step 7 — Classify the findings
 
@@ -243,43 +108,7 @@ For each anomaly:
 
 ### Step 8 — Surface the findings
 
-```markdown
-# Fixture-flakiness analysis — <one-sentence hypothesis>
-
-## Experiment
-
-- Surfaces instrumented: <list>.
-- Run shape: <browsers>, <N> replays, workers <count>.
-
-## Per-worker timeline
-
-<the Mermaid `gantt` from Step 6 — one diagram, anomalies marked `crit`>
-
-## Chronic boundary anomalies
-
-| Worker / replay | Surface         | Anomaly                                                   | Symptom in test                                             | Cross-ref                                                           |
-| --------------- | --------------- | --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------- |
-| w2 / r1,r3      | teardown_logout | exit without redirect; cookies still set                  | next test (test_B) failed at first action with "wrong page" | §B-BROWSER-1 (BFcache stale page)                                   |
-| w1 / r2,r3      | release         | enter then 8s gap before next acquire                     | worker appeared wedged in CI summary                        | none — new finding                                                  |
-| w3 / r1,r2,r3   | login           | password modal symptom (selector miss on `#txt-password`) | first action timed out                                      | §A-ENV-2 — clean Chrome should fix; was it applied to this driver?) |
-
-## One-offs (recorded, not actionable)
-
-- <…>
-
-## Cross-references
-
-- the gap inventory <entry-refs>.
-- `src/<fixture file>.py:<line>` — site of the anomaly.
-
-## Open follow-ups
-
-- Per-anomaly: <isolate via `write-a-probe` | file as new gap | fix in the fixture code | re-run with tighter scope>.
-
-## Verdict
-
-<one-line: N chronic boundary flakes, K resolved by cross-ref, nothing material, …>.
-```
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 9 — Restore the instrumentation
 

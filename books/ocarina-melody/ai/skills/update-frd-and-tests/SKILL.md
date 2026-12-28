@@ -65,112 +65,15 @@ If verification fails or is indeterminate, stop. Don't propagate a claim you cou
 
 ### Step 4 — Find every artifact the change touches
 
-Grep for the changed REQ ID, element ID, business-rule keyword, and the symbols those imply:
-
-```bash
-# Element ID change — find selectors using it
-grep -rn "txt_visit_date" src
-grep -rn "txt-visit-date" src
-
-# REQ change — find scenarios / strategy entries referencing it
-grep -rn "REQ-AUTH-2" .
-grep -rn "<known-bug-id>" .
-
-# Gap resolved — find the corresponding intentional-fail test
-grep -rn "name=\".*Past date booking" src/tests/scenarios
-
-# Selector text changed — find locators
-grep -rn "No appointment\." src/pages
-```
-
-Build the affected-artifacts list:
-
-| Artifact class    | Where to look                                                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POM selectors     | `src/pages/**/*.py` — `_xxx = (By.…, "...")` lines                                                                                                      |
-| POM method bodies | `src/pages/**/*.py` — any element access mentioning it (Selenium `find_element` / `execute_script`; Playwright `page.locator(...)` via `driver.submit`) |
-| Connectors        | `src/lib/connectors/test_steps/**/*.py` — methods wrapping affected POM operations                                                                      |
-| Scenarios         | `src/tests/scenarios/**/*.py` — flows asserting against the changed surface                                                                             |
-| Datasets          | `src/tests/scenarios/**/datasets/**/*.py`, inline `*_cases` tuples                                                                                      |
-| Strategy doc      | Coverage tables, the suite/campaign tree, expected outcome categories, known-gaps section                                                               |
-| Gap inventory     | Entries citing the changed area                                                                                                                         |
-
-Classify each hit:
-
-- **Affected** — the change requires editing this hit.
-- **Incidental** — the hit mentions the changed area but the test isn't asserting on the changed surface. Don't touch.
+Read `references/find-every-artifact-the-change-touches.md` before this step: it has the details.
 
 ### Step 5 — Special handling for gap resolution
 
-If the spec change is **"the SUT fixed a gap" / "this known-bug entry is resolved"**, the intentional-fail test against that gap is special:
-
-1. **Do not delete it.** It stays as a regression guard.
-2. **Do not silently flip its assertions.** A flipped assertion that passes for the wrong reason (e.g. a transport flake mimicking rejection) is
-   exactly the trap the original misdiagnosis-prevention rules guard against.
-3. **Walk the resolution evidence with the user.** Did the SUT actually fix it? When was the fix observed? Is the fix server-side,
-   deployment-specific, or behind a feature flag?
-4. If the resolution is confirmed:
-   - **Reframe the test** — change the assertion from "must NOT confirm" to "must confirm" (or the appropriate inversion). The test name should also
-     flip: e.g. `Appointment - Past date booking accepted` → `Appointment - Past date booking rejected`. **Surface this rename for the user.**
-   - **Move it in the test-strategy doc** — from the "Intentional gap fails" category to the "Pass everywhere" category. Update the coverage row's
-     "Type" column from "Business logic vulnerability" / **INTENTIONAL FAIL** to "Happy path" / PASS or similar. Update the known-gaps table — remove
-     the row.
-   - **Update the gap inventory** — mark the entry resolved (or remove it, citing the resolution date and the PR / deployment that fixed it).
-5. **If the resolution is NOT confirmed** (probe shows the gap is still real on deployment): the spec update was premature; back it out or mark
-   provisional.
-
-Same logic for documented cross-browser reds. If a browser's behaviour changed (a Chrome version stops admitting `no-store` pages to BFcache, say),
-apply the same reframing path.
+Read `references/special-handling-for-gap-resolution.md` before this step: it has the details.
 
 ### Step 6 — Propose the plan
 
-Surface, file by file, what you intend to change. Use this exact template:
-
-```markdown
-# Spec-update plan — <one-sentence change>
-
-## Spec doc
-
-- §<X.Y> — <before> → <after>. Reason: <one line>.
-- Revision history: `| 1.N | YYYY-MM-DD | … | <change summary> |`.
-
-## Empirical verification
-
-- <claim 1>: <how verified — source file/line, probe finding>
-- <claim 2>: …
-
-## Affected artifacts
-
-### POMs
-
-- `src/pages/<file>.py:<line>` — selector / method body — <before> → <after>.
-
-### Connectors
-
-- `src/lib/connectors/test_steps/<file>.py:<line>` — <change>.
-
-### Scenarios
-
-- `src/tests/scenarios/<file>.py:<line>` — assertion / flow — <change>. Category: <pass-everywhere / intentional-fail being reframed / etc.>
-
-### Strategy doc
-
-- Coverage row: <before> → <after>.
-- Category: <move / unchanged>.
-- Known-gaps: <remove row / add row / unchanged>.
-
-### Gap inventory
-
-- §<entry>: <mark resolved / remove / amend>.
-
-## Reframings (gap tests changing status)
-
-- `<test name>` — was Intentional FAIL (`<known-bug-id>`). Now: <happy path / new framing / removed?>.
-  - Resolution evidence: <link to probe finding>.
-  - Proposed rename: `<old name>` → `<new name>`.
-```
-
-Print the plan. Wait for the user's go.
+Read `references/propose-the-plan.md` before this step: it has the details.
 
 ### Step 7 — Apply approved changes
 

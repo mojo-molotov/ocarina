@@ -28,103 +28,40 @@ Default target: `TEST_EFFORT.md` at the repo root. For a different location, ask
 
 Five sections. Numbering matters — readers cite by section.
 
-| §   | Section                            | Where the content comes from                                                                                       |
-| --- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1   | Frame                              | One paragraph: what this plan is and isn't; explicit "first-cut, naïve" framing; list of inputs not yet available  |
-| 2   | Requirements & criticality         | Every FRD requirement, graded **critical / major / minor** with a one-line business-impact rationale               |
-| 3   | Risk register (lightweight)        | One row per area; **likelihood × impact** on a three-bucket scale (low / medium / high); the _concern_ in one line |
-| 4   | First-cut effort allocation        | Per feature / area: relative weight **S / M / L** derived from §2 + §3; explicit "why this weight"                 |
-| 5   | Open questions for the deeper pass | What inputs are missing; what method would justify a refinement (FMEA, ISO 25010, capacity, defect history)        |
-
-Five, deliberately. A first-cut plan that needs more than five sections is no longer first-cut. The discipline is to leave the eighth-decimal-place
-questions for the deeper passes that this skill stops short of.
+Read `references/what-the-doc-contains.md` before you start: it has the details.
 
 ## The criticality scale (§2)
 
 Three grades. Anchor each in **business impact on the SUT as it exists today**, never on a category prior.
 
-| Grade        | Discriminating question                                                                                                                |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Critical** | Failure makes the SUT unusable for its primary purpose, or causes irrecoverable user data loss, or breaks a hard regulatory boundary.  |
-| **Major**    | Failure significantly degrades a primary user journey but the SUT remains usable (workaround exists, or a secondary path still works). |
-| **Minor**    | Failure causes inconvenience or cosmetic divergence; primary journeys unaffected.                                                      |
-
-The hard part is honesty: most requirements are not critical. A flat "everything is critical" grading is a sign the rater is hedging, not analysing.
-If §2 has more than ~30% critical rows, the discriminator has slipped — re-read the question and re-grade. The whole point of the scale is to make the
-top of the list short.
-
-**Category-prior trap.** Don't grade by what "an app of this kind ought to protect": grade by what _this_ SUT actually does. A healthcare-shaped demo
-with no payment surface has no payment-related rows in §2 at all — not even as "critical, untested" — because the surface doesn't exist. Same filter
-as `write-test-strategy`: absence from the SUT means absence from this doc.
+Read `references/criticality-scale.md` before you start: it has the details.
 
 ## The risk register (§3)
 
 Lightweight, on purpose. Three buckets per axis. The full FMEA / risk-priority-number / Monte-Carlo workup is the deeper pass.
 
-| Axis           | Low                              | Medium                                                                 | High                                                                                                |
-| -------------- | -------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Likelihood** | Defect type is rarely seen here. | Defect type is plausible given the SUT's shape and the team's history. | Defect type has already occurred or is structurally invited (e.g. shared singleton, no validation). |
-| **Impact**     | Inconvenience; easily noticed.   | One user journey degraded; recoverable.                                | Multiple journeys broken, data lost, or a critical FRD requirement violated.                        |
-
-Render each row as: `area · likelihood · impact · concern · current coverage`. The `current coverage` column anchors the risk against what the suite
-actually exercises today (cross-reference the existing `tests/scenarios/**` if the suite already exists; "none yet" is a legitimate value on a new
-project).
-
-The product of likelihood × impact is not a hard ranking yet — that's the deeper pass. At this level, _surface_ the medium-high and high-high cells as
-the first candidates for the budget in §4.
+Read `references/risk-register.md` before you start: it has the details.
 
 ## The effort weight (§4)
 
 Three weights: **S** (small — one or two scenarios), **M** (medium — a feature campaign, several scenarios + at least one gap test), **L** (large — a
 campaign that needs its own POM family, dispatcher discipline, or a coordination layer per `understand-sut-constraints`).
 
-Derive each row's weight from §2 + §3:
-
-- **Critical + high risk** → L by default; justify if you go lower.
-- **Major + medium risk** → M by default.
-- **Minor + low risk** → S by default.
-- **Mismatch (e.g. critical + low risk)** → use the higher of the two; explain the mismatch in one line.
-
-The "explicit why" is non-negotiable. An effort weight without a one-line rationale is the kind of number that drifts the first time the team's mental
-model shifts. The rationale ties the number back to §2/§3 so a future reader can re-derive (or re-grade) it.
+Read `references/effort-weight.md` before you start: it has the details.
 
 ## Procedure
 
 ### Step 0 — Pre-flight
 
-Confirm the inputs:
-
-- The FRD (or whichever artifact the project uses — `CLAUDE.md` enumerates the names). If absent, **stop** and walk `assess-ecosystem` first; without
-  a spec, this skill has nothing to grade.
-- The deployed SUT, browsable. If only source is available, note it as a limitation; criticality grading needs to see the actual user experience.
-- Any existing gap inventory. Pre-existing gaps inform §3 (defect history is the lowest-effort risk signal available on day one).
-- The current `tests/scenarios/**` tree, if any. Used as the `current coverage` column in §3.
+Read `references/pre-flight.md` before this step: it has the details.
 
 ### Step 1 — §2 (requirements & criticality)
 
-Enumerate every requirement from the FRD. For each:
-
-- Quote the requirement ID and one-line statement.
-- Grade **critical / major / minor** against the discriminating question.
-- Add a one-line rationale tied to **what breaks for the user** if the requirement isn't met, in this SUT.
-
-Re-check the distribution: if >30% critical, re-read the discriminator and re-grade. Most requirements are major or minor; that's the expected shape.
+Read `references/requirements-criticality.md` before this step: it has the details.
 
 ### Step 2 — §3 (risk register)
 
-For each feature / area (not per requirement — risk clusters above the requirement level), surface:
-
-- The concern in one line — what could go wrong, in plain language.
-- Likelihood (low / medium / high) using the table above.
-- Impact (low / medium / high).
-- Current coverage — name the scenarios that exercise it, or "none yet".
-
-Sources for the concern:
-
-- The gap inventory (defects already seen).
-- The structural shape of the SUT (a shared demo account → contention; widget-decorated inputs → interception; back-button + auth → BFcache).
-- `understand-sut-constraints` if the SUT looks load-shaped.
-- `assess-ecosystem` if third-party dependencies are in the picture.
+Read `references/risk-register-step.md` before this step: it has the details.
 
 ### Step 3 — §4 (first-cut effort allocation)
 
@@ -139,16 +76,7 @@ mix.
 
 ### Step 4 — §5 (open questions for the deeper pass)
 
-What would push this plan from naïve to calibrated? Typical entries:
-
-- _"No historical defect data available. After one release cycle, re-grade §3 likelihood against the actual defect distribution."_
-- _"No capacity numbers. A capacity-modelling pass would set absolute weights in §4, not relative ones."_
-- _"FRD lacks acceptance criteria for §X.Y. An `update-frd-and-tests` motion would specify, then §2 could grade more confidently."_
-- _"Risk-based testing per ISO 31000 would consolidate §3 into a single risk-priority number; not worth doing until §2 stabilises."_
-- _"ISO 25010 quality-model weighting (functional suitability vs reliability vs usability vs ...) would re-balance §4. Defer until the suite has
-  coverage across the model's sub-characteristics."_
-
-These are pointers, not commitments — list what _would_ refine the plan and what it would cost.
+Read `references/open-questions-for-the-deeper-pass.md` before this step: it has the details.
 
 ### Step 5 — §1 (frame)
 
@@ -160,46 +88,7 @@ Write the framing paragraph last, once §2–§5 are stable. Spell out:
 
 ### Step 6 — Surface the plan
 
-```markdown
-# Test-effort plan — `<SUT>` (first cut, <date>)
-
-## §1 Frame
-
-<one paragraph: naïve baseline; what's missing; what would refine it>
-
-## §2 Requirements & criticality
-
-| Req ID       | Statement              | Grade    | Business-impact rationale  |
-| ------------ | ---------------------- | -------- | -------------------------- |
-| `<FRD §X.Y>` | <one-line requirement> | Critical | <what breaks for the user> |
-| `<FRD §X.Y>` | <one-line requirement> | Major    | <what breaks for the user> |
-| `<FRD §X.Y>` | <one-line requirement> | Minor    | <what breaks for the user> |
-
-## §3 Risk register (lightweight)
-
-| Area        | Concern            | Likelihood | Impact | Current coverage         |
-| ----------- | ------------------ | ---------- | ------ | ------------------------ |
-| `<feature>` | <one-line concern> | High       | High   | `<scenarios>` / none yet |
-
-## §4 First-cut effort allocation
-
-| Area        | Weight | Why                                                       |
-| ----------- | ------ | --------------------------------------------------------- |
-| `<feature>` | L      | Critical (§2 row Z) + high risk (§3 row Y) → L by default |
-| `<feature>` | M      | Major (§2 row …) + medium risk (§3 row …) → M by default  |
-| `<feature>` | S      | Minor (§2 row …) + low risk (§3 row …) → S by default     |
-
-## §5 Open questions for the deeper pass
-
-- <missing input + the method that would consume it>
-- <missing input + the method that would consume it>
-
-## Verdict
-
-<one-line: N critical reqs, K high-high risks, total weight skew (e.g. "L-heavy, expected for a greenfield"), top three areas to staff first>
-```
-
-Print the report. Stop. The user decides what lands.
+Use the template and the rules in `references/report-template.md`.
 
 ## Re-running this skill
 
@@ -234,22 +123,11 @@ Don't re-run as routine maintenance; the plan is a snapshot. The deeper pass rep
 
 ## Cross-references
 
-- **Upstream** (run before): `assess-ecosystem` (when the FRD is thin or the third-party shape is unclear), `understand-ocarina` (when the team is new
-  to the framework's shape), `understand-sut-constraints` (when the SUT's parallel-safety envelope is part of the risk picture).
-- **Sibling**: `write-test-strategy` — this skill plans the _investment_; `write-test-strategy` documents the _suite that resulted_. The two coexist;
-  one is forward-looking, the other is the rear-view mirror.
-- **Downstream** (consumes this plan): `extend-coverage` (for high-weight areas with thin coverage), `update-frd-and-tests` (for §5 open questions
-  that resolve via spec clarification), `manage-backlog` (each S/M/L area can be sliced into backlog rows).
-- **Deeper-pass successors**: future skills covering ISO 31000 risk-based testing, ISO 25010 quality-model weighting, FMEA-style failure-mode
-  enumeration, historical-defect-rate calibration, capacity modelling. Each consumes this naïve baseline as input.
+Read `references/cross-references.md` before you start: it has the details.
 
 ## When to run this skill
 
-- First authoring on a new project — before `write-test-strategy`, ideally.
-- Onboarding a new team or a new tester — the plan is faster to read than the strategy doc and frames the investment.
-- Before a release planning meeting — even a naïve plan moves the conversation from "test everything" to "here's where the budget should go".
-- After a significant SUT change (new feature, dropped feature, regulatory shift) — re-grade §2.
-- As a precursor to commissioning a deeper pass — surface §5 so the deeper method has a clear question to answer.
+See `references/when-to-run-this-skill.md`.
 
 ## What this skill does NOT do
 

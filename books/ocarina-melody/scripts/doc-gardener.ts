@@ -39,14 +39,16 @@ export async function inspect(root: string): Promise<Finding[]> {
     .map((name) => `ai/${name}`);
   const texts = [
     ...skills.map(({ file, text }) => ({ file, text })),
+    ...skills.flatMap((skill) => references(root, skill)),
     ...[...guides, INDEX, ...PAGES].map((file) => ({ text: read(root, file), file }))
   ];
 
   const headers = await Promise.all(skills.map(checkHeader));
   return [
     ...headers.flat(),
-    ...skills.flatMap((skill) => checkBody(root, skill)),
+    ...skills.flatMap((skill) => checkBody(skill)),
     ...skills.flatMap((skill) => checkReferences(root, skill, names)),
+    ...skills.flatMap((skill) => checkUnused(root, skill)),
     ...texts.flatMap(({ file, text }) => [...checkNames(file, text, names), ...checkTools(file, text)]),
     ...checkLists(root, names),
     ...checkContext(root)
@@ -114,24 +116,6 @@ function checkLists(root: string, names: Set<string>): Finding[] {
   return found;
 }
 
-function checkBody(root: string, { folder, file, text }: Skill): Finding[] {
-  const found: Finding[] = [];
-  const size = Buffer.byteLength(text);
-  /* A warning until the long skills are split (#7): nearly all are over it. */
-  if (size > SKILL_CAP && !fs.existsSync(path.join(root, folder, 'references'))) {
-    found.push(
-      warning('SKILL_OVER_CODEX_CAP', file, `${size} bytes, over ${SKILL_CAP}, with no references`, `move the details into ${folder}/references/`)
-    );
-  }
-  const directives = text.match(/\b(?:MUST|NEVER|ALWAYS)\b/g)?.length ?? 0;
-  if (directives > DIRECTIVES_MAX) {
-    found.push(
-      error('OVER_CONSTRAINED', file, `${directives} MUST, NEVER or ALWAYS`, `keep the ${DIRECTIVES_MAX} that matter and explain the others`)
-    );
-  }
-  return found;
-}
-
 /* A path may belong to another skill, when its paragraph names that skill. */
 function checkReferences(root: string, { folder, file, text }: Skill, names: Set<string>): Finding[] {
   const found: Finding[] = [];
@@ -171,6 +155,21 @@ function families(text: string, heading: RegExp, name: RegExp, known: Set<string
     if (names.length > 0) list.set(title[1], { count: title[2] ? Number(title[2]) : null, names });
   }
   return list;
+}
+
+function checkBody({ folder, file, text }: Skill): Finding[] {
+  const found: Finding[] = [];
+  const size = Buffer.byteLength(text);
+  if (size > SKILL_CAP) {
+    found.push(error('SKILL_OVER_CODEX_CAP', file, `${size} bytes, over ${SKILL_CAP}`, `move the details into ${folder}/references/`));
+  }
+  const directives = text.match(/\b(?:MUST|NEVER|ALWAYS)\b/g)?.length ?? 0;
+  if (directives > DIRECTIVES_MAX) {
+    found.push(
+      error('OVER_CONSTRAINED', file, `${directives} MUST, NEVER or ALWAYS`, `keep the ${DIRECTIVES_MAX} that matter and explain the others`)
+    );
+  }
+  return found;
 }
 
 function checkTools(file: string, text: string): Finding[] {
@@ -214,6 +213,19 @@ function checkCoverage(file: string, list: Families, names: Set<string>): Findin
     if (times === 1) return [];
     return [error('STALE_COUNTS', file, `${name} is listed ${times} times`, 'list it once, under its family')];
   });
+}
+
+function references(root: string, { folder }: Skill): { file: string; text: string }[] {
+  const directory = `${folder}/references`;
+  if (!fs.existsSync(path.join(root, directory))) return [];
+  return fs.readdirSync(path.join(root, directory)).map((name) => ({ text: read(root, `${directory}/${name}`), file: `${directory}/${name}` }));
+}
+
+/* A file that SKILL.md never names is a file that no agent opens. */
+function checkUnused(root: string, skill: Skill): Finding[] {
+  return references(root, skill)
+    .filter(({ file }) => !skill.text.includes(file.slice(skill.folder.length + 1)))
+    .map(({ file }) => error('ORPHAN_REFERENCE', file, 'SKILL.md does not mention it', `say in ${skill.file} when to read it, or delete it`));
 }
 
 function warning(rule: string, file: string, message: string, fix: string): Finding {

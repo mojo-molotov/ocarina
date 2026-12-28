@@ -40,65 +40,14 @@ built from inputs the form will accept.
 
 For ideation, walk these against the SUT's input model. Concrete examples for each — adapt to any SUT.
 
-### 1. Temporal incoherence (same actor, overlapping times)
+1. Temporal incoherence (same actor, overlapping times)
+2. Spatial incoherence (same actor, infeasible travel)
+3. Biographical incoherence (same actor, contradictory identity facts)
+4. Causal incoherence (effect before cause)
+5. Quantitative incoherence (sums / counts that can't be physically true)
+6. Relational incoherence (relationships that contradict each other)
 
-The actor commits to being in two places (or two states) at the same moment.
-
-- **Concrete example**: book an appointment with Dr. A at 10:00 and Dr. B at 10:00 on the same day. Each booking is legal; the patient can't be in two
-  exam rooms.
-- **Real-world inspiration**: same hotel guest checked in to two rooms in two cities at overlapping nights.
-- **Test shape**: book A; observe whether B is rejected or silently accepted. Cross-ref `empiricism` to verify the SUT's actual behaviour first.
-- **Business impact**: double-booked clinical resources, no-show penalties, billing ambiguity.
-
-### 2. Spatial incoherence (same actor, infeasible travel)
-
-The actor commits to being in two places whose travel time exceeds the gap between actions.
-
-- **Concrete example**: book an appointment at clinic X (city A) at 10:00 and at clinic Y (city B, 300 km away) at 10:30. Geographically impossible.
-- **Real-world inspiration**: same passenger boarding two flights with overlapping flight times in different airports.
-- **Test shape**: requires the SUT to expose location for each booking. If the SUT doesn't (verify via FRD / source), the scenario is _static analysis
-  only_ — note as "SUT lacks location model; incoherence undetectable", not "SUT has a bug".
-- **Business impact**: phantom bookings, fraud-shaped scheduling, audit trail breakage.
-
-### 3. Biographical incoherence (same actor, contradictory identity facts)
-
-The actor declares contradictory facts about themselves across forms.
-
-- **Concrete example**: register profile with birthdate 1990; later submit a form declaring age 70. Or: declare two different insurance numbers under
-  the same user account, both individually valid. Or the reverse: one insurance number registered with two different birthdates.
-- **Real-world inspiration**: same person declaring two different birth countries on visa-adjacent forms.
-- **Test shape**: submit form A, submit form B with contradictory value; observe whether the SUT cross-checks. Most SUTs don't.
-- **Business impact**: insurance fraud, identity-laundering, compliance failure.
-
-### 4. Causal incoherence (effect before cause)
-
-The actor performs an action whose timestamp precedes its supposed precondition.
-
-- **Concrete example**: book a follow-up appointment dated _before_ the initial consultation. Each is a legal future date when considered alone; the
-  ordering violates causal sense.
-- **Real-world inspiration**: a return-flight booking dated before the outbound. A wedding-anniversary entry dated before the marriage record.
-- **Test shape**: create A; create B with a date < A's date and a "follow-up" relationship. Observe.
-- **Business impact**: clinical-protocol violation, audit-trail nonsense, billing-cycle corruption.
-
-### 5. Quantitative incoherence (sums / counts that can't be physically true)
-
-The actor's actions, summed, exceed a real-world physical bound.
-
-- **Concrete example**: book appointments totalling 30 hours of clinical time in a single day. Each booking is a legal duration; the sum is
-  impossible.
-- **Real-world inspiration**: same person claiming gym attendance summing to >24 h in one day.
-- **Test shape**: loop bookings, sum the durations, verify whether the SUT enforces any per-day cap.
-- **Business impact**: resource exhaustion masquerading as legitimate scheduling.
-
-### 6. Relational incoherence (relationships that contradict each other)
-
-The actor creates two relationships that can't both be true.
-
-- **Concrete example**: register as the _patient_ on appointment A and as the _guardian_ on appointment B for a child whose declared birthdate makes
-  A's patient impossible (the patient role would predate the guardian's adulthood).
-- **Real-world inspiration**: same SSN as both employee and dependent on the same payroll record.
-- **Test shape**: create relationships A and B; verify whether the SUT detects the contradiction.
-- **Business impact**: fraud, benefits abuse, regulatory exposure.
+Read `references/incoherence-dimensions.md` before you start: it has the details.
 
 ## Attack tree
 
@@ -106,19 +55,7 @@ Render the surfaced catalogue as a Mermaid **attack tree**: the root is the impo
 (one branch each), the leaves are the concrete encodable scenarios. It shows at a glance which dimensions the SUT's data model can actually expose. It
 belongs in the skill's surfaced report (its Markdown deliverable, not the repo) — never commit it; the durable artifacts are the scenarios.
 
-```mermaid
-flowchart TD
-    GOAL["A set of individually-legal steps, impossible as a whole"]
-    D1["Temporal"]
-    D2["Spatial"]
-    D3["Quantitative"]
-    GOAL --> D1 & D2 & D3
-    D1 --> S1["Two appointments, same hour, two facilities"]
-    D2 --> S2["Two visits, one date, two cities"]
-    D3 --> S3["More bookings than the stay window allows"]
-```
-
-Every step in every leaf is legal on its own — the incoherence is the _set_, surfaced through the normal UI.
+Read `references/attack-tree.md` before you start: it has the details.
 
 ## Procedure
 
@@ -128,9 +65,7 @@ Read enough of the FRD to know what facts the SUT _stores about a user / booking
 SUT actually has data on both sides of the contradiction. If the SUT doesn't track location for bookings, §2 (spatial) doesn't produce encodable tests
 — it produces a static observation ("SUT lacks the model").
 
-As a concrete example (see <https://github.com/mojo-molotov/ocarina-with-ai-example>): the SUT tracks visit date, doctor, "facility" (in the form),
-and the patient's identity via the demo account. It does _not_ track location coordinates, durations, or relationships. Adjust the catalogue
-accordingly.
+Read `references/anchor-on-the-sut-s-data-model.md` before this step: it has the details.
 
 ### Step 2 — Walk the six dimensions against the SUT
 
@@ -156,53 +91,7 @@ scenario crosses the line, so this check is per-scenario.
 
 ### Step 5 — Surface the catalogue
 
-```markdown
-# Incoherence-attack catalogue — `<SUT>` (<date>)
-
-## Encodable scenarios (SUT has the data model + UI surface to expose the incoherence)
-
-### Temporal incoherence
-
-- **Scenario**: <one-sentence description with concrete values>.
-- **Action shape**: <step A, step B, contradiction>.
-- **SUT data required**: <fields the SUT must track for the contradiction to be visible>.
-- **Detection question**: <"does the SUT reject step B?" / "does the SUT surface a warning?" / "is the contradiction recorded silently?">.
-- **Business impact**: <who loses, how>.
-- **Test shape (suggested)**: <create A → attempt B → observe response → assert against the FRD's stated behaviour, if any>.
-- **Cross-reference**: `review-spec-gaps §<n>` (the spec may not even define expected behaviour) | `the gap inventory <entry-ref>`.
-
-### Spatial incoherence
-
-- ...
-
-### (...)
-
-## Static observations (SUT lacks the data model — incoherence undetectable, gap worth noting)
-
-- `<dimension>`: SUT doesn't track `<field>`, so `<incoherence example>` cannot be observed through the UI. Document as a model-level limitation, not
-  a defect.
-
-## Out-of-scope ideas considered and dropped
-
-- `<idea>`: would require <protocol-level / injection-shaped / active-security> tooling. Dropped per the project's hard rule.
-
-## Cross-references
-
-- Sister skill: `business-logic-vulnerability-ideation` (volume / timing / identity attacks).
-- Spec questions: `review-spec-gaps` is the natural follow-up for any scenario whose expected behaviour isn't in the FRD.
-- the gap inventory <entry-refs>.
-
-## Recommended next motions
-
-- For each encodable scenario: `empiricism` to verify the SUT's current behaviour, then `extend-coverage` to author the test.
-- For each static observation: surface in a discussion artifact; consider whether the FRD should declare the model's limit.
-
-## Verdict
-
-<one-line: N encodable, K static-only, J out of scope, nothing material>.
-```
-
-Print the catalogue.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 6 — Stop. The user decides.
 

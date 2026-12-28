@@ -36,17 +36,7 @@ RCA only applies to a **deterministic** failure. Before anything else, re-run th
 
 ## Step 1 — Pin the exact failure surface
 
-From the run's logs / report (`pick-logs`, `pick-reports`, `review-report`), state with no ambiguity:
-
-| Dimension      | What to pin                                                                                                          |
-| -------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Test**       | the exact test, campaign, suite                                                                                      |
-| **Step**       | which `act` in which `drive_page` — the _terminal_ failing act, not the test as a whole                              |
-| **Exception**  | the exact class + message — `TimeoutException`, `AssertionError`, a dedicated error, a Selenium `WebDriverException` |
-| **Browser**    | which browser(s); does it pass elsewhere? — that is Step 6                                                           |
-| **Since when** | first red run vs always-red; a regression has a "last good" commit / deploy                                          |
-
-A failure you cannot pin to one act is not ready for RCA — narrow it first.
+Read `references/pin-the-exact-failure-surface.md` before this step: it has the details.
 
 ## Step 2 — Re-derive, don't inherit
 
@@ -105,81 +95,19 @@ observed". A root cause without a probe — or a source citation, or a determini
 
 ## Step 8 — Build the causal chain
 
-Walk symptom → cause by asking "why" until you reach something actionable (a defect to file, a test to fix, an environment to repair). Render the
-chain as a **Mermaid** diagram in the report the skill surfaces — a causal graph is clearer than prose for a multi-link chain, and it makes a _wrong_
-link visible:
-
-```mermaid
-flowchart TD
-    S["Symptom: TimeoutException on act(submit), Chrome only"]
-    W1["Why? The submit-button click had no effect"]
-    W2["Why? A password-breach modal intercepted the click"]
-    W3["Why? The Chrome profile has the password manager on"]
-    RC["Root cause: driver built without the clean-profile prefs"]
-    BUCKET(["Bucket: test scaffolding"])
-    S --> W1 --> W2 --> W3 --> RC --> BUCKET
-    H1["Refuted: 'jQuery dispatch race'"]:::dead
-    H1 -. probe 5/5 .-> W2
-    classDef dead stroke-dasharray:4 3,fill:#eeeeee,color:#888888;
-```
-
-Keep discarded hypotheses on the diagram as dashed nodes, annotated with _why_ they were refuted — the next reader must not re-walk a dead branch. The
-diagram belongs in the skill's **surfaced report only** (the Markdown this skill hands you — not Ocarina's `.reports/`): never commit it into the
-repo, where it would drift (per `review-comment-drift`).
+Read `references/build-the-causal-chain.md` before this step: it has the details.
 
 ## Step 9 — Classify the root cause — five buckets
 
-Every root cause lands in exactly one:
-
-| Bucket                      | Means                                                | Lands in                                                  |
-| --------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
-| **Real user-facing defect** | a real person hits this through the browser          | gap inventory + FRD known-bugs; the test stays red        |
-| **Browser / driver defect** | genuine browser or driver interaction bug            | gap inventory; the test is kept and documented            |
-| **Test scaffolding**        | only the synthetic automation path is affected       | fix the test / POM (on all browsers)                      |
-| **Environment**             | deployment drift, cold start, data state, network    | `question-state`; fix the environment; no code change     |
-| **Flake**                   | proved intermittent after all → not this skill's job | hand off to `diagnose-flake-root-cause`; this skill stops |
+Read `references/classify-the-root-cause.md` before this step: it has the details.
 
 ## Surface — the RCA report
 
-```markdown
-# Root-cause analysis — <test name> (<date>)
-
-## Failure surface
-
-Test / step / exception / browser / since-when — per Step 1.
-
-## Hypotheses considered
-
-- <prior diagnosis> — **refuted** by <probe 5/5 | source read | ladder result>.
-- <hypothesis> — **confirmed**.
-
-## Causal chain
-
-<the Mermaid flowchart>
-
-## Root cause
-
-<one or two sentences, with the empirical evidence: probe count, source file/line, the ladder boundary>.
-
-## Bucket
-
-<one of the five> → <where the finding lands>.
-
-## Recommended motion
-
-<file the gap | fix the test on both browsers | repair the environment | hand off to diagnose-flake-root-cause>.
-```
+Read `references/surface.md` before you start: it has the details.
 
 ## Dispatch — which skill follows
 
-- Proved intermittent → `diagnose-flake-root-cause` (which orchestrates the `analyse-*` experiments from there).
-- Needs empirical confirmation → `write-a-probe`.
-- Server-side claim → read the source (per `CLAUDE.md` → "Verify SUT behaviour").
-- Environment suspected → `question-state`.
-- Finding is user-facing → `update-frd-and-tests`.
-- Root cause sits in a shared component (a POM method, a fragment, a selector) → `assess-impact` to scope which other tests it contaminates — the
-  forward walk from this backward one.
-- Arrived here from `review-report` — a body-failure that wasn't an obvious static / smoke-gate / setup error.
+Read `references/dispatch.md` before you start: it has the details.
 
 ## When to run this skill
 

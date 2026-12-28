@@ -22,35 +22,10 @@ So the skill has **two non-negotiable gates** before it surfaces any fragmentati
 
 ## The two gates
 
-### Gate 1 — Is the codebase large enough?
+1. Gate 1 — Is the codebase large enough?
+2. Gate 2 — What's the user's DRY policy?
 
-Heuristics, soft thresholds:
-
-- **Under ~6 test files** in `src/tests/scenarios/`: the audit _runs but warns_ — fragmentation is likely premature.
-- **6–15 test files**: fragmentation may pay off if repetition is high; surface candidates with confidence ranking.
-- **15+ test files**: fragmentation is usually a win; surface aggressively.
-
-These are not hard cutoffs. A 4-test suite with 100% identical 8-step setups might still benefit; a 30-test suite with all-unique flows won't.
-
-For the current project, count `src/tests/scenarios/**/*.py` (excluding `__init__.py`, `datasets/`). If the count is under the soft threshold, the
-audit's verdict line names that explicitly: _"Codebase has N test files; fragmentation likely premature — proceed only if a specific 6+-step pattern
-repeats verbatim across 3+ tests."_
-
-### Gate 2 — What's the user's DRY policy?
-
-The skill **asks** before proposing. The policy frames every recommendation. Common positions:
-
-- **No DRY** — _"Repetition is acceptable; readability of the in-place chain wins over reuse."_ In this mode, the skill surfaces repetition but
-  proposes no fragments; the deliverable is "here's what's repeated, you don't want to extract, OK".
-- **Strict DRY** — _"Every repeated chain piece should become a fragment, even short ones."_ The skill aggressively proposes; surface all repeats of ≥
-  2 steps.
-- **Balanced** — _"Extract when it clearly pays off; don't extract for two-step setups."_ Default position for most codebases. The skill applies a
-  threshold (e.g. fragment when ≥ 4 steps and ≥ 3 occurrences) and ranks candidates.
-- **Balanced, refining over time** — _"I'll refine the policy as the codebase grows."_ Same as Balanced for the immediate pass, plus a note in the
-  surface that thresholds should be revisited after the next coverage push.
-
-Ask early. If the user has already stated a policy in conversation or in `CLAUDE.md`, cite the prior statement; don't re-ask. If no policy exists, the
-skill **must ask before producing the catalogue**. Surface the question with the four positions above.
+Read `references/gates.md` before you start: it has the details.
 
 ## What counts as a fragmentation candidate
 
@@ -71,13 +46,7 @@ The skill identifies which surface fits each candidate.
 
 ## Cross-cutting concerns to surface alongside candidates
 
-- **Setup / login** — almost always the prime fragment candidate; "log in as DEMO_USERNAME and land on home" is a canonical pre-test fragment.
-- **Teardown / logout** — same on the post-test side.
-- **Navigate-to-page** — "go to history" or "open the appointment form" if it appears in ≥ 3 scenarios.
-- **Component dismissal** — if a `match_page` branch or watcher-adjacent dismissal repeats (cookie banner, "are you sure?" modal), the dismissal steps
-  may fragment.
-- **Smoke vs main parity** — smoke scenarios often duplicate a slice of a main scenario; smoke is fine to leave alone (smoke wants standalone
-  readability), but the duplication is worth surfacing.
+Read `references/cross-cutting-concerns-to-surface-alongside-candidates.md` before you start: it has the details.
 
 ## Procedure
 
@@ -108,19 +77,7 @@ For component-level operations (logout via Sidebar, login via LoginPage), captur
 
 ### Step 4 — Find repeated sub-sequences
 
-For each pair (or N-tuple) of scenarios, find the longest common sub-sequence(s). For each:
-
-- Length (steps).
-- Occurrences (in how many scenarios).
-- Position (pre / post / inline).
-- Input divergence (do all occurrences use the same constants, or do values vary?).
-
-Apply the policy threshold:
-
-- **No DRY policy** → surface all, propose nothing.
-- **Strict DRY** → propose all with ≥ 2 steps and ≥ 2 occurrences.
-- **Balanced** → propose all with ≥ 4 steps and ≥ 3 occurrences (defaults; user can override the numbers).
-- **Balanced, refining** → same as Balanced for now, mark the thresholds as revisitable.
+Read `references/find-repeated-sub-sequences.md` before this step: it has the details.
 
 ### Step 5 — Classify each candidate
 
@@ -134,66 +91,7 @@ For each, identify the connectors / POMs involved and the file that should _own_
 
 ### Step 6 — Surface the catalogue
 
-```markdown
-# Fragmentation audit — <project-name> (<date>)
-
-## Gates
-
-- **Codebase size**: N test files. <Within range | Likely premature, proceed with caution>.
-- **DRY policy**: <No DRY | Strict | Balanced | Balanced refining-over-time> — <if provided in this session: quoted | if from CLAUDE.md: cited>.
-
-## Candidates (ranked by repetition × length × cost-of-non-DRY)
-
-### Pre-test fragment candidates
-
-- **`login_as_demo_user`** — login + land-on-home, 4 steps, repeated in <K> scenarios:
-  - `<scenario file>:<line>`
-  - `<scenario file>:<line>`
-  - ... Cost-of-non-DRY: <high — change to login flow requires touching K files | medium | low>. Recommended owner: `src/lib/fragments/login.py`
-    (suggested; surface choice for confirmation). Input divergence: <none — all use `DEMO_USERNAME` / `DEMO_PASSWORD` | minor — alternate flows pass
-    different waits>.
-
-- ...
-
-### Post-test fragment candidates
-
-- ...
-
-### Inline fragment candidates
-
-- ...
-
-### Cross-position candidates
-
-- (Harder to fragment cleanly. Surface for awareness; the user may prefer to leave these inline.)
-
-## Surfaced repetitions below the policy threshold (informational)
-
-- <repeat shape>: <K occurrences>, below the threshold but worth noting if the codebase grows.
-
-## Out-of-scope candidates
-
-- Smoke scenarios duplicating slices of main scenarios — usually intentional (smoke wants standalone readability). Surface but recommend leaving.
-
-## Cross-references
-
-- Ocarina `TestScenarioFragment` (`<gitignored>/ocarina/.../custom_types/oc_test.py:72`).
-- `CLAUDE.md` — DRY policy section (if it exists).
-- Related skills: `review-compartmentalisation-leaks` (literals migrated to constants), `extend-coverage` (new tests may exercise the fragment),
-  `review-dead-code` (run after fragmentation lands — the original blocks the fragment replaced often turn into orphan helpers).
-
-## Recommended next motions
-
-- For each accepted candidate: a fragmentation PR per candidate (or one PR per group of related candidates). The skill describes the move; the user
-  authors it.
-- For the policy itself: if the user picked "Balanced refining-over-time", schedule a revisit after the next coverage push.
-
-## Verdict
-
-<one-line: N candidates above the policy threshold, K below, codebase size <within | premature>, policy <stated | needs revisit>>.
-```
-
-Print the catalogue.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 7 — Stop. The user decides.
 

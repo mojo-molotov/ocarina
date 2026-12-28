@@ -5,8 +5,12 @@
 `pnpm garden` checks the skills in `ai/skills/`, the `ai/CLAUDE*.md` files and the pages that list the skills. It is a plain script: no model, no
 network. Each finding comes with a `Fix:` line.
 
-- **Errors** stop the CI (`pnpm garden --strict`): a dead skill name, a missing reference file, a count that is no longer true, a bad header.
-- **Warnings** do not: skills over 8 KB without references, and an assembled `CLAUDE.md` over 32 KB.
+- **Errors** stop the CI (`pnpm garden --strict`): a skill over 8 KB, a dead skill name, a reference file missing or never mentioned, a count that is
+  no longer true, a bad header.
+- **Warnings** do not: an assembled `CLAUDE.md` over 32 KB.
+
+`SKILL.md` keeps the purpose, the steps and the hard rules. Checklists, report templates and examples go into `references/`, and `SKILL.md` says when
+to read each file.
 
 `pnpm test` breaks a copy of the files, one fault at a time, and checks that the gardener finds it.
 

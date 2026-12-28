@@ -14,19 +14,7 @@ analysis asks "what will this change touch?".
 
 ## The dependency graph it walks
 
-The Ocarina suite has one formalized dependency chain (`CLAUDE.md`):
-
-```
-constants → POMs (selectors = the POM's "contract with the DOM") → connectors → scenarios / fragments → tests → suites → campaigns → cycle
-```
-
-Cross-cutting nodes touch many of the above at once: the adapters (`act`, `TestSuite`, `TestCampaign`, `match_page`, `EnvGetters`),
-`transient_errors`, the `logs.py` handler factories, watchers, the drivers pool.
-
-The project's conventions — compartmentalisation (one canonical module per literal), POM selectors at the top of the class, thin connectors — exist
-**precisely so this walk is bounded**: a changed URL touches one constant, a changed selector touches one POM. Impact analysis cashes in that
-discipline. Its corollary: if a change lands on a literal that is _not_ compartmentalised (a URL inlined across five scenarios), the blast radius is
-scattered and untraceable — that is itself a finding, cross-referenced to `review-compartmentalisation-leaks`.
+Read `references/dependency-graph-it-walks.md` before you start: it has the details.
 
 ## The one rule that governs all others
 
@@ -110,48 +98,11 @@ flowchart TD
 
 ## Surface — the impact report
 
-```markdown
-# Impact assessment — <change> (<date>)
-
-## Change
-
-<one sentence> — origin: <SUT change | suite refactor | shared-component cause>. Entry node(s): <…>.
-
-## Blast radius
-
-| Node                     | Edge traced                    | Verdict                | Motion                        |
-| ------------------------ | ------------------------------ | ---------------------- | ----------------------------- |
-| `LoginPage._url`         | imports `LOGIN_URL`            | broken                 | update the constant reference |
-| `login_as_demo_user`     | calls `open_login_page`        | reverify-only          | run the 12 tests wiring it    |
-| `unauthenticated_access` | does NOT use the auth fragment | unaffected (by design) | none                          |
-
-## Dependency slice
-
-<the Mermaid diagram>
-
-## Smoke-gate crossing
-
-<none | which test, in or out, and what it now gates>.
-
-## Recommended motions
-
-<per verdict — dispatch below>.
-
-## Verdict
-
-<one line: N nodes affected — K broken, M behaviour-claims to re-verify, J gap-tests may flip; smoke <crossed / untouched>>.
-```
+Use the template and the rules in `references/report-template.md`.
 
 ## Dispatch — which skill follows
 
-- `stale behaviour-claim` → `empiricism` / `write-a-probe` to re-verify the SUT claim.
-- `gap-test may flip` → `update-frd-and-tests` (reframe the intentional-fail; never silently green).
-- `coverage gap opens` → `extend-coverage`.
-- the change **orphaned** a node (nothing depends on it any more) → `review-dead-code`.
-- the change **caused a red** → `diagnose-root-cause` (deterministic) / `diagnose-flake-root-cause` (intermittent) — the backward dual.
-- the entry came from a `diagnose-*` shared-component cause → this skill **is** the continuation: it scopes how far that root cause contaminates.
-- the change is structural (tests move across the hierarchy) → `pr-report` carries the hierarchy slice into the PR.
-- the change landed on a non-compartmentalised literal → `review-compartmentalisation-leaks`.
+Read `references/dispatch.md` before you start: it has the details.
 
 ## When to run this skill
 

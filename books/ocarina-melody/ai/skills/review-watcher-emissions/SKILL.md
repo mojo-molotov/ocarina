@@ -26,44 +26,13 @@ The skill walks a run's outputs hunting for those quiet emissions and re-classif
 
 ## Where watcher emissions hide
 
-Five surfaces, in order of where they're easiest to miss:
+1. Stray screenshot files in the burst
+2. Log lines without a step ID
+3. Report entries that aren't PASS / FAIL / SKIP
+4. Cache-size or "things observed" counts at stop
+5. The absence of expected emissions
 
-### 1. Stray screenshot files in the burst
-
-The screenshot folder mixes:
-
-- Failure screenshots (taken by the framework hook on FAIL).
-- Step screenshots (if the suite is configured to capture per-step).
-- **Watcher screenshots** (taken by `watcher.report()`).
-
-A burst of 4 shots around a test failure that includes a _fifth_ shot timestamped during the test body — that fifth shot is probably the watcher. It's
-not "extra clutter". It's the quiet negative signal.
-
-### 2. Log lines without a step ID
-
-Most Ocarina log lines tie to a test step. Watcher log lines come from a _different thread_ (the daemon) and don't carry the same context. Look for:
-
-- Lines whose source attribute names the watcher (`watcher=<name>` or similar).
-- Lines whose level is INFO/WARN but whose message has the shape `<watcher name>: <observation>`.
-- Lines that land _between_ two consecutive test-body lines, with a timestamp in the polling cadence (every `poll_interval` seconds — see
-  `analyse-watcher-flakiness`).
-
-### 3. Report entries that aren't PASS / FAIL / SKIP
-
-If the run's JSON / DOCX has a section, attachment, or row that doesn't map to any test result — that's almost certainly a watcher attachment. Many
-Ocarina-style reports embed watcher reports as attachments on the _containing test_, but the attachment is the negative signal, not the test status.
-
-### 4. Cache-size or "things observed" counts at stop
-
-Per `analyse-watcher-flakiness`, instrumentation can log `len(watcher.cache)` at `stop`. A non-zero cache means the watcher _saw distinct
-undesirables_. Even if no `report()` fired (because the callback dedup'd before reporting), the cache size is itself a signal that something matched
-the watcher's predicate.
-
-### 5. The absence of expected emissions
-
-The inverse: if a watcher is _known_ to fire on a recurring overlay (e.g. a cookie banner that always appears for first-session users), and the run
-report shows zero emissions for it, that's also a signal — either the overlay stopped appearing (good, but worth knowing) or the watcher broke
-silently (per `analyse-watcher-flakiness §2`: swallowed callback exceptions).
+Read `references/where-watcher-emissions-hide.md` before you start: it has the details.
 
 ## Procedure
 
@@ -117,55 +86,7 @@ For each known-fire watcher (one with a deterministic trigger):
 
 ### Step 7 — Surface the emissions list
 
-```markdown
-# Watcher-emission review — `<run id>` (<timestamp>)
-
-## Watchers registered in this run
-
-- `<name>` — callback `<path:line>`, attached to `<scenario(s)>`. Known trigger: `<expected behaviour>`.
-- ... (or "none — no emissions possible")
-
-## Emissions observed
-
-### `<watcher name>` on `<test name>` (`<browser>`)
-
-- Log line: `<file>:<line>` at `<timestamp>` — message: `<verbatim quote>`.
-- Screenshot: `<file in <gitignored>/screenshots/>` (cross-referenced by timestamp).
-- Test status: <PASS | FAIL — note both; emission stands either way>.
-- **Reading (per Ocarina convention)**: the watcher reported, therefore something **undesirable** was observed: `<one-sentence interpretation>`.
-- Cross-reference: matches `the gap inventory <entry-ref>` | new finding candidate.
-
-(One block per emission.)
-
-## Anomalies
-
-### Expected emissions missing
-
-- `<watcher name>` was expected to fire on `<test>` (known trigger `<…>`), did not. Possible causes:
-  - The trigger condition didn't actually occur (good — verify in screenshots).
-  - The watcher's callback broke silently (hand off to `analyse-watcher-flakiness §2`).
-
-### Unexpected high-frequency emissions
-
-- `<watcher name>` fired <N> times on `<test>` — normal range is <m>. Possible causes:
-  - The undesirable condition got worse (real finding).
-  - Watcher dedup (cache) collision (hand off to `analyse-watcher-flakiness §5`).
-
-## Cross-references
-
-- the gap inventory <entry-refs>.
-- Diagnostic next motions: `analyse-watcher-flakiness` (for watcher-side concerns), `analyse-screenshot-flakiness` (for visual triage),
-  `update-frd-and-tests` (if a recurring emission warrants a §9 gap entry).
-
-## Open follow-ups
-
-- <emission with ambiguous interpretation> — invoke `write-a-probe` to capture the DOM state at the emission timestamp.
-- <missing-emission case> — re-run with `analyse-watcher-flakiness` instrumentation to confirm the watcher fires at all.
-
-## Verdict
-
-<one-line: <N> emissions, all explained / <K> new findings worth a probe / one watcher likely broken silently / no emissions, nothing material>.
-```
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 8 — Stop. The user decides.
 

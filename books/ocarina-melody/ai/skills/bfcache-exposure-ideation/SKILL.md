@@ -23,14 +23,7 @@ presses Back. The browser shows what it shows. The audit observes.
 
 ## What makes a BFcache exposure
 
-Three conditions must coincide:
-
-1. **A page rendered with sensitive content** (an authenticated dashboard, a record being edited, a list of records visible only to a role).
-2. **An event that changes the user's access** (logout, expiry, role switch, consent withdrawal, record deletion).
-3. **A back-navigation primitive that restores the pre-event render** (Back button, Forward, tab restore, `history.back()` via a UI link).
-
-When all three line up, the user sees data they no longer have access to — _via legitimate browser interaction_. Whether the SUT considers this a
-vulnerability is a product decision; the skill's job is to surface every line-up so the team can decide.
+Read `references/what-makes-a-bfcache-exposure.md` before you start: it has the details.
 
 ## The hard line
 
@@ -53,67 +46,16 @@ The line: **the user navigates with browser controls; the audit observes what th
 
 For each event, ask: _immediately before this event, what page might be in the user's history? Is its content sensitive? Does Back restore it?_
 
-### 1. Logout
+1. Logout
+2. Session expiry (server-side)
+3. Role switch / impersonation end
+4. Consent withdrawal
+5. Record deletion
+6. Save / cancel of a sensitive draft
+7. Cross-tab logout (cross-context)
+8. Tab restoration after browser restart
 
-The original `§B-BROWSER-1` shape. The user logs out from a page that was authenticated; Back restores that page.
-
-- **Concrete example**: documented — logged-in history page → logout → Back → history page restored (Chrome). Firefox redirects (the contrast pair).
-- **Detection question**: which authenticated pages, if visited last before logout, are still rendered on Back?
-- **Per-page enumeration**: walk every page reachable while authenticated (login-redirected pages, history, profile, appointment form, etc.) and pair
-  each with the logout event.
-
-### 2. Session expiry (server-side)
-
-The user's session expires while they're elsewhere; they come back, press Back. The previous page (rendered while session was live) restores.
-
-- **Detection question**: does the SUT distinguish "logout-initiated" from "expiry-initiated" navigation back? Often not.
-- **Test shape**: simulate expiry by waiting (or by setting the cookie's expiry to past via the page's logout flow), then Back.
-
-### 3. Role switch / impersonation end
-
-In multi-role SUTs, switching from a high-privilege role to a lower-privilege one — or ending an impersonation session — leaves the high-privilege
-page in history.
-
-- **Concrete example**: not applicable (single role). For multi-role SUTs: surface as a checklist item.
-- **Detection question**: after switching from admin to user, does Back restore the admin dashboard?
-
-### 4. Consent withdrawal
-
-The user withdrew consent for a feature; the previous page rendered with the feature enabled. Back restores.
-
-- **Concrete example**: not directly applicable. For SUTs with GDPR-shaped consent gates, this is high-value.
-- **Detection question**: is the previously-consented content reachable via Back?
-
-### 5. Record deletion
-
-The user deleted a record; the previous page showed the record. Back restores a view of a record that "no longer exists".
-
-- **Concrete example**: cancel an appointment, press Back — does the appointment-detail page restore? The cancellation is real server-side, the Back
-  view is a phantom.
-- **Detection question**: does the SUT's content remain accessible after deletion? Even if just for a Back-restored view, that's an audit-trail
-  question.
-
-### 6. Save / cancel of a sensitive draft
-
-The user was editing a draft (with sensitive content in the form), navigated away or saved-then-cancelled. The draft page is in history.
-
-- **Detection question**: does Back restore the draft including the values that were typed before save / cancel? Is the sensitivity expected?
-
-### 7. Cross-tab logout (cross-context)
-
-The user has tab A authenticated; logs out in tab B; goes back to tab A and presses Back. Tab A's history hasn't seen the logout event.
-
-- **Concrete example**: surface for multi-tab SUT flows.
-- **Detection question**: does the SUT have a mechanism (e.g. broadcast channel, polling) to invalidate tab A's history? If not, Back in tab A may
-  restore pre-logout views.
-
-### 8. Tab restoration after browser restart
-
-The user closed the browser (or tab) on a sensitive page; reopens with "restore previous session" or "reopen closed tab". The browser may restore the
-DOM from cache.
-
-- **Detection question**: does the SUT depend on always-fresh requests on tab restore, or will the rendered DOM display sensitive state from before
-  the close?
+Read `references/access-changing-events-to-walk.md` before you start: it has the details.
 
 ## Attack tree
 
@@ -121,19 +63,7 @@ Render the surfaced catalogue as a Mermaid **attack tree**: the root is the expo
 branch each), the leaves are the concrete back-navigation scenarios. It belongs in the skill's surfaced report (its Markdown deliverable, not the
 repo) — never commit it; the durable artifacts are the scenarios.
 
-```mermaid
-flowchart TD
-    GOAL["A sensitive page restored from BFcache after access changed"]
-    E1["Logout"]
-    E2["Role downgrade"]
-    E3["Consent withdrawal"]
-    GOAL --> E1 & E2 & E3
-    E1 --> S1["back() onto the history page after logout"]
-    E2 --> S2["back() onto an admin view after a role change"]
-    E3 --> S3["back() onto gated content after withdrawing consent"]
-```
-
-Each leaf is a back-button press — confirm with the `back()` → `refresh()` check (per `CLAUDE.md`).
+Read `references/attack-tree.md` before you start: it has the details.
 
 ## Procedure
 
@@ -149,13 +79,7 @@ profile, appointment form, the booking confirmation).
 
 ### Step 2 — Walk the eight events × pages matrix
 
-For each (page × event), ask:
-
-- Is this combination plausible (does the page exist in the user's flow before the event)?
-- Is the page's content sensitive enough that exposure via Back would matter?
-- Has anyone already encoded this? (Check the existing scenario set — the SUT's BFcache work covers logout × history.)
-- Is the event applicable to this SUT? (Role switch, consent withdrawal don't apply to single-role / no-consent SUTs — note as "checklist for
-  future".)
+Read `references/walk-the-eight-events-pages-matrix.md` before this step: it has the details.
 
 ### Step 3 — Cross-check against existing artifacts
 
@@ -171,67 +95,7 @@ For each proposal: does the test shape require anything beyond pressing Back and
 
 ### Step 5 — Surface the catalogue
 
-```markdown
-# BFcache-exposure catalogue — `<SUT>` (<date>)
-
-## Authenticated / gated pages enumerated
-
-- `<page>` — gate: `<auth | role | consent | other>`. Sensitivity: `<short note>`.
-- ...
-
-## Exposure scenarios
-
-### Logout
-
-- **Page `<name>` → logout → Back**: <observation per existing finding | candidate for new test>.
-  - Cross-reference: `§B-BROWSER-1` (history page covered) | new.
-  - Test shape: drive `<page>` → logout → `driver.back()` → assert `BackForwardCacheExposureError`-style raise (or whichever assertion shape the suite
-    uses for the existing finding).
-  - Detection question: <one sentence>.
-
-### Session expiry
-
-- ...
-
-### Role switch (N/A for single-role SUTs; surface as future-checklist item)
-
-### Consent withdrawal (N/A if no consent gates; surface as future-checklist item)
-
-### Record deletion
-
-- **Cancel appointment → Back**: does the appointment-detail page restore? Phantom view of a cancelled record. Cross-reference: not yet covered.
-
-### Draft save / cancel
-
-- ...
-
-### Cross-tab logout
-
-- ...
-
-### Tab restoration
-
-- ...
-
-## Cross-references
-
-- `§B-BROWSER-1` — the existing finding; this skill generalises around it.
-- `BackForwardCacheExposureError` (`src/lib/errors.py`) — the non-transient exception used for the existing assertion shape.
-- Sister skills: `persistence-attack-ideation §4` (insistent back-navigation), `business-logic-vulnerability-ideation`, `incoherence-attack-ideation`,
-  `permission-appropriateness-audit`.
-
-## Recommended next motions
-
-- For each candidate: `empiricism` to observe the SUT's behaviour, then `extend-coverage` to author the test (likely as a Chrome-fail / Firefox-pass
-  pair, mirroring `§B-BROWSER-1`).
-- For each N/A-future-checklist event: note for the FRD; when the SUT acquires roles / consent, the lens is ready.
-
-## Verdict
-
-<one-line: N candidates, K already covered, J N/A-for-this-SUT, nothing material>.
-```
-
-Print the catalogue.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 6 — Stop. The user decides.
 

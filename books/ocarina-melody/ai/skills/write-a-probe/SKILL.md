@@ -24,24 +24,7 @@ not a probe action.
 
 ## Pick the tool for the question
 
-Any probe that **reproduces a production interaction path** must use the **suite's production adapter** — Selenium or Playwright, whichever the suite
-is wired on (the exact-target rule binds to the production engine; a Selenium reproduction of a Playwright path, or vice versa, proves nothing about
-prod). Check `CLAUDE.local.md`'s adapter line / grep the suite (`create_selenium_test` vs `create_playwright_test`). A probe that **observes** rather
-than reproduces is free to use whatever sees the answer most directly. Match the instrument to the concern:
-
-| The question is about…                                                   | Instrument                                                                                                         |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| A production interaction path — does this exact click / Enter step work? | **The production adapter** (Selenium: Templates A/C/D; Playwright: Template F), exact prod locator + wait + action |
-| Server response — status, headers, `Set-Cookie`, the redirect chain      | **Raw HTTP** — `httpx` / `requests` / `curl -v` (Template E)                                                       |
-| Does element X render on a reactive SPA, and with what content           | **Selenium + `WebDriverWait`** (mirror prod) or **Playwright** (Template F)                                        |
-| XHR/fetch traffic — order, payloads, timing, a client-side route change  | **CDP Network domain** or **Playwright** `page.on("response")` (Template F)                                        |
-| When an SPA page is actually settled                                     | **Playwright** `wait_for_load_state("networkidle")` or a content marker                                            |
-| JS console errors / uncaught exceptions during a flow                    | **CDP** Runtime/Log or **Playwright** `page.on("console" / "pageerror")`                                           |
-
-Selenium 4 itself speaks CDP (`driver.execute_cdp_cmd(...)`), so a Selenium interaction probe that also needs a header override or a quick network
-peek doesn't always need a second engine — but when network or timing observation is the _whole point_, Playwright is cleaner. Puppeteer covers the
-same ground; Playwright is preferred here for its first-class Python binding that drops into the repo's venv. Whatever the engine, name it in the
-probe docstring so the next reader re-verifies with the same instrument.
+Read `references/pick-the-tool-for-the-question.md` before you start: it has the details.
 
 ## The workflow
 
@@ -55,76 +38,15 @@ If the question takes more than one sentence to phrase, split it into multiple p
 
 ### Step 2 — Define the exact target
 
-List **all four** dimensions explicitly:
-
-| Dimension               | What it means                                                                                                                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Locator**             | The exact `By.X, "..."` the production code uses. Not an equivalent.                                                                                     |
-| **Screen / page state** | The exact page (login, form, history, post-logout homepage, etc.) and the exact state (authenticated / logged out / post-back-navigation / post-reload). |
-| **Wait condition**      | What the production code waits on (`element_to_be_clickable`, `presence_of_element_located`, `url_changes`, etc.).                                       |
-| **Action**              | What the production code does (`.click()`, `.send_keys(Keys.ENTER)`, `driver.back()`, `driver.refresh()`, `driver.get(...)`).                            |
-
-If the production code reads from a constant (`HISTORY_URL`, `LOGIN_URL`, demo credentials), import the same constants — don't copy the string. The
-probe diverging from the constants is exactly the "close enough" trap the rule exists to kill.
+Read `references/define-the-exact-target.md` before this step: it has the details.
 
 ### Step 3 — Pick the browser shape
 
-For Chrome, **mirror your project's `create_drivers_pool.py`** — disable the consumer password manager, otherwise post-login probes hit the breach
-modal and the result is the modal's behaviour, not the SUT's:
-
-```python
-opts = Options()
-opts.add_argument("--headless=new")
-opts.add_argument("--window-size=1400,900")
-opts.add_experimental_option(
-    "prefs",
-    {
-        "credentials_enable_service": False,
-        "profile.password_manager_enabled": False,
-        "profile.password_manager_leak_detection": False,
-    },
-)
-opts.add_argument("--disable-features=PasswordLeakDetection")
-```
-
-For Firefox, geckodriver with no special options (Firefox doesn't have the modal problem).
-
-If the probe is an **observation probe** running on Playwright, launch `chromium` headless with a fresh context — Playwright contexts are isolated and
-profile-free, so the password-manager breach modal (a Selenium-Chrome-profile artefact) doesn't arise, and no prefs are needed.
+Read `references/pick-the-browser-shape.md` before this step: it has the details.
 
 ### Step 4 — Build the scaffolding
 
-Standard preamble for probes that need a login first:
-
-```python
-"""Probe: <one-sentence question>.
-
-<2–4 sentence problem statement: what triggered this probe, what claim is
-load-bearing, what evidence the probe is going to produce.>
-
-Throwaway — delete once the finding lands in <test / comment / gap inventory / FRD>.
-"""
-
-from __future__ import annotations
-
-import sys
-
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as ec
-from selenium.webdriver.support.wait import WebDriverWait
-
-SITE = "<your-sut-url>"
-LOGIN_URL = f"{SITE}/<login-path>"
-# Import other URLs / selectors *exactly* as the production code uses them.
-CHROMEDRIVER = sys.argv[1] if len(sys.argv) > 1 else "chromedriver"
-ATTEMPTS = 4   # default; determinism check
-```
-
-If the probe needs to verify something with multiple attempts (deterministic? intermittent?), default to 4 attempts. Single-shot questions can run
-once.
+Read `references/build-the-scaffolding.md` before this step: it has the details.
 
 ### Step 5 — Drive the exact target
 
@@ -161,18 +83,7 @@ If the output is indeterminate, the probe is not done. Tighten the question, tig
 
 ### Step 8 — Land the finding in a durable artifact
 
-The probe is the _instrument_; the **finding** must live somewhere readers will see later:
-
-| Where the finding goes                          | When                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| A scenario file's docstring / call-site comment | The finding shapes a test's assertion or POM behaviour. Cite path / function / observation.      |
-| The gap inventory                               | The finding is a SUT defect, browser-behaviour finding, or test-env artifact.                    |
-| The FRD's known-bugs section                    | The finding is user-facing.                                                                      |
-| `CLAUDE.md` rule body                           | The finding generalises into a project-wide discipline (rare).                                   |
-| A POM call-site comment                         | The finding is a localised "why this code does X" justification. Cite the probe's date + output. |
-
-The finding must include a **source citation** — the source file/line, the rendered selector, the empirical count. Without it, the next reader can't
-re-verify in seconds and the finding becomes a stale claim — exactly what `CLAUDE.md` → "Verify SUT behaviour" warns about.
+Read `references/land-the-finding-in-a-durable-artifact.md` before this step: it has the details.
 
 ### Step 9 — Delete the probe
 
@@ -187,155 +98,18 @@ job; the _answer_ is what matters.
 
 ## SPA / reactive DOM — the traps
 
-On a server-rendered site (a PHP template) the DOM is complete the instant `driver.get()` returns — a bare print of `page_source` is the real page. On
-a single-page app it is not, and three shortcuts silently break:
-
-- **`page_source` straight after `get()` is the shell.** You print a loading skeleton or an empty `<div id="root">` and conclude "element absent".
-  Wait for a real content marker first (the production wait condition, or Playwright's auto-wait). Never answer "does X render?" off an un-waited
-  `get()`.
-- **`page_source` is one snapshot.** A reactive DOM re-renders continuously; a single capture can catch a torn intermediate state no user ever saw.
-  Wait for a stable condition, then capture — and for a transition, capture at named checkpoints, not once.
-- **Raw HTTP never sees SPA-rendered content.** `httpx.get(url)` returns the shell; the content arrives afterwards over fetch. Raw HTTP answers
-  headers / status / redirects — nothing about what the user actually sees.
-- **Client-side routing is not an HTTP redirect.** An SPA route change is a history `pushState`: `current_url` changes with no server round-trip.
-  Observing "the redirect chain" via `current_url` catches only _server_ redirects — for client-side navigation, watch the fetch traffic instead (CDP
-  / Playwright network events).
-
-The exact-target rule already shields **interaction** probes: mirror the production wait condition and you inherit whatever SPA-timing handling the
-suite already has. These traps bite the **observation** probes — the ones reaching for `page_source` and raw HTTP as shortcuts.
+Read `references/spa-reactive-dom.md` before you start: it has the details.
 
 ## Templates (reach for them; don't write from scratch)
 
-### Template A — single-shot browser probe
+1. Template A — single-shot browser probe
+2. Template B — N-attempt determinism probe
+3. Template C — login + post-login probe (use clean Chrome)
+4. Template D — cross-browser probe
+5. Template E — server-response probe (raw HTTP)
+6. Template F — SPA content + network probe (Playwright)
 
-For quick browser-level questions — "where does this URL land?", "what's the page title?", "does this server redirect fire?". **Not** for response
-headers (Selenium can't read them — Template E) and **not** for "does element X render?" on an SPA (a bare print catches the shell — Template C waits,
-Template F auto-waits):
-
-```python
-"""Probe: <question>.
-
-Throwaway — delete once the finding lands in <…>.
-"""
-
-from __future__ import annotations
-import sys
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
-
-opts = Options()
-opts.add_argument("--headless=new")
-# (clean chrome prefs as above if any post-login state is involved)
-driver = webdriver.Chrome(service=Service(sys.argv[1]), options=opts)
-
-try:
-    driver.get("<sut-url>/<path>")
-    print("url:", driver.current_url)
-    print("title:", driver.title)
-    # add the specific observation
-finally:
-    driver.quit()
-```
-
-### Template B — N-attempt determinism probe
-
-For questions like "is this deterministic?", "is X a flake?":
-
-```python
-ATTEMPTS = 4
-results = []
-for i in range(ATTEMPTS):
-    # do the thing
-    observation = ...
-    results.append(observation)
-    print(f"attempt {i + 1}: {observation}")
-print(f"\n{sum(1 for r in results if r)}/{ATTEMPTS} positive")
-```
-
-### Template C — login + post-login probe (use clean Chrome)
-
-For questions about post-authenticated behaviour. Use the project's own demo credentials and selectors — the snippet below mirrors the shape used in
-<https://github.com/mojo-molotov/ocarina-with-ai-example>:
-
-```python
-def _login(driver, w):
-    driver.get(LOGIN_URL)
-    w.until(ec.element_to_be_clickable((By.ID, "txt-username"))).send_keys(USERNAME)
-    driver.find_element(By.ID, "txt-password").send_keys(PASSWORD)
-    driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
-    w.until(ec.presence_of_element_located((By.XPATH, "//a[contains(text(),'History')]")))
-```
-
-### Template D — cross-browser probe
-
-For questions like "does Chrome and Firefox differ on this?":
-
-Two probes, one per browser, both run, results compared in prose afterwards. Don't fold them into one script — separate scripts keep the per-browser
-path clean.
-
-### Template E — server-response probe (raw HTTP)
-
-For what the **server itself** sends — status, headers, `Set-Cookie`, the redirect chain. No JS, no browser. On an SPA this sees the **shell only** —
-use it for headers / status / redirects, never for rendered content:
-
-```python
-"""Probe: <question about a server response>.
-
-Throwaway — delete once the finding lands in <…>.
-"""
-
-from __future__ import annotations
-
-import httpx
-
-URL = "<sut-url>/<path>"
-
-r = httpx.get(URL, follow_redirects=True)
-print("final status:", r.status_code)
-print("redirect chain:", [f"{h.status_code} {h.url}" for h in r.history])
-print("cache-control:", r.headers.get("cache-control"))
-print("set-cookie :", r.headers.get_list("set-cookie"))
-```
-
-### Template F — SPA content + network probe (Playwright)
-
-For a reactive SPA where the rendered DOM is not in the initial HTML, or when the question is the fetch traffic behind a flow. Playwright auto-waits
-for elements and exposes network and console events directly. Install once: `pip install playwright && playwright install chromium`.
-
-```python
-"""Probe: <question about SPA-rendered content or network behaviour>.
-
-Throwaway — delete once the finding lands in <…>.
-"""
-
-from __future__ import annotations
-
-from playwright.sync_api import sync_playwright
-
-URL = "<sut-url>/<path>"
-
-with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
-    page = browser.new_page()
-
-    calls: list[str] = []
-    page.on("response", lambda r: calls.append(f"{r.status} {r.request.method} {r.url}"))
-    page.on("pageerror", lambda e: print("JS error:", e))
-
-    page.goto(URL, wait_until="networkidle")  # settles after hydration + fetch
-    # auto-waits for the real content marker — no explicit WebDriverWait needed:
-    print("rendered:", page.locator("<exact production selector>").inner_text())
-    print("network:")
-    for c in calls:
-        print(" ", c)
-
-    browser.close()
-```
-
-> ⚠️ Playwright is the right **observation** tool, but it is **not** the production engine. A probe that reproduces a production _interaction path_
-> (the synthetic-click question, the dispatcher question) must still use Selenium with the exact production target — see the rules. Reach for
-> Playwright when the question is "what does the SUT render / fetch?", not "does our Selenium code's click land?".
+Read `references/templates.md` before you start: it has the details.
 
 ## Rules — what a probe is, and isn't
 
@@ -350,18 +124,7 @@ with sync_playwright() as p:
 
 ## Worked example
 
-From a real session in <https://github.com/mojo-molotov/ocarina-with-ai-example>:
-
-Question: "Was the historic `# jQuery dispatch race` comment on the sidebar's `logout()` correct, or was it the Chrome password-breach modal
-misdiagnosed?"
-
-Probe (`<gitignored>/probe_sidebar_logout.py`): builds clean Chrome (password manager off, mirroring `create_drivers_pool.py`) **and** plain Chrome
-(default options) as a contrast, logs in with the demo creds, drives the **exact** locators the production code uses (`#menu-toggle` then
-`#sidebar-wrapper a[href='authenticate.php?logout']`) with the **exact** wait condition (`element_to_be_clickable`), 5 attempts each.
-
-Finding: clean Chrome 5/5 (works); plain Chrome breaks at varying post-credential points. Conclusion: the historic comment was wrong; the "race" was
-the breach modal swallowing the click. Finding landed in the gap inventory (resolved-artifact section) and in `Sidebar.logout_via_sidebar`'s
-docstring. Probe deleted.
+See `references/examples.md`.
 
 ## When to run this skill
 

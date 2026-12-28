@@ -37,63 +37,14 @@ Pick before writing. Don't pad the guide with layers the finding doesn't need.
 A numbered, terse, browser-driven sequence. Every step is one observable action or one expected observation. Skip automation concepts entirely (no
 driver/locator/adapter jargon) — this layer is for a human, not for the suite.
 
-What every step needs:
-
-- **What to do** — click, type, press, navigate. Use UI-visible labels (`"Make Appointment"`, `"Login"`, the hamburger icon `☰`), not internal IDs.
-- **What to observe** — the URL bar, the page heading, the visible text, a button label. Specific enough that the user knows whether they've
-  reproduced it or stumbled into something else.
-- **The URL** at each navigation step — verbatim, including the fragment.
-
-Standard template (mirror the shape used in §B-BROWSER-1's manual recipe):
-
-```markdown
-## Manual reproduction
-
-1. **Open** `<browser>`, navigate to `<URL>`.
-2. **Log in** — username `<DEMO_USERNAME from src/constants/credentials.py>`, password `<DEMO_PASSWORD>`. (Both public.)
-   - You land on `<URL>`, the form's header reads `<…>`.
-3. **Navigate** to `<URL>`. You see `<concrete observation: a heading, a list, an empty-state message>`.
-4. **Click** `<button label>` / **press** `<key>` / **type** `<input>` into the `<field label>` field.
-5. **Observe** — URL bar reads `<URL>`, the page heading is `<…>`, …
-6. … (continue, one observable per line)
-```
-
-Always include the URL at the top of each navigation step — that's the one observation a screen-share can't accidentally mislead you about.
-
-Demo credentials are intentionally exposed in `src/constants/credentials.py` (the SUT is a public demo). Cite the constants, don't hardcode the
-values, so the guide stays in sync if those ever change.
+Read `references/layer-1.md` before you start: it has the details.
 
 ## Layer 2 — hypothesis-confirmation paths
 
 Add this layer only when the initial observation needs disambiguation — symptoms like "the page looks stale", "something didn't redirect", "the cookie
 behaviour is unclear". The user has an initial impression; the layer gives them the tools to firm it up without writing an automated probe.
 
-The confirmation tools, in order of cost (cheapest first):
-
-| Tool                                                     | When                                                                          | How                                                                                                                   |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **DevTools — Network tab**                               | "Did this navigation hit the server?" / "What did the server return?"         | F12 → Network → repeat the step. Inspect status, headers, response.                                                   |
-| **DevTools — Application → Back/forward cache** (Chrome) | "Was that page served from BFcache?"                                          | F12 → Application → Back/forward cache → "Test back/forward cache".                                                   |
-| **DevTools — Application → Storage**                     | "What's in the session cookie?" / "Did the cookie expire?"                    | F12 → Application → Storage → Cookies → `<domain>`.                                                                   |
-| **DevTools — Console**                                   | "What did the page's JS log?"                                                 | F12 → Console.                                                                                                        |
-| **Reload (`Cmd+R` / `F5`)**                              | "Was this restored from cache vs a real fresh request?"                       | A reload forces a server round-trip. If `back()` shows X but reload shows Y, you have a cache layer involved.         |
-| **`curl -v <URL>`**                                      | "What does the server actually return on a request from outside the browser?" | Terminal. `-v` for headers, `-I` for HEAD-only.                                                                       |
-| **PHP source**                                           | "What does the deployed server logic actually do?"                            | `gh api repos/<sut-org>/<sut-repo>/contents/<file>.php --jq '.content' \| base64 -d`                                  |
-| **Comparison to the gap inventory**                      | "Is this already a documented gap / env artifact?"                            | Read the file. If the symptom matches §A-ENV-1, §A-ENV-2, or a `G-*` / `B-*` entry, the explanation is already there. |
-
-Render this layer as a small section that follows the manual repro:
-
-```markdown
-## If you want to confirm a hypothesis
-
-The observation can be ambiguous on first sight. Tools to firm it up:
-
-- **<Suspected cause A>**: <tool> + <one-line how to read the result>.
-- **<Suspected cause B>**: <tool> + <one-line how to read the result>.
-- **The symptom might match a documented artifact**: see the gap inventory <entry-ref> if it fits.
-```
-
-Keep it short. The point is to _unblock_ the user, not to walk them through every diagnostic in the kitchen.
+Read `references/layer-2.md` before you start: it has the details.
 
 ## Layer 3 — cross-browser contrast (only when the finding IS a cross-browser difference)
 
@@ -142,41 +93,7 @@ Repeat steps in the other browser; mark the divergence at the exact step it appe
 
 ### 6. Surface — produce the guide
 
-Render the assembled guide. Default: print in chat. If the user wants to keep it:
-
-- **As a recipe in the gap inventory** — append a "Manual reproduction" / "Confirmation recipe" block to the relevant entry. (The project already does
-  this for §B-BROWSER-1; mirror the shape.)
-- **As a one-off in `<gitignored>/repro_<topic>.md`** — for findings still under investigation, not yet ready for the gaps file.
-
-Use this exact template for the assembled guide:
-
-```markdown
-# Manual reproduction — <one-sentence finding>
-
-## Setup
-
-- Browser: `<browser, version>` (note: not the OS unless OS-specific).
-- Target: <https://<sut-url>/> (the deployed app; not the github source).
-- Credentials: `DEMO_USERNAME` / `DEMO_PASSWORD` from `src/constants/credentials.py` (public).
-
-## Manual reproduction
-
-<numbered steps — layer 1>
-
-## If you want to confirm a hypothesis (optional)
-
-<layer 2, only if needed>
-
-## Contrast — same steps in <other browser> (optional)
-
-<layer 3, only if the finding is a cross-browser difference>
-
-## Cross-references
-
-- Documented in: the gap inventory <entry-ref>, the FRD §<ref> (if applicable).
-- Related automated test: `<test name>` in `<scenario file>`.
-- Related probe: `<probe file>` (deleted; see `write-a-probe`).
-```
+Use the template and the rules in `references/report-template.md`.
 
 ### 7. Stop. The user runs the repro.
 
@@ -184,33 +101,7 @@ The skill produces the document. Running it is on the user — this is a human-d
 
 ## Worked example
 
-From a session against <https://github.com/mojo-molotov/ocarina-with-ai-example>:
-
-Finding: _"After logout, pressing Back in Chrome leaves the History page on screen; in Firefox the same press redirects to the homepage. The
-difference is Chrome's back-forward cache restoring a `no-store` page."_
-
-Layer 1 — manual repro (Chrome):
-
-1. Open Chrome, navigate to `https://<sut-url>/profile.php#login`.
-2. Log in as `DEMO_USERNAME` / `DEMO_PASSWORD`. Land on the "Make Appointment" page.
-3. Navigate to `https://<sut-url>/history.php`. See "History" heading + "No appointment." + "Go to Homepage" button.
-4. Open the hamburger menu (top-right `☰`) → click `Logout`. Land on the marketing homepage.
-5. Press the browser Back button (◀ or `Cmd+[`).
-6. **Observe** — Chrome shows the History page again (URL = `…/history.php`).
-
-Layer 2 — hypothesis confirmation:
-
-- **Is this BFcache?** Press `Cmd+R` (reload). If reload redirects to `/`, the server is doing its job — `back()` served a cached snapshot. (BFcache.)
-- **DevTools proof**: F12 → Application → Back/forward cache → "Test back/forward cache". Chrome reports the page as eligible / served from BFcache.
-
-Layer 3 — contrast (Firefox):
-
-- Repeat steps 1–5 in Firefox. At step 6, Firefox re-requests `/history.php`, the server sees no session, returns a 302 to `/`. You land on the
-  marketing homepage, no stale History view.
-
-Cross-references: documented in the gap inventory (§B-BROWSER-1) and in the FRD's known-bugs section.
-
-That's the artifact. It went into the GAPS entry and stayed there.
+See `references/examples.md`.
 
 ## When to run this skill
 

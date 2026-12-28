@@ -46,6 +46,12 @@ test('the repository has no error', async () => {
 
 const broken: [string, string, () => void][] = [
   ['a missing reference', `ORPHAN_REFERENCE ${SKILL}`, () => append(SKILL, 'See `references/nothing.md`.')],
+  [
+    'a reference that nothing mentions',
+    'ORPHAN_REFERENCE ai/skills/setup-environment/references/lost.md',
+    () => fs.writeFileSync(path.join(copy, 'ai/skills/setup-environment/references/lost.md'), '# Lost')
+  ],
+  ['a skill over 8 KB', `SKILL_OVER_CODEX_CAP ${SKILL}`, () => append(SKILL, 'word '.repeat(200))],
   ['a dead skill name', `DEAD_CROSS_REF ${SKILL}`, () => append(SKILL, 'Then `review-nothing`.')],
   ['a dead skill link', 'DEAD_CROSS_REF ai/skills/README.md', () => append('ai/skills/README.md', '[x](nothing/SKILL.md)')],
   ['a Claude tool between backticks', `CLAUDE_TOOL_REFS ${SKILL}`, () => append(SKILL, 'Call `Grep`.')],

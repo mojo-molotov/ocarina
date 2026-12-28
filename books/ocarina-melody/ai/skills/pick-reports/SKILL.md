@@ -126,43 +126,7 @@ This is the same parse `review-suite-stability` uses; it's reliable and project-
 
 ## Surface — structured tables
 
-Output:
-
-```markdown
-# Reports — `<reports-root>/` (top by mtime)
-
-## Latest run
-
-- DOCX run dir: `<reports-root>/docx/<run-id>/` — mtime <date>
-- JSON result: `<reports-root>/json/<uuid>.json` — mtime <date>
-
-## DOCX per-test (top N by mtime under the run dir)
-
-| #   | Modified            | Test                                                         | Path        |
-| --- | ------------------- | ------------------------------------------------------------ | ----------- |
-| 1   | 2026-05-15 18:42:30 | Logout - Session Cleared (via sidebar link)                  | <full path> |
-| 2   | 2026-05-15 18:42:28 | Logout - Server-side session invalidation enforced on reload | <full path> |
-| ... | ...                 | ...                                                          | ...         |
-
-## JSON summary
-
-- counts: `{'success': 29, 'fail': 6}` (from the parse — see note in the test-strategy doc: totals are inflated by `--workers` clones; per-test status
-  matters, not the total)
-- failures:
-  - Appointment - Past date booking accepted
-  - Appointment - Server accepts empty date when client bypass applied
-  - Appointments - Duplicate booking (same facility, date, program)
-  - Appointments - Overlapping appointments (same date, different facilities)
-  - Journey - History ordered most-recent date first
-  - Logout - Back-button does not restore authenticated history view _(Chrome only; expected per the FRD's known-bugs section)_
-```
-
-Always include:
-
-- The **latest DOCX run dir** and the **latest JSON file**, with their mtimes — those are the two things 90% of pickings want.
-- A per-test DOCX listing **only when the user asked**, or when investigating one specific test (most users want one DOCX to open, not a dump).
-- The JSON parse **summary**, not the raw JSON dump — and per the test-strategy doc's convention (and the `review-suite-stability` skill), do not lead
-  with a raw total; the categories are what matter.
+Use the template and the rules in `references/report-template.md`.
 
 ## Opening a DOCX or reading the JSON
 
@@ -178,45 +142,12 @@ Like the other two `pick-*` skills, this is navigation only — surface the loca
 
 ## Examples
 
-### Right after a run
+1. Right after a run
+2. Eyeballing a report after a screenshot-rule change
+3. Comparing two runs (e.g. before / after a fix)
+4. Sorting trap — what NOT to do
 
-```bash
-ls -dt <reports-root>/docx/*/ | head -1
-# → <reports-root>/docx/9d0b/
-ls -t  <reports-root>/json/*.json | head -1
-# → <reports-root>/json/e0da3b42.json
-```
-
-Surface both; user opens the JSON for pass/fail at a glance, or picks one DOCX for visual review.
-
-### Eyeballing a report after a screenshot-rule change
-
-The user just landed the screenshot-per-`drive_page` rollout. They want one rich scenario's DOCX to confirm the report replays the journey:
-
-```bash
-find "$latest_docx_run/<SUT-NAME> E2E/User journeys/Cross-feature flows" -name "Journey*.docx"
-```
-
-Hand the path; user opens it; per-`drive_page` screenshots should make the journey legible end-to-end.
-
-### Comparing two runs (e.g. before / after a fix)
-
-```bash
-ls -dt <reports-root>/docx/*/ | head -2
-ls -t  <reports-root>/json/*.json | head -2
-```
-
-Two paths each; pair the corresponding DOCX run dir with its JSON (by run wall-clock, the pair has near-identical mtimes — they were written in the
-same `run_plugins` invocation in `main.py`). Useful for the `review-suite-stability` flow.
-
-### Sorting trap — what NOT to do
-
-```bash
-ls <reports-root>/json/ | head -1   # wrong — alphabetical, returns the lexicographically-first JSON
-ls <reports-root>/docx/ | head -1   # wrong — same
-```
-
-Use `-t` (sort by mtime). Same rule as in `pick-screenshots` and `pick-logs`. The UUID/run-id prefixes are random; alphabetical order is meaningless.
+See `references/examples.md`.
 
 ## When to run this skill
 

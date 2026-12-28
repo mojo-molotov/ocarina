@@ -32,20 +32,7 @@ Default target: `src/tests/scenarios/` against the test-strategy doc §7 + the g
 For every assertive gap test, name its **perimeter** — the inputs / state the assertion fixes on the "rejected" side. A pass-everywhere test enters
 the perimeter when it uses the same inputs / state. Sourced from the strategy doc each run, not hardcoded.
 
-As a worked example, the perimeters in <https://github.com/mojo-molotov/ocarina-with-ai-example> look like this:
-
-| Gap test                                                                    | Asserts                                                                          | Perimeter — pass-everywhere tests entering this perimeter are at risk                                                                                                                                                  |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Appointment - Past date booking accepted`                                  | the SUT _should_ reject past dates                                               | Any booking flow using `in_days(<0)`. Defensive fix: use `in_days(>0)`.                                                                                                                                                |
-| `Appointment - Server accepts empty date when client bypass applied`        | the SUT _should_ reject submissions where the visit-date is empty server-side    | Any flow that strips the HTML5 `required` attr (via `bypass_visit_date_validation`) and submits expecting confirmation. Defensive fix: don't strip + submit empty unless you're the gap test.                          |
-| `Appointments - Duplicate booking (same facility, date, program)`           | the SUT _should_ reject a second identical booking                               | Any flow that submits two bookings with the same `(facility, visit_date, programme)` in the same session and expects confirmation on the second. Defensive fix: vary at least one of facility / date / programme.      |
-| `Appointments - Overlapping appointments (same date, different facilities)` | the SUT _should_ reject same-day bookings at different facilities                | Any flow that submits two bookings on the same `visit_date` at different facilities in the same session and expects confirmation on the second. Defensive fix: use distinct dates per facility within a session.       |
-| `Journey - History ordered most-recent date first`                          | History _should_ render most-recent visit date first                             | Any flow that asserts history _order_ matches submission order rather than visit-date order — or that picks the "first card" expecting submission order. Defensive fix: assert by `visit_date` matching, not by index. |
-| `Logout - Back-button does not restore authenticated history view`          | The browser _should not_ expose the authenticated view from BFcache after logout | Any flow that explicitly relies on Chrome's BFcache restoring a page (rare; none currently). Defensive fix: any test that uses `back()` post-logout must verify the destination, not assume restoration.               |
-| `Logout - Session holds under back-forward stress (3 cycles)`               | Same; held under back/forward churn                                              | Same.                                                                                                                                                                                                                  |
-
-Pull this table from your test-strategy doc (intentional gap fails + expected cross-browser reds) cross-referenced with the gap inventory each time.
-New gaps automatically join the audit when they're documented.
+Read `references/gap-test-perimeter.md` before you start: it has the details.
 
 ## Procedure
 
@@ -94,30 +81,7 @@ For each candidate, name:
 
 ### 5. Report
 
-Use this exact template:
-
-```markdown
-# Intent-collision audit — <target>
-
-## High — pass-everywhere test collision-fragile to a gap fix
-
-- <path>:<line> — `<test name>` collides with `<gap test name>` (gap-inventory or spec-doc reference).
-  - Perimeter: <one-line — what the gap asserts the SUT should reject>.
-  - Reliance: <where this test sits inside that perimeter — concrete inputs / state>.
-  - Post-fix outcome: <how the test would break — "second booking would now be rejected; the verify_booking_confirmed act would fail">.
-  - Defensive rewrite: <concrete change — vary the date / facility / programme; assert by date match not by index; …>.
-
-## Maybe — judgment call
-
-- <same shape; explicitly call out the borderline>
-
-## Summary
-
-- High: N | Maybe: N
-- Verdict: <ship after defensive rewrites of N tests | nothing to change | …>
-```
-
-Print the report; do not write it to a file unless the user asks.
+Use the template and the rules in `references/report-template.md`.
 
 ### 6. Stop. The user decides.
 
@@ -126,37 +90,12 @@ surface and will be retired or retired-and-reframed alongside the gap fix). Hand
 
 ## Examples
 
-### High (hypothetical, would surface if it existed)
+1. High (hypothetical, would surface if it existed)
+2. Ok (current `book_and_verify_history.py`)
+3. Ok (current `saturation_booking.py`)
+4. Maybe (current `history_ordering.py`)
 
-```python
-# scenario excerpt — a pass-everywhere "book twice in one session" happy path
-drive_page(... submit(...))   # book #1: Tokyo, in_days(30), Medicare
-drive_page(verify_booking_confirmed)   # confirmation expected
-drive_page(... submit(...))   # book #2: Tokyo, in_days(30), Medicare — SAME triple
-drive_page(verify_booking_confirmed)   # confirmation expected — relies on the SUT accepting duplicates
-```
-
-Collides with `Appointments - Duplicate booking (same facility, date, program)` (perimeter: same facility/date/programme twice). Post-fix, the SUT
-would reject the second booking and `verify_booking_confirmed` would fail.
-
-**Defensive rewrite**: change the second booking to use a different date or facility or programme. Example: `(Tokyo, in_days(30), Medicare)` →
-`(Tokyo, in_days(31), Medicare)` — fully outside the duplicate perimeter; happy-path intent preserved.
-
-### Ok (current `book_and_verify_history.py`)
-
-Books one Hongkong/Medicare on `in_days(45)`, verifies in history. Single booking; no second-submit; no past-date; no submission-order assumption.
-Outside every perimeter. Test stays green across every gap fix.
-
-### Ok (current `saturation_booking.py`)
-
-Five bookings same facility (Hongkong) on **distinct** dates (`in_days(90 + n)` for n=0..4) with the same programme. Same facility + same programme
-but _different dates_ — outside the duplicate perimeter (which is same-facility-AND-same-date-AND-same-programme). Verifies every visit date is in
-history by **date match**, not by position — outside the history-order perimeter. Robust.
-
-### Maybe (current `history_ordering.py`)
-
-This test _is_ the history-order gap test; it's not pass-everywhere. Not in scope for this audit. But it would be a good example of an _intentional_
-collision were it pass-everywhere.
+See `references/examples.md`.
 
 ## When to run this skill
 

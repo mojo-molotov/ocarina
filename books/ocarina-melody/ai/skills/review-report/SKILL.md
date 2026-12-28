@@ -17,35 +17,11 @@ multiple replays to classify _categories_ of test). This one reads **a single ru
 
 ## The classification axes
 
-### FAIL classes (three primary)
+1. FAIL classes (three primary)
+2. SKIP classes (four primary)
+3. Cross-axis: did retries (test lives) get used?
 
-1. **Test-body FAIL** — the assertion in the test chain or a step inside `drive_page` raised. The log shows the exception and the line in the scenario
-   / POM. This is the "default" FAIL and the only one most readers expect.
-2. **Setup FAIL** — the test never reached the body; `setup` raised. Per Ocarina's scenario contract (see
-   `<gitignored>/ocarina/.../custom_types/scenario.py`): if setup raises, the test chain is **skipped**, teardown still runs, and the test is marked
-   accordingly. **Read carefully**: this can present as a SKIP in the report (not a FAIL) depending on the framework's encoding. Confirm by reading
-   the log.
-3. **Teardown FAIL** — the test body passed (or failed for a body reason), but teardown itself raised. Often a leaked cookie, an unclosed alert, a
-   driver crash on logout. Reads differently from body FAILs because the _failure didn't cause the test_; the failure happened _cleaning up_ the test.
-
-### SKIP classes (four primary)
-
-1. **Static SKIP** — the test was authored with `skipped=True`. Intentional, no investigation needed. Confirm in the source
-   (`grep -n "skipped=True"`).
-2. **Smoke-gate SKIP** — a smoke test failed and the main campaigns were cut by the cycle's smoke gate (see
-   `<gitignored>/ocarina/.../dsl/testing/oc_test_cycle.py`: _"Main sequences are skipped if any smoke test failed."_). The skipped tests are _fine_;
-   the real signal is the smoke failure that triggered the cut.
-3. **Setup-error SKIP** — the test's `setup` raised, so the body was skipped (the Ocarina contract above). The test wasn't _deliberately_ skipped; it
-   was **forced** to skip by a failed precondition. Reads as a real investigation target — same gravity as a FAIL.
-4. **Cycle-policy SKIP** — the cycle / campaign / suite policy excluded the test from this run (a tag filter, a `--workers` partition, an exit-early
-   policy). Reads as "expected for this run shape, not a defect".
-
-Two SKIPs with identical encoding in the JSON can have wildly different meaning; the _only_ way to tell them apart is the log + the source.
-
-### Cross-axis: did retries (test lives) get used?
-
-For every FAIL, check the log for retries. A test that died on its first life is a different signal from one that died after exhausting all lives —
-the second is closer to a chronic flake or a real defect (per `analyse-flakiness`).
+Read `references/classification-axes.md` before you start: it has the details.
 
 ## Procedure
 
@@ -115,90 +91,7 @@ Add the burst paths to the incident.
 
 ### Step 7 — Surface the classified incident list
 
-Use this exact template:
-
-```markdown
-# Report review — `<run id>` (<timestamp>)
-
-## Run shape
-
-- Browsers: <list>.
-- Workers: <count>.
-- Smoke gate: <PASS | FAIL — list which smoke test(s) failed>.
-
-## Headline (with classification — NOT raw counts)
-
-- Test-body FAILs needing investigation: <N>
-- Setup FAILs (real preconditions broken): <N>
-- Teardown FAILs (test passed body, but cleanup broke): <N>
-- Setup-error SKIPs (forced skip, treat as Setup FAIL): <N>
-- Smoke-gate SKIPs (expected — smoke cut the main campaigns): <N>
-- Static SKIPs (intentional, `skipped=True`): <N>
-- Cycle-policy SKIPs (expected for this run shape): <N>
-
-Raw JSON totals would say "<X> failures, <Y> skipped"; the real reading is above.
-
-## Test-body FAILs
-
-### `<test name>` on `<browser>`
-
-- Exception: `<class>` at `<scenario/POM file>:<line>` (log: line `<N>` in `<log file>`).
-- Lives used: <1 | all> of <N>.
-- Screenshot burst: `<file>`, `<file>` (in `<gitignored>/screenshots/`).
-- Cross-reference: matches `the gap inventory <entry-ref>` | new candidate.
-- Diagnostic next step: <re-run in isolation | `write-a-probe` to isolate | `analyse-flakiness` on the transient classification | already-explained,
-  no action>.
-
-(One block per FAIL.)
-
-## Setup FAILs (and Setup-error SKIPs — read together)
-
-### `<test name>` on `<browser>` (encoded as <FAIL | SKIP> in JSON)
-
-- Setup step that raised: `<step>` at `<file>:<line>`.
-- Exception: `<class>`.
-- Screenshot burst: <if any — setup screenshots may not exist>.
-- Cross-reference: <…>.
-- Diagnostic next step: <`analyse-fixture-flakiness` is the matching motion | already-explained>.
-
-## Teardown FAILs
-
-### `<test name>` on `<browser>`
-
-- Body status: <PASSED | FAILED for separate reason — note both>.
-- Teardown step that raised: <…>.
-- Risk of cross-test contamination: <high | low — based on whether logout / cookie clear ran>.
-- Diagnostic next step: <`analyse-fixture-flakiness`>.
-
-## Smoke-gate SKIPs
-
-- Smoke test(s) that triggered the gate: `<test names>` — see Test-body FAILs section above.
-- Main campaigns cut: <list> (<N> tests).
-- **Reading**: these are expected, not failures. The investigation is the smoke FAIL above.
-
-## Static SKIPs
-
-- `<test name>` — authored `skipped=True` in `<file>:<line>`. Reason: <if commented; otherwise "no comment">.
-
-## Cycle-policy SKIPs
-
-- <test names> — filtered by <tag / partition / policy>.
-
-## Unclassified
-
-- (Any incident the procedure couldn't classify. Manual triage needed.)
-
-## Cross-references
-
-- the gap inventory <entry-refs>.
-- Diagnostic skills suggested: <`analyse-flakiness`, `analyse-fixture-flakiness`, `analyse-screenshot-flakiness`, `write-a-probe`>.
-
-## Verdict
-
-<one-line: this run looks healthy / N defect candidates worth a probe / smoke is broken and that's the only signal / nothing material>.
-```
-
-Print the list. Don't write to a file unless the user asks.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 8 — Stop. The user picks the next motion.
 

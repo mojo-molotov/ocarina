@@ -26,18 +26,7 @@ Default target: `src/`. For a different target, ask the user.
 
 ## What "drift" looks like
 
-Concrete patterns the audit goes looking for:
-
-| Drift class                                                               | Where                                                                                                                                                                         | How to detect                                                                                                                       |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **SUT claim no longer matches the deployment**                            | POMs (call-site comments around `driver.execute_script`, `send_keys`, `click()`); the gap inventory entries already covered by tests                                          | Re-verify the claim against current PHP / live HTML / a probe. The CLAUDE.md "Verify SUT behaviour — don't theorise" rule applies.  |
-| **Scenario `Flow:` chain doesn't match the actual `drive_page` sequence** | Scenario top docstring                                                                                                                                                        | Count `drive_page(...)` blocks; for each, list the connectors used in the chain order; compare against the arrows in the docstring. |
-| **`Pre-fragments:` / `Post-fragments:` list doesn't match the kwarg**     | Scenario top docstring                                                                                                                                                        | Parse `create_*_test(... pre_test_scenarios_fragments=[...], post_test_scenarios_fragments=[...])` and compare to the docstring.    |
-| **File / class / method reference no longer exists**                      | Any comment naming a path or symbol (e.g. `# see logout.py`, `# delegates to AppointmentPage.logout()`)                                                                       | grep the named path / symbol. Missing → drift.                                                                                      |
-| **Line-number reference is stale**                                        | Comments like `# see line 42 of foo.py`                                                                                                                                       | Resolve the cited line — does it still match the described content?                                                                 |
-| **Selector comment doesn't match the locator / DOM**                      | POM selector blocks (`_btn_login = (..., "button[type='submit']")  # matches the login submit`)                                                                               | Verify against rendered HTML (probe) when the description is specific.                                                              |
-| **Dataset comment doesn't match the dataset**                             | Dataset modules and inline `_FACILITY = "..."`-style constants with a justifying comment                                                                                      | Match the comment against the literal value(s).                                                                                     |
-| **"Why" comment cites an incident that's resolved**                       | Anywhere — `# because Chrome's password modal swallows input` is fine _after_ the driver adapter fix; `# because Chrome's password modal still swallows input` would be wrong | Read the comment; trace the cited issue to the gap inventory (is it marked resolved? what's its current status?).                   |
+Read `references/what-drift-looks-like.md` before you start: it has the details.
 
 ## Procedure
 
@@ -111,65 +100,11 @@ If the user wants to extend the audit:
 
 ## Classify each finding
 
-| Tier      | When                                                                                                                                                      |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **High**  | SUT claim contradicted by the current PHP / live HTML / probe. The comment actively misleads — would seed a workaround if a future contributor trusts it. |
-| **High**  | Mechanical drift the audit can prove: `Flow:` chain mismatched, `Pre-fragments` mismatched, named-symbol no longer exists.                                |
-| **Maybe** | "Why" rationale cites an incident; need user judgment on whether it still applies.                                                                        |
-| **Maybe** | Selector comment claims something about the DOM that needs a live check (probe required).                                                                 |
-| **Low**   | Stylistic / cosmetic drift — typo, outdated phrasing, slightly stale wording where the claim is still substantially right.                                |
+Read `references/classify-each-finding.md` before you start: it has the details.
 
 ## Report
 
-Use this exact template:
-
-```markdown
-# Comment-drift audit — <target>
-
-## Layer 1 — POMs
-
-### High
-
-- <path>:<line> — `<comment text>` — contradicted by <evidence>.
-  - Likely cause: <one-line>
-  - Recommendation: <update the comment / update the code / re-verify with a probe>
-
-### Maybe
-
-- <path>:<line> — <same shape>
-
-## Layer 2 — scenarios (inline + datasets)
-
-### High / Maybe
-
-- <same shape>
-
-## Layer 3 — scenario top docstrings
-
-### High — mechanical mismatch
-
-- <path>:1 — `Flow:` chain has <N> arrows; the actual `drive_page` sequence has <M>. Drift:
-```
-
-docstring: open appointment form → fill → submit → verify confirmation actual: open appointment form → fill → submit → verify confirmation → open
-history → verify history card
-
-```
-
-- <path>:1 — `Pre-fragments: (none)` in docstring; `pre_test_scenarios_fragments=[login_as_demo_user]` in code.
-
-### Maybe — wording drift
-
-- <path>:1 — <…>
-
-## Summary
-
-- High: N | Maybe: N | Low: N
-- Verdict: <…>
-```
-
-Print the report; do not write it to a file unless the user asks. **Do not silently rewrite any comment.** A stale comment can signal a stale test;
-let the user decide which side to fix.
+Use the template and the rules in `references/report-template.md`.
 
 ## Stop. The user decides.
 
@@ -182,66 +117,11 @@ Either is sometimes right. The audit's job is to surface the contradiction, not 
 
 ## Examples
 
-### High — POM SUT claim drift
+1. High — POM SUT claim drift
+2. High — `Flow:` mismatch
+3. Maybe — rationale drift
 
-```python
-# AppointmentPage.logout (historical)
-def logout(self) -> AppointmentPage:
-    """Log out by navigating directly to the logout URL.
-
-    Same observable behaviour as clicking the sidebar logout link, without
-    the jQuery dispatch race that proved unreliable in headless Chrome.
-    """
-    self._driver.get(LOGOUT_URL)
-```
-
-The comment claims a _jQuery dispatch race_ makes the sidebar path unreliable in headless Chrome. A probe (`gh api` on the rendered HTML + a
-clean-Chrome session) shows the Logout link is a plain `<a href>` — no jQuery dispatches the navigation. The comment is wrong; the "race" was the
-Chrome password-breach modal misdiagnosed. The audit's report cites the probe evidence; the user decides whether to rewrite the comment or restore the
-missing context elsewhere (in the codebase, the comment was already corrected when `Sidebar.logout()` moved off `AppointmentPage`).
-
-### High — `Flow:` mismatch
-
-```python
-"""Book an appointment.
-
-Flow:
-  open appointment form → fill → submit → verify confirmation
-
-Pre-fragments: login_as_demo_user
-Post-fragments: (none)
-"""
-
-def _scenario(driver, logger):
-    chain = [
-        drive_page(
-            act(on_appointment, open_appointment_page)...,
-            act(on_appointment, fill_appointment(...))...,
-            act(on_appointment, submit_appointment)...,
-        ),
-        drive_page(act(on_confirmation, verify_booking_confirmed)...),
-        drive_page(  # ← this drive_page is not in the docstring's Flow:
-            act(on_history, open_history_page)...,
-            act(on_history, verify_booking_in_history(...))...,
-        ),
-    ]
-
-    return chain
-```
-
-The docstring stops at `verify confirmation`; the actual flow continues to history. Drift. Recommendation: extend the docstring's `Flow:` arrows to
-match.
-
-### Maybe — rationale drift
-
-```python
-# create_drivers_pool.py
-# Disable the consumer password manager so Chrome's breach modal doesn't swallow
-# clicks after the demo password is entered.
-```
-
-The rationale is correct (per §A-ENV-2). The audit would surface this as **Low / Ok** — verifies against the GAPS file; no drift. But if the gap
-inventory later marks §A-ENV-2 as obsolete (Google removed leak detection, say), this comment would become **Maybe** and need a fresh evaluation.
+See `references/examples.md`.
 
 ## Hard filters — what this skill does NOT surface
 

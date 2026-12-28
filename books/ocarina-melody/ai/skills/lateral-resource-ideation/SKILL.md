@@ -45,78 +45,21 @@ cookies/session the browser already has**. No additions, no rewrites.
 
 ## What "different identifier" means here
 
-The audit hunts for URL-shaped resource references the user _might_ be able to guess. Useful patterns:
-
-- **Sequential integer**: `…/appointment/123` → `…/appointment/124`.
-- **Date-based**: `…/visits/2026-05-15` → `…/visits/2026-05-14` (often used for daily reports).
-- **Padded sequential**: `…/invoice/00045` → `…/invoice/00046` (leading-zero formats).
-- **Slug-based with predictable shape**: `…/profile/jdoe` → `…/profile/janedoe`.
-- **Date + ID combination**: `…/report/2026-05-15-001` → `…/report/2026-05-15-002`.
-- **URL-embedded "scope"**: `…/team/mine/orders` → `…/team/all/orders`.
-
-When the SUT uses opaque random IDs (UUIDs, signed tokens), most of these patterns don't apply — the audit still surfaces _whether opaqueness is the
-only barrier_, which is a useful question for the team to acknowledge.
+Read `references/what-different-identifier-means-here.md` before you start: it has the details.
 
 ## The seven lateral-access dimensions
 
 For each, walk the SUT's URL surface and ask whether the dimension yields encodable scenarios.
 
-### 1. Sequential ID enumeration
+1. Sequential ID enumeration
+2. Predictable-pattern guessing
+3. Resource-type lateral swap
+4. Query-parameter scope expansion
+5. Query-parameter constraint removal
+6. Pagination beyond owned range
+7. Fragment / anchor manipulation
 
-The user changes a numeric ID by ±1 (or by larger steps) in the address bar.
-
-- **Concrete example**: the SUT's session-based model doesn't expose resource IDs in URLs prominently (verify per `empiricism`). For SUTs that do:
-  walk every numeric-ID URL and pair each with a ±1, ±10, ±1000 lateral move.
-- **Detection question**: does the SUT respond with content, with a generic 403/404, or with a tailored "you don't have access to this record"?
-- **Note**: a tailored response can be itself a side channel (existence-vs-permission disclosure); the audit surfaces _both_ the access question and
-  the response-shape question.
-
-### 2. Predictable-pattern guessing
-
-The IDs follow a pattern (date, sequence with padding, predictable slug). The user guesses neighbouring values.
-
-- **Test shape**: enumerate URLs along the pattern, observe responses.
-- **Detection question**: same as §1 — and additionally, _does the pattern itself leak information_ (e.g. a tomorrow's-date URL revealing draft
-  state)?
-
-### 3. Resource-type lateral swap
-
-The user keeps the same ID but changes the resource type in the path.
-
-- **Concrete example**: `…/appointment/<id>` → `…/history/<id>` → `…/profile/<id>`. Do the URLs even share an ID space? If yes, swapping the segment
-  may expose neighbouring data.
-- **Detection question**: does the SUT validate that the ID belongs to the resource type, or just looks it up?
-
-### 4. Query-parameter scope expansion
-
-The user modifies a query parameter to broaden the access scope.
-
-- **Examples**: `?scope=mine` → `?scope=all`; `?user_id=42` → `?user_id=43`; `?team=marketing` → `?team=finance`.
-- **Detection question**: does the server validate the scope against the session's permissions, or trust the parameter?
-
-### 5. Query-parameter constraint removal
-
-The user removes a query parameter that was acting as a filter.
-
-- **Examples**: drop `?status=published` (was filtering to public posts; without it, drafts may show); drop `?owner=me` (was filtering to own
-  records).
-- **Detection question**: does the SUT enforce defaults when constraints are absent, or interpret absence as "no constraint"?
-
-### 6. Pagination beyond owned range
-
-The user manipulates pagination parameters to walk past their own data.
-
-- **Examples**: `?page=1` (owned) → `?page=999`; `?offset=0&limit=10` → `?offset=10000&limit=100000`.
-- **Detection question**: does pagination return only the caller's records on every page, or does an out-of-range page return _some_ records from
-  another tenant / user?
-
-### 7. Fragment / anchor manipulation
-
-URLs with state encoded in the fragment (`#…`). The user changes the fragment.
-
-- **Examples**: `#section=public` → `#section=private`; `#tab=overview` → `#tab=admin`.
-- **Detection question**: is the fragment a UI hint (purely client-side) or does the SUT condition on it for content visibility? Often the former,
-  occasionally the latter — and the latter is the risky case.
+Read `references/lateral-access-dimensions.md` before you start: it has the details.
 
 ## Attack tree
 
@@ -124,46 +67,17 @@ Render the surfaced catalogue as a Mermaid **attack tree**: the root is the late
 above (one branch each), the leaves are the concrete address-bar scenarios. It belongs in the skill's surfaced report (its Markdown deliverable, not
 the repo) — never commit it; the durable artifacts are the scenarios.
 
-```mermaid
-flowchart TD
-    GOAL["Reach another identity's resource through the address bar"]
-    D1["Sequential ID"]
-    D2["Sibling ID guess"]
-    D3["URL fragment / query param"]
-    GOAL --> D1 & D2 & D3
-    D1 --> S1["Decrement the numeric record ID in the URL"]
-    D2 --> S2["Swap in a sibling resource ID a real user could plausibly know"]
-    D3 --> S3["Flip a visibility hint carried in the query string"]
-```
-
-Address-bar edits only — no crafted requests, no fuzzing; the line stays exactly where `CLAUDE.md` draws it.
+Read `references/attack-tree.md` before you start: it has the details.
 
 ## Procedure
 
 ### Step 1 — Inventory URL-addressable resources
 
-```bash
-grep -rn -i "_URL\|url\|path\|route\|endpoint" src/constants
-grep -rn "REQ-" the FRD | grep -i "url\|page\|resource"
-```
-
-Build the list of URLs the SUT exposes — including those embedded in code as constants, mentioned in the FRD's form table, or visible in routing
-configs. For each URL, note: does it contain an ID? What kind (numeric, slug, UUID, date)? Are there query parameters or fragments?
-
-As a concrete example (see <https://github.com/mojo-molotov/ocarina-with-ai-example>): the URL surface is short — `LOGIN_URL`, `HOME_URL`,
-`HISTORY_URL`, the appointment form URL, the profile URL. Most have **no exposed IDs** (session-scoped). The audit's output will be brief; the first
-finding is therefore _"the SUT exposes few resource IDs in URLs — the attack surface is narrow by construction"_. The lens stays ready for future URL
-additions.
+Read `references/inventory-url-addressable-resources.md` before this step: it has the details.
 
 ### Step 2 — Walk the seven dimensions × URLs
 
-For each URL × dimension:
-
-- Is the dimension applicable? (No ID → §1, §2 don't apply.)
-- What's the _neighbouring_ resource the user shouldn't see? Pin a concrete example.
-- Does the SUT have multi-user data that _could_ be exposed laterally? (the SUT's single demo account makes this delicate — the "other user's data" is
-  the same account; cross-tab tests may still apply.)
-- Is encoding the scenario through the address bar alone?
+Read `references/walk-the-seven-dimensions-urls.md` before this step: it has the details.
 
 ### Step 3 — Cross-check against existing artifacts
 
@@ -177,72 +91,7 @@ Per proposal: does the test shape require headers, intercepted requests, or anyt
 
 ### Step 5 — Surface the catalogue
 
-```markdown
-# Lateral-resource catalogue — `<SUT>` (<date>)
-
-## URL surface
-
-- `<url constant or path>` — IDs: `<numeric | slug | UUID | date | none>`. Query: `<list params | none>`. Fragment: `<used | not used>`.
-- ...
-
-## Encodable scenarios
-
-### Sequential ID enumeration
-
-- **`<url>` ID ±N**: <concrete example>. Detection question: <one sentence>. Test shape: drive `<owned URL>` → type `<lateral URL>` in address bar →
-  observe response. Cross-reference: `the gap inventory <entry-ref>` | new.
-
-### Predictable-pattern guessing
-
-- ...
-
-### Resource-type lateral swap
-
-- ...
-
-### Query-parameter scope expansion
-
-- ...
-
-### Query-parameter constraint removal
-
-- ...
-
-### Pagination beyond owned range
-
-- ...
-
-### Fragment / anchor manipulation
-
-- ...
-
-## Static observations (no encodable test — recorded for awareness)
-
-- `<URL>` uses opaque IDs (UUIDs). Direct enumeration impractical. The protection is non-trivial, but the audit notes that opaqueness is the only
-  barrier — _should the SUT also enforce access at the row level?_ Question for the team.
-
-## Out-of-scope ideas considered and dropped
-
-- `<idea>`: would require <intercepted request / custom header / proxy>. Dropped per the hard line.
-
-## Cross-references
-
-- Sister skills: `business-logic-vulnerability-ideation`, `incoherence-attack-ideation`, `persistence-attack-ideation`,
-  `permission-appropriateness-audit`, `bfcache-exposure-ideation`.
-- Spec-gap follow-ups: `review-spec-gaps` for proposals where the FRD doesn't define expected behaviour.
-- Empirical follow-up: `empiricism` to verify the SUT's current behaviour before encoding.
-
-## Recommended next motions
-
-- For each encodable scenario: `empiricism` to observe, `extend-coverage` to author.
-- For static observations: discussion with the team; note in the FRD if the team wants to declare the protection model.
-
-## Verdict
-
-<one-line: N encodable, K static-only, J already-covered, nothing material>.
-```
-
-Print the catalogue.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 6 — Stop. The user decides.
 

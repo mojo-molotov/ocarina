@@ -27,17 +27,7 @@ class, or a deliberate change to `src/lib/errors.py`. The temporary diff gets re
 Ocarina's error classification lives in `src/lib/errors.py` (and adjacent — confirm by reading before you edit). The retry loop reads `is_transient`
 (or equivalent) on the exception; True → retry within the test-life budget; False → the test dies on the spot.
 
-The experiment:
-
-1. **Temporarily widen** the classifier so _every_ exception is transient (or at least: every exception currently not transient).
-2. **Run the suite** (or a subset) at its normal `lifes_per_test` count, across **multiple replays** (default 3) and **both browsers** when relevant.
-3. **Collect** the per-test outcome: did it pass within its lives? On which life? Or did it exhaust all lives?
-4. **Classify the deaths**:
-   - **Chronic death** — exhausted all lives on multiple replays → real flake or real defect.
-   - **Recovered late** — passed on life N>1 → the original classification was too narrow; the exception is genuinely transient.
-   - **Recovered always on life 1** — irrelevant noise; the widening didn't matter for this test.
-5. **Surface the findings.** The user picks what to re-classify, what to file as a flake / defect, what to leave alone.
-6. **Restore** the original classifier. The widening is never committed.
+Read `references/mechanism.md` before you start: it has the details.
 
 ## Procedure
 
@@ -64,45 +54,7 @@ Note these for the restore step.
 
 ### Step 3 — Surface the experiment plan
 
-Before editing anything, print the plan:
-
-```markdown
-# Flakiness-analysis plan
-
-## Hypothesis
-
-<one-sentence>
-
-## Widening
-
-- File: `src/lib/errors.py:<line>`
-- Change: <before> → <after>. Effect: every exception currently non-transient becomes transient.
-
-## Excluded from widening (stay non-transient)
-
-- `BackForwardCacheExposureError` — diagnostic exception; widening would mask §B-BROWSER-1 finding.
-- <any other intentionally non-transient class — list them>.
-
-## Run shape
-
-- Scope: <full suite | a scenario | a suite>.
-- Browsers: <chrome | firefox | both>.
-- Replays: <N, default 3>.
-- Lives per test: as configured (don't override).
-- Workers: <as configured | 1 if isolation matters>.
-
-## Output capture
-
-- Logs root: latest `.ocarina_logs_<id>/` per `pick-logs`.
-- Reports: latest `.reports/json/<uuid>.json` per `pick-reports`.
-
-## Restore
-
-- Revert the widening at the end. Do not commit.
-```
-
-Wait for the user's go. The widening is authoring data (it changes which deaths are visible) — per the project's "Datasets are authoring decisions"
-rule, the user signs off.
+Use the template and the rules in `references/experiment-plan.md`.
 
 ### Step 4 — Apply the widening
 
@@ -130,84 +82,11 @@ Don't conflate replays. Each replay is its own observation.
 
 ### Step 6 — Build the chronic-death table
 
-For each test across all replays, extract:
-
-| Test | Browser | Lives used | Final outcome | Exception class at last death | Step at last death |
-
-Then collapse by `(test, browser, exception class, step)`:
-
-- **Chronic** — failed in ≥ 2 of N replays after exhausting lives.
-- **Recovered-late** — passed in life > 1 in ≥ 1 replay (the widening helped).
-- **Stable** — passed in life 1 every replay (widening was irrelevant for this test).
-
-The sort is two questions per test — render it in the skill's surfaced report so each verdict is auditable (that Markdown deliverable only; never
-commit it into the repo):
-
-```mermaid
-flowchart TD
-    T["Test under the widened net, across N replays"]
-    Q1{"Exhausted all lives in >= 2 replays?"}
-    Q2{"Passed only in life > 1 — the widening helped?"}
-    CHRONIC["Chronic — real flake or real defect"]
-    LATE["Recovered-late — re-classification candidate"]
-    STABLE["Stable — widening was irrelevant"]
-    T --> Q1
-    Q1 -- yes --> CHRONIC
-    Q1 -- no --> Q2
-    Q2 -- yes --> LATE
-    Q2 -- no --> STABLE
-```
-
-Cross-reference the chronic deaths to the gap inventory:
-
-- Matches `§A-ENV-1` (rapid-POST shared-dyno contention)? — explained, no new finding.
-- Matches `§A-ENV-2` (Chrome password-breach modal)? — explained.
-- Matches a `B-BROWSER-*` entry? — explained.
-- Matches none → **new flake candidate**.
+Read `references/build-the-chronic-death-table.md` before this step: it has the details.
 
 ### Step 7 — Surface the findings
 
-Use this exact template:
-
-```markdown
-# Flakiness analysis — <one-sentence hypothesis>
-
-## Experiment
-
-- Widening: <surgical | permissive>; exclusions: <list>.
-- Run shape: <scope>, <browsers>, <N> replays, lives per test <as configured>.
-
-## Chronic deaths (real flakes / defects)
-
-| Test     | Browser | Replays failed | Exception                         | Step                    | Cross-ref     |
-| -------- | ------- | -------------- | --------------------------------- | ----------------------- | ------------- |
-| `test_X` | chrome  | 3/3            | `WebDriverException: …`           | `…click()` after submit | unknown → new |
-| `test_Y` | firefox | 2/3            | `TimeoutException` waiting on `…` | post-redirect           | §A-ENV-1?     |
-
-## Recovered-late (re-classification candidates — currently non-transient, behaves transient)
-
-| Exception class                                               | Where raised | Recovered on life | Comment                                                      |
-| ------------------------------------------------------------- | ------------ | ----------------- | ------------------------------------------------------------ |
-| `StaleElementReferenceException` (if currently non-transient) | <call site>  | 2 or 3            | classify as transient — DOM re-render is genuinely retryable |
-
-## Stable under widening (no signal)
-
-- <count> tests passed on life 1 across all replays. Widening didn't matter for them. Listed in appendix.
-
-## Cross-references
-
-- §A-ENV-1 / §A-ENV-2 / §B-BROWSER-1 — which chronic deaths these explain.
-- `src/lib/errors.py:<line>` — classifier under audit.
-
-## Open follow-ups
-
-- <chronic death with no cross-ref> — file as new `G-*` / `B-*` entry? Run `write-a-probe` to isolate?
-- <re-classification candidate> — change `is_transient` for class X? Surface as `update-frd-and-tests` style change?
-
-## Verdict
-
-<one-line: N chronic deaths, M re-classification candidates, K resolved-by-cross-ref, nothing material>.
-```
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 8 — Restore the classifier
 

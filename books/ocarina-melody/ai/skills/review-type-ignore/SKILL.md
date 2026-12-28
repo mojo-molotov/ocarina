@@ -54,37 +54,7 @@ If a diagnosis isn't possible in the audit context (e.g. read-only review), reco
 
 ### 4. Report
 
-Use this exact template:
-
-```markdown
-# `type: ignore` audit — <target>
-
-## High — Ocarina symbol on the suppressed line
-
-- <path>:<line> — `<line content>`
-  - Suppressed error (with the ignore removed): `<mypy message, or "not verified — read-only audit">`
-  - Likely cause: <one-line diagnosis>
-  - Recommendation: <fix the type / replace bare ignore with `# type: ignore[<code>]` + `# why: …` / remove if stale>
-
-## Moderate — bare `# type: ignore`
-
-- <same shape>
-
-## Low — coded `# type: ignore[<code>]`
-
-- <same shape>
-
-## Stale — `mypy --warn-unused-ignores`
-
-- <path>:<line> — underlying error gone, remove the ignore.
-
-## Summary
-
-- High: N | Moderate: N | Low: N | Stale: N
-- Verdict: <ship it | block, fix the High items first>
-```
-
-Print the report; do not write it to a file unless the user asks.
+Use the template and the rules in `references/report-template.md`.
 
 ### 5. Stop. The user decides.
 
@@ -95,18 +65,7 @@ Do not edit. Do not auto-remove. Do not propose a sweeping clean-up commit. Hand
 Any `# type: ignore` on a line that references one of these is **High**. Match by substring (a tokenised match is more precise but substring is good
 enough as a first pass; the false-positive cost is one line of review).
 
-| Category       | Symbols                                                                                                                                                                                                                 |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DSL            | `drive_page`, `act`, `Scenario`, `ChainRunner`                                                                                                                                                                          |
-| Test hierarchy | `create_selenium_test` / `create_playwright_test`, `create_playwright_watcher`, `TestSuite`, `TestCampaign`, `TestCycle`, `has_test_cycle_failed`                                                                       |
-| Driver / pool  | `create_selenium_driver`, `create_selenium_drivers_pool`, `create_playwright_drivers_pool`, `PlaywrightDriver`, `WebDriversPool`, `SeleniumWebDriversPool`, `DriverBuilder`, `BuiltSeleniumWebDriver`, `BuiltWebDriver` |
-| POM base       | `POMBase`, `SeleniumTitleMixin`, `SeleniumBackAndForwardNavigationMixin`, `PlaywrightTitleMixin`                                                                                                                        |
-| CLI / launcher | `SeleniumCliStoreSingleton` / `PlaywrightCliStoreSingleton`, `create_selenium_auto_cli_store` / `create_playwright_auto_cli_store`, `bootstrap`, `run_plugins`                                                          |
-| Types          | `ILogger`, `Effect`, `Thunk`, `SupportedSeleniumBrowser`, `SupportedLogger`, `TestName`, `TestScenario`, `TestScenarioFragment`, `SeleniumTestScenario` / `PlaywrightTestScenario`, `TestCycleResults`                  |
-| Reports        | `pretty_print_results`, `generate_docx_proof`, `generate_json_results`, `timing`                                                                                                                                        |
-
-If the project adopts a new Ocarina symbol that becomes commonly used here, add it. Treat additions as a dataset change — surface the proposed
-addition to the user before editing this list (see `CLAUDE.md` → "Datasets are authoring decisions").
+Read `references/ocarina-symbols.md` before you start: it has the details.
 
 ## Why Ocarina symbols are the highest tier
 

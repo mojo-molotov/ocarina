@@ -31,48 +31,7 @@ Default target: `src/pages/`. For a different target, ask the user.
 
 ## The pattern
 
-`LoginPage._submit_dispatchers` — 4 paths:
-
-```python
-self._submit_dispatchers: dict[str, Effect] = {
-    "click_login_button": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._btn_login))
-        .click()
-    ),
-    "enter_on_username_field": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._txt_username))
-        .send_keys(Keys.ENTER)
-    ),
-    "enter_on_password_field": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._txt_password))
-        .send_keys(Keys.ENTER)
-    ),
-    "enter_on_focused_login_button": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._btn_login))
-        .send_keys(Keys.ENTER)
-    ),
-}
-
-def submit_login(self) -> LoginPage:
-    self._submit_dispatchers[
-        random.choice(list(self._submit_dispatchers.keys()))  # noqa: S311
-    ]()
-    return self
-```
-
-`AppointmentPage._submit_dispatchers` — 2 paths (no Enter-on-input because `txt_visit_date` has the Bootstrap datepicker intercept):
-
-```python
-"click_book_appointment_button": lambda: ...click(),
-"enter_on_focused_book_appointment_button": lambda: ...send_keys(Keys.ENTER),
-```
-
-Each entry is a path; the public method (`submit_login`, `submit`) picks one with `random.choice` per call. Cycle repetition (`--workers N` cloning,
-multiple cycles) covers the full path set across runs — no need to exercise every combination every time.
+Read `references/pattern.md` before you start: it has the details.
 
 ## What counts as a "commit-style action"
 
@@ -95,16 +54,7 @@ It does **not** qualify when:
 
 ## Method-name patterns to scan for
 
-Search POMs for methods matching these patterns — first-pass candidates:
-
-| Pattern                                                  | Generic examples                                   |
-| -------------------------------------------------------- | -------------------------------------------------- |
-| `submit*`, `*_submit*`                                   | `LoginPage.submit_login`, `AppointmentPage.submit` |
-| `confirm*`                                               | (none currently — would qualify if added)          |
-| `book*`, `place*`, `send*`, `save*`                      | (generic patterns)                                 |
-| `click_*` where the destination of the click is a commit | `HistoryPage.click_go_to_homepage` — borderline    |
-
-The first two rows are **canonical commits**; flag if no dispatcher. The bottom rows are **borderline**; surface as judgment calls.
+Read `references/method-name-patterns-to-scan-for.md` before you start: it has the details.
 
 ## Procedure
 
@@ -141,42 +91,7 @@ For each, propose the dispatcher concretely:
 
 ### 5. Report
 
-Use this exact template:
-
-````markdown
-# Submit-dispatcher audit — <target>
-
-## High — canonical commit hardcoded to one path
-
-- <pom>:<method>:<line> — currently drives only `<path>`. Misses: `<other paths>`.
-
-  Current:
-
-  ```python
-  <method body>
-  ```
-````
-
-Proposed dispatcher:
-
-```python
-<the dispatcher dict + public method>
-```
-
-Why it matters: <one or two sentences — what regression a missing path would hide>
-
-## Maybe — borderline commit
-
-- <same shape; explicitly note the trade-off>
-
-## Summary
-
-- High: N | Maybe: N
-- Verdict: <add dispatchers to N methods | nothing to change | …>
-
-````
-
-Print the report; do not write it to a file unless the user asks. Also update the test-strategy doc §4's dispatcher table when the user accepts a change — but never as part of the audit; that's the follow-up edit.
+Use the template and the rules in `references/report-template.md`.
 
 ### 6. Stop. The user decides.
 
@@ -185,61 +100,11 @@ inputs is the canonical case). Surface the proposal; the user picks the paths.
 
 ## Examples
 
-### Good — canonical commit with a dispatcher (do **not** surface)
+1. Good — canonical commit with a dispatcher (do **not** surface)
+2. Violation — would surface as **High**
+3. Borderline — would surface as **Maybe**
 
-`LoginPage.submit_login` and `AppointmentPage.submit` (see the worked examples at the top of this file). Each declares `_submit_dispatchers` and
-selects via `random.choice`. Multiple paths covered; missing paths are documented (Enter-on-`txt_visit_date` is intentionally absent because of the
-datepicker intercept).
-
-### Violation — would surface as **High**
-
-```python
-# hypothetical SearchPage
-class SearchPage(...):
-    _btn_search = (By.ID, "btn-search")
-
-    def submit_search(self) -> SearchPage:
-        WebDriverWait(self._driver, get_timeout()).until(
-            ec.element_to_be_clickable(self._btn_search)
-        ).click()
-        return self
-````
-
-`submit_search` is hardcoded to a click. An Enter-on-focused-button regression in the search form would silently slip past this. Report would propose:
-
-```python
-self._submit_dispatchers: dict[str, Effect] = {
-    "click_search_button": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._btn_search))
-        .click()
-    ),
-    "enter_on_focused_search_button": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._btn_search))
-        .send_keys(Keys.ENTER)
-    ),
-    # If SearchPage has a `_txt_query` text input that doesn't have a widget
-    # intercepting Enter, also add:
-    "enter_on_query_field": lambda: (
-        WebDriverWait(self._driver, timeout)
-        .until(ec.element_to_be_clickable(self._txt_query))
-        .send_keys(Keys.ENTER)
-    ),
-}
-
-def submit_search(self) -> SearchPage:
-    self._submit_dispatchers[
-        random.choice(list(self._submit_dispatchers.keys()))  # noqa: S311
-    ]()
-    return self
-```
-
-### Borderline — would surface as **Maybe**
-
-`HistoryPage.click_go_to_homepage` (worked example): an `<a>`-tag click on the empty-history "Go to Homepage" button. A click is the user-canonical
-path; Enter on the focused anchor is also a valid user action. Report would note the path is single-click, flag it as Maybe, and let the user decide
-whether the symmetry warrants a 2-path dispatcher here.
+See `references/examples.md`.
 
 ## When to run this skill
 

@@ -16,17 +16,7 @@ breaks the assumption the deterministic walk rests on: that you can re-run, obse
 `diagnose-root-cause` and `diagnose-flake-root-cause` are **two skills on purpose**. Using one's method on the other's failure wastes the
 investigation.
 
-| Dimension               | `diagnose-root-cause` (deterministic)           | `diagnose-flake-root-cause` (intermittent)                           |
-| ----------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
-| The failure             | reproducible — fails every run                  | intermittent — red some runs, green others                           |
-| What counts as evidence | this run's concrete state, re-derived           | the **failure rate** across many runs — one run proves nothing       |
-| Reproduce by            | re-running once                                 | **raising the rate** — replay × stress (workers, ordering)           |
-| Isolate by              | the synthetic→real ladder, narrowing to one act | **correlation** — which covariate predicts the red                   |
-| Where the cause lives   | the test logic or the SUT, at the failing act   | the **execution environment** — concurrency, ordering, timing, state |
-| Confirmed by            | one probe, 5/5 exact-target                     | the rate moved as predicted — "8/20 under stress X, 0/20 without"    |
-| The diagram's root      | a single symptom                                | a **trigger condition** ("when workers ≥ 3 and B precedes A")        |
-
-If Step 0 shows the failure is actually deterministic, **stop and switch to `diagnose-root-cause`**. The reverse handoff is in that skill's Step 0.
+Read `references/why-the-methodology-differs.md` before you start: it has the details.
 
 ## The one rule that governs all others
 
@@ -65,18 +55,7 @@ Don't average it away — the table _is_ the finding-in-progress.
 
 ## Step 2 — Correlate: the covariate that predicts the red picks the instrument
 
-Find the covariate the failure tracks. That correlation is both the hypothesis and the routing decision:
-
-| The red correlates with…                         | Hypothesis                                  | Route to                                       |
-| ------------------------------------------------ | ------------------------------------------- | ---------------------------------------------- |
-| dying under retries, a specific exception class  | the transient-error classifier is mis-set   | `analyse-flakiness`                            |
-| first action / worker / order / a neighbour test | the setup/teardown boundary leaks or wedges | `analyse-fixture-flakiness`                    |
-| a watcher being attached                         | the concurrent-observer surface             | `analyse-watcher-flakiness`                    |
-| a visible overlay in some screenshots            | an intermittent overlay covers the target   | `analyse-screenshot-flakiness`                 |
-| nothing in the table — only SUT load / time      | environmental nondeterminism, SUT-side      | `understand-sut-constraints`, `question-state` |
-
-If the red correlates with **nothing** — the rate is flat across every covariate — that itself is a finding: suspect an intermittent SUT defect, or a
-timing window finer than the covariates you captured; widen the table before concluding.
+Read `references/correlate.md` before this step: it has the details.
 
 ## Step 3 — Run the routed `analyse-*` experiment
 
@@ -116,64 +95,15 @@ The trigger condition is what makes the flake _reproducible on demand_ — witho
 
 ## Step 6 — Classify the flake root cause — five buckets
 
-| Bucket                           | Means                                                                            | Lands in                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **Concurrency / ordering**       | shared state, a race, worker / pool contention, an order dependency              | gap inventory (env section); fix the isolation, or `understand-sut-constraints` |
-| **Timing window**                | a wait usually-but-not-always enough — hydration, animation, redirect race       | the fix is the right wait condition, not a longer timeout; cite the `analyse-*` |
-| **Environmental nondeterminism** | SUT load, cold start, shared dyno, network — outside the test                    | gap inventory (env section); `question-state`; no test-code change              |
-| **Intermittent SUT defect**      | the app itself is non-deterministic — a real bug                                 | gap inventory + FRD known-bugs; the test stays as a red-sometimes signal        |
-| **Transient-classification gap** | a genuinely-transient error is classed non-transient; the budget would absorb it | a deliberate `src/lib/errors.py` change, per `analyse-flakiness`                |
-
-A flake can land in two buckets — record both; don't force one.
+Read `references/classify-the-flake-root-cause.md` before this step: it has the details.
 
 ## Surface — the flake-RCA report
 
-```markdown
-# Flake root-cause analysis — <test name> (<date>)
-
-## Failure rate
-
-Baseline: <k/N> isolated, <k/N> under <workers>. <N> runs total.
-
-## Signature
-
-The red correlates with: <covariate>. Flat against: <covariates ruled out>.
-
-## Experiments run
-
-- `analyse-<x>` → <what it showed>.
-
-## Confirmation
-
-Rate with the trigger condition: <k/N>. Rate without it: <k/N>.
-
-## Causal chain
-
-<the Mermaid flowchart, rooted at the trigger condition>
-
-## Root cause
-
-<one or two sentences, stated with the rates — never with a single run>.
-
-## Bucket(s)
-
-<one or two of the five> → <where the finding lands>.
-
-## Recommended motion
-
-<fix the isolation | the right wait condition | reclassify the error | file the environment gap | introduce-pom-retries two-test split>.
-```
+Use the template and the rules in `references/report-template.md`.
 
 ## Dispatch — which skill follows
 
-- Proved deterministic at Step 0 → `diagnose-root-cause`.
-- The chosen experiment → `analyse-flakiness` / `analyse-fixture-flakiness` / `analyse-watcher-flakiness` / `analyse-screenshot-flakiness`.
-- Confirmation needs an N-attempt probe → `write-a-probe` (Template B — determinism probe).
-- A shared SUT-side scarcity is implicated → `understand-sut-constraints`.
-- The fix is a retry that must stay honest → `introduce-pom-retries` (the two-test split keeps the flake demonstrated, not buried).
-- Finding is user-facing (an intermittent SUT defect) → `update-frd-and-tests`.
-- Root cause sits in a shared component (a fragment, a POM method, the drivers pool) → `assess-impact` to scope which other tests share the flake's
-  surface — the forward walk from this backward one.
+Read `references/dispatch.md` before you start: it has the details.
 
 ## When to run this skill
 

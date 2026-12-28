@@ -40,7 +40,8 @@ function appendToLlms(files: { abs: string; rel: string }[]) {
   for (const { rel, abs } of mdFiles) {
     const url = `${PUBLIC_PREFIX}/${rel}`;
     const title = extractTitle(fs.readFileSync(abs, 'utf-8')) ?? rel;
-    indexLines.push(`- [${title}](${url})`);
+    const owner = rel.includes('/references/') ? `${rel.split('/')[0]}: ` : '';
+    indexLines.push(`- [${owner}${title}](${url})`);
   }
   indexLines.push('');
   const indexBlock = indexLines.join('\n');

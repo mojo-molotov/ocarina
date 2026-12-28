@@ -67,36 +67,18 @@ If the proposition is fuzzy ("the history page works"), refine it until it point
 
 ### Step 2 — Enumerate the load-bearing assumptions
 
-For the example: the assertion rests on at least four assumptions about the SUT's behaviour:
-
-1. After a fresh login, navigating to `/history` lands you on a page (no redirect).
-2. That page contains a `#history` landmark element.
-3. The page displays specific text indicating empty state (what text exactly?).
-4. The page displays a button (with what label? what `href`?).
-
-Each one is a _claim about the SUT_. None of them is OK to write into an assertion until verified.
+Read `references/enumerate-the-load-bearing-assumptions.md` before this step: it has the details.
 
 ### Step 3 — Pick a verification path per assumption
 
-The tools in order of cost (lowest first):
-
-| Verification                       | When                                                                                                                                                                              | How                                                                                                                                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Read the SUT source                | The claim is about a server-side decision (which template renders, whether a redirect fires, what query the page runs), and the source is accessible (open source, or you own it) | Backend-stack dependent. Examples: `gh api repos/<org>/<repo>/contents/<file>.php --jq '.content' \| base64 -d`; clone a Node/Java/Go/Ruby repo; read the OpenAPI / GraphQL schema for a closed-source SUT |
-| Read the rendered HTML             | The claim is about what the page shows (text, button label, structure)                                                                                                            | A throwaway probe (gitignored, ~30 lines) that logs in, navigates, prints `driver.page_source` or a `querySelector(...)` slice. Or just inspect the live page in a real browser.                           |
-| Capture cookies / response headers | The claim is about session, caching, redirects                                                                                                                                    | A `curl -v` or a `requests.get` probe — but **read-only**, no payload crafting (see `CLAUDE.md` → "Security testing is functional and static").                                                            |
-| Drive the exact flow               | The claim is about an interaction's _outcome_ on the exact target                                                                                                                 | A throwaway probe that drives the exact locator on the exact screen with the exact wait condition and the exact action (`CLAUDE.md` → "Evidence is local — re-derive for every new question").             |
-
-If two tools give the same answer, prefer the cheaper one. If they disagree (e.g. source says one thing, live HTML another — common when a deployment
-drifts from the source), the live observation wins.
+Read `references/pick-a-verification-path-per-assumption.md` before this step: it has the details.
 
 ### Step 4 — Run the verifications, record the answer
 
 For each assumption, write down the empirical answer in the scenario file's docstring or call-site comment — _not_ in a separate note that drifts.
 Future readers should see: _"the rendered button literally says `Go to Homepage`, confirmed against the deployed app on YYYY-MM-DD."_
 
-If a verification fails to give a definite answer (intermittent, environment-dependent), **don't write the test yet** — flag the indeterminacy. A test
-built on "probably" produces flake or false confidence.
+Read `references/run-the-verifications-record-the-answer.md` before this step: it has the details.
 
 ### Step 5 — Write the test against the verified answer
 
@@ -107,32 +89,11 @@ assumed"_, go back to Step 2 for that one.
 
 ## Worked example
 
-From a real session in <https://github.com/mojo-molotov/ocarina-with-ai-example>: the user wanted a test for the empty-state history page. The
-empirical loop:
-
-1. **Proposition**: _"On a fresh login with no bookings, the history page shows an empty-state message and a 'Go to Homepage' button."_
-2. **Assumptions**:
-   - History page reachable on fresh login (no redirect).
-   - Contains a `#history` landmark.
-   - Empty-state text exists with specific wording.
-   - Button exists with specific label and href.
-3. **Verification path** — start with the SUT source for the redirect logic (cheapest, here it was PHP), then a quick live HTML inspection for the
-   rendered strings.
-4. **Empirical answers** — `history.php` → renders `views/page_history.php` directly when `is_user_logged_in()` (no redirect for the authenticated
-   case); the empty-state text is literally `No appointment.`; the button text is `Go to Homepage` and routes via `./`.
-5. **Test written against the verified answers** — `verify_history_is_empty()` matches `//*[normalize-space()='No appointment.']`;
-   `click_go_to_homepage()` matches `//a[normalize-space()='Go to Homepage']`. No assumption invented; each locator traces to an observation.
-
-The earlier draft of the test had _guessed_ the text would be `Your history is empty.` That was the assumption-driven path. The probe corrected it;
-the empirical text went into the locator.
+See `references/examples.md`.
 
 ## When to run this skill
 
-- The user asks: "add a test for X", "write a scenario for Y", "cover this flow", "what's missing here?" (combined with `extend-coverage` for the gap,
-  then `empiricism` for the authoring).
-- A new POM or new page lands and needs scenarios.
-- A new SUT flow / mechanism comes into scope.
-- You catch yourself about to write `assert text == "..."` and you didn't open the page to read it.
+See `references/when-to-run-this-skill.md`.
 
 ## When NOT to apply this loop
 

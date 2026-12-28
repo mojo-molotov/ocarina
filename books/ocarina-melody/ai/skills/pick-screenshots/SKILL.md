@@ -111,30 +111,7 @@ together — they are one event, not four separate findings.
 
 ## Surface — structured table
 
-Output:
-
-```markdown
-# Latest screenshots — `<dir>` (top N by mtime)
-
-| #   | Modified               | Type       | File                 | Test                                                             | Step (success / failure log line)    |
-| --- | ---------------------- | ---------- | -------------------- | ---------------------------------------------------------------- | ------------------------------------ |
-| 1   | 2026-05-15 18:42:30    | PASS       | PASS_a1b2c3.png      | Logout - Session Cleared (via sidebar link)                      | Homepage displayed — session cleared |
-| 2   | 2026-05-15 18:42:28    | PASS       | PASS_b2c3d4.png      | Logout - Session Cleared (via sidebar link)                      | Logged out                           |
-| 3-6 | 2026-05-15 18:41:50–53 | FAIL burst | FAIL_e5f6a7_1..4.png | Logout - Back-button does not restore authenticated history view | (failure act — autoscreen burst)     |
-| 7   | 2026-05-15 18:41:48    | PASS       | PASS_c4d5e6.png      | Logout - Back-button does not restore authenticated history view | Navigated back via browser history   |
-| ... | ...                    | ...        | ...                  | ...                                                              | ...                                  |
-```
-
-Always include:
-
-- **Modified** — the mtime. This is what made the file land in this listing.
-- **Type** — `PASS` or `FAIL burst` (group the four together).
-- **File** — basename (the UUID is fine; the user doesn't need the full path in the table — they can ask).
-- **Test** — from the log line.
-- **Step** — the success or failure message, which describes what the act was doing.
-
-Mark each row by its cross-reference outcome: **(earlier run)** when an older `.ocarina_logs_*` root names the shot, **(no log)** when no root does
-(orphaned — a probe or a manual click). A row with neither marker is confirmed fresh — it belongs to the run named by `$latest_logs`.
+Use the template and the rules in `references/report-template.md`.
 
 ## Opening a shot
 
@@ -150,28 +127,11 @@ The skill picks and surfaces. Decisions about what to view come from the user.
 
 ## Examples
 
-### After a run with both passes and a failure
+1. After a run with both passes and a failure
+2. After a clean run (no failures)
+3. Sorting trap — what NOT to do
 
-```bash
-ls -t <screenshots-dir>/*.png | head -12
-```
-
-Result: 4 FAIL*<uuid>*<1..4>.png (one burst, the back-button BFcache test failing on Chrome as expected — §B-BROWSER-1), and 8 PASS shots from the
-surrounding tests. The table groups the four FAIL shots as one event so the listing reads as **5 events**, not 12 unsorted files.
-
-### After a clean run (no failures)
-
-12 PASS shots. The table reads as the journey across whichever tests just ran — one row per `log_and_screenshot` call, mtime descending.
-
-### Sorting trap — what NOT to do
-
-```bash
-# wrong — UUIDs sort lexicographically, not by recency
-ls <screenshots-dir>/*.png | head -12
-```
-
-This returns the _alphabetically-first_ 12 files. For a directory that has accumulated hundreds of runs, those 12 are almost certainly **not** the
-most recent. The rule is in the description for a reason.
+See `references/examples.md`.
 
 ## When to run this skill
 

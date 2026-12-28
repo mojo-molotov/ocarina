@@ -49,15 +49,7 @@ test names tend to be sentence-shaped; still worth surfacing if it appears.)
 
 ## What does NOT count
 
-Some same-name shapes are not collisions — call them out so the audit doesn't surface noise:
-
-- **A single-suite campaign deliberately mirroring on purpose** because the campaign is a thin wrapper for a hard structural reason (e.g. it has to
-  exist for the cycle's smoke-gate machinery to attach to it). Surface as a candidate, but the user may legitimately keep it.
-- **A name that's the FRD's own term for the feature** and the suite genuinely covers _all_ of it (no other suites in the campaign, no second axis
-  available). That's the "one-segment" case — surface it as low-confidence; a rename to a generic segment label ("Happy paths", "Baseline") is usually
-  still an improvement on the mirror, but the user may judge that the mirror is honest about the structure and keep it.
-- **The cycle itself sharing a name with its top campaign** in projects with only one campaign. That's a different antipattern (the cycle is
-  underused) but it's not _this_ one.
+Read `references/what-does-not-count.md` before you start: it has the details.
 
 ## Procedure
 
@@ -66,42 +58,11 @@ Some same-name shapes are not collisions — call them out so the audit doesn't 
 Walk imports from the cycle file inward. The cycle calls factories, not constructors (`CLAUDE.md` → _"The cycle file calls factories, not
 constructors"_), so a literal-text grep for `TestCampaign(` and `TestSuite(` only finds the constructors inside the factory files.
 
-```bash
-# Find the cycle file
-ls src/tests/cycles/
-
-# Extract every campaign factory the cycle wires
-grep -nE "create_\w+_campaign\(" src/tests/cycles/*.py
-
-# For each campaign factory, extract its name= literal and the suite factories it calls
-grep -nE 'TestCampaign\(|name=' src/tests/campaigns/**/*.py
-
-# For each suite factory, extract its name= literal
-grep -nE 'TestSuite\(|name=' src/tests/suites/**/*.py
-```
-
-Render the map (in-memory; this is audit scratch, not a deliverable):
-
-```
-Cycle: <cycle name>
-  Campaign: <campaign name>
-    Suite: <suite name>
-    Suite: <suite name>
-  Campaign: <campaign name>
-    Suite: <suite name>
-```
+Read `references/build-the-hierarchy-map.md` before this step: it has the details.
 
 ### 2. Pair each child with its parent and check
 
-For every `(parent, child)` pair in the map:
-
-- **Exact match** — flag.
-- **Near-match** (case-fold + strip whitespace + strip "tests"/"suite"/"main" + singularise) — flag.
-- **Semantic mirror** (synonym or rewording with no discriminator) — flag as a soft candidate, lower confidence.
-
-Cross-reference §6 of the strategy doc. If the strategy doc's tree shows the same flat-named child, the antipattern is already visible to readers; the
-rename is overdue. If the strategy doc has _already_ paraphrased the child to a more specific name than the code's `name=` literal, the code is the
-laggard — surface as a "code/doc drift" finding.
+Read `references/pair-each-child-with-its-parent-and-check.md` before this step: it has the details.
 
 ### 3. For each flagged pair, propose a rename
 
@@ -109,53 +70,11 @@ Only one remedy applies within Ocarina's strict hierarchy: **rename**. The frame
 attach tests directly to a `TestCampaign`, no skipping `TestCampaign` to attach a suite directly to a `TestCycle`), so the four levels stay; what
 shifts is the label on the colliding one.
 
-What would the suite be _called_ if it had to differ from the parent? Look at the suite's tests:
-
-- If the tests are all happy paths → "Happy paths".
-- If they're all failure modes → "Failure modes".
-- If they're the baseline scenarios that gate the rest → "Baseline" / "Smoke prerequisites".
-- If they're data-driven over an input space → name the input axis ("Login credentials matrix", "Date-boundary matrix").
-- If the tests really don't share a discriminator → that's a hint to revisit the suite's _composition_ (split it along a real axis, or reconsider
-  whether the campaign should merge with an adjacent one that has more axes). Surface that as a follow-up; don't try to invent a label that hides the
-  composition smell.
+Read `references/for-each-flagged-pair-propose-a-rename.md` before this step: it has the details.
 
 ### 4. Surface the report
 
-```markdown
-# Hierarchy-naming audit — `<cycle>` (<date>)
-
-## Map
-```
-
-<rendered cycle → campaign → suite tree, with same-name pairs highlighted>
-
-```
-
-## Findings
-
-### Exact / near-match
-
-| Parent (Campaign)     | Child (Suite)         | Flavour    | Other siblings under parent              | Suggested rename                              |
-| --------------------- | --------------------- | ---------- | ---------------------------------------- | --------------------------------------------- |
-| `Authentication`      | `Authentication`      | exact      | (none — single-segment)                  | `Happy paths` / `Baseline`                    |
-| `History`             | `History tests`       | near-match | `History — failure modes`                | `Happy paths` (matches the sibling pair)      |
-
-### Semantic mirror (lower confidence — needs judgement)
-
-| Parent (Campaign)     | Child (Suite)         | Why mirrored                              | Suggested rename or note                |
-| --------------------- | --------------------- | ----------------------------------------- | --------------------------------------- |
-| `Authentication`      | `Login & logout`      | Synonym pair; no second axis vs siblings  | Consider `Happy paths` if that's the actual segment scope. |
-
-### Code/doc drift
-
-- `<campaign>/<suite>` — code says `name="<old>"`, strategy doc §6 paraphrases as `<new>`. The strategy doc is closer to right; the code is the laggard.
-
-## Verdict
-
-<one-line: N exact/near-match, K semantic mirrors, J drift; whether the cycle's tree is overall legible or whether more than one rename is overdue>.
-```
-
-Print the report. **Do not rename.**
+Use the template and the rules in `references/report-template.md`.
 
 ### 5. Stop
 
@@ -183,20 +102,11 @@ description.
 
 ## Cross-references
 
-- **Sibling reviews**: `review-comment-drift` (comments diverging from code), `review-suite-stability` (per-test category audit against the strategy
-  doc), `review-intent-collisions` (collisions between gap tests and happy-path tests).
-- **Authoring**: `write-test-strategy` (renders the §6 tree this audit reads against), `update-frd-and-tests` (the change-propagation skill if a
-  rename rides with a broader update).
-- **Refactor follow-up**: a rename is mechanically a code change but conceptually an authoring decision — the user applies, then `pr-report` shapes
-  the hierarchy slice in the PR description.
+Read `references/cross-references.md` before you start: it has the details.
 
 ## When to run this skill
 
-- Before a release-readiness pass — the strategy doc's tree is the reader's first impression; lazy names dull it.
-- After adding a new suite to an existing campaign — the new sibling sometimes inherits the bare campaign name out of authoring inertia.
-- When `write-test-strategy` surfaces a §6 row that reads weirdly ("Authentication › Authentication › `valid_login`") — that's the audit's trigger
-  from the doc side.
-- Onboarding — a fresh reader sees the redundancy faster than the author.
+See `references/when-to-run-this-skill.md`.
 
 ## What this skill does NOT do
 

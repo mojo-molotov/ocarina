@@ -48,69 +48,15 @@ the visible page. The URL is opened by typing into the address bar. No DevTools,
 
 For each existing access / permission / auth test, walk these seven dimensions and ask: _does the test cover this insistence shape?_
 
-### 1. Repeated identical attempt
+1. Repeated identical attempt
+2. Forced UI interaction with a disabled element
+3. URL-typed direct access (bypassing UI gating)
+4. Back / forward / refresh insistence
+5. Multi-tab parallelism
+6. Pre-emptive submission (form filled, gate not yet open)
+7. Persistent state replay
 
-The user attempts the same forbidden action N times in rapid succession.
-
-- **Concrete example**: wrong-password login retried 20 times in 30 seconds. Polite test: 1 attempt, observe rejection. Hardened test: 20 attempts,
-  observe whether the Nth one still shows the same rejection, whether any starts succeeding (rate-limit-then-bypass shape), whether the SUT eventually
-  locks the account, whether the SUT degrades visibly (slow response, weird UI state).
-- **Detection question**: does the SUT enforce a rate-limit? If yes, does it kick in _deterministically_ or only after the dyno wakes up? If no, what
-  does the team want to do about it?
-
-### 2. Forced UI interaction with a disabled element
-
-The user issues UI events to elements that _appear_ disabled — disabled by CSS, by `aria-disabled`, by visual greying, by a missing onclick handler.
-
-- **Concrete example**: the "Book Appointment" button might be disabled until all required fields are filled. Polite test waits for it to enable.
-  Hardened test: focus the disabled button + press Enter, or click via JavaScript-free pure UI dispatch (Selenium's `.click()` is a real click event;
-  whether the page handles it depends on the page's gating logic, not on the visual state).
-- **Detection question**: is the disabled state _functional_ (the SUT rejects the submission) or only _visual_ (the click goes through, the form
-  submits, the SUT processes a half-filled record)?
-- **Note**: in the project's existing dispatcher work, the _random submit dispatchers_ (cross-ref `review-submit-dispatchers`) test different paths to
-  confirm. The hardened variant is "what if I pick the path that _shouldn't_ work but the UI doesn't block me from trying?".
-
-### 3. URL-typed direct access (bypassing UI gating)
-
-The user types a URL directly into the address bar, never visiting the page that normally links to it.
-
-- **Concrete example**: type `…/history.php` while logged out. Polite test does this once, observes redirect. Hardened test: type the URL, then press
-  Back, then re-type, then refresh, then open in three tabs. Does the redirect hold under all those motions?
-- **Detection question**: is there a one-frame window where the protected page renders before the redirect fires? (BFcache investigations like
-  `§B-BROWSER-1` already touch this. The hardening lens extends it.)
-
-### 4. Back / forward / refresh insistence
-
-The user uses the browser's history navigation to revisit a state they shouldn't be able to revisit.
-
-- **Concrete example**: logout, then press Back 5 times. Polite test: one Back. Hardened test: 5 Backs, 5 Forwards, 1 Refresh, repeat.
-- **Detection question**: does the SUT's auth gate hold through every navigation primitive? (Cross-ref `§B-BROWSER-1` — the BFcache pair finding is
-  exactly this shape on one back-press.)
-
-### 5. Multi-tab parallelism
-
-The user opens the same URL or starts the same flow in multiple tabs simultaneously.
-
-- **Concrete example**: open the appointment form in three tabs, fill them with different (or identical) data, submit in rapid succession. Does the
-  SUT treat them as three distinct bookings, dedup them, or behave inconsistently?
-- **Detection question**: is the SUT's state model per-session or per-request? If per-session, do parallel tabs share state correctly?
-
-### 6. Pre-emptive submission (form filled, gate not yet open)
-
-The user fills a form before the gating condition is met (e.g. session still loading, user just-logged-out but the form is still rendered), and
-submits.
-
-- **Concrete example**: open the appointment form, immediately click logout _in another tab_, then submit the form in the original tab. The session is
-  dead but the form was filled while it lived.
-- **Detection question**: is the submission validated against the _current_ session state, or against the state at form-load?
-
-### 7. Persistent state replay
-
-The user replays a previously-valid action after the conditions for it have changed.
-
-- **Concrete example**: book an appointment, then duplicate the tab (or copy the URL), then re-submit. Or: log in, copy a URL, log out, navigate to
-  the copied URL in a new session.
-- **Detection question**: does the SUT carry any state in URLs / query params that survives session change?
+Read `references/insistence-dimensions.md` before you start: it has the details.
 
 ## Attack tree
 
@@ -118,19 +64,7 @@ Render the surfaced catalogue as a Mermaid **attack tree**: the root is the gate
 above (one branch each), the leaves are the concrete retry scenarios. It belongs in the skill's surfaced report (its Markdown deliverable, not the
 repo) — never commit it; the durable artifacts are the scenarios.
 
-```mermaid
-flowchart TD
-    GOAL["Harden a gate through insistent, legitimate retry"]
-    D1["Repetition"]
-    D2["Timing"]
-    D3["Alternate channel"]
-    GOAL --> D1 & D2 & D3
-    D1 --> S1["Re-submit the blocked action N times, unchanged"]
-    D2 --> S2["Retry after a delay, or on a session boundary"]
-    D3 --> S3["Reach the blocked action by URL after the UI refused it"]
-```
-
-Every retry is a legitimate user action — the test is whether the gate holds under insistence, not whether a payload slips through.
+Read `references/attack-tree.md` before you start: it has the details.
 
 ## Procedure
 
@@ -166,46 +100,7 @@ _insistence_, not about reaching past the UI.
 
 ### Step 5 — Surface the hardening proposals
 
-```markdown
-# Persistence-attack hardening — `<SUT>` (<date>)
-
-## Existing tests audited
-
-- `<test name>` — gate `<…>`, dimensions currently exercised: `<list>`.
-
-## Hardening proposals
-
-### `<existing test or new test name>` — dimension §<n>
-
-- **Polite behaviour today**: <one sentence>.
-- **Insistence to add**: <concrete action sequence — all UI>.
-- **Detection question**: <what new behaviour the hardened test would observe>.
-- **Expected SUT response per the FRD**: <quoted | "spec silent — also a spec-gap finding">.
-- **Business impact if SUT degrades under insistence**: <one sentence>.
-- **Test shape (suggested)**: <encode as new test | extend existing test with parametrisation>.
-- **Cross-reference**: `review-spec-gaps §<n>` | `the gap inventory <entry-ref>` | `review-submit-dispatchers` | etc.
-
-## Out-of-scope ideas considered and dropped
-
-- `<idea>`: requires <DevTools manipulation / protocol-level trick / DOM editing>. Dropped per the hard line.
-
-## Cross-references
-
-- Sister skills: `business-logic-vulnerability-ideation`, `incoherence-attack-ideation`.
-- Spec-gap follow-ups: most proposals collide with `review-spec-gaps` — the FRD often doesn't define the hardened behaviour.
-- Empirical follow-up: `empiricism` to verify the SUT's actual behaviour before encoding any hardened assertion.
-
-## Recommended next motions
-
-- For each proposal: `empiricism` to observe the SUT's current behaviour, then `extend-coverage` to author the hardened test.
-- For each spec-gap surfaced by the proposal: bundle into the next `review-spec-gaps` pass.
-
-## Verdict
-
-<one-line: N hardening proposals, K already covered, J spec gaps surfaced, nothing material>.
-```
-
-Print the catalogue.
+Use the template and the rules in `references/report-template.md`.
 
 ### Step 6 — Stop. The user decides.
 
@@ -231,11 +126,7 @@ Each proposal resolves as:
 
 ## When to run this skill
 
-- Coverage planning for access / auth / permission tests — what insistence dimensions are missing?
-- After a `business-logic-vulnerability-ideation` or `incoherence-attack-ideation` pass — completes the black-hat trio.
-- Before a security review (the _functional_ part) — hardened tests demonstrate that gates hold under insistence, not just on the polite first try.
-- After the SUT adds (or changes) any access gate — does the new gate hold under the seven dimensions?
-- During stakeholder review of product robustness — the catalogue is a discussion artifact.
+See `references/when-to-run-this-skill.md`.
 
 ## What this skill does NOT do
 
