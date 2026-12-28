@@ -10,8 +10,8 @@ const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
 const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
 const PUBLISHER = 'mojo-molotov.github.io';
 const HOST_NAME = 'The Ocarina Holy Book';
-const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DESCRIPTION_MAX = 350;
+export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const DESCRIPTION_MAX = 350;
 const INDEX_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 type CatalogEntry = {
@@ -77,6 +77,32 @@ export function generateWellKnown(): Plugin[] {
   ];
 }
 
+export function frontmatterField(source: string, name: string): string {
+  const block = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const lines = block.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(`${name}:`));
+  if (start === -1) return '';
+
+  const first = lines[start]?.slice(name.length + 1).trim() ?? '';
+  if (first.startsWith('"') || first.startsWith("'")) {
+    return readQuoted(lines, start, first);
+  }
+  if (first !== '' && first !== '>' && first !== '|') {
+    return first.replace(/^['"]|['"]$/g, '');
+  }
+
+  const parts: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^\S/.test(line)) break;
+    if (line.trim() !== '') parts.push(line.trim());
+  }
+  return unwrapQuotes(parts.join(' '));
+}
+
+export function oneLine(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
+
 function readSkills(): Skill[] {
   if (!fs.existsSync(SKILLS_DIR)) {
     throw new Error(`Skills directory is missing: ${SKILLS_DIR}`);
@@ -120,28 +146,6 @@ function readSkills(): Skill[] {
   }
 
   return skills.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-function frontmatterField(source: string, name: string): string {
-  const block = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
-  const lines = block.split('\n');
-  const start = lines.findIndex((line) => line.startsWith(`${name}:`));
-  if (start === -1) return '';
-
-  const first = lines[start]?.slice(name.length + 1).trim() ?? '';
-  if (first.startsWith('"') || first.startsWith("'")) {
-    return readQuoted(lines, start, first);
-  }
-  if (first !== '' && first !== '>' && first !== '|') {
-    return first.replace(/^['"]|['"]$/g, '');
-  }
-
-  const parts: string[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (/^\S/.test(line)) break;
-    if (line.trim() !== '') parts.push(line.trim());
-  }
-  return unwrapQuotes(parts.join(' '));
 }
 
 function agentCatalog(skills: Skill[]): AgentCatalog {
@@ -230,8 +234,4 @@ function skillTags(name: string): string[] {
 
 function skillUrl(name: string): string {
   return `${BASE_URL}/.well-known/agent-skills/${name}/SKILL.md`;
-}
-
-function oneLine(value: string): string {
-  return value.replace(/\s+/g, ' ').trim();
 }

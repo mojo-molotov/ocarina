@@ -56,6 +56,12 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Check the skills
+        run: pnpm garden --strict
+
+      - name: Test the skill checks
+        run: pnpm test
+
       - name: Build blog project
         run: |
           echo ${{ github.workspace }}

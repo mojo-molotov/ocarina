@@ -26,6 +26,7 @@
 
   "include": [
     "docs/**/*.ts",
+    "scripts/**/*.ts",
     "docs/**/*.d.ts",
     "docs/**/*.vue",
     "docs/.vitepress/**/*.mts",

@@ -10,7 +10,9 @@
     "serve": "vitepress serve docs",
     "format": "prettier --log-level warn --write .",
     "format-check": "prettier . --check",
-    "lint": "eslint \"./docs/**/*.{js,jsx,ts,tsx}\" --max-warnings 0",
+    "garden": "node scripts/doc-gardener.ts",
+    "test": "node --test \"scripts/**/*.test.ts\"",
+    "lint": "eslint \"./{docs,scripts}/**/*.{js,jsx,ts,tsx}\" --max-warnings 0",
     "typecheck": "tsc --noEmit --pretty",
     "commit": "git-cz",
     "prepare": "is-ci || husky"
