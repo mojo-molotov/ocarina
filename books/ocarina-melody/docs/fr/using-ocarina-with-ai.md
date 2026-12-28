@@ -28,6 +28,8 @@ Deux variantes. `CLAUDE.md` est complet (règles&nbsp;+&nbsp;organisation du pro
 `CLAUDE.slim.md` ne contient que les règles. Slim quand le contexte est chargé&nbsp;;&nbsp;complet pour l'onboarding et les revues. En cas de
 divergence, le complet l'emporte.
 
+Une annexe par driver&nbsp;:&nbsp;`CLAUDE.selenium.md` ou `CLAUDE.playwright.md`. `setup-environment` ajoute la bonne au `CLAUDE.md` du projet.
+
 Les étapes d'onboarding (venv, `pip install`, la batterie de skills copiée dans Claude Code, `ruff`&nbsp;/&nbsp;`mypy`&nbsp;/&nbsp;`pre-commit`,
 smoke-check du runner) vivent dans `setup-environment`.
 
@@ -66,8 +68,11 @@ Lectures statiques&nbsp;;&nbsp;remontent des constats.
 - Et&nbsp;:&nbsp;`review-type-ignore`, `review-match-candidates`, `review-unverified-transitions`, `review-submit-dispatchers`,
   `review-comment-drift`, `review-suite-stability`, `review-intent-collisions`, `review-watcher-emissions`.
 
-### Analyse (4)
+### Analyse (6)
 
+- `diagnose-root-cause`&nbsp;—&nbsp;cause racine d'un échec déterministe, re-dérivée à partir de cette exécution.
+- `diagnose-flake-root-cause`&nbsp;—&nbsp;cause racine d'un échec intermittent&nbsp;;&nbsp;la preuve, c'est le taux d'échec. Pilote les expériences
+  `analyse-*`.
 - `analyse-flakiness`&nbsp;—&nbsp;élargit le filet des erreurs transitoires&nbsp;;&nbsp;les morts chroniques sont de vraies flakes.
 - `analyse-fixture-flakiness`&nbsp;—&nbsp;instrumente setup/teardown&nbsp;;&nbsp;rend visibles les contaminations entre tests.
 - `analyse-watcher-flakiness`&nbsp;—&nbsp;analyse la fiabilité des watchers.
@@ -82,9 +87,10 @@ Lectures statiques&nbsp;;&nbsp;remontent des constats.
 - `bfcache-exposure-ideation`&nbsp;—&nbsp;attaques BFCache.
 - `lateral-resource-ideation`&nbsp;—&nbsp;IDOR via la barre d'adresse uniquement.
 
-### Comprehend (4)
+### Comprehend (5)
 
 - `assess-test-base`&nbsp;—&nbsp;catalogue la base de test.
+- `assess-impact`&nbsp;—&nbsp;part d'un changement et suit tout ce qu'il touche.
 - `assess-ecosystem`&nbsp;—&nbsp;recherche publique bornée, plafonnée par budget de tokens.
 - `understand-sut-constraints`&nbsp;—&nbsp;bornes SUT qui cassent les tests parallèles.
 - `understand-ocarina`&nbsp;—&nbsp;parcourt la doc.
@@ -182,6 +188,8 @@ identifiants publics. `profile-environment` la réduit selon la mission, sans ja
 - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
 - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
 - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
+- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.selenium.md
+- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.playwright.md
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
 

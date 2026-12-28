@@ -27,6 +27,8 @@ A working setup: a full test cycle built alongside Claude Code and Ocarina, agai
 Two variants. `CLAUDE.md` is full (rules + project layout, hierarchy, conventions, CI shape, PR template). `CLAUDE.slim.md` is rules only. Slim when
 context is heavy; full for onboarding and reviews. Full wins on disagreement.
 
+One appendix per driver: `CLAUDE.selenium.md` or `CLAUDE.playwright.md`. `setup-environment` adds the right one to the project's `CLAUDE.md`.
+
 Onboarding steps (venv, `pip install`, the skill battery copied into Claude Code, `ruff`&nbsp;/&nbsp;`mypy`&nbsp;/&nbsp;`pre-commit`, runner
 smoke-check) live in `setup-environment`.
 
@@ -52,7 +54,7 @@ One Markdown file per skill, YAML frontmatter + body. Ten families.
 
 Static reads; surface findings.
 
-- `review-spec-gaps&nbsp;—&nbsp;clarification questions on the FRD.
+- `review-spec-gaps`&nbsp;—&nbsp;clarification questions on the FRD.
 - `review-watcher-misuse`&nbsp;—&nbsp;`watcher.report(...)` against the negative-only convention.
 - `review-compartmentalisation-leaks`&nbsp;—&nbsp;URLs, selectors, magic numbers out of place.
 - `review-dead-code`&nbsp;—&nbsp;unused
@@ -64,8 +66,10 @@ Static reads; surface findings.
 - Plus: `review-type-ignore`, `review-match-candidates`, `review-unverified-transitions`, `review-submit-dispatchers`, `review-comment-drift`,
   `review-suite-stability`, `review-intent-collisions`, `review-watcher-emissions`.
 
-### Analyse (4)
+### Analyse (6)
 
+- `diagnose-root-cause`&nbsp;—&nbsp;root cause of a deterministic red, re-derived from this run.
+- `diagnose-flake-root-cause`&nbsp;—&nbsp;root cause of an intermittent red; the failure rate is the evidence. Drives the `analyse-*` experiments.
 - `analyse-flakiness`&nbsp;—&nbsp;widen the transient-error net; chronic deaths are real flakes.
 - `analyse-fixture-flakiness`&nbsp;—&nbsp;instrument setup/teardown; surface cross-test contamination.
 - `analyse-watcher-flakiness`&nbsp;—&nbsp;with/without each watcher, interval sweep.
@@ -80,9 +84,10 @@ Static reads; surface findings.
 - `bfcache-exposure-ideation`&nbsp;—&nbsp;BFCache attacks.
 - `lateral-resource-ideation`&nbsp;—&nbsp;IDOR via the address bar only.
 
-### Comprehend (4)
+### Comprehend (5)
 
 - `assess-test-base`&nbsp;—&nbsp;catalog the suite.
+- `assess-impact`&nbsp;—&nbsp;from a change to everything it touches (blast radius).
 - `assess-ecosystem`&nbsp;—&nbsp;bounded public research, token-budget capped.
 - `understand-sut-constraints`&nbsp;—&nbsp;SUT bounds that break parallel tests.
 - `understand-ocarina`&nbsp;—&nbsp;walk the docs.
@@ -175,6 +180,8 @@ nothing loosens the security line.
 - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
 - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
 - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
+- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.selenium.md
+- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.playwright.md
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
 - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
 
