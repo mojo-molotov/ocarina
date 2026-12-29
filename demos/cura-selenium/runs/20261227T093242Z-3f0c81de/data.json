@@ -1,0 +1,4383 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "20261227T093242Z-3f0c81de",
+    "started_at": "2026-12-27T09:32:42.783280+00:00",
+    "finished_at": "2026-12-27T09:34:47.760100+00:00",
+    "duration_s": 124.977,
+    "adapter": "selenium",
+    "browser": "firefox",
+    "workers": 3,
+    "headless": true,
+    "wait_timeout": 15
+  },
+  "campaigns": [
+    {
+      "name": "Prerequisites",
+      "suites": [
+        {
+          "name": "Authentication baseline",
+          "tests": [
+            {
+              "name": "Valid Login - John Doe",
+              "copy": null,
+              "id": "Valid Login - John Doe",
+              "tags": [
+                "RI-03",
+                "auth",
+                "smoke"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:32:42.783450+00:00",
+              "finished_at": "2026-12-27T09:32:44.684584+00:00",
+              "duration_s": 1.901,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/e527bf58f0deebe6624bee094cbacd8d.png",
+                  "at": "2026-12-27T09:32:44.382822+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:43.763466+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:43.823204+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified successfully",
+                  "at": "2026-12-27T09:32:44.327933+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:43.762782+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.822908+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.327716+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.382689+00:00] ℹ️  Screenshot: .screenshots/PASS_b5370196.png\n"
+                }
+              ]
+            },
+            {
+              "name": "[COPY 1] Valid Login - John Doe",
+              "copy": {
+                "number": 1,
+                "indicator": "[COPY 1]"
+              },
+              "id": "Valid Login - John Doe",
+              "tags": [
+                "RI-03",
+                "auth",
+                "smoke"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:32:42.783280+00:00",
+              "finished_at": "2026-12-27T09:32:44.754775+00:00",
+              "duration_s": 1.971,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/7b37d4040bdedf76c28dba5a468b43b6.png",
+                  "at": "2026-12-27T09:32:44.443493+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:43.791900+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:43.848808+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified successfully",
+                  "at": "2026-12-27T09:32:44.357634+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:43.791423+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.848424+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.357401+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.443240+00:00] ℹ️  Screenshot: .screenshots/PASS_d32e979e.png\n"
+                }
+              ]
+            },
+            {
+              "name": "[COPY 2] Valid Login - John Doe",
+              "copy": {
+                "number": 2,
+                "indicator": "[COPY 2]"
+              },
+              "id": "Valid Login - John Doe",
+              "tags": [
+                "RI-03",
+                "auth",
+                "smoke"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:32:42.783491+00:00",
+              "finished_at": "2026-12-27T09:32:44.805122+00:00",
+              "duration_s": 2.022,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/fea0d5006c4220bdfb0134634eabdeea.png",
+                  "at": "2026-12-27T09:32:44.514440+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:43.864701+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:43.921814+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified successfully",
+                  "at": "2026-12-27T09:32:44.427922+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:43.864374+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.921483+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.427664+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.514279+00:00] ℹ️  Screenshot: .screenshots/PASS_3d2ac3cb.png\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "suites": [
+        {
+          "name": "Session management",
+          "tests": [
+            {
+              "name": "Logout - Session Cleared (via logout URL)",
+              "copy": null,
+              "id": "Logout - Session Cleared (via logout URL)",
+              "tags": [
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 5,
+              "started_at": "2026-12-27T09:32:48.832405+00:00",
+              "finished_at": "2026-12-27T09:32:50.767626+00:00",
+              "duration_s": 1.935,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:32:50.505505+00:00",
+                  "attempt": 1,
+                  "step": 5
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:49.649546+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:49.703186+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:32:50.211704+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out",
+                  "at": "2026-12-27T09:32:50.415336+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Homepage displayed — session cleared",
+                  "at": "2026-12-27T09:32:50.417284+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:49.649294+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.702542+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:50.211475+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:32:50.415067+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:32:50.417055+00:00] ✅  Homepage displayed — session cleared\n[UTC_DATE::2026-12-27T09:32:50.505361+00:00] ℹ️  Screenshot: .screenshots/PASS_4e190d8e.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Session Cleared (via sidebar link)",
+              "copy": null,
+              "id": "Logout - Session Cleared (via sidebar link)",
+              "tags": [
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 5,
+              "started_at": "2026-12-27T09:32:48.832681+00:00",
+              "finished_at": "2026-12-27T09:33:07.608856+00:00",
+              "duration_s": 18.776,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": true,
+              "flaky": true,
+              "retries": [
+                {
+                  "attempt": 1,
+                  "started_at": "2026-12-27T09:32:48.832681+00:00",
+                  "finished_at": "2026-12-27T09:33:05.032681+00:00",
+                  "cause": "app_or_test",
+                  "error_type": "PageVerificationError",
+                  "error_message": "The appointment page did not open within 15 s",
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:32:49.706399+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.750521+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] 🛑  Login not verified\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 58, in verify_logged_in\n    raise PageVerificationError(message)\nPageVerificationError: The appointment page did not open within 15 s\n\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] ⚠️  Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3\n"
+                }
+              ],
+              "warnings": [
+                {
+                  "message": "Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3",
+                  "at": "2026-12-27T09:33:04.852681+00:00",
+                  "attempt": 1
+                }
+              ],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:07.297276+00:00",
+                  "attempt": 2,
+                  "step": 5
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:49.706399+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:49.750521+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "Login not verified",
+                  "at": "2026-12-27T09:33:04.852681+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": "PageVerificationError",
+                  "error_message": "The appointment page did not open within 15 s"
+                },
+                {
+                  "kind": "warning",
+                  "message": "Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3",
+                  "at": "2026-12-27T09:33:04.852681+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:06.326399+00:00",
+                  "attempt": 2,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:06.370521+00:00",
+                  "attempt": 2,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:06.875139+00:00",
+                  "attempt": 2,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out",
+                  "at": "2026-12-27T09:33:07.137410+00:00",
+                  "attempt": 2,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Homepage displayed — session cleared",
+                  "at": "2026-12-27T09:33:07.139193+00:00",
+                  "attempt": 2,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:49.706399+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.750521+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] 🛑  Login not verified\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 58, in verify_logged_in\n    raise PageVerificationError(message)\nPageVerificationError: The appointment page did not open within 15 s\n\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] ⚠️  Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3\n"
+                },
+                {
+                  "attempt": 2,
+                  "text": "[UTC_DATE::2026-12-27T09:33:06.326127+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:06.370319+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:06.874981+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:07.137152+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:07.139066+00:00] ✅  Homepage displayed — session cleared\n[UTC_DATE::2026-12-27T09:33:07.296515+00:00] ℹ️  Screenshot: .screenshots/PASS_1733d17a.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Session Invalidated (protected pages blocked)",
+              "copy": null,
+              "id": "Logout - Session Invalidated (protected pages blocked)",
+              "tags": [
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 6,
+              "started_at": "2026-12-27T09:32:48.832087+00:00",
+              "finished_at": "2026-12-27T09:32:51.048615+00:00",
+              "duration_s": 2.217,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:32:50.461502+00:00",
+                  "attempt": 1,
+                  "step": 4
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:32:50.736314+00:00",
+                  "attempt": 1,
+                  "step": 6
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:32:49.651437+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:32:49.703480+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:32:50.211680+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out",
+                  "at": "2026-12-27T09:32:50.415314+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to history URL after logout",
+                  "at": "2026-12-27T09:32:50.676364+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Session invalidated: history inaccessible after logout",
+                  "at": "2026-12-27T09:32:50.678723+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:32:49.651213+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.703099+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:50.211506+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:32:50.415031+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:32:50.461377+00:00] ℹ️  Screenshot: .screenshots/PASS_048d202d.png\n[UTC_DATE::2026-12-27T09:32:50.676166+00:00] ✅  Navigated to history URL after logout\n[UTC_DATE::2026-12-27T09:32:50.678581+00:00] ✅  Session invalidated: history inaccessible after logout\n[UTC_DATE::2026-12-27T09:32:50.736048+00:00] ℹ️  Screenshot: .screenshots/PASS_0453247f.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Server-side session invalidation enforced on reload",
+              "copy": null,
+              "id": "Logout - Server-side session invalidation enforced on reload",
+              "tags": [
+                "RI-02",
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 8,
+              "started_at": "2026-12-27T09:33:09.020296+00:00",
+              "finished_at": "2026-12-27T09:33:13.047409+00:00",
+              "duration_s": 4.027,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/133b7870205514547bdb3f3b17f59108.png",
+                  "at": "2026-12-27T09:33:10.859108+00:00",
+                  "attempt": 1,
+                  "step": 5
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:11.137837+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:12.537860+00:00",
+                  "attempt": 1,
+                  "step": 8
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:09.946676+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:10.077019+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:10.599768+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page (authenticated)",
+                  "at": "2026-12-27T09:33:10.778310+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded — back-navigation target set",
+                  "at": "2026-12-27T09:33:10.784352+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out",
+                  "at": "2026-12-27T09:33:11.075900+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated back via browser history",
+                  "at": "2026-12-27T09:33:11.341097+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Forced reload after logout redirected away from history — server-side session invalidation confirmed",
+                  "at": "2026-12-27T09:33:12.187952+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:09.946265+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:10.076621+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:10.599436+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:10.777990+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:10.784143+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:10.858899+00:00] ℹ️  Screenshot: .screenshots/PASS_6a872023.png\n[UTC_DATE::2026-12-27T09:33:11.075698+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:11.137688+00:00] ℹ️  Screenshot: .screenshots/PASS_a295e660.png\n[UTC_DATE::2026-12-27T09:33:11.340886+00:00] ✅  Navigated back via browser history\n[UTC_DATE::2026-12-27T09:33:12.187675+00:00] ✅  Forced reload after logout redirected away from history — server-side session invalidation confirmed\n[UTC_DATE::2026-12-27T09:33:12.537732+00:00] ℹ️  Screenshot: .screenshots/PASS_b5358f72.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Back-button does not restore authenticated history view",
+              "copy": null,
+              "id": "Logout - Back-button does not restore authenticated history view",
+              "tags": [
+                "RI-02",
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 8,
+              "started_at": "2026-12-27T09:33:09.643184+00:00",
+              "finished_at": "2026-12-27T09:33:13.177021+00:00",
+              "duration_s": 3.534,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/133b7870205514547bdb3f3b17f59108.png",
+                  "at": "2026-12-27T09:33:11.512128+00:00",
+                  "attempt": 1,
+                  "step": 5
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:11.799820+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:12.350531+00:00",
+                  "attempt": 1,
+                  "step": 8
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:10.677080+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:10.819535+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:11.328859+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page (authenticated)",
+                  "at": "2026-12-27T09:33:11.454366+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded — back-navigation target set",
+                  "at": "2026-12-27T09:33:11.455704+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out",
+                  "at": "2026-12-27T09:33:11.732256+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated back via browser history",
+                  "at": "2026-12-27T09:33:12.124905+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Back-button did not restore the history view — browser re-requested and the server redirected",
+                  "at": "2026-12-27T09:33:12.141882+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:10.676446+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:10.819215+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:11.328626+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:11.454117+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:11.455578+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:11.511987+00:00] ℹ️  Screenshot: .screenshots/PASS_093816e6.png\n[UTC_DATE::2026-12-27T09:33:11.731929+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:11.799545+00:00] ℹ️  Screenshot: .screenshots/PASS_9966b678.png\n[UTC_DATE::2026-12-27T09:33:12.124717+00:00] ✅  Navigated back via browser history\n[UTC_DATE::2026-12-27T09:33:12.141562+00:00] ✅  Back-button did not restore the history view — browser re-requested and the server redirected\n[UTC_DATE::2026-12-27T09:33:12.350403+00:00] ℹ️  Screenshot: .screenshots/PASS_b3a28980.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Session holds under back-forward stress (3 cycles)",
+              "copy": null,
+              "id": "Logout - Session holds under back-forward stress (3 cycles)",
+              "tags": [
+                "RI-02",
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 17,
+              "started_at": "2026-12-27T09:33:10.150290+00:00",
+              "finished_at": "2026-12-27T09:33:15.939895+00:00",
+              "duration_s": 5.79,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/8e3d922ad2a7f4c6f20d51ec51ea91e0.png",
+                  "at": "2026-12-27T09:33:11.866948+00:00",
+                  "attempt": 1,
+                  "step": 5
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:12.444928+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:12.832344+00:00",
+                  "attempt": 1,
+                  "step": 8
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:13.207933+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:13.610657+00:00",
+                  "attempt": 1,
+                  "step": 14
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:14.573173+00:00",
+                  "attempt": 1,
+                  "step": 17
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:10.977750+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:11.101334+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:11.618330+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page (authenticated)",
+                  "at": "2026-12-27T09:33:11.735845+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded — back-navigation target set",
+                  "at": "2026-12-27T09:33:11.737543+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out — session invalidated",
+                  "at": "2026-12-27T09:33:12.168541+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated back (cycle 1)",
+                  "at": "2026-12-27T09:33:12.697355+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History view not restored (cycle 1)",
+                  "at": "2026-12-27T09:33:12.699830+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated forward (cycle 1)",
+                  "at": "2026-12-27T09:33:12.957440+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated back (cycle 2)",
+                  "at": "2026-12-27T09:33:13.092258+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History view not restored (cycle 2)",
+                  "at": "2026-12-27T09:33:13.094497+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated forward (cycle 2)",
+                  "at": "2026-12-27T09:33:13.338032+00:00",
+                  "attempt": 1,
+                  "step": 12,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated back (cycle 3)",
+                  "at": "2026-12-27T09:33:13.457290+00:00",
+                  "attempt": 1,
+                  "step": 13,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History view not restored (cycle 3)",
+                  "at": "2026-12-27T09:33:13.458388+00:00",
+                  "attempt": 1,
+                  "step": 14,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated forward (cycle 3)",
+                  "at": "2026-12-27T09:33:13.810655+00:00",
+                  "attempt": 1,
+                  "step": 15,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated directly to history URL (final check)",
+                  "at": "2026-12-27T09:33:14.019311+00:00",
+                  "attempt": 1,
+                  "step": 16,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Session held across the back-forward stress — no leak detected",
+                  "at": "2026-12-27T09:33:14.022077+00:00",
+                  "attempt": 1,
+                  "step": 17,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:10.977481+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:11.100910+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:11.618092+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:11.735521+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:11.737354+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:11.866815+00:00] ℹ️  Screenshot: .screenshots/PASS_97f6e781.png\n[UTC_DATE::2026-12-27T09:33:12.168354+00:00] ✅  Logged out — session invalidated\n[UTC_DATE::2026-12-27T09:33:12.444763+00:00] ℹ️  Screenshot: .screenshots/PASS_18fd6929.png\n[UTC_DATE::2026-12-27T09:33:12.696865+00:00] ✅  Navigated back (cycle 1)\n[UTC_DATE::2026-12-27T09:33:12.699527+00:00] ✅  History view not restored (cycle 1)\n[UTC_DATE::2026-12-27T09:33:12.832041+00:00] ℹ️  Screenshot: .screenshots/PASS_f9863cd5.png\n[UTC_DATE::2026-12-27T09:33:12.957274+00:00] ✅  Navigated forward (cycle 1)\n[UTC_DATE::2026-12-27T09:33:13.091897+00:00] ✅  Navigated back (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.094178+00:00] ✅  History view not restored (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.207775+00:00] ℹ️  Screenshot: .screenshots/PASS_9b3721ed.png\n[UTC_DATE::2026-12-27T09:33:13.337865+00:00] ✅  Navigated forward (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.457131+00:00] ✅  Navigated back (cycle 3)\n[UTC_DATE::2026-12-27T09:33:13.458285+00:00] ✅  History view not restored (cycle 3)\n[UTC_DATE::2026-12-27T09:33:13.610397+00:00] ℹ️  Screenshot: .screenshots/PASS_756fd0d0.png\n[UTC_DATE::2026-12-27T09:33:13.810301+00:00] ✅  Navigated forward (cycle 3)\n[UTC_DATE::2026-12-27T09:33:14.018883+00:00] ✅  Navigated directly to history URL (final check)\n[UTC_DATE::2026-12-27T09:33:14.021591+00:00] ✅  Session held across the back-forward stress — no leak detected\n[UTC_DATE::2026-12-27T09:33:14.571092+00:00] ℹ️  Screenshot: .screenshots/PASS_e3d3c832.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Logout - Session integrity under rapid logout-relogin (3 cycles)",
+              "copy": null,
+              "id": "Logout - Session integrity under rapid logout-relogin (3 cycles)",
+              "tags": [
+                "auth",
+                "session"
+              ],
+              "status": "passed",
+              "step": 30,
+              "started_at": "2026-12-27T09:33:22.181183+00:00",
+              "finished_at": "2026-12-27T09:33:36.006784+00:00",
+              "duration_s": 13.826,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/22bbafb28c4b7406287e88f5441b02fe.png",
+                  "at": "2026-12-27T09:33:29.763894+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/4a31cefb664f9ee5eada31c6695095d5.png",
+                  "at": "2026-12-27T09:33:30.168958+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/97747e9d7b5751e3b83ea766b295c1f2.png",
+                  "at": "2026-12-27T09:33:30.674776+00:00",
+                  "attempt": 1,
+                  "step": 10
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:31.058629+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/477bf17d688b509f07a6b9d4219ff7a8.png",
+                  "at": "2026-12-27T09:33:32.134974+00:00",
+                  "attempt": 1,
+                  "step": 14
+                },
+                {
+                  "path": "screenshots/d319dc0cc4be1bf7c85a6a9baa18ebe5.png",
+                  "at": "2026-12-27T09:33:32.596686+00:00",
+                  "attempt": 1,
+                  "step": 16
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:32.956260+00:00",
+                  "attempt": 1,
+                  "step": 17
+                },
+                {
+                  "path": "screenshots/e229ca1b93d6da0378eccb893ce8fdbf.png",
+                  "at": "2026-12-27T09:33:33.788663+00:00",
+                  "attempt": 1,
+                  "step": 20
+                },
+                {
+                  "path": "screenshots/e1aa3d8191f77c7d250cf5e1a5766dca.png",
+                  "at": "2026-12-27T09:33:34.097026+00:00",
+                  "attempt": 1,
+                  "step": 22
+                },
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:34.449708+00:00",
+                  "attempt": 1,
+                  "step": 23
+                },
+                {
+                  "path": "screenshots/53d005a4123bf52e1b48c8702dd9d31f.png",
+                  "at": "2026-12-27T09:33:35.055438+00:00",
+                  "attempt": 1,
+                  "step": 26
+                },
+                {
+                  "path": "screenshots/6e999fd62bf4520bb82ae56fcc68f941.png",
+                  "at": "2026-12-27T09:33:35.370062+00:00",
+                  "attempt": 1,
+                  "step": 28
+                },
+                {
+                  "path": "screenshots/e0a9d402d19613a03bf7452533c564db.png",
+                  "at": "2026-12-27T09:33:35.478673+00:00",
+                  "attempt": 1,
+                  "step": 30
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:23.819700+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:25.856426+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:27.339581+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment page",
+                  "at": "2026-12-27T09:33:27.343103+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled appointment: Tokyo CURA Healthcare Center / 12/02/2027",
+                  "at": "2026-12-27T09:33:28.868715+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted appointment",
+                  "at": "2026-12-27T09:33:29.345218+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed",
+                  "at": "2026-12-27T09:33:29.935001+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history (initial session has state)",
+                  "at": "2026-12-27T09:33:30.320070+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:33:30.322513+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Initial session shows Tokyo CURA Healthcare Center in history",
+                  "at": "2026-12-27T09:33:30.328839+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out (cycle 1)",
+                  "at": "2026-12-27T09:33:30.900774+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened login page (cycle 1)",
+                  "at": "2026-12-27T09:33:31.227449+00:00",
+                  "attempt": 1,
+                  "step": 12,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe (cycle 1)",
+                  "at": "2026-12-27T09:33:31.383412+00:00",
+                  "attempt": 1,
+                  "step": 13,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged back in (cycle 1)",
+                  "at": "2026-12-27T09:33:31.892987+00:00",
+                  "attempt": 1,
+                  "step": 14,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history (cycle 1)",
+                  "at": "2026-12-27T09:33:32.357674+00:00",
+                  "attempt": 1,
+                  "step": 15,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History empty after cycle 1 — no session bleed",
+                  "at": "2026-12-27T09:33:32.388743+00:00",
+                  "attempt": 1,
+                  "step": 16,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out (cycle 2)",
+                  "at": "2026-12-27T09:33:32.824316+00:00",
+                  "attempt": 1,
+                  "step": 17,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened login page (cycle 2)",
+                  "at": "2026-12-27T09:33:33.103984+00:00",
+                  "attempt": 1,
+                  "step": 18,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe (cycle 2)",
+                  "at": "2026-12-27T09:33:33.161710+00:00",
+                  "attempt": 1,
+                  "step": 19,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged back in (cycle 2)",
+                  "at": "2026-12-27T09:33:33.675210+00:00",
+                  "attempt": 1,
+                  "step": 20,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history (cycle 2)",
+                  "at": "2026-12-27T09:33:33.937902+00:00",
+                  "attempt": 1,
+                  "step": 21,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History empty after cycle 2 — no session bleed",
+                  "at": "2026-12-27T09:33:33.967108+00:00",
+                  "attempt": 1,
+                  "step": 22,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged out (cycle 3)",
+                  "at": "2026-12-27T09:33:34.343869+00:00",
+                  "attempt": 1,
+                  "step": 23,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened login page (cycle 3)",
+                  "at": "2026-12-27T09:33:34.645591+00:00",
+                  "attempt": 1,
+                  "step": 24,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe (cycle 3)",
+                  "at": "2026-12-27T09:33:34.949257+00:00",
+                  "attempt": 1,
+                  "step": 25,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Logged back in (cycle 3)",
+                  "at": "2026-12-27T09:33:34.954241+00:00",
+                  "attempt": 1,
+                  "step": 26,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history (cycle 3)",
+                  "at": "2026-12-27T09:33:35.178208+00:00",
+                  "attempt": 1,
+                  "step": 27,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History empty after cycle 3 — no session bleed",
+                  "at": "2026-12-27T09:33:35.253507+00:00",
+                  "attempt": 1,
+                  "step": 28,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Final history check",
+                  "at": "2026-12-27T09:33:35.371951+00:00",
+                  "attempt": 1,
+                  "step": 29,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Session integrity held across 3 rapid logout/relogin cycles — history empty, no bleed",
+                  "at": "2026-12-27T09:33:35.390688+00:00",
+                  "attempt": 1,
+                  "step": 30,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:23.819186+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:25.856062+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:27.339345+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:27.342800+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:28.868241+00:00] ✅  Filled appointment: Tokyo CURA Healthcare Center / 12/02/2027\n[UTC_DATE::2026-12-27T09:33:29.344853+00:00] ✅  Submitted appointment\n[UTC_DATE::2026-12-27T09:33:29.763638+00:00] ℹ️  Screenshot: .screenshots/PASS_d6a6e76f.png\n[UTC_DATE::2026-12-27T09:33:29.934638+00:00] ✅  Booking confirmed\n[UTC_DATE::2026-12-27T09:33:30.168604+00:00] ℹ️  Screenshot: .screenshots/PASS_f6b7f96d.png\n[UTC_DATE::2026-12-27T09:33:30.319751+00:00] ✅  Opened history (initial session has state)\n[UTC_DATE::2026-12-27T09:33:30.322335+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:33:30.328551+00:00] ✅  Initial session shows Tokyo CURA Healthcare Center in history\n[UTC_DATE::2026-12-27T09:33:30.674440+00:00] ℹ️  Screenshot: .screenshots/PASS_3c847509.png\n[UTC_DATE::2026-12-27T09:33:30.900449+00:00] ✅  Logged out (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.058377+00:00] ℹ️  Screenshot: .screenshots/PASS_e917e189.png\n[UTC_DATE::2026-12-27T09:33:31.227022+00:00] ✅  Opened login page (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.383200+00:00] ✅  Submitted login as John Doe (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.892699+00:00] ✅  Logged back in (cycle 1)\n[UTC_DATE::2026-12-27T09:33:32.134730+00:00] ℹ️  Screenshot: .screenshots/PASS_31104287.png\n[UTC_DATE::2026-12-27T09:33:32.357451+00:00] ✅  Opened history (cycle 1)\n[UTC_DATE::2026-12-27T09:33:32.388432+00:00] ✅  History empty after cycle 1 — no session bleed\n[UTC_DATE::2026-12-27T09:33:32.596474+00:00] ℹ️  Screenshot: .screenshots/PASS_17fe4e36.png\n[UTC_DATE::2026-12-27T09:33:32.823872+00:00] ✅  Logged out (cycle 2)\n[UTC_DATE::2026-12-27T09:33:32.956018+00:00] ℹ️  Screenshot: .screenshots/PASS_56d223a1.png\n[UTC_DATE::2026-12-27T09:33:33.103688+00:00] ✅  Opened login page (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.161389+00:00] ✅  Submitted login as John Doe (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.674912+00:00] ✅  Logged back in (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.786290+00:00] ℹ️  Screenshot: .screenshots/PASS_09aea94e.png\n[UTC_DATE::2026-12-27T09:33:33.937534+00:00] ✅  Opened history (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.966771+00:00] ✅  History empty after cycle 2 — no session bleed\n[UTC_DATE::2026-12-27T09:33:34.096832+00:00] ℹ️  Screenshot: .screenshots/PASS_a3801070.png\n[UTC_DATE::2026-12-27T09:33:34.343571+00:00] ✅  Logged out (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.449420+00:00] ℹ️  Screenshot: .screenshots/PASS_38b4aab3.png\n[UTC_DATE::2026-12-27T09:33:34.645300+00:00] ✅  Opened login page (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.948910+00:00] ✅  Submitted login as John Doe (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.954049+00:00] ✅  Logged back in (cycle 3)\n[UTC_DATE::2026-12-27T09:33:35.055127+00:00] ℹ️  Screenshot: .screenshots/PASS_4e375b09.png\n[UTC_DATE::2026-12-27T09:33:35.177806+00:00] ✅  Opened history (cycle 3)\n[UTC_DATE::2026-12-27T09:33:35.253034+00:00] ✅  History empty after cycle 3 — no session bleed\n[UTC_DATE::2026-12-27T09:33:35.369779+00:00] ℹ️  Screenshot: .screenshots/PASS_a13305d1.png\n[UTC_DATE::2026-12-27T09:33:35.371742+00:00] ✅  Final history check\n[UTC_DATE::2026-12-27T09:33:35.390488+00:00] ✅  Session integrity held across 3 rapid logout/relogin cycles — history empty, no bleed\n[UTC_DATE::2026-12-27T09:33:35.478424+00:00] ℹ️  Screenshot: .screenshots/PASS_67b3a96e.png\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Failure modes",
+          "tests": [
+            {
+              "name": "Login - Wrong-Case Username (lowercase)",
+              "copy": null,
+              "id": "Login - Wrong-Case Username (lowercase)",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:33:42.551264+00:00",
+              "finished_at": "2026-12-27T09:33:44.108951+00:00",
+              "duration_s": 1.558,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/0cf700418e38d507e5c20a59c7f4ca70.png",
+                  "at": "2026-12-27T09:33:43.835849+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:43.411731+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login: wrong-case username (lowercase)",
+                  "at": "2026-12-27T09:33:43.670707+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login error message displayed",
+                  "at": "2026-12-27T09:33:43.673966+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:43.411423+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.670494+00:00] ✅  Submitted login: wrong-case username (lowercase)\n[UTC_DATE::2026-12-27T09:33:43.673829+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:43.835726+00:00] ℹ️  Screenshot: .screenshots/PASS_d87c4a31.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Login - Empty Credentials",
+              "copy": null,
+              "id": "Login - Empty Credentials",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:33:42.551079+00:00",
+              "finished_at": "2026-12-27T09:33:44.316728+00:00",
+              "duration_s": 1.766,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/f9ebe873d45b7fd358ec3ed12bfc18dc.png",
+                  "at": "2026-12-27T09:33:44.016366+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:43.392579+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login: empty credentials",
+                  "at": "2026-12-27T09:33:43.439640+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login error message displayed",
+                  "at": "2026-12-27T09:33:43.952959+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:43.392292+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.439441+00:00] ✅  Submitted login: empty credentials\n[UTC_DATE::2026-12-27T09:33:43.952770+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:44.016265+00:00] ℹ️  Screenshot: .screenshots/PASS_aa48edc3.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Login - Invalid Credentials",
+              "copy": null,
+              "id": "Login - Invalid Credentials",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:33:42.551025+00:00",
+              "finished_at": "2026-12-27T09:33:44.398757+00:00",
+              "duration_s": 1.848,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/c2f053ef566de8c934e94c2a590abc7b.png",
+                  "at": "2026-12-27T09:33:44.082463+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:43.453119+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login: invalid credentials",
+                  "at": "2026-12-27T09:33:43.499700+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login error message displayed",
+                  "at": "2026-12-27T09:33:44.016146+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:43.452671+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.499471+00:00] ✅  Submitted login: invalid credentials\n[UTC_DATE::2026-12-27T09:33:44.016007+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:44.082262+00:00] ℹ️  Screenshot: .screenshots/PASS_dd6338a5.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointment - Unauthenticated Access Blocked",
+              "copy": null,
+              "id": "Appointment - Unauthenticated Access Blocked",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 2,
+              "started_at": "2026-12-27T09:33:46.393869+00:00",
+              "finished_at": "2026-12-27T09:33:48.008141+00:00",
+              "duration_s": 1.614,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:47.592418+00:00",
+                  "attempt": 1,
+                  "step": 2
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Navigated to appointment.php without session",
+                  "at": "2026-12-27T09:33:47.408771+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Appointment form correctly inaccessible",
+                  "at": "2026-12-27T09:33:47.462023+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:47.408273+00:00] ✅  Navigated to appointment.php without session\n[UTC_DATE::2026-12-27T09:33:47.461753+00:00] ✅  Appointment form correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:47.592275+00:00] ℹ️  Screenshot: .screenshots/PASS_b3308ad3.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Login - Wrong-Case Username (uppercase)",
+              "copy": null,
+              "id": "Login - Wrong-Case Username (uppercase)",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 3,
+              "started_at": "2026-12-27T09:33:45.849704+00:00",
+              "finished_at": "2026-12-27T09:33:48.294910+00:00",
+              "duration_s": 2.445,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/ce55b13b6ff25762de0412b8cf1aa612.png",
+                  "at": "2026-12-27T09:33:47.868036+00:00",
+                  "attempt": 1,
+                  "step": 3
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:46.754056+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login: wrong-case username (uppercase)",
+                  "at": "2026-12-27T09:33:47.258572+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login error message displayed",
+                  "at": "2026-12-27T09:33:47.785854+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:46.753558+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:47.258194+00:00] ✅  Submitted login: wrong-case username (uppercase)\n[UTC_DATE::2026-12-27T09:33:47.785589+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:47.867883+00:00] ℹ️  Screenshot: .screenshots/PASS_438c0b8c.png\n"
+                }
+              ]
+            },
+            {
+              "name": "History - Unauthenticated Access Blocked",
+              "copy": null,
+              "id": "History - Unauthenticated Access Blocked",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 2,
+              "started_at": "2026-12-27T09:33:46.919930+00:00",
+              "finished_at": "2026-12-27T09:33:48.505464+00:00",
+              "duration_s": 1.586,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:33:48.064460+00:00",
+                  "attempt": 1,
+                  "step": 2
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Navigated to history URL without session",
+                  "at": "2026-12-27T09:33:47.966531+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section correctly inaccessible",
+                  "at": "2026-12-27T09:33:47.968359+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:47.966088+00:00] ✅  Navigated to history URL without session\n[UTC_DATE::2026-12-27T09:33:47.967990+00:00] ✅  History section correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:48.063932+00:00] ℹ️  Screenshot: .screenshots/PASS_748d7c33.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Profile - Unauthenticated Access Blocked",
+              "copy": null,
+              "id": "Profile - Unauthenticated Access Blocked",
+              "tags": [
+                "auth"
+              ],
+              "status": "passed",
+              "step": 2,
+              "started_at": "2026-12-27T09:33:49.571221+00:00",
+              "finished_at": "2026-12-27T09:33:50.924688+00:00",
+              "duration_s": 1.353,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/17687720860f2a95cd6538a4ee56ea56.png",
+                  "at": "2026-12-27T09:33:50.653696+00:00",
+                  "attempt": 1,
+                  "step": 2
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Navigated to profile URL without session",
+                  "at": "2026-12-27T09:33:50.457089+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile section correctly inaccessible",
+                  "at": "2026-12-27T09:33:50.479527+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:50.456661+00:00] ✅  Navigated to profile URL without session\n[UTC_DATE::2026-12-27T09:33:50.479225+00:00] ✅  Profile section correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:50.653572+00:00] ℹ️  Screenshot: .screenshots/PASS_42b19689.png\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "suites": [
+        {
+          "name": "Booking",
+          "tests": [
+            {
+              "name": "Book Appointment - Tokyo - Medicaid - Readmission",
+              "copy": null,
+              "id": "Book Appointment - Tokyo - Medicaid - Readmission",
+              "tags": [
+                "RI-05",
+                "booking"
+              ],
+              "status": "passed",
+              "step": 12,
+              "started_at": "2026-12-27T09:33:56.457797+00:00",
+              "finished_at": "2026-12-27T09:33:58.542869+00:00",
+              "duration_s": 2.085,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/d51916cd7005c07caeeb91905adc824e.png",
+                  "at": "2026-12-27T09:33:58.027765+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/66538cba6b9fc125c58d6a04cd56cacc.png",
+                  "at": "2026-12-27T09:33:58.261503+00:00",
+                  "attempt": 1,
+                  "step": 12
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:57.275891+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:57.553888+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:57.555002+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment page",
+                  "at": "2026-12-27T09:33:57.555950+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form: Tokyo CURA Healthcare Center / Medicaid",
+                  "at": "2026-12-27T09:33:57.709998+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Appointment submitted",
+                  "at": "2026-12-27T09:33:57.865776+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmation displayed",
+                  "at": "2026-12-27T09:33:58.034426+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed facility: Tokyo CURA Healthcare Center",
+                  "at": "2026-12-27T09:33:58.044057+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Readmission confirmed as Yes",
+                  "at": "2026-12-27T09:33:58.054132+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed program: Medicaid",
+                  "at": "2026-12-27T09:33:58.061365+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed visit date: 12/01/2027",
+                  "at": "2026-12-27T09:33:58.068192+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "All confirmation fields verified",
+                  "at": "2026-12-27T09:33:58.074434+00:00",
+                  "attempt": 1,
+                  "step": 12,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:57.275650+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:57.553681+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:57.554924+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:57.555775+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:57.709784+00:00] ✅  Filled form: Tokyo CURA Healthcare Center / Medicaid\n[UTC_DATE::2026-12-27T09:33:57.865541+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:33:58.027634+00:00] ℹ️  Screenshot: .screenshots/PASS_3f99ac87.png\n[UTC_DATE::2026-12-27T09:33:58.034173+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:33:58.043749+00:00] ✅  Confirmed facility: Tokyo CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:33:58.053883+00:00] ✅  Readmission confirmed as Yes\n[UTC_DATE::2026-12-27T09:33:58.061078+00:00] ✅  Confirmed program: Medicaid\n[UTC_DATE::2026-12-27T09:33:58.068002+00:00] ✅  Confirmed visit date: 12/01/2027\n[UTC_DATE::2026-12-27T09:33:58.074203+00:00] ✅  All confirmation fields verified\n[UTC_DATE::2026-12-27T09:33:58.261353+00:00] ℹ️  Screenshot: .screenshots/PASS_01446436.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Book Appointment - Hongkong - Medicare",
+              "copy": null,
+              "id": "Book Appointment - Hongkong - Medicare",
+              "tags": [
+                "RI-05",
+                "booking"
+              ],
+              "status": "failed",
+              "step": 1,
+              "started_at": "2026-12-27T09:33:56.458132+00:00",
+              "finished_at": "2026-12-27T09:34:02.568475+00:00",
+              "duration_s": 6.11,
+              "error_type": "HttpErrorPageReachedError",
+              "error_message": "HTTP error page: 503 Service Unavailable",
+              "cause": "app_or_test",
+              "retried": true,
+              "flaky": false,
+              "retries": [
+                {
+                  "attempt": 1,
+                  "started_at": "2026-12-27T09:33:56.458132+00:00",
+                  "finished_at": "2026-12-27T09:33:58.558132+00:00",
+                  "cause": "app_or_test",
+                  "error_type": "HttpErrorPageReachedError",
+                  "error_message": "HTTP error page: 503 Service Unavailable",
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:33:58.378132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:33:58.378132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3\n"
+                },
+                {
+                  "attempt": 2,
+                  "started_at": "2026-12-27T09:33:58.978132+00:00",
+                  "finished_at": "2026-12-27T09:34:01.078132+00:00",
+                  "cause": "app_or_test",
+                  "error_type": "HttpErrorPageReachedError",
+                  "error_message": "HTTP error page: 503 Service Unavailable",
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:34:00.898132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:34:00.898132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3\n"
+                }
+              ],
+              "warnings": [
+                {
+                  "message": "Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3",
+                  "at": "2026-12-27T09:33:58.378132+00:00",
+                  "attempt": 1
+                },
+                {
+                  "message": "Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3",
+                  "at": "2026-12-27T09:34:00.898132+00:00",
+                  "attempt": 2
+                }
+              ],
+              "screenshots": [],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "error",
+                  "message": "CURA answers with an error page",
+                  "at": "2026-12-27T09:33:58.378132+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": "HttpErrorPageReachedError",
+                  "error_message": "HTTP error page: 503 Service Unavailable"
+                },
+                {
+                  "kind": "warning",
+                  "message": "Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3",
+                  "at": "2026-12-27T09:33:58.378132+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "CURA answers with an error page",
+                  "at": "2026-12-27T09:34:00.898132+00:00",
+                  "attempt": 2,
+                  "step": 1,
+                  "error_type": "HttpErrorPageReachedError",
+                  "error_message": "HTTP error page: 503 Service Unavailable"
+                },
+                {
+                  "kind": "warning",
+                  "message": "Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3",
+                  "at": "2026-12-27T09:34:00.898132+00:00",
+                  "attempt": 2,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "CURA answers with an error page",
+                  "at": "2026-12-27T09:34:02.328475+00:00",
+                  "attempt": 3,
+                  "step": 1,
+                  "error_type": "HttpErrorPageReachedError",
+                  "error_message": "HTTP error page: 503 Service Unavailable"
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:58.378132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:33:58.378132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3\n"
+                },
+                {
+                  "attempt": 2,
+                  "text": "[UTC_DATE::2026-12-27T09:34:00.898132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:34:00.898132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3\n"
+                },
+                {
+                  "attempt": 3,
+                  "text": "[UTC_DATE::2026-12-27T09:34:02.328475+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n"
+                }
+              ]
+            },
+            {
+              "name": "Book Appointment - Seoul - None",
+              "copy": null,
+              "id": "Book Appointment - Seoul - None",
+              "tags": [
+                "RI-05",
+                "booking"
+              ],
+              "status": "passed",
+              "step": 11,
+              "started_at": "2026-12-27T09:33:56.457865+00:00",
+              "finished_at": "2026-12-27T09:33:58.872876+00:00",
+              "duration_s": 2.415,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/558dd6488ccc4d2b55ceb6238cb99756.png",
+                  "at": "2026-12-27T09:33:58.422246+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/fed268529fc81af208140544dc09a191.png",
+                  "at": "2026-12-27T09:33:58.555792+00:00",
+                  "attempt": 1,
+                  "step": 11
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:33:57.256427+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:33:57.312038+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:33:57.821251+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment page",
+                  "at": "2026-12-27T09:33:57.823402+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form: Seoul CURA Healthcare Center / None",
+                  "at": "2026-12-27T09:33:57.962311+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Appointment submitted",
+                  "at": "2026-12-27T09:33:58.120387+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmation displayed",
+                  "at": "2026-12-27T09:33:58.429643+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed facility: Seoul CURA Healthcare Center",
+                  "at": "2026-12-27T09:33:58.445655+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed program: None",
+                  "at": "2026-12-27T09:33:58.456753+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed visit date: 19/01/2027",
+                  "at": "2026-12-27T09:33:58.466111+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "All confirmation fields verified",
+                  "at": "2026-12-27T09:33:58.478769+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:33:57.256198+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:57.311797+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:57.820923+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:57.823188+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:57.962104+00:00] ✅  Filled form: Seoul CURA Healthcare Center / None\n[UTC_DATE::2026-12-27T09:33:58.120134+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:33:58.422064+00:00] ℹ️  Screenshot: .screenshots/PASS_f7f095d0.png\n[UTC_DATE::2026-12-27T09:33:58.429475+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:33:58.445410+00:00] ✅  Confirmed facility: Seoul CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:33:58.456542+00:00] ✅  Confirmed program: None\n[UTC_DATE::2026-12-27T09:33:58.465874+00:00] ✅  Confirmed visit date: 19/01/2027\n[UTC_DATE::2026-12-27T09:33:58.478417+00:00] ✅  All confirmation fields verified\n[UTC_DATE::2026-12-27T09:33:58.555627+00:00] ℹ️  Screenshot: .screenshots/PASS_036082e5.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointment - Missing visit date is correctly rejected",
+              "copy": null,
+              "id": "Appointment - Missing visit date is correctly rejected",
+              "tags": [
+                "RI-06",
+                "booking"
+              ],
+              "status": "passed",
+              "step": 7,
+              "started_at": "2026-12-27T09:34:05.439366+00:00",
+              "finished_at": "2026-12-27T09:34:08.132220+00:00",
+              "duration_s": 2.693,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/d842f41be3ece69a8decf4b19a81ce2e.png",
+                  "at": "2026-12-27T09:34:07.644753+00:00",
+                  "attempt": 1,
+                  "step": 7
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:06.249727+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:07.092399+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:07.097343+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form",
+                  "at": "2026-12-27T09:34:07.098955+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form without visit date",
+                  "at": "2026-12-27T09:34:07.235926+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submit clicked (expecting client-side rejection)",
+                  "at": "2026-12-27T09:34:07.416464+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Form blocked: the visit date is required",
+                  "at": "2026-12-27T09:34:07.423318+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:06.249197+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:07.092095+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:07.097154+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:07.098803+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:07.235499+00:00] ✅  Filled form without visit date\n[UTC_DATE::2026-12-27T09:34:07.416105+00:00] ✅  Submit clicked (expecting client-side rejection)\n[UTC_DATE::2026-12-27T09:34:07.423095+00:00] ✅  Form blocked: the visit date is required\n[UTC_DATE::2026-12-27T09:34:07.644470+00:00] ℹ️  Screenshot: .screenshots/PASS_d0b1869b.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointment - Past date booking accepted",
+              "copy": null,
+              "id": "Appointment - Past date booking accepted",
+              "tags": [
+                "RI-06",
+                "booking"
+              ],
+              "status": "failed",
+              "step": 7,
+              "started_at": "2026-12-27T09:34:06.791462+00:00",
+              "finished_at": "2026-12-27T09:34:10.802396+00:00",
+              "duration_s": 4.011,
+              "error_type": "PastDateBookingAcceptedError",
+              "error_message": "CURA confirmed a booking for yesterday",
+              "cause": "app_or_test",
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/93fab012df498a70e87f0d65b479e57d.png",
+                  "at": "2026-12-27T09:34:09.012057+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/0ef7abe4515d6b70fcbd21d0070650e8.png",
+                  "at": "2026-12-27T09:34:09.090021+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/0ef7abe4515d6b70fcbd21d0070650e8.png",
+                  "at": "2026-12-27T09:34:09.524250+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/0ef7abe4515d6b70fcbd21d0070650e8.png",
+                  "at": "2026-12-27T09:34:10.009737+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/0ef7abe4515d6b70fcbd21d0070650e8.png",
+                  "at": "2026-12-27T09:34:10.448687+00:00",
+                  "attempt": 1,
+                  "step": 7
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:07.840937+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:08.064844+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:08.580896+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form",
+                  "at": "2026-12-27T09:34:08.582962+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form with past date: 28/12/2026",
+                  "at": "2026-12-27T09:34:08.767129+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted past-date booking (expecting rejection)",
+                  "at": "2026-12-27T09:34:08.783295+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "Past-date booking accepted — no temporal validation",
+                  "at": "2026-12-27T09:34:09.015873+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": "PastDateBookingAcceptedError",
+                  "error_message": "CURA confirmed a booking for yesterday"
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:07.840606+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:08.064633+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:08.580653+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:08.582648+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:08.766756+00:00] ✅  Filled form with past date: 28/12/2026\n[UTC_DATE::2026-12-27T09:34:08.782931+00:00] ✅  Submitted past-date booking (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:09.011716+00:00] ℹ️  Screenshot: .screenshots/PASS_07d74098.png\n[UTC_DATE::2026-12-27T09:34:09.015523+00:00] 🛑  Past-date booking accepted — no temporal validation\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.PastDateBookingAcceptedError: CURA confirmed a booking for yesterday\n\n[UTC_DATE::2026-12-27T09:34:09.089865+00:00] ℹ️  Screenshot: .screenshots/FAIL_d16e90cd_1.png\n[UTC_DATE::2026-12-27T09:34:09.523832+00:00] ℹ️  Screenshot: .screenshots/FAIL_81e6678e_2.png\n[UTC_DATE::2026-12-27T09:34:10.009318+00:00] ℹ️  Screenshot: .screenshots/FAIL_75c8cb42_3.png\n[UTC_DATE::2026-12-27T09:34:10.448521+00:00] ℹ️  Screenshot: .screenshots/FAIL_c71e6126_4.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointment - Enter on visit date field does not submit the form",
+              "copy": null,
+              "id": "Appointment - Enter on visit date field does not submit the form",
+              "tags": [
+                "booking"
+              ],
+              "status": "passed",
+              "step": 7,
+              "started_at": "2026-12-27T09:34:06.138352+00:00",
+              "finished_at": "2026-12-27T09:34:11.015308+00:00",
+              "duration_s": 4.877,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/4e93d71e8637a1fd28f554be451f342e.png",
+                  "at": "2026-12-27T09:34:10.541682+00:00",
+                  "attempt": 1,
+                  "step": 7
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:06.956014+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:07.497618+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:08.007224+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form",
+                  "at": "2026-12-27T09:34:08.009353+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form with valid date",
+                  "at": "2026-12-27T09:34:08.144739+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Sent Enter to visit date field",
+                  "at": "2026-12-27T09:34:08.175592+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Enter on visit date field did not submit the form: datepicker intercepted correctly",
+                  "at": "2026-12-27T09:34:10.267787+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:06.955647+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:07.496968+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:08.006956+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:08.009008+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:08.144472+00:00] ✅  Filled form with valid date\n[UTC_DATE::2026-12-27T09:34:08.175072+00:00] ✅  Sent Enter to visit date field\n[UTC_DATE::2026-12-27T09:34:10.267552+00:00] ✅  Enter on visit date field did not submit the form: datepicker intercepted correctly\n[UTC_DATE::2026-12-27T09:34:10.541410+00:00] ℹ️  Screenshot: .screenshots/PASS_e6987671.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointments - Duplicate booking (same facility, date, program)",
+              "copy": null,
+              "id": "Appointments - Duplicate booking (same facility, date, program)",
+              "tags": [
+                "RI-07",
+                "booking"
+              ],
+              "status": "failed",
+              "step": 11,
+              "started_at": "2026-12-27T09:34:10.213572+00:00",
+              "finished_at": "2026-12-27T09:34:14.687055+00:00",
+              "duration_s": 4.473,
+              "error_type": "DuplicateBookingAcceptedError",
+              "error_message": "CURA confirmed the same facility, date and program twice",
+              "cause": "app_or_test",
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/52c9e6d07380cc7b7b355a8844edb2b5.png",
+                  "at": "2026-12-27T09:34:12.244505+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/75079276f94258bd0d809e6f65c4b4bc.png",
+                  "at": "2026-12-27T09:34:12.340798+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/19297d3e29ecf31a6ca820946b310a82.png",
+                  "at": "2026-12-27T09:34:12.746044+00:00",
+                  "attempt": 1,
+                  "step": 10
+                },
+                {
+                  "path": "screenshots/a28e7739a8c762d35b37b3ca8e7d6388.png",
+                  "at": "2026-12-27T09:34:12.884933+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/259e6a01453375bf60ae2d80ed19cfa0.png",
+                  "at": "2026-12-27T09:34:13.330041+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/259e6a01453375bf60ae2d80ed19cfa0.png",
+                  "at": "2026-12-27T09:34:13.770593+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/259e6a01453375bf60ae2d80ed19cfa0.png",
+                  "at": "2026-12-27T09:34:14.215237+00:00",
+                  "attempt": 1,
+                  "step": 11
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:11.074319+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:11.235924+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:11.755709+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form",
+                  "at": "2026-12-27T09:34:11.757705+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled first appointment",
+                  "at": "2026-12-27T09:34:11.896150+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted first appointment",
+                  "at": "2026-12-27T09:34:12.049475+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "First booking confirmed",
+                  "at": "2026-12-27T09:34:12.258896+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form again",
+                  "at": "2026-12-27T09:34:12.473494+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled duplicate appointment",
+                  "at": "2026-12-27T09:34:12.629068+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted duplicate (expecting rejection)",
+                  "at": "2026-12-27T09:34:12.645101+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "Duplicate booking accepted — no uniqueness constraint",
+                  "at": "2026-12-27T09:34:12.762684+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": "DuplicateBookingAcceptedError",
+                  "error_message": "CURA confirmed the same facility, date and program twice"
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:11.073766+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:11.235530+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:11.755285+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:11.757444+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:11.895780+00:00] ✅  Filled first appointment\n[UTC_DATE::2026-12-27T09:34:12.049041+00:00] ✅  Submitted first appointment\n[UTC_DATE::2026-12-27T09:34:12.244331+00:00] ℹ️  Screenshot: .screenshots/PASS_cab2b591.png\n[UTC_DATE::2026-12-27T09:34:12.258418+00:00] ✅  First booking confirmed\n[UTC_DATE::2026-12-27T09:34:12.340643+00:00] ℹ️  Screenshot: .screenshots/PASS_850095a4.png\n[UTC_DATE::2026-12-27T09:34:12.473126+00:00] ✅  Opened appointment form again\n[UTC_DATE::2026-12-27T09:34:12.628844+00:00] ✅  Filled duplicate appointment\n[UTC_DATE::2026-12-27T09:34:12.644890+00:00] ✅  Submitted duplicate (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:12.745826+00:00] ℹ️  Screenshot: .screenshots/PASS_7c4b57a8.png\n[UTC_DATE::2026-12-27T09:34:12.762281+00:00] 🛑  Duplicate booking accepted — no uniqueness constraint\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.DuplicateBookingAcceptedError: CURA confirmed the same facility, date and program twice\n\n[UTC_DATE::2026-12-27T09:34:12.884673+00:00] ℹ️  Screenshot: .screenshots/FAIL_80751570_1.png\n[UTC_DATE::2026-12-27T09:34:13.329793+00:00] ℹ️  Screenshot: .screenshots/FAIL_7aa2515d_2.png\n[UTC_DATE::2026-12-27T09:34:13.770353+00:00] ℹ️  Screenshot: .screenshots/FAIL_a3913816_3.png\n[UTC_DATE::2026-12-27T09:34:14.214847+00:00] ℹ️  Screenshot: .screenshots/FAIL_195e0db6_4.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointments - Overlapping appointments (same date, different facilities)",
+              "copy": null,
+              "id": "Appointments - Overlapping appointments (same date, different facilities)",
+              "tags": [
+                "RI-10",
+                "booking"
+              ],
+              "status": "failed",
+              "step": 11,
+              "started_at": "2026-12-27T09:34:12.982230+00:00",
+              "finished_at": "2026-12-27T09:34:17.135644+00:00",
+              "duration_s": 4.153,
+              "error_type": "OverlappingBookingAcceptedError",
+              "error_message": "CURA confirmed Tokyo and Seoul on the same day",
+              "cause": "app_or_test",
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/52750dac20291bfa33c7a16485fc4686.png",
+                  "at": "2026-12-27T09:34:15.041034+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/6fa32f3a62b4fd77ccaf7d8148361237.png",
+                  "at": "2026-12-27T09:34:15.110341+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/6f145e563de65103bbfa2deaf6a048ab.png",
+                  "at": "2026-12-27T09:34:15.552605+00:00",
+                  "attempt": 1,
+                  "step": 10
+                },
+                {
+                  "path": "screenshots/23c9c208a8d114079c6e5d8a2427da17.png",
+                  "at": "2026-12-27T09:34:15.612877+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/4273069e4edef83f45318ca7f3ca9fab.png",
+                  "at": "2026-12-27T09:34:16.046753+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/4273069e4edef83f45318ca7f3ca9fab.png",
+                  "at": "2026-12-27T09:34:16.456500+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/4273069e4edef83f45318ca7f3ca9fab.png",
+                  "at": "2026-12-27T09:34:16.864656+00:00",
+                  "attempt": 1,
+                  "step": 11
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:13.943283+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:14.512331+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:14.531664+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form",
+                  "at": "2026-12-27T09:34:14.547037+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled Tokyo appointment",
+                  "at": "2026-12-27T09:34:14.685330+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted Tokyo appointment",
+                  "at": "2026-12-27T09:34:14.863395+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Tokyo booking confirmed",
+                  "at": "2026-12-27T09:34:15.046274+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form again",
+                  "at": "2026-12-27T09:34:15.226606+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled Seoul appointment (same date as Tokyo)",
+                  "at": "2026-12-27T09:34:15.368851+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted Seoul (expecting rejection)",
+                  "at": "2026-12-27T09:34:15.490825+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "Geographic impossibility accepted — same-day remote-facility booking not rejected",
+                  "at": "2026-12-27T09:34:15.555932+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": "OverlappingBookingAcceptedError",
+                  "error_message": "CURA confirmed Tokyo and Seoul on the same day"
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:13.942760+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:14.512023+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:14.531426+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:14.546640+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:14.685006+00:00] ✅  Filled Tokyo appointment\n[UTC_DATE::2026-12-27T09:34:14.863126+00:00] ✅  Submitted Tokyo appointment\n[UTC_DATE::2026-12-27T09:34:15.040798+00:00] ℹ️  Screenshot: .screenshots/PASS_af4dca37.png\n[UTC_DATE::2026-12-27T09:34:15.046023+00:00] ✅  Tokyo booking confirmed\n[UTC_DATE::2026-12-27T09:34:15.110196+00:00] ℹ️  Screenshot: .screenshots/PASS_b33731dd.png\n[UTC_DATE::2026-12-27T09:34:15.226369+00:00] ✅  Opened appointment form again\n[UTC_DATE::2026-12-27T09:34:15.368616+00:00] ✅  Filled Seoul appointment (same date as Tokyo)\n[UTC_DATE::2026-12-27T09:34:15.490549+00:00] ✅  Submitted Seoul (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:15.552460+00:00] ℹ️  Screenshot: .screenshots/PASS_dda271a3.png\n[UTC_DATE::2026-12-27T09:34:15.555519+00:00] 🛑  Geographic impossibility accepted — same-day remote-facility booking not rejected\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.OverlappingBookingAcceptedError: CURA confirmed Tokyo and Seoul on the same day\n\n[UTC_DATE::2026-12-27T09:34:15.612723+00:00] ℹ️  Screenshot: .screenshots/FAIL_18b9029b_1.png\n[UTC_DATE::2026-12-27T09:34:16.046496+00:00] ℹ️  Screenshot: .screenshots/FAIL_8bf8daa5_2.png\n[UTC_DATE::2026-12-27T09:34:16.456355+00:00] ℹ️  Screenshot: .screenshots/FAIL_968b7ec9_3.png\n[UTC_DATE::2026-12-27T09:34:16.864526+00:00] ℹ️  Screenshot: .screenshots/FAIL_01cdd034_4.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Appointments - Saturation (5 rapid-fire bookings same facility)",
+              "copy": null,
+              "id": "Appointments - Saturation (5 rapid-fire bookings same facility)",
+              "tags": [
+                "RI-08",
+                "booking"
+              ],
+              "status": "passed",
+              "step": 26,
+              "started_at": "2026-12-27T09:34:13.598095+00:00",
+              "finished_at": "2026-12-27T09:34:19.461155+00:00",
+              "duration_s": 5.863,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/39eb7d465ee40e67288692ed492970c2.png",
+                  "at": "2026-12-27T09:34:19.132474+00:00",
+                  "attempt": 1,
+                  "step": 26
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:14.504931+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:14.796918+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:15.322646+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form (29/03/2027)",
+                  "at": "2026-12-27T09:34:15.324281+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled booking: Hongkong CURA Healthcare Center / 29/03/2027",
+                  "at": "2026-12-27T09:34:15.464792+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted booking (29/03/2027)",
+                  "at": "2026-12-27T09:34:15.511723+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed (29/03/2027)",
+                  "at": "2026-12-27T09:34:16.025174+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form (30/03/2027)",
+                  "at": "2026-12-27T09:34:16.143789+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled booking: Hongkong CURA Healthcare Center / 30/03/2027",
+                  "at": "2026-12-27T09:34:16.284718+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted booking (30/03/2027)",
+                  "at": "2026-12-27T09:34:16.293191+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed (30/03/2027)",
+                  "at": "2026-12-27T09:34:16.799692+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form (31/03/2027)",
+                  "at": "2026-12-27T09:34:16.908832+00:00",
+                  "attempt": 1,
+                  "step": 12,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled booking: Hongkong CURA Healthcare Center / 31/03/2027",
+                  "at": "2026-12-27T09:34:17.050464+00:00",
+                  "attempt": 1,
+                  "step": 13,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted booking (31/03/2027)",
+                  "at": "2026-12-27T09:34:17.065029+00:00",
+                  "attempt": 1,
+                  "step": 14,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed (31/03/2027)",
+                  "at": "2026-12-27T09:34:17.575076+00:00",
+                  "attempt": 1,
+                  "step": 15,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form (01/04/2027)",
+                  "at": "2026-12-27T09:34:17.691692+00:00",
+                  "attempt": 1,
+                  "step": 16,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled booking: Hongkong CURA Healthcare Center / 01/04/2027",
+                  "at": "2026-12-27T09:34:17.831099+00:00",
+                  "attempt": 1,
+                  "step": 17,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted booking (01/04/2027)",
+                  "at": "2026-12-27T09:34:17.957531+00:00",
+                  "attempt": 1,
+                  "step": 18,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed (01/04/2027)",
+                  "at": "2026-12-27T09:34:17.962547+00:00",
+                  "attempt": 1,
+                  "step": 19,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment form (02/04/2027)",
+                  "at": "2026-12-27T09:34:18.072513+00:00",
+                  "attempt": 1,
+                  "step": 20,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled booking: Hongkong CURA Healthcare Center / 02/04/2027",
+                  "at": "2026-12-27T09:34:18.213962+00:00",
+                  "attempt": 1,
+                  "step": 21,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted booking (02/04/2027)",
+                  "at": "2026-12-27T09:34:18.227289+00:00",
+                  "attempt": 1,
+                  "step": 22,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmed (02/04/2027)",
+                  "at": "2026-12-27T09:34:18.739806+00:00",
+                  "attempt": 1,
+                  "step": 23,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page",
+                  "at": "2026-12-27T09:34:18.933275+00:00",
+                  "attempt": 1,
+                  "step": 24,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:34:18.935210+00:00",
+                  "attempt": 1,
+                  "step": 25,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "All 5 bookings recorded — every booked date present in history; no per-session rate limit",
+                  "at": "2026-12-27T09:34:18.956247+00:00",
+                  "attempt": 1,
+                  "step": 26,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:14.503837+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:14.796656+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:15.322354+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:15.324024+00:00] ✅  Opened appointment form (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:15.464574+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 29/03/2027\n[UTC_DATE::2026-12-27T09:34:15.511498+00:00] ✅  Submitted booking (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.024917+00:00] ✅  Booking confirmed (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.143577+00:00] ✅  Opened appointment form (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.284495+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 30/03/2027\n[UTC_DATE::2026-12-27T09:34:16.292985+00:00] ✅  Submitted booking (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.799440+00:00] ✅  Booking confirmed (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.908632+00:00] ✅  Opened appointment form (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.050246+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 31/03/2027\n[UTC_DATE::2026-12-27T09:34:17.064801+00:00] ✅  Submitted booking (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.574849+00:00] ✅  Booking confirmed (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.691488+00:00] ✅  Opened appointment form (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:17.830849+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 01/04/2027\n[UTC_DATE::2026-12-27T09:34:17.957326+00:00] ✅  Submitted booking (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:17.962361+00:00] ✅  Booking confirmed (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.072239+00:00] ✅  Opened appointment form (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.213753+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 02/04/2027\n[UTC_DATE::2026-12-27T09:34:18.227045+00:00] ✅  Submitted booking (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.739567+00:00] ✅  Booking confirmed (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.933047+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:18.935097+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:18.955895+00:00] ✅  All 5 bookings recorded — every booked date present in history; no per-session rate limit\n[UTC_DATE::2026-12-27T09:34:19.132345+00:00] ℹ️  Screenshot: .screenshots/PASS_6ceebf65.png\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "History",
+          "tests": [
+            {
+              "name": "View Appointment History",
+              "copy": null,
+              "id": "View Appointment History",
+              "tags": [
+                "history"
+              ],
+              "status": "passed",
+              "step": 5,
+              "started_at": "2026-12-27T09:34:25.507156+00:00",
+              "finished_at": "2026-12-27T09:34:27.780898+00:00",
+              "duration_s": 2.274,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/133b7870205514547bdb3f3b17f59108.png",
+                  "at": "2026-12-27T09:34:27.265515+00:00",
+                  "attempt": 1,
+                  "step": 5
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:26.400543+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:26.522598+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:27.038976+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page",
+                  "at": "2026-12-27T09:34:27.193552+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History page accessible: section #history present",
+                  "at": "2026-12-27T09:34:27.195413+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:26.399831+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.522435+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:27.038624+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:27.192623+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:27.195249+00:00] ✅  History page accessible: section #history present\n[UTC_DATE::2026-12-27T09:34:27.265373+00:00] ℹ️  Screenshot: .screenshots/PASS_70720077.png\n"
+                }
+              ]
+            },
+            {
+              "name": "[COPY 1] History - Empty state on fresh login (REQ-HIST-4)",
+              "copy": {
+                "number": 1,
+                "indicator": "[COPY 1]"
+              },
+              "id": "History - Empty state on fresh login (REQ-HIST-4)",
+              "tags": [
+                "history"
+              ],
+              "status": "passed",
+              "step": 8,
+              "started_at": "2026-12-27T09:34:25.507371+00:00",
+              "finished_at": "2026-12-27T09:34:27.930267+00:00",
+              "duration_s": 2.423,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/09476e27a6b9b6298306400aedd47061.png",
+                  "at": "2026-12-27T09:34:27.160083+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/3b2a86a1f97c45fe417c98a81a7c9c95.png",
+                  "at": "2026-12-27T09:34:27.419731+00:00",
+                  "attempt": 1,
+                  "step": 8
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:26.534265+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:26.849620+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:26.852362+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to history page",
+                  "at": "2026-12-27T09:34:26.974125+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:34:26.975567+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Empty state confirmed: no appointments, button present",
+                  "at": "2026-12-27T09:34:26.982884+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked 'Go to Homepage'",
+                  "at": "2026-12-27T09:34:27.309293+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Homepage reached via empty-history button (REQ-HIST-4)",
+                  "at": "2026-12-27T09:34:27.311424+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:26.534030+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.849261+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:26.852074+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:26.973947+00:00] ✅  Navigated to history page\n[UTC_DATE::2026-12-27T09:34:26.975472+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:26.982716+00:00] ✅  Empty state confirmed: no appointments, button present\n[UTC_DATE::2026-12-27T09:34:27.159911+00:00] ℹ️  Screenshot: .screenshots/PASS_9aea065e.png\n[UTC_DATE::2026-12-27T09:34:27.308988+00:00] ✅  Clicked 'Go to Homepage'\n[UTC_DATE::2026-12-27T09:34:27.311299+00:00] ✅  Homepage reached via empty-history button (REQ-HIST-4)\n[UTC_DATE::2026-12-27T09:34:27.419395+00:00] ℹ️  Screenshot: .screenshots/PASS_1bc4b216.png\n"
+                }
+              ]
+            },
+            {
+              "name": "History - Empty state on fresh login (REQ-HIST-4)",
+              "copy": null,
+              "id": "History - Empty state on fresh login (REQ-HIST-4)",
+              "tags": [
+                "history"
+              ],
+              "status": "passed",
+              "step": 8,
+              "started_at": "2026-12-27T09:34:25.507263+00:00",
+              "finished_at": "2026-12-27T09:34:28.094708+00:00",
+              "duration_s": 2.587,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/6e999fd62bf4520bb82ae56fcc68f941.png",
+                  "at": "2026-12-27T09:34:27.335586+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/3b2a86a1f97c45fe417c98a81a7c9c95.png",
+                  "at": "2026-12-27T09:34:27.637621+00:00",
+                  "attempt": 1,
+                  "step": 8
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:26.398107+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:26.523718+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:27.040846+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to history page",
+                  "at": "2026-12-27T09:34:27.183388+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:34:27.185855+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Empty state confirmed: no appointments, button present",
+                  "at": "2026-12-27T09:34:27.202212+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked 'Go to Homepage'",
+                  "at": "2026-12-27T09:34:27.478148+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Homepage reached via empty-history button (REQ-HIST-4)",
+                  "at": "2026-12-27T09:34:27.481661+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:26.396322+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.521599+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:27.040431+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:27.183120+00:00] ✅  Navigated to history page\n[UTC_DATE::2026-12-27T09:34:27.185556+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:27.201824+00:00] ✅  Empty state confirmed: no appointments, button present\n[UTC_DATE::2026-12-27T09:34:27.335444+00:00] ℹ️  Screenshot: .screenshots/PASS_500f0be0.png\n[UTC_DATE::2026-12-27T09:34:27.477927+00:00] ✅  Clicked 'Go to Homepage'\n[UTC_DATE::2026-12-27T09:34:27.481367+00:00] ✅  Homepage reached via empty-history button (REQ-HIST-4)\n[UTC_DATE::2026-12-27T09:34:27.637071+00:00] ℹ️  Screenshot: .screenshots/PASS_5edd9d59.png\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "suites": [
+        {
+          "name": "Profile access",
+          "tests": [
+            {
+              "name": "Profile - Authenticated access",
+              "copy": null,
+              "id": "Profile - Authenticated access",
+              "tags": [
+                "profile"
+              ],
+              "status": "passed",
+              "step": 6,
+              "started_at": "2026-12-27T09:34:33.638988+00:00",
+              "finished_at": "2026-12-27T09:34:35.523166+00:00",
+              "duration_s": 1.884,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/82a77e421e5600cf94d07f867e39d33f.png",
+                  "at": "2026-12-27T09:34:35.171301+00:00",
+                  "attempt": 1,
+                  "step": 6
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:34.476275+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:34.845683+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:34.847743+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to profile page",
+                  "at": "2026-12-27T09:34:34.966068+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile page accessible: section #profile present",
+                  "at": "2026-12-27T09:34:34.968410+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile confirmed: no editable fields",
+                  "at": "2026-12-27T09:34:34.976595+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:34.475812+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.845306+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:34.847601+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:34.965860+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:34.968231+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:34.976324+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.171069+00:00] ℹ️  Screenshot: .screenshots/PASS_8bb3f2b8.png\n"
+                }
+              ]
+            },
+            {
+              "name": "[COPY 1] Profile - Authenticated access",
+              "copy": {
+                "number": 1,
+                "indicator": "[COPY 1]"
+              },
+              "id": "Profile - Authenticated access",
+              "tags": [
+                "profile"
+              ],
+              "status": "passed",
+              "step": 6,
+              "started_at": "2026-12-27T09:34:33.641087+00:00",
+              "finished_at": "2026-12-27T09:34:35.665325+00:00",
+              "duration_s": 2.024,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/82a77e421e5600cf94d07f867e39d33f.png",
+                  "at": "2026-12-27T09:34:35.290498+00:00",
+                  "attempt": 1,
+                  "step": 6
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:34.458040+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:34.543565+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:35.089506+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to profile page",
+                  "at": "2026-12-27T09:34:35.209897+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile page accessible: section #profile present",
+                  "at": "2026-12-27T09:34:35.213327+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile confirmed: no editable fields",
+                  "at": "2026-12-27T09:34:35.215152+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:34.457694+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.543097+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:35.089200+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:35.209505+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:35.213119+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:35.215029+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.290346+00:00] ℹ️  Screenshot: .screenshots/PASS_33615803.png\n"
+                }
+              ]
+            },
+            {
+              "name": "[COPY 2] Profile - Authenticated access",
+              "copy": {
+                "number": 2,
+                "indicator": "[COPY 2]"
+              },
+              "id": "Profile - Authenticated access",
+              "tags": [
+                "profile"
+              ],
+              "status": "passed",
+              "step": 6,
+              "started_at": "2026-12-27T09:34:33.642611+00:00",
+              "finished_at": "2026-12-27T09:34:36.013320+00:00",
+              "duration_s": 2.371,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/2963a4caa7dc3355d28c44e638dd1bc4.png",
+                  "at": "2026-12-27T09:34:35.517421+00:00",
+                  "attempt": 1,
+                  "step": 6
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:34.534376+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:34.753444+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:35.263816+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Navigated to profile page",
+                  "at": "2026-12-27T09:34:35.398022+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile page accessible: section #profile present",
+                  "at": "2026-12-27T09:34:35.410018+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Profile confirmed: no editable fields",
+                  "at": "2026-12-27T09:34:35.414829+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:34.533626+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.752837+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:35.263504+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:35.397661+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:35.409781+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:35.414509+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.517174+00:00] ℹ️  Screenshot: .screenshots/PASS_274fc5f3.png\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User journeys",
+      "suites": [
+        {
+          "name": "Cross-feature flows",
+          "tests": [
+            {
+              "name": "Sidebar - Navigation links route to their pages",
+              "copy": null,
+              "id": "Sidebar - Navigation links route to their pages",
+              "tags": [
+                "journey"
+              ],
+              "status": "passed",
+              "step": 9,
+              "started_at": "2026-12-27T09:34:42.056909+00:00",
+              "finished_at": "2026-12-27T09:34:44.481572+00:00",
+              "duration_s": 2.425,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/133b7870205514547bdb3f3b17f59108.png",
+                  "at": "2026-12-27T09:34:43.491006+00:00",
+                  "attempt": 1,
+                  "step": 5
+                },
+                {
+                  "path": "screenshots/82a77e421e5600cf94d07f867e39d33f.png",
+                  "at": "2026-12-27T09:34:43.739182+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/3b2a86a1f97c45fe417c98a81a7c9c95.png",
+                  "at": "2026-12-27T09:34:44.190646+00:00",
+                  "attempt": 1,
+                  "step": 9
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:42.873221+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:43.136334+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:43.142037+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked History in the sidebar",
+                  "at": "2026-12-27T09:34:43.325202+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Sidebar History link → history page",
+                  "at": "2026-12-27T09:34:43.326554+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked Profile in the sidebar",
+                  "at": "2026-12-27T09:34:43.674392+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Sidebar Profile link → profile page",
+                  "at": "2026-12-27T09:34:43.676847+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked Home in the sidebar",
+                  "at": "2026-12-27T09:34:43.919682+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Sidebar Home link → homepage",
+                  "at": "2026-12-27T09:34:43.923671+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:42.872888+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:43.135857+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.141812+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.325002+00:00] ✅  Clicked History in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.326467+00:00] ✅  Sidebar History link → history page\n[UTC_DATE::2026-12-27T09:34:43.490860+00:00] ℹ️  Screenshot: .screenshots/PASS_db7e96d0.png\n[UTC_DATE::2026-12-27T09:34:43.674103+00:00] ✅  Clicked Profile in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.676253+00:00] ✅  Sidebar Profile link → profile page\n[UTC_DATE::2026-12-27T09:34:43.739014+00:00] ℹ️  Screenshot: .screenshots/PASS_e923da00.png\n[UTC_DATE::2026-12-27T09:34:43.919165+00:00] ✅  Clicked Home in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.923429+00:00] ✅  Sidebar Home link → homepage\n[UTC_DATE::2026-12-27T09:34:44.190515+00:00] ℹ️  Screenshot: .screenshots/PASS_2df26baa.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Journey - Book Appointment and Verify in History",
+              "copy": null,
+              "id": "Journey - Book Appointment and Verify in History",
+              "tags": [
+                "RI-08",
+                "booking",
+                "history",
+                "journey"
+              ],
+              "status": "passed",
+              "step": 11,
+              "started_at": "2026-12-27T09:34:42.057089+00:00",
+              "finished_at": "2026-12-27T09:34:44.850162+00:00",
+              "duration_s": 2.793,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/30bceb030178163ef84ff8011bc67147.png",
+                  "at": "2026-12-27T09:34:44.072549+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/9c7962cc622d66a6e1a23df597527cb2.png",
+                  "at": "2026-12-27T09:34:44.247586+00:00",
+                  "attempt": 1,
+                  "step": 8
+                },
+                {
+                  "path": "screenshots/383dea16fcb7139886e5ea647a537a35.png",
+                  "at": "2026-12-27T09:34:44.518066+00:00",
+                  "attempt": 1,
+                  "step": 11
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:42.980393+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:43.030585+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:43.539468+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment page",
+                  "at": "2026-12-27T09:34:43.540625+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form: Hongkong CURA Healthcare Center / Medicare",
+                  "at": "2026-12-27T09:34:43.690626+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Appointment submitted",
+                  "at": "2026-12-27T09:34:43.845304+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Booking confirmation displayed",
+                  "at": "2026-12-27T09:34:44.077226+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Confirmed facility: Hongkong CURA Healthcare Center",
+                  "at": "2026-12-27T09:34:44.083026+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page",
+                  "at": "2026-12-27T09:34:44.366246+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:34:44.368889+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "All booking fields verified in history: Hongkong CURA Healthcare Center",
+                  "at": "2026-12-27T09:34:44.420947+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:42.980117+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:43.030251+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.539270+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.540402+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:34:43.690251+00:00] ✅  Filled form: Hongkong CURA Healthcare Center / Medicare\n[UTC_DATE::2026-12-27T09:34:43.845044+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:34:44.072325+00:00] ℹ️  Screenshot: .screenshots/PASS_18dc1e20.png\n[UTC_DATE::2026-12-27T09:34:44.076944+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:34:44.082847+00:00] ✅  Confirmed facility: Hongkong CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:34:44.247256+00:00] ℹ️  Screenshot: .screenshots/PASS_40eda3b0.png\n[UTC_DATE::2026-12-27T09:34:44.365892+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:44.368494+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:44.420533+00:00] ✅  All booking fields verified in history: Hongkong CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:34:44.517770+00:00] ℹ️  Screenshot: .screenshots/PASS_0caf8ad9.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Journey - History ordered most-recent date first",
+              "copy": null,
+              "id": "Journey - History ordered most-recent date first",
+              "tags": [
+                "RI-09",
+                "history",
+                "journey"
+              ],
+              "status": "failed",
+              "step": 14,
+              "started_at": "2026-12-27T09:34:42.056701+00:00",
+              "finished_at": "2026-12-27T09:34:46.608766+00:00",
+              "duration_s": 4.552,
+              "error_type": "HistoryNotSortedByDateError",
+              "error_message": "History ordering: expected '15/09/2027' before '08/05/2027', got indices 1 vs 0",
+              "cause": "app_or_test",
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/ad4dc94cfe188dce4d94196f5b242d3c.png",
+                  "at": "2026-12-27T09:34:43.904334+00:00",
+                  "attempt": 1,
+                  "step": 6
+                },
+                {
+                  "path": "screenshots/ae73cf06c96aeaff29e9d3fe1c3f822d.png",
+                  "at": "2026-12-27T09:34:44.131793+00:00",
+                  "attempt": 1,
+                  "step": 7
+                },
+                {
+                  "path": "screenshots/20f5e821e53d170c1f5e81e37ee76610.png",
+                  "at": "2026-12-27T09:34:44.453557+00:00",
+                  "attempt": 1,
+                  "step": 10
+                },
+                {
+                  "path": "screenshots/85d1f807bde2ee5fa8d1af9fe05fc495.png",
+                  "at": "2026-12-27T09:34:44.595878+00:00",
+                  "attempt": 1,
+                  "step": 11
+                },
+                {
+                  "path": "screenshots/8e3e7371de1d4fca3ffd135d1127478e.png",
+                  "at": "2026-12-27T09:34:44.811770+00:00",
+                  "attempt": 1,
+                  "step": 14
+                },
+                {
+                  "path": "screenshots/fea89913f9cc82c15ba0fb32f10e0e6a.png",
+                  "at": "2026-12-27T09:34:45.301192+00:00",
+                  "attempt": 1,
+                  "step": 14
+                },
+                {
+                  "path": "screenshots/fea89913f9cc82c15ba0fb32f10e0e6a.png",
+                  "at": "2026-12-27T09:34:45.730772+00:00",
+                  "attempt": 1,
+                  "step": 14
+                },
+                {
+                  "path": "screenshots/fea89913f9cc82c15ba0fb32f10e0e6a.png",
+                  "at": "2026-12-27T09:34:46.174316+00:00",
+                  "attempt": 1,
+                  "step": 14
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened login page",
+                  "at": "2026-12-27T09:34:42.875541+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Submitted login as John Doe",
+                  "at": "2026-12-27T09:34:42.930926+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Login verified",
+                  "at": "2026-12-27T09:34:43.438619+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened appointment page",
+                  "at": "2026-12-27T09:34:43.440112+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form: 08/05/2027",
+                  "at": "2026-12-27T09:34:43.532354+00:00",
+                  "attempt": 1,
+                  "step": 5,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "First appointment submitted",
+                  "at": "2026-12-27T09:34:43.694901+00:00",
+                  "attempt": 1,
+                  "step": 6,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "First booking confirmed: 08/05/2027",
+                  "at": "2026-12-27T09:34:43.909878+00:00",
+                  "attempt": 1,
+                  "step": 7,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Reopened appointment page",
+                  "at": "2026-12-27T09:34:44.247112+00:00",
+                  "attempt": 1,
+                  "step": 8,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Filled form: 15/09/2027",
+                  "at": "2026-12-27T09:34:44.338104+00:00",
+                  "attempt": 1,
+                  "step": 9,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Second appointment submitted",
+                  "at": "2026-12-27T09:34:44.350297+00:00",
+                  "attempt": 1,
+                  "step": 10,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Second booking confirmed: 15/09/2027",
+                  "at": "2026-12-27T09:34:44.471684+00:00",
+                  "attempt": 1,
+                  "step": 11,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Opened history page",
+                  "at": "2026-12-27T09:34:44.711885+00:00",
+                  "attempt": 1,
+                  "step": 12,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "History section loaded",
+                  "at": "2026-12-27T09:34:44.713924+00:00",
+                  "attempt": 1,
+                  "step": 13,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "error",
+                  "message": "History not ordered most-recent date first",
+                  "at": "2026-12-27T09:34:44.727936+00:00",
+                  "attempt": 1,
+                  "step": 14,
+                  "error_type": "HistoryNotSortedByDateError",
+                  "error_message": "History ordering: expected '15/09/2027' before '08/05/2027', got indices 1 vs 0"
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:42.875289+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:42.930685+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.438391+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.439968+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:34:43.532121+00:00] ✅  Filled form: 08/05/2027\n[UTC_DATE::2026-12-27T09:34:43.694684+00:00] ✅  First appointment submitted\n[UTC_DATE::2026-12-27T09:34:43.904117+00:00] ℹ️  Screenshot: .screenshots/PASS_72baec2a.png\n[UTC_DATE::2026-12-27T09:34:43.909466+00:00] ✅  First booking confirmed: 08/05/2027\n[UTC_DATE::2026-12-27T09:34:44.131665+00:00] ℹ️  Screenshot: .screenshots/PASS_a2071a7f.png\n[UTC_DATE::2026-12-27T09:34:44.246941+00:00] ✅  Reopened appointment page\n[UTC_DATE::2026-12-27T09:34:44.337871+00:00] ✅  Filled form: 15/09/2027\n[UTC_DATE::2026-12-27T09:34:44.349871+00:00] ✅  Second appointment submitted\n[UTC_DATE::2026-12-27T09:34:44.453109+00:00] ℹ️  Screenshot: .screenshots/PASS_8eba7760.png\n[UTC_DATE::2026-12-27T09:34:44.471285+00:00] ✅  Second booking confirmed: 15/09/2027\n[UTC_DATE::2026-12-27T09:34:44.595653+00:00] ℹ️  Screenshot: .screenshots/PASS_d3e7bd28.png\n[UTC_DATE::2026-12-27T09:34:44.711673+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:44.713699+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:44.727597+00:00] 🛑  History not ordered most-recent date first\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/history.py\", line 107, in unwrapped\n    return p.verify_date_order_in_history(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        first_in_list=first_in_list, second_in_list=second_in_list\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"src/pages/history.py\", line 187, in verify_date_order_in_history\n    raise HistoryNotSortedByDateError(msg)\nlib.errors.HistoryNotSortedByDateError: History ordering: expected '15/09/2027' before '08/05/2027', got indices 1 vs 0\n\n[UTC_DATE::2026-12-27T09:34:44.811610+00:00] ℹ️  Screenshot: .screenshots/FAIL_7f69d9ce_1.png\n[UTC_DATE::2026-12-27T09:34:45.301022+00:00] ℹ️  Screenshot: .screenshots/FAIL_defab558_2.png\n[UTC_DATE::2026-12-27T09:34:45.730615+00:00] ℹ️  Screenshot: .screenshots/FAIL_9909d79c_3.png\n[UTC_DATE::2026-12-27T09:34:46.173968+00:00] ℹ️  Screenshot: .screenshots/FAIL_09fe906d_4.png\n"
+                }
+              ]
+            },
+            {
+              "name": "Sidebar - Login link routes to the login page",
+              "copy": null,
+              "id": "Sidebar - Login link routes to the login page",
+              "tags": [
+                "journey"
+              ],
+              "status": "passed",
+              "step": 4,
+              "started_at": "2026-12-27T09:34:46.106985+00:00",
+              "finished_at": "2026-12-27T09:34:47.760100+00:00",
+              "duration_s": 1.653,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "warnings": [],
+              "screenshots": [
+                {
+                  "path": "screenshots/80cf72dac87c5ad6856ea547a68b8776.png",
+                  "at": "2026-12-27T09:34:47.176147+00:00",
+                  "attempt": 1,
+                  "step": 2
+                },
+                {
+                  "path": "screenshots/1e99d9dcfc410c519b9f38db9e20fb47.png",
+                  "at": "2026-12-27T09:34:47.463282+00:00",
+                  "attempt": 1,
+                  "step": 4
+                }
+              ],
+              "watcher_emissions": [],
+              "log": [
+                {
+                  "kind": "success",
+                  "message": "Opened the homepage (logged out)",
+                  "at": "2026-12-27T09:34:47.088582+00:00",
+                  "attempt": 1,
+                  "step": 1,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Homepage loaded — logged out, sidebar ready",
+                  "at": "2026-12-27T09:34:47.096686+00:00",
+                  "attempt": 1,
+                  "step": 2,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Clicked Login in the sidebar",
+                  "at": "2026-12-27T09:34:47.395762+00:00",
+                  "attempt": 1,
+                  "step": 3,
+                  "error_type": null,
+                  "error_message": null
+                },
+                {
+                  "kind": "success",
+                  "message": "Sidebar Login link → login page",
+                  "at": "2026-12-27T09:34:47.397585+00:00",
+                  "attempt": 1,
+                  "step": 4,
+                  "error_type": null,
+                  "error_message": null
+                }
+              ],
+              "attempt_logs": [
+                {
+                  "attempt": 1,
+                  "text": "[UTC_DATE::2026-12-27T09:34:47.088136+00:00] ✅  Opened the homepage (logged out)\n[UTC_DATE::2026-12-27T09:34:47.096400+00:00] ✅  Homepage loaded — logged out, sidebar ready\n[UTC_DATE::2026-12-27T09:34:47.175985+00:00] ℹ️  Screenshot: .screenshots/PASS_e1fefea4.png\n[UTC_DATE::2026-12-27T09:34:47.395527+00:00] ✅  Clicked Login in the sidebar\n[UTC_DATE::2026-12-27T09:34:47.397425+00:00] ✅  Sidebar Login link → login page\n[UTC_DATE::2026-12-27T09:34:47.463112+00:00] ℹ️  Screenshot: .screenshots/PASS_ee7dc3f3.png\n"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

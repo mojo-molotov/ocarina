@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "latest": "20261229T054818Z-61ffcb3d",
+  "latest": "20261229T101303Z-08fc1647",
   "runs": [
     {
-      "run_id": "20261229T054818Z-61ffcb3d",
-      "started_at": "2026-12-29T05:48:18.971702+00:00",
-      "duration_s": 502.659,
+      "run_id": "20261229T101303Z-08fc1647",
+      "started_at": "2026-12-29T10:13:03.206190+00:00",
+      "duration_s": 592.342,
       "summary": {
         "total": 47,
         "passed": 44,
@@ -13,15 +13,15 @@
         "skipped": 2,
         "flaky": 3,
         "crashed": 2,
-        "warned": 5
+        "warned": 8
       },
-      "page": "runs/20261229T054818Z-61ffcb3d/index.html",
-      "data": "runs/20261229T054818Z-61ffcb3d/data.json"
+      "page": "runs/20261229T101303Z-08fc1647/index.html",
+      "data": "runs/20261229T101303Z-08fc1647/data.json"
     },
     {
-      "run_id": "20261228T050718Z-d85519f6",
-      "started_at": "2026-12-28T05:07:18.971702+00:00",
-      "duration_s": 481.874,
+      "run_id": "20261228T093203Z-d85519f6",
+      "started_at": "2026-12-28T09:32:03.206190+00:00",
+      "duration_s": 571.579,
       "summary": {
         "total": 47,
         "passed": 47,
@@ -29,15 +29,15 @@
         "skipped": 0,
         "flaky": 3,
         "crashed": 0,
-        "warned": 4
+        "warned": 7
       },
-      "page": "runs/20261228T050718Z-d85519f6/index.html",
-      "data": "runs/20261228T050718Z-d85519f6/data.json"
+      "page": "runs/20261228T093203Z-d85519f6/index.html",
+      "data": "runs/20261228T093203Z-d85519f6/data.json"
     },
     {
-      "run_id": "20261227T052418Z-0e7ab4c2",
-      "started_at": "2026-12-27T05:24:18.971702+00:00",
-      "duration_s": 470.619,
+      "run_id": "20261227T094903Z-0e7ab4c2",
+      "started_at": "2026-12-27T09:49:03.206190+00:00",
+      "duration_s": 560.302,
       "summary": {
         "total": 47,
         "passed": 46,
@@ -45,10 +45,154 @@
         "skipped": 0,
         "flaky": 2,
         "crashed": 1,
+        "warned": 7
+      },
+      "page": "runs/20261227T094903Z-0e7ab4c2/index.html",
+      "data": "runs/20261227T094903Z-0e7ab4c2/data.json"
+    },
+    {
+      "run_id": "20261225T095903Z-28cf0b7d",
+      "started_at": "2026-12-25T09:59:03.206190+00:00",
+      "duration_s": 516.632,
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 2,
+        "crashed": 0,
+        "warned": 6
+      },
+      "page": "runs/20261225T095903Z-28cf0b7d/index.html",
+      "data": "runs/20261225T095903Z-28cf0b7d/data.json"
+    },
+    {
+      "run_id": "20261224T093603Z-71a9e64b",
+      "started_at": "2026-12-24T09:36:03.206190+00:00",
+      "duration_s": 566.67,
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 1,
+        "crashed": 0,
+        "warned": 5
+      },
+      "page": "runs/20261224T093603Z-71a9e64b/index.html",
+      "data": "runs/20261224T093603Z-71a9e64b/data.json"
+    },
+    {
+      "run_id": "20261223T101103Z-ed58f02c",
+      "started_at": "2026-12-23T10:11:03.206190+00:00",
+      "duration_s": 490.81,
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "crashed": 0,
         "warned": 4
       },
-      "page": "runs/20261227T052418Z-0e7ab4c2/index.html",
-      "data": "runs/20261227T052418Z-0e7ab4c2/data.json"
+      "page": "runs/20261223T101103Z-ed58f02c/index.html",
+      "data": "runs/20261223T101103Z-ed58f02c/data.json"
+    },
+    {
+      "run_id": "20261222T095203Z-96b3c7d1",
+      "started_at": "2026-12-22T09:52:03.206190+00:00",
+      "duration_s": 522.014,
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 1,
+        "crashed": 0,
+        "warned": 5
+      },
+      "page": "runs/20261222T095203Z-96b3c7d1/index.html",
+      "data": "runs/20261222T095203Z-96b3c7d1/data.json"
+    },
+    {
+      "run_id": "20261221T092703Z-0ad4836f",
+      "started_at": "2026-12-21T09:27:03.206190+00:00",
+      "duration_s": 556.682,
+      "summary": {
+        "total": 47,
+        "passed": 46,
+        "failed": 1,
+        "skipped": 0,
+        "flaky": 2,
+        "crashed": 0,
+        "warned": 6
+      },
+      "page": "runs/20261221T092703Z-0ad4836f/index.html",
+      "data": "runs/20261221T092703Z-0ad4836f/data.json"
+    },
+    {
+      "run_id": "20261218T094003Z-57ec1b9a",
+      "started_at": "2026-12-18T09:40:03.206190+00:00",
+      "duration_s": 570.548,
+      "summary": {
+        "total": 47,
+        "passed": 45,
+        "failed": 0,
+        "skipped": 2,
+        "flaky": 2,
+        "crashed": 3,
+        "warned": 7
+      },
+      "page": "runs/20261218T094003Z-57ec1b9a/index.html",
+      "data": "runs/20261218T094003Z-57ec1b9a/data.json"
+    },
+    {
+      "run_id": "20261217T100403Z-f8027de4",
+      "started_at": "2026-12-17T10:04:03.206190+00:00",
+      "duration_s": 611.103,
+      "summary": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 2,
+        "crashed": 0,
+        "warned": 6
+      },
+      "page": "runs/20261217T100403Z-f8027de4/index.html",
+      "data": "runs/20261217T100403Z-f8027de4/data.json"
+    },
+    {
+      "run_id": "20261216T091803Z-3b6af247",
+      "started_at": "2026-12-16T09:18:03.206190+00:00",
+      "duration_s": 642.426,
+      "summary": {
+        "total": 47,
+        "passed": 45,
+        "failed": 1,
+        "skipped": 1,
+        "flaky": 2,
+        "crashed": 1,
+        "warned": 8
+      },
+      "page": "runs/20261216T091803Z-3b6af247/index.html",
+      "data": "runs/20261216T091803Z-3b6af247/data.json"
+    },
+    {
+      "run_id": "20261215T095503Z-c91d5e08",
+      "started_at": "2026-12-15T09:55:03.206190+00:00",
+      "duration_s": 797.389,
+      "summary": {
+        "total": 47,
+        "passed": 43,
+        "failed": 3,
+        "skipped": 1,
+        "flaky": 1,
+        "crashed": 2,
+        "warned": 9
+      },
+      "page": "runs/20261215T095503Z-c91d5e08/index.html",
+      "data": "runs/20261215T095503Z-c91d5e08/data.json"
     }
   ]
 }
