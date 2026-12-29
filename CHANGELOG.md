@@ -1,6 +1,6 @@
 # Changelog
 
-One version for the `ocarina` package, the `@ocarina` npm packages and the examples.
+The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own.
 
 ## Unreleased
 
@@ -9,7 +9,7 @@ One version for the `ocarina` package, the `@ocarina` npm packages and the examp
 - **Run manifest**: `generate_run_manifest` writes one JSON file per run, with its tests, copies, attempts, their full logs, warnings, screenshots, what the watchers saw, and what each step of each attempt said.
 - **Event log**: `EventLogger` writes one JSON line per event, around any logger.
 - **Tags**: `tags` on tests, suites and campaigns, and `--tag` to run only some of them.
-- **Dashboard**: `@ocarina/dashboard`, a static site of your runs, and `generate_dashboard` to call it from Python.
+- **Dashboard**: `@ocarina/dashboard` 0.1.0, a static site of your runs, and `generate_dashboard` to call it from Python.
 - The two books and the three examples now live in this repository.
 
 ### Books

@@ -1,7 +1,8 @@
-"""One version for everything: the Python package, the npm packages, the examples.
+"""Two versions: Ocarina's, which the examples follow, and the dashboard's own.
 
     python tooling/release.py state                 what a release would do now
-    python tooling/release.py bump 1.2.0            write a new version everywhere
+    python tooling/release.py bump 1.2.0            write a new version of Ocarina
+    python tooling/release.py bump-dashboard 0.1.0  write a new version of the dashboard
     python tooling/release.py check                 is this version ready to go out?
     python tooling/release.py notes                 the text of the GitHub release
     python tooling/release.py pin-links FOLDER TAG  make a built book point to a tag
@@ -27,7 +28,9 @@ EXAMPLES = (
     "ocarina-with-playwright-example",
 )
 PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
-DASHBOARD = re.compile(r'"@ocarina/dashboard": "[^"]+"')
+DASHBOARD = "js/packages/dashboard"
+DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
+NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
 GARDENER = re.compile(r"^( +ref: )\S+( # the suite gardener)$", re.MULTILINE)
 REPOSITORY = "mojo-molotov/ocarina"
 
@@ -62,9 +65,39 @@ def tags(root: Path) -> set[str]:
     return {tag for tag in done.stdout.split() if re.fullmatch(r"\d+\.\d+\.\d+", tag)}
 
 
-def npm_packages(root: Path) -> list[Path]:
-    """Give the manifests of the npm packages."""
-    return sorted((root / "js" / "packages").glob("*/package.json"))
+def dashboard_version(root: Path) -> str:
+    """Give the dashboard's version. It does not follow Ocarina's."""
+    manifest = (root / DASHBOARD / "package.json").read_text("utf-8")
+    return str(json.loads(manifest)["version"])
+
+
+def forgotten_dashboard(root: Path) -> str | None:
+    """Say when the dashboard changed since the last release, and not its version."""
+    last = max(tags(root), key=as_numbers, default=None)
+    if last is None:
+        return None
+
+    def git(*arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(  # noqa: S603
+            ["git", *arguments],  # noqa: S607
+            cwd=root,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+    before = git("show", f"{last}:{DASHBOARD}/package.json")
+    version = dashboard_version(root)
+    if before.returncode != 0 or json.loads(before.stdout)["version"] != version:
+        return None
+    # What npm receives. The tests can change without a new version.
+    packed = [f"{DASHBOARD}/{name}" for name in ("src", "README.md", "package.json")]
+    if git("diff", "--quiet", last, "--", *packed).returncode == 0:
+        return None
+    return (
+        f"The dashboard changed since {last} and is still at {version}: "
+        f"give it a version with bump-dashboard."
+    )
 
 
 def section(changelog: str, title: str) -> str | None:
@@ -88,7 +121,7 @@ def replace_once(path: Path, pattern: str | re.Pattern[str], new: str) -> None:
 
 
 def bump(root: Path, version: str) -> None:
-    """Write the version everywhere, and give its name to the pending changes."""
+    """Write Ocarina's version, and give its name to the pending changes."""
     released = max((as_numbers(tag) for tag in tags(root)), default=(0, 0, 0))
     if as_numbers(version) <= released:
         last = ".".join(map(str, released))
@@ -113,9 +146,6 @@ def bump(root: Path, version: str) -> None:
     for example in EXAMPLES:
         folder = root / "examples" / example
         replace_once(folder / "pyproject.toml", PIN, f'"ocarina=={version}"')
-        replace_once(
-            folder / "package.json", DASHBOARD, f'"@ocarina/dashboard": "{version}"'
-        )
         for workflow in (folder / ".github" / "workflows").glob("*.yml"):
             text = workflow.read_text(encoding="utf-8")
             workflow.write_text(
@@ -123,16 +153,26 @@ def bump(root: Path, version: str) -> None:
                 encoding="utf-8",
                 newline="\n",
             )
+
+
+def bump_dashboard(root: Path, version: str) -> None:
+    """Write the dashboard's version, and make the examples ask for it."""
+    current = dashboard_version(root)
+    if as_numbers(version) <= as_numbers(current):
+        msg = f"{version} is not after {current}, the dashboard's version."
+        raise ReleaseError(msg)
+    replace_once(
+        root / DASHBOARD / "package.json", NPM_VERSION, f'  "version": "{version}"'
+    )
+    for example in EXAMPLES:
+        replace_once(
+            root / "examples" / example / "package.json",
+            DASHBOARD_PIN,
+            f'"@ocarina/dashboard": "{version}"',
+        )
     lock = root / "js" / "package-lock.json"
     locked = json.loads(lock.read_text(encoding="utf-8"))
-    for manifest in npm_packages(root):
-        replace_once(
-            manifest,
-            re.compile(r'^  "version": "[^"]+"', re.MULTILINE),
-            f'  "version": "{version}"',
-        )
-        key = manifest.parent.relative_to(root / "js").as_posix()
-        locked["packages"][key]["version"] = version
+    locked["packages"][DASHBOARD.removeprefix("js/")]["version"] = version
     lock.write_text(
         json.dumps(locked, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -143,6 +183,7 @@ def bump(root: Path, version: str) -> None:
 def problems(root: Path) -> list[str]:
     """Say everything that prevents this version from going out."""
     version = current_version(root)
+    dashboard = dashboard_version(root)
     found: list[str] = []
     if version in tags(root):
         found.append(f"{version} is already released.")
@@ -153,20 +194,16 @@ def problems(root: Path) -> list[str]:
         ):
             found.append(f"{example} does not ask for ocarina=={version}.")
         node = json.loads((folder / "package.json").read_text("utf-8"))
-        if node["devDependencies"]["@ocarina/dashboard"] != version:
-            found.append(f"{example} does not ask for @ocarina/dashboard {version}.")
+        if node["devDependencies"]["@ocarina/dashboard"] != dashboard:
+            found.append(f"{example} does not ask for @ocarina/dashboard {dashboard}.")
         for workflow in (folder / ".github" / "workflows").glob("*.yml"):
             found.extend(
                 f"{example}/{workflow.name}: gardener not at {version}."
                 for ref in GARDENER.finditer(workflow.read_text("utf-8"))
                 if ref[0].split()[1] != version
             )
-    for manifest in npm_packages(root):
-        package = json.loads(manifest.read_text("utf-8"))
-        if package["version"] != version:
-            found.append(
-                f"{package['name']} is at {package['version']}, not {version}."
-            )
+    if forgotten := forgotten_dashboard(root):
+        found.append(forgotten)
 
     notes = section((root / "CHANGELOG.md").read_text("utf-8"), version)
     if notes is None:
@@ -230,6 +267,7 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
     for name in ("state", "check", "notes"):
         commands.add_parser(name)
     commands.add_parser("bump").add_argument("version")
+    commands.add_parser("bump-dashboard").add_argument("version")
     pin = commands.add_parser("pin-links")
     pin.add_argument("folder", type=Path)
     pin.add_argument("tag")
@@ -241,7 +279,10 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
                 print(state(root))
             case "bump":
                 bump(root, asked.version)
-                print(f"Everything is at {asked.version}. Read the diff.")
+                print(f"Ocarina is at {asked.version}. Read the diff.")
+            case "bump-dashboard":
+                bump_dashboard(root, asked.version)
+                print(f"The dashboard is at {asked.version}. Read the diff.")
             case "check":
                 if found := problems(root):
                     raise ReleaseError("\n".join(found))

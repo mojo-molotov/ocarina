@@ -9,6 +9,7 @@ import base64
 import hashlib
 import json
 import sys
+import tarfile
 import time
 import urllib.request
 from pathlib import Path
@@ -27,6 +28,17 @@ def fetch(url: str) -> bytes:
         return bytes(answer.read())
 
 
+def npm_identity(file: Path) -> tuple[str, str]:
+    """Read the name and the version in a packed npm package: they are its own."""
+    with tarfile.open(file) as packed:
+        manifest = packed.extractfile("package/package.json")
+        if manifest is None:
+            msg = f"{file} has no package.json."
+            raise ValueError(msg)
+        package = json.load(manifest)
+    return package["name"], package["version"]
+
+
 def missing(version: str, dist: Path) -> list[str]:
     """Say what is not online yet, or is not the file that was verified."""
     found: list[str] = []
@@ -40,10 +52,9 @@ def missing(version: str, dist: Path) -> list[str]:
     )
 
     for file in sorted((dist / "npm").iterdir()):
-        name = file.name.removesuffix(f"-{version}.tgz").removeprefix("ocarina-")
-        package = json.loads(
-            fetch(f"https://registry.npmjs.org/@ocarina%2f{name}/{version}")
-        )
+        name, own_version = npm_identity(file)
+        path = f"{name.replace('/', '%2f')}/{own_version}"
+        package = json.loads(fetch(f"https://registry.npmjs.org/{path}"))
         digest = base64.b64encode(hashlib.sha512(file.read_bytes()).digest()).decode()
         if package["dist"]["integrity"] != f"sha512-{digest}":
             found.append(f"npm: {file.name}")

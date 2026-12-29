@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the packed dashboard as a user does, and builds a site with it.
 #
-#   tooling/check-dashboard.sh dist/npm/ocarina-dashboard-1.2.0.tgz
+#   tooling/check-dashboard.sh dist/npm/ocarina-dashboard-0.1.0.tgz
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
