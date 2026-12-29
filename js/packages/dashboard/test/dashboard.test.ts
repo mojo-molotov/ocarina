@@ -430,6 +430,26 @@ describe('build', () => {
     assert.match(page, /class="film-frame is-fail"[\s\S]{0,300}data-shot="3"/);
   });
 
+  test('shows the full log of each attempt when the run kept it', async () => {
+    const trace = (n: number): string =>
+      `[date] 🛑  No page\nTraceback (most recent call last):\nSlowPageError: try ${String(n)}\n`;
+    const logs = [1, 2].map((attempt) => ({ attempt, text: trace(attempt) }));
+    const more = { attempt_logs: logs, retries: [retry('app_or_test')], retried: true };
+    const entry = { kind: 'error', message: 'No page', at: at(1), attempt: 1, step: 1 };
+    const cases = [
+      aTest('with messages', { ...more, log: [entry, { ...entry, attempt: 2 }] }),
+      aTest('without messages', more),
+      aTest('one attempt', { attempt_logs: [{ attempt: 1, text: trace(3) }] }),
+    ];
+    await buildDashboard({ inputs: [await save(aRun('r', cases))], output });
+    const page = await read('index.html');
+    assert.equal(page.match(/SlowPageError: try 1/g)?.length, 2);
+    assert.equal(page.match(/SlowPageError: try 2/g)?.length, 2);
+    assert.equal(page.match(/SlowPageError: try 3/g)?.length, 1);
+    assert.equal(page.match(/>As printed</g)?.length, 5);
+    assert.doesNotMatch(page, /last lines|Rebuilt from/);
+  });
+
   test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
     const a = pngFingerprint(aPng());
     const b = pngFingerprint(aPng(1));

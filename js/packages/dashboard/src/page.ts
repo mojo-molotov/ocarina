@@ -110,18 +110,28 @@ const terminalText = (entries: readonly LogEntry[]): string =>
     })
     .join('\n');
 
-/** The text of the terminal when it was recorded, or the same lines made again from the messages. */
-function terminalLog(recorded: string | null, entries: readonly LogEntry[]): Html | null {
-  const text = recorded ?? terminalText(entries);
+/** The text of the terminal: all of it, else the end that was recorded, else made again. */
+function terminalLog(
+  test: TestCase,
+  attempt: number | null,
+  excerpt: string | null,
+  entries: readonly LogEntry[],
+): Html | null {
+  const whole = test.attempt_logs?.find((log) => attempt === null || log.attempt === attempt)?.text;
+  const text = whole ?? excerpt ?? terminalText(entries);
   if (text === '') return null;
+  const origin =
+    whole !== undefined
+      ? 'As printed'
+      : excerpt !== null
+        ? 'As printed, last lines'
+        : 'Rebuilt from the recorded messages, without tracebacks';
   return html`<details class="log">
     <summary>
       <span>Terminal log</span>
-      <span class="muted"
-        >${recorded === null ? 'Rebuilt from the recorded messages, without tracebacks' : 'As printed, last lines'}</span
-      >
+      <span class="muted">${origin}</span>
     </summary>
-    <pre tabindex="0">${logLines(text)}</pre>
+    <pre tabindex="0">${logLines(text.trimEnd())}</pre>
   </details>`;
 }
 
@@ -399,7 +409,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
             )}
           </ul>`
     }
-    ${attempt.log === null ? null : terminalLog(attempt.log, [])}
+    ${terminalLog(test, attempt.index, attempt.log, [])}
     ${emissions.map(
       (emission) =>
         html`<div class="emission">
@@ -755,7 +765,7 @@ function renderLoggedStory(
               )}
             </div>`,
         )}
-        ${terminalLog(attempt.log, mineEntries)}
+        ${terminalLog(test, attempt.index, attempt.log, mineEntries)}
       </section>`;
     });
 
@@ -837,7 +847,7 @@ function renderLoggedStory(
         </summary>
         <div class="steps-fold-body">${stepList}${extraBlocks}</div>
       </details>
-      ${terminalLog(null, entries)}
+      ${terminalLog(test, null, null, entries)}
     </div>`;
   }
 
@@ -855,7 +865,7 @@ function renderLoggedStory(
       </h3>
       ${stepList}
     </div>
-    ${extraBlocks} ${terminalLog(null, entries)}
+    ${extraBlocks} ${terminalLog(test, null, null, entries)}
   </div>`;
 }
 
@@ -1004,7 +1014,7 @@ function testStory(
                     )}
                   </ol>
                 </div>`
-              : null
+              : terminalLog(test, null, null, [])
           }${
             attempts.length > 0
               ? html`<p class="muted log-missing">

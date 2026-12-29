@@ -58,6 +58,11 @@ export interface Retry {
   log_excerpt: string | null;
 }
 
+export interface AttemptLog {
+  attempt: number;
+  text: string;
+}
+
 export interface TestCase {
   name: string;
   id: string;
@@ -78,6 +83,8 @@ export interface TestCase {
   screenshots: Screenshot[] | null;
   watcher_emissions: WatcherEmission[] | null;
   log: LogEntry[] | null;
+  /** What each attempt printed. */
+  attempt_logs: AttemptLog[] | null;
 }
 
 export interface Suite {
@@ -249,6 +256,10 @@ const readTest = (test: Reader): TestCase => ({
     step: entry.maybe('step', 'number'),
     error_type: entry.maybe('error_type', 'string'),
     error_message: entry.maybe('error_message', 'string'),
+  })),
+  attempt_logs: test.maybeList('attempt_logs', (log) => ({
+    attempt: log.maybe('attempt', 'number') ?? 0,
+    text: log.text('text'),
   })),
 });
 
