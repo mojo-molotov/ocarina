@@ -69,11 +69,3 @@ class DashboardProtectedPage(SeleniumTitleMixin, POMBase):
             raise PageVerificationError from exc
 
         return self
-
-    def click_on_back_to_dashboard_btn(self) -> DashboardProtectedPage:
-        """Click on back to dashboard button."""
-        timeout = get_timeout()
-        WebDriverWait(self._driver, timeout).until(
-            ec.presence_of_element_located(self._dashboard_home_link)
-        ).click()
-        return self

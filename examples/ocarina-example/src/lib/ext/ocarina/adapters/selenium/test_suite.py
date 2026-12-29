@@ -3,7 +3,6 @@
 from typing import TYPE_CHECKING, final
 
 from ocarina.dsl.testing.oc_test_suite import TestSuite as OriginalTestSuite
-from ocarina.infra.selenium.create_screenshotter import create_selenium_screenshotter
 from ocarina.opinionated.loggers.create_matching_logger import create_matching_logger
 from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -13,6 +12,7 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import (
     get_logger_mode,
     get_only,
 )
+from lib.ext.ocarina.adapters.selenium.screenshotter import create_masked_screenshotter
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -23,9 +23,11 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
 
 
-def _take_screenshot_on_fail(driver: WebDriver, logger: ILogger, prefix: str) -> None:
-    create_selenium_screenshotter(driver, logger).take_screenshot(
-        prefix=prefix, burst_delay=0.350, shots=4
+def _take_screenshot(driver: WebDriver, logger: ILogger, prefix: str) -> None:
+    # The watchers use it too: a burst is only useful on a failure.
+    shots = 4 if prefix == "FAIL" else 1
+    create_masked_screenshotter(driver, logger).take_screenshot(
+        prefix=prefix, burst_delay=0.350, shots=shots
     )
 
 
@@ -64,7 +66,7 @@ class TestSuite(OriginalTestSuite[WebDriver]):
             copy_indicator=copy_indicator,
             put_space_after_copy_indicator=put_space_after_copy_indicator,
             autoscreen_on_fail=autoscreen_on_fail,
-            take_screenshot=_take_screenshot_on_fail,
+            take_screenshot=_take_screenshot,
             transient_errors=transient_errors,
             saturate_workers=saturate_workers,
         )

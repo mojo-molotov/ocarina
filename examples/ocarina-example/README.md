@@ -72,7 +72,7 @@ A run writes all the following under the repo root:
 - `.reports/tests_docx_output/` — DOCX proof documents.
 - `.reports/tests_json_output/` — JSON results.
 - `.ocarina_logs/` — structured log files.
-- `.screenshots/` — screenshots captured on failure and at explicit checkpoints.
+- `.screenshots/` — screenshots captured on failure and at explicit checkpoints. The fields that receive the API key are blacked out.
 
 ## Project layout
 
@@ -85,7 +85,7 @@ src/
 ├── constants/                      # URLs, Redis keys, transient error sets
 ├── lib/
 │   ├── connectors/test_steps/      # pure action functions operating on POMs
-│   ├── custom_errors/              # HttpErrorPageReachedError, TransientError, …
+│   ├── custom_errors/              # HttpErrorPageReachedError, UnexpectedResultError, …
 │   └── ext/                        # adapters for Ocarina, Redis, Selenium extras
 └── tests/
     ├── cycles/                     # TestCycle definitions (e2e)
@@ -98,7 +98,7 @@ src/
 
 Two GitHub Actions workflows live in [`.github/workflows/`](.github/workflows):
 
-- [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`, across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style` (mypy + ruff) only; no browser tests.
+- [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`, across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style` (mypy + ruff), the pre-commit hooks and the [Holy Book](https://github.com/mojo-molotov/ocarina-holy-book)'s suite gardener; no browser tests.
 - [`e2e.yml`](.github/workflows/e2e.yml) — manual-dispatch workflow that spins up a Redis service, installs Firefox + geckodriver, runs the full suite, and uploads `.screenshots/`, `.ocarina_logs/`, and `.reports/`. `IGOR_API_KEY` is read from the `OC` GitHub environment.
 
 ## Development

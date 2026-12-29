@@ -16,8 +16,10 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.pages.corsicamon import CORSICAMON_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.selenium.screenshotter import take_screenshot
+from lib.ext.selenium.pages.expected_result import expected_result
 from lib.ext.selenium.pages.verify_elements_presence import verify_elements_presence
 
 if TYPE_CHECKING:
@@ -67,11 +69,6 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             "//*[contains(text(), 'is already in your draw!')]",
         )
 
-        self._draw_complete_msg = (
-            By.XPATH,
-            "//*[contains(text(), 'Draw Complete!')]",
-        )
-
         self._failed_to_add_corsicamon_msg = (
             By.XPATH,
             "//*[contains(text(), 'Failed to load Corsicamon. Please try again.')]",
@@ -82,7 +79,7 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
         self._add_corsicamon_dispatchers: dict[str, Effect] = {
             "focus_add_corsicamon_input_then_press_enter": lambda: (
                 WebDriverWait(self._driver, timeout)
-                .until(ec.visibility_of_element_located(self._add_corsicamon_btn))
+                .until(ec.visibility_of_element_located(self._enter_id_input))
                 .send_keys(Keys.ENTER)
             ),
             "click_add_corsicamon_button": lambda: (
@@ -171,9 +168,10 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._invalid_id_msg)
-        )
+        with expected_result("the message that refuses an invalid ID"):
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._invalid_id_msg)
+            )
 
         return self
 
@@ -201,14 +199,15 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._already_in_draw_msg)
-        )
+        with expected_result("the message that refuses an ID already in the draw"):
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._already_in_draw_msg)
+            )
 
         return self
 
-    def enter_fresh_corsicamon_id(self, *, skip_check: bool = False) -> CorsicamonPage:
-        """Enter fresh id, then check the presence of an error message."""
+    def _enter_fresh_corsicamon_id(self) -> CorsicamonPage:
+        """Enter an id that is not in the draw yet."""
         timeout = get_timeout()
 
         def _get_corsicamon_ids(driver: WebDriver) -> list[str] | Literal[False]:
@@ -240,12 +239,6 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        if not skip_check:
-            timeout = 20  # Hard-coded since loaders are slow here.
-            WebDriverWait(self._driver, timeout).until(
-                ec.visibility_of_element_located(self._draw_complete_msg)
-            )
-
         return self
 
     def enter_fresh_corsicamon_id_with_retries(
@@ -258,7 +251,7 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
 
         attempts_count = 1
         while attempts_count <= retries:
-            self.enter_fresh_corsicamon_id(skip_check=True)
+            self._enter_fresh_corsicamon_id()
             timeout = get_timeout()
             with suppress(Exception):
                 WebDriverWait(self._driver, timeout).until(
@@ -277,6 +270,9 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             logger.warning(msg)
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             attempts_count += 1
+        else:
+            msg = f"Still no fresh Corsicamon in the draw. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the fresh Corsicamon ID. After {attempts_count} attempt{s}."
@@ -284,19 +280,13 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
         logger.info(msg)
         return self
 
-    def make_a_new_draw(self, *, skip_check: bool = False) -> CorsicamonPage:
+    def _make_a_new_draw(self) -> CorsicamonPage:
         """Make a new draw."""
         timeout = get_timeout()
 
         WebDriverWait(self._driver, timeout).until(
             ec.visibility_of_element_located(self._new_draw_btn)
         ).click()
-
-        if not skip_check:
-            timeout = 20  # Hard-coded since loaders are slow here.
-            WebDriverWait(self._driver, timeout).until(
-                ec.visibility_of_element_located(self._new_draw_btn)
-            )
 
         return self
 
@@ -320,7 +310,7 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
         ).execute().raise_if_invalid()
 
         attempts_count = 1
-        self.make_a_new_draw(skip_check=True)
+        self._make_a_new_draw()
         while attempts_count <= retries:
             timeout = 20  # Hard-coded since loaders are slow here.
             with suppress(Exception):
@@ -341,6 +331,9 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             _click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still no new draw. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Made a new draw. After {attempts_count} attempt{s}."
@@ -356,6 +349,7 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             el = driver.find_element(*self._enter_id_input)
             return el.get_attribute("value") == ""
 
-        WebDriverWait(self._driver, timeout).until(_input_is_empty)
+        with expected_result("an empty ID field"):
+            WebDriverWait(self._driver, timeout).until(_input_is_empty)
 
         return self

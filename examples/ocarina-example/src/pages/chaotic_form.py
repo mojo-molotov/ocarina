@@ -15,6 +15,7 @@ from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.pages.chaotic_form import CHAOTIC_FORM_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.selenium.screenshotter import take_screenshot
 
@@ -199,6 +200,9 @@ class ChaoticFormPage(SeleniumTitleMixin, POMBase):
                 ec.element_to_be_clickable(self._submit_btn)
             ).click()
             attempts_count += 1
+        else:
+            msg = f"The form is still refused. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Sent the form. After {attempts_count} attempt{s}."

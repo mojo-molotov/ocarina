@@ -12,6 +12,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.pages.random_loaders import RANDOM_LOADERS_PAGE_URL
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
+from lib.ext.selenium.pages.expected_result import expected_result
 from lib.ext.selenium.pages.verify_elements_presence import verify_elements_presence
 
 if TYPE_CHECKING:
@@ -149,7 +150,8 @@ class RandomLoadersPage(SeleniumTitleMixin, POMBase):
             except Exception:  # noqa: BLE001
                 return False
 
-        WebDriverWait(self._driver, timeout).until(_all_loaders_present_and_valid)
+        with expected_result("every random loader replaced by a valid card"):
+            WebDriverWait(self._driver, timeout).until(_all_loaders_present_and_valid)
 
         return self
 

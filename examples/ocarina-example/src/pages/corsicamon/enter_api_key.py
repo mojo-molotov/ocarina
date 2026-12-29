@@ -18,9 +18,11 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.pages.corsicamon import CORSICAMON_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.agnostic.env_getters import create_env_getters
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.selenium.screenshotter import take_screenshot
+from lib.ext.selenium.pages.expected_result import expected_result
 from lib.ext.selenium.pages.verify_elements_presence import verify_elements_presence
 
 if TYPE_CHECKING:
@@ -149,9 +151,12 @@ class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
             self._get_random_confirm_api_key_dispatchers_key()
         ]()
 
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._corsicamon_network_error_container)
-        )
+        with expected_result("the error message for an invalid API key"):
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(
+                    self._corsicamon_network_error_container
+                )
+            )
         return self
 
     def enter_api_key(self) -> CorsicamonEnterApiKeyPage:
@@ -202,6 +207,9 @@ class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             self.click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still refused by the Corsicadex. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the API Key. After {attempts_count} attempt{s}."

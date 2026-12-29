@@ -58,3 +58,17 @@ jobs:
         run: |
           source $VENV_ACTIVATE
           make check-coding-style
+          pre-commit run --all-files --config .pre-commit-config.yaml
+
+      - name: Get the suite gardener
+        uses: actions/checkout@v6
+        with:
+          repository: mojo-molotov/ocarina-holy-book
+          ref: 99e8067cc0abc52d75383578a0ae1d5524654599
+          path: .holy-book
+          sparse-checkout: ai/skills/audit-ai-setup/scripts
+
+      - name: Suite hygiene
+        run: |
+          source $VENV_ACTIVATE
+          python .holy-book/ai/skills/audit-ai-setup/scripts/suite_gardener.py --root . --strict

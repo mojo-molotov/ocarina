@@ -27,10 +27,12 @@ from api.retrieve_dashboard_otp_code import retrieve_dashboard_otp_code
 from constants.pages.dashboard import DASHBOARD_URL
 from constants.sys.redis_keys import OTP_SEND_LOCK_KEY
 from lib.custom_errors.transient_error import TransientError
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.agnostic.env_getters import create_env_getters
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_max_workers, get_timeout
 from lib.ext.ocarina.adapters.selenium.screenshotter import take_screenshot
 from lib.ext.redis.client import get_redis_client
+from lib.ext.selenium.pages.expected_result import expected_result
 from lib.ext.selenium.pages.verify_elements_presence import verify_elements_presence
 
 if TYPE_CHECKING:
@@ -279,6 +281,9 @@ class DashboardLoginPage(SeleniumTitleMixin, POMBase):
             logger.warning(msg)
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             attempts_count += 1
+        else:
+            msg = f"Still refused by the dashboard. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = (
@@ -403,6 +408,9 @@ class DashboardLoginPage(SeleniumTitleMixin, POMBase):
             logger.warning(msg)
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             attempts_count += 1
+        else:
+            msg = f"Still not on the OTP screen. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Reached the OTP screen.\nAfter {attempts_count} attempt{s}."
@@ -413,19 +421,10 @@ class DashboardLoginPage(SeleniumTitleMixin, POMBase):
 
     def verify_invalid_creds_msg_is_displayed(self) -> DashboardLoginPage:
         """Verify the invalid creds msg is displayed."""
-        try:
-            timeout = get_timeout()
-
-            verify_elements_presence(
-                driver=self._driver,
-                selectors={
-                    "Invalid credentials msg": self._invalid_credentials_msg,
-                },
-                timeout=timeout,
+        with expected_result("the message that refuses the credentials"):
+            WebDriverWait(self._driver, get_timeout()).until(
+                ec.visibility_of_element_located(self._invalid_credentials_msg)
             )
-
-        except TimeoutException as exc:
-            raise PageVerificationError from exc
 
         return self
 
@@ -546,6 +545,9 @@ class DashboardLoginPage(SeleniumTitleMixin, POMBase):
             logger.warning(msg)
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             attempts_count += 1
+        else:
+            msg = f"Still on the OTP screen. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Escaped the OTP screen.\nAfter {attempts_count} attempt{s}."

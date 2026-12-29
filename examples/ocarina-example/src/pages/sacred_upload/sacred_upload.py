@@ -16,6 +16,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.pages.sacred_upload import SACRED_UPLOAD_PAGE_URL
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
+from lib.ext.selenium.pages.expected_result import expected_result
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -86,12 +87,13 @@ class SacredUploadPage(SeleniumTitleMixin, POMBase):
     ) -> SacredUploadPage:
         """Verify dropzone error message contains the needle."""
         timeout = get_timeout()
-        WebDriverWait(self._driver, timeout).until(
-            ec.text_to_be_present_in_element(
-                self._images_dropzone_error_message,
-                error_message_needle,
+        with expected_result(f"a dropzone error with '{error_message_needle}'"):
+            WebDriverWait(self._driver, timeout).until(
+                ec.text_to_be_present_in_element(
+                    self._images_dropzone_error_message,
+                    error_message_needle,
+                )
             )
-        )
         return self
 
     def open(self) -> SacredUploadPage:
@@ -157,14 +159,10 @@ class SacredUploadPage(SeleniumTitleMixin, POMBase):
                 if forced_expected_img_amount >= 0
                 else images_amount
             )
-            WebDriverWait(self._driver, timeout).until(
-                _wait_for_previews(expected_len, previews_img_selector),
-                message=(
-                    f"Expected {expected_len}"
-                    " "
-                    f"preview images (selector: '{previews_img_selector}')"
-                ),
-            )
+            with expected_result(f"previews in the dropzone: {expected_len}"):
+                WebDriverWait(self._driver, timeout).until(
+                    _wait_for_previews(expected_len, previews_img_selector)
+                )
 
         return self
 
@@ -207,10 +205,10 @@ class SacredUploadPage(SeleniumTitleMixin, POMBase):
         timeout = 20  # Hard-coded since loaders are slow here.
         expected_len = 0
 
-        WebDriverWait(self._driver, timeout).until(
-            _wait_for_previews(expected_len, previews_img_selector),
-            message=f"Expected {expected_len} preview image.",
-        )
+        with expected_result(f"previews in the dropzone: {expected_len}"):
+            WebDriverWait(self._driver, timeout).until(
+                _wait_for_previews(expected_len, previews_img_selector)
+            )
         return self
 
     def click_back_to_igoristan_link(self) -> SacredUploadPage:
