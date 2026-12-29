@@ -49,7 +49,6 @@ pre{margin:0;font:.875rem/1.55 var(--oc-mono);white-space:pre-wrap;overflow-wrap
 .top-sep{width:1px;height:18px;background:var(--oc-border);flex:none}
 .icon-btn{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:var(--oc-radius);background:transparent;color:var(--oc-ink-soft);flex:none}
 .icon-btn svg{display:block;flex:none}
-.icon-btn[aria-pressed=true]{background:var(--oc-surface-alt);color:var(--oc-ink)}
 .layout-btn{display:none}
 @media(min-width:1024px){.layout-btn{display:inline-flex}}
 
@@ -141,9 +140,9 @@ main>*{min-width:0}
 .row-right{display:flex;align-items:center;gap:10px;flex:none;padding-top:2px}
 .took{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .chev{font-size:1.25rem;line-height:1;color:var(--oc-muted);transition:transform .14s ease}
-.test details[open]>summary{border-bottom:1px solid var(--oc-border)}
-.test details[open]>summary .row-why,.test details[open]>summary .row-step{display:none}
-.test details[open]>summary .chev{transform:rotate(90deg)}
+.test>details[open]>summary{border-bottom:1px solid var(--oc-border)}
+.test>details[open]>summary .row-why,.test>details[open]>summary .row-step{display:none}
+.test>details[open]>summary .chev{transform:rotate(90deg)}
 
 /* Split view (desktop master-detail, toggled from navbar icon) */
 .split-view{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:18px;align-items:start}
@@ -243,7 +242,21 @@ main>*{min-width:0}
 
 
 /* Flaky / multi-attempt side-by-side comparison */
-.attempt-compare{display:grid;gap:14px}
+/* One under the other when the room is short. Else side by side: two in sight, the others by scrolling. */
+.logged-story{container-type:inline-size}
+.attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.attempts-nav{display:flex;gap:6px}
+.attempts-nav button{width:44px;padding:0;font-size:1rem}
+.attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
+.attempt-compare{display:grid;gap:14px;min-width:0}
+@container (min-width:640px){
+  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:start}
+  .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
+  .attempt-card{scroll-snap-align:start}
+}
+/* Always in sight: the Mac hides its own, and nothing would say that there is more. */
+.attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
+.attempt-compare::-webkit-scrollbar-thumb,.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
 .attempt-card{display:grid;gap:12px;align-content:start;padding:14px 16px;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
 .attempt-card.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 35%,var(--oc-border))}
 .attempt-card.is-passed{border-color:color-mix(in srgb,var(--oc-passed) 35%,var(--oc-border))}
@@ -253,7 +266,7 @@ main>*{min-width:0}
 
 /* The screenshots of an attempt: frames of one size, in a strip that scrolls without moving the page */
 .film{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
-.film-strip{--w:clamp(160px,18vw,212px);position:relative;display:flex;gap:12px;min-width:0;padding:4px 4px 10px;margin:-4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.film-strip{--w:clamp(160px,18vw,212px);position:relative;display:flex;gap:12px;min-width:0;padding:4px 4px 10px;margin:-4px;overflow-x:auto;overscroll-behavior-x:contain}
 .film-frame{flex:0 0 var(--w);display:grid;gap:5px;align-content:start}
 .film-frame .shot,.film-frame .missing{position:relative;width:var(--w);height:var(--w);border:1px solid var(--oc-border)}
 .film-frame .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
@@ -285,10 +298,11 @@ main>*{min-width:0}
 .error-pre{padding:12px 14px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);color:var(--oc-ink)}
 .error-pre b{color:var(--oc-failed)}
 
-.log summary{display:flex;align-items:center;gap:4px;min-height:44px;padding:4px 0;font-size:.9rem;font-weight:600;color:var(--oc-ink-soft);cursor:pointer;list-style:none}
+.log summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:44px;padding:4px 0;font-size:.9rem;font-weight:600;color:var(--oc-ink-soft);cursor:pointer;list-style:none}
 .log summary::-webkit-details-marker{display:none}
-.log summary::before{content:'▸ ';color:var(--oc-muted)}
-.log[open]>summary::before{content:'▾ '}
+.log summary>span:first-child::before{content:'▸ ';color:var(--oc-muted)}
+.log summary .muted{font-weight:400}
+.log[open]>summary>span:first-child::before{content:'▾ '}
 .log pre{padding:12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .log mark{background:none}
 .log .warning{color:var(--oc-warning);font-weight:600}.log .error{color:var(--oc-failed)}
@@ -561,9 +575,6 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
 
 @media(min-width:641px){
   .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(min-width:760px){
-  .attempt-compare.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:860px){
   .graphs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

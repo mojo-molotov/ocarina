@@ -208,6 +208,10 @@ describe('page', () => {
     });
     await buildDashboard({ inputs: [await save(aRun('r', [seen]))], output });
     const page = await read('index.html');
+    // The terminal's lines, for a test that was never retried too.
+    assert.match(page, /Terminal log/);
+    assert.match(page, /✅ {2}Checked the clinic/);
+    assert.match(page, /<mark class="error">[^<]*🛑 {2}boom/);
     assert.match(page, /data-hero-context="Step 2: Checked the clinic"/);
     // In the order they were taken, though both images share one file.
     const gallery = /data-gallery="([^"]*)"/.exec(page)?.[1]?.replaceAll('&quot;', '"') ?? '[]';
@@ -531,7 +535,7 @@ describe('build', () => {
     assert.equal(page.match(/<img /g)?.length, 2);
 
     // Flaky test: side-by-side Attempt 1 vs Attempt 2 with recovered step highlighted.
-    assert.match(page, /class="attempt-compare is-two"/);
+    assert.match(page, /class="attempt-compare"[^>]*aria-label="2 attempts"/);
     assert.match(page, /HTTP 500 on first try[\s\S]*Verified page on retry/);
     assert.match(page, /class="step-row is-recovered"[\s\S]*Verified page on retry/);
 

@@ -40,6 +40,12 @@ const SUN_SVG =
 const MOON_SVG =
   '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M14.6 10.7A5.8 5.8 0 0 1 7.3 3.4a5.9 5.9 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
+/** Like the theme's: the drawing is the layout that a click gives. */
+const SPLIT_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 3V15M4.3 6.2H5.7M4.3 9H5.7M4.3 11.8H5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const LIST_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="7.3" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="12.1" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>';
+
 const toggle = one<HTMLButtonElement>('[data-theme-toggle]');
 const nameToggle = (): void => {
   if (!toggle) return;
@@ -66,8 +72,38 @@ function showFailures(scope: ParentNode): void {
   }
 }
 
+/** The arrows of the attempts: there only when some of them are out of sight. */
+function wireAttempts(story: HTMLElement): void {
+  const strip = one<HTMLElement>('.attempt-compare', story);
+  const nav = one<HTMLElement>('[data-attempts-nav]', story);
+  const buttons = all<HTMLButtonElement>('[data-attempts-go]', story);
+  if (!strip || !nav) return;
+  const update = (): void => {
+    const rest = strip.scrollWidth - strip.clientWidth;
+    nav.hidden = rest <= 1;
+    for (const button of buttons) {
+      const done =
+        button.dataset['attemptsGo'] === '1' ? strip.scrollLeft >= rest - 1 : strip.scrollLeft <= 1;
+      button.setAttribute('aria-disabled', String(done));
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const first = strip.firstElementChild;
+      const width = first ? first.getBoundingClientRect().width + 14 : strip.clientWidth;
+      strip.scrollBy({
+        left: width * Number(button.dataset['attemptsGo']),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    });
+  }
+  strip.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+}
+
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope: ParentNode): void {
+  for (const story of all<HTMLElement>('.logged-story', scope)) wireAttempts(story);
   for (const btn of all<HTMLButtonElement>('[data-copy]', scope)) {
     btn.addEventListener('click', () => {
       const text = btn.dataset['copy'] ?? '';
@@ -283,7 +319,7 @@ const useSplitNow = (): boolean =>
 const syncLayoutButton = (): void => {
   if (!layoutToggle) return;
   const active = state.layout === 'split';
-  layoutToggle.setAttribute('aria-pressed', String(active));
+  layoutToggle.innerHTML = active ? LIST_SVG : SPLIT_SVG;
   const label = active ? 'Switch to single-column list' : 'Switch to split view';
   layoutToggle.setAttribute('aria-label', label);
   layoutToggle.title = label;

@@ -88,6 +88,43 @@ function logLines(log: string): Html[] {
     });
 }
 
+const LOG_MARK: Record<LogKind, string> = {
+  critical: '💥',
+  exception: '💥',
+  error: '🛑',
+  warning: '⚠️',
+  info: 'ℹ️',
+  debug: '🐞',
+  success: '✅',
+  raw: '',
+};
+
+/** The messages as the terminal prints them. The manifest keeps an error, not its traceback. */
+const terminalText = (entries: readonly LogEntry[]): string =>
+  entries
+    .map((entry) => {
+      const mark = LOG_MARK[entry.kind];
+      const line = `[${entry.at}] ${mark ? `${mark}  ` : ''}${entry.message}`;
+      const error = [entry.error_type, entry.error_message].filter(Boolean).join(': ');
+      return error ? `${line}\n${error}` : line;
+    })
+    .join('\n');
+
+/** The text of the terminal when it was recorded, or the same lines made again from the messages. */
+function terminalLog(recorded: string | null, entries: readonly LogEntry[]): Html | null {
+  const text = recorded ?? terminalText(entries);
+  if (text === '') return null;
+  return html`<details class="log">
+    <summary>
+      <span>Terminal log</span>
+      <span class="muted"
+        >${recorded === null ? 'Rebuilt from the recorded messages, without tracebacks' : 'As printed, last lines'}</span
+      >
+    </summary>
+    <pre tabindex="0">${logLines(text)}</pre>
+  </details>`;
+}
+
 const time = (iso: string): string => new Date(iso).toISOString().slice(11, 19);
 
 const splitMessage = (text: string | null | undefined): { lead: string; rest: string } => {
@@ -362,14 +399,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
             )}
           </ul>`
     }
-    ${
-      attempt.log === null
-        ? null
-        : html`<details class="log" open>
-            <summary>Terminal log excerpt</summary>
-            <pre tabindex="0">${logLines(attempt.log)}</pre>
-          </details>`
-    }
+    ${attempt.log === null ? null : terminalLog(attempt.log, [])}
     ${emissions.map(
       (emission) =>
         html`<div class="emission">
@@ -410,7 +440,8 @@ function rowNote(test: TestCase, attempts: readonly AttemptView[]): Html | null 
     const { lead } = splitMessage(first?.error_message);
     const why = lead || first?.error_type;
     return html`<p class="row-why is-flaky">
-      Passed on attempt ${attempts.length} after attempt 1 failed${why ? ` (${why})` : ''}.
+      Passed on attempt ${attempts.length} after
+      ${test.retries.length > 1 ? `${String(test.retries.length)} failed attempts` : 'attempt 1 failed'}${why ? ` (${why})` : ''}.
     </p>`;
   }
   if (hasCrash(test)) {
@@ -724,21 +755,28 @@ function renderLoggedStory(
               )}
             </div>`,
         )}
-        ${
-          attempt.log === null
-            ? null
-            : html`<details class="log">
-                <summary>Raw terminal log excerpt</summary>
-                <pre tabindex="0">${logLines(attempt.log)}</pre>
-              </details>`
-        }
+        ${terminalLog(attempt.log, mineEntries)}
       </section>`;
     });
 
     const known = new Set(attemptList.map((attempt) => attempt.index));
     const otherShots = allShots.filter((s) => !known.has(s.attempt));
     return html`<div class="logged-story">
-      <div class="attempt-compare${attemptList.length === 2 ? ' is-two' : ''}">${cards}</div>
+      <div class="attempts-head">
+        <h3 class="steps-title">Attempts (${attemptList.length})</h3>
+        <div class="attempts-nav js-only" data-attempts-nav hidden>
+          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
+          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
+        </div>
+      </div>
+      <div
+        class="attempt-compare"
+        tabindex="0"
+        role="region"
+        aria-label="${plural(attemptList.length, 'attempt')}"
+      >
+        ${cards}
+      </div>
       ${filmstrip(otherShots, null, test, root, fingerprints, 'Other screenshots')}
     </div>`;
   }
@@ -799,6 +837,7 @@ function renderLoggedStory(
         </summary>
         <div class="steps-fold-body">${stepList}${extraBlocks}</div>
       </details>
+      ${terminalLog(null, entries)}
     </div>`;
   }
 
@@ -816,7 +855,7 @@ function renderLoggedStory(
       </h3>
       ${stepList}
     </div>
-    ${extraBlocks}
+    ${extraBlocks} ${terminalLog(null, entries)}
   </div>`;
 }
 
@@ -898,8 +937,11 @@ function testStory(
             ? html`<div class="note-callout is-passed">
                 <p class="story-step is-passed">✓ Passed on attempt ${attempts.length} (flaky)</p>
                 <p class="story-plain">
-                  Attempt 1
-                  failed${test.retries[0]?.error_message ? ` (“${splitMessage(test.retries[0].error_message).lead}”)` : ''},
+                  ${
+                    test.retries.length > 1
+                      ? `The first ${String(test.retries.length)} attempts failed`
+                      : 'Attempt 1 failed'
+                  }${test.retries[0]?.error_message ? ` (“${splitMessage(test.retries[0].error_message).lead}”)` : ''},
                   then attempt ${attempts.length} passed. Counted as passed.
                 </p>
               </div>`
@@ -1660,23 +1702,8 @@ export function renderPage(options: PageOptions): string {
                 type="button"
                 class="icon-btn layout-btn js-only"
                 data-layout-toggle
-                aria-pressed="false"
                 aria-label="Switch to split view"
-                title="Split view"
-              >
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                  <rect
-                    x="2"
-                    y="3"
-                    width="14"
-                    height="12"
-                    rx="2"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                  />
-                  <line x1="7.5" y1="3" x2="7.5" y2="15" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              </button>
+              ></button>
               <button
                 type="button"
                 class="icon-btn theme js-only"
