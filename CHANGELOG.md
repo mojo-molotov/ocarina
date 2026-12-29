@@ -6,6 +6,12 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 - **Dashboard on GitHub Pages**: the example workflow lost the previous runs as soon as a test failed. It keeps them now.
 
+### Books
+
+- Melody: a link to the dashboard demos.
+- Symphony: a link to the dashboard demos.
+- Their [front page](https://mojo-molotov.github.io/ocarina/) looks like the one above it, and has an `ai-catalog.json` for agents.
+
 ## 1.2.0 (2026-12-29)
 
 - **Retries are visible.** The report keeps each failed attempt with its error, its times and the end of its log. The summary counts the retried and flaky tests, and tells a browser crash from an unstable test.
