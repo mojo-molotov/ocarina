@@ -5,13 +5,44 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { promisify } from 'node:util';
+import { deflateSync } from 'node:zlib';
 import { buildDashboard } from '../dist/index.js';
 import { flakyTests } from '../dist/build.js';
 import { duration, html, utc } from '../dist/html.js';
 import { parseManifest, summarize } from '../dist/manifest.js';
+import { fingerprintSimilarity, pngFingerprint } from '../dist/similarity.js';
 import { contrastProblems, resolveTheme, themeCss } from '../dist/theme.js';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const chunk = (type: string, data: Buffer): Buffer => {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  return Buffer.concat([length, Buffer.from(type, 'ascii'), data, Buffer.alloc(4)]);
+};
+/** A 200×200 image, whose last pixel is `last`: too small a change for a miniature to see. */
+const aPng = (last = 0): Buffer => {
+  const head = Buffer.from([0, 0, 0, 200, 0, 0, 0, 200, 8, 2, 0, 0, 0]);
+  const rows = Buffer.alloc(200 * (200 * 3 + 1));
+  rows[rows.length - 1] = last;
+  return Buffer.concat([
+    PNG,
+    chunk('IHDR', head),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+};
+/** The same image as `aPng(last)`, with a palette of two colors, and 1, 2, 4 or 8 bits for each pixel. */
+const aSmallPng = (last: number, bitDepth: number): Buffer => {
+  const rows = Buffer.alloc(200 * ((200 * bitDepth) / 8 + 1));
+  rows[rows.length - 1] = 1;
+  return Buffer.concat([
+    PNG,
+    chunk('IHDR', Buffer.from([0, 0, 0, 200, 0, 0, 0, 200, bitDepth, 3, 0, 0, 0])),
+    chunk('PLTE', Buffer.from([0, 0, 0, 0, 0, last])),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+};
 const at = (second: number): string => new Date(Date.UTC(2026, 0, 31, 10, 0, second)).toISOString();
 
 const aTest = (name: string, more: object = {}): Record<string, unknown> => ({
@@ -71,6 +102,25 @@ describe('manifest', () => {
   test('says where a wrong field is', () => {
     const wrong = aRun('r', [aTest('ok'), aTest('bad', { status: 'maybe' })]);
     assert.throws(() => parseManifest(wrong, 'x.json'), /suites\[0\]\.tests\[1\]\.status must be/);
+    const badLog = aRun('r', [
+      aTest('ok', {
+        log: [
+          {
+            kind: 'nope',
+            message: 'hi',
+            at: at(1),
+            attempt: 1,
+            step: 1,
+            error_type: null,
+            error_message: null,
+          },
+        ],
+      }),
+    ]);
+    assert.throws(
+      () => parseManifest(badLog, 'x.json'),
+      /suites\[0\]\.tests\[0\]\.log\[0\]\.kind must be/,
+    );
   });
 
   test('refuses another schema, and a run id that is a path', () => {
@@ -139,6 +189,56 @@ describe('page', () => {
     await buildDashboard({ inputs: [await save(aRun('r', [flaky]))], output });
     const page = await read('index.html');
     assert.match(page, /Attempt 1[\s\S]*SlowPageError[\s\S]*>red line<[\s\S]*Attempt 2/);
+  });
+
+  test('puts the error before its copy button, and links every tab to its panel', async () => {
+    const failed = aTest('t', { status: 'failed', error_type: 'E', error_message: 'wrong clinic' });
+    await buildDashboard({ inputs: [await save(aRun('r', [failed]))], output });
+    const page = await read('index.html');
+    assert.match(page, /class="story-plain">wrong clinic<\/p>\s*<button[^>]*class="copy-btn/);
+    const tabs = page.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+    assert.ok(tabs.length >= 3);
+    for (const tab of tabs) assert.match(tab, /aria-controls="tests"/);
+    assert.match(page, /id="tests"/);
+  });
+
+  test('says what the test was doing on the screenshot that stands for it', async () => {
+    const line = (step: number, message: string, kind = 'success'): object => ({
+      kind,
+      message,
+      at: at(step),
+      attempt: 1,
+      step,
+      error_type: null,
+      error_message: null,
+    });
+    const shot = (step: number): object => ({ path: 'a.png', at: at(step), step, attempt: 1 });
+    await writeFile(join(folder, 'runs', 'a.png'), PNG);
+    const seen = aTest('t', {
+      log: [line(1, 'Opened the page'), line(2, 'Checked the clinic'), line(2, 'boom', 'error')],
+      screenshots: [shot(1), shot(2)],
+    });
+    await buildDashboard({ inputs: [await save(aRun('r', [seen]))], output });
+    const page = await read('index.html');
+    // The terminal's lines, for a test that was never retried too.
+    assert.match(page, /Terminal log/);
+    assert.match(page, /✅ {2}Checked the clinic/);
+    assert.match(page, /<mark class="error">[^<]*🛑 {2}boom/);
+    assert.match(page, /data-hero-context="Step 2: Checked the clinic"/);
+    // In the order they were taken, though both images share one file.
+    const gallery = /data-gallery="([^"]*)"/.exec(page)?.[1]?.replaceAll('&quot;', '"') ?? '[]';
+    const labels = (JSON.parse(gallery) as string[][]).map(([, label]) => label);
+    assert.deepEqual(
+      labels.map((label) => label?.slice(0, 6)),
+      ['Step 1', 'Step 2'],
+    );
+    assert.match(page, /data-shot="1"/);
+    assert.match(page, /data-shot="2"/);
+  });
+
+  test('never names a worker for a test: the manifest does not say it', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    assert.doesNotMatch(await read('index.html'), /Worker \$\{|Worker timeline/);
   });
 
   test('formats dates and durations', () => {
@@ -254,12 +354,408 @@ describe('build', () => {
     const old = aTest('old', { warnings: undefined });
     await buildDashboard({ inputs: [await save(aRun('r', [warned, retried, old]))], output });
     const page = await read('index.html');
-    assert.match(page, /<h2>Warnings<\/h2>/);
+    assert.match(page, /Passed with a warning|Worth a look/);
     assert.match(page, /Refused &lt;once&gt;/);
     assert.match(page, /data-views="passed warned"/);
     assert.equal(page.match(/<mark class="warning">/g)?.length, 2);
     assert.doesNotMatch(page, /<mark[^>]*>[^<]*(opened|sent)/);
   });
+
+  test('puts problems first, keeps passed tests discreet, and explains every status', async () => {
+    const clean = aTest('Clean pass');
+    const flaky = aTest('Flaky pass', {
+      flaky: true,
+      retried: true,
+      retries: [retry('app_or_test')],
+    });
+    const failed = aTest('Broken checkout', {
+      status: 'failed',
+      step: 2,
+      error_type: 'AssertionError',
+      error_message: 'total was 0',
+      cause: 'app_or_test',
+      screenshots: [{ path: '../a.png', at: at(2), attempt: 1, step: 2 }],
+    });
+    await writeFile(join(folder, 'a.png'), PNG);
+    await buildDashboard({ inputs: [await save(aRun('r', [clean, flaky, failed]))], output });
+    const page = await read('index.html');
+    // Problems appear before clean passed tests, and clean passes stay collapsed by default.
+    assert.ok(page.indexOf('Broken checkout') < page.indexOf('Flaky pass'));
+    assert.ok(page.indexOf('Flaky pass') < page.indexOf('Clean pass'));
+    assert.match(page, /<details\s+class="passed-group"[^>]*>/);
+    assert.doesNotMatch(page, /<details\s+class="passed-group"[^>]*\bopen\b/);
+    // Failed test highlights its failing step and screenshot.
+    assert.match(page, /Stopped at step 2/);
+    assert.match(page, /Step 2 \(at failure\)/);
+    // Flaky test that passed on retry is green (Passed) with a visible Flaky warning.
+    assert.match(page, /Passed on attempt 2 \(flaky\)/);
+    // Tooltips explain statuses cleanly without cluttering the footer.
+    assert.match(page, /title="The test failed, then passed when it was tried again/);
+    assert.match(page, /title="The test ended in failure, even if it was tried again/);
+    assert.doesNotMatch(page, /What each status means/);
+    // Every filter has its explanation.
+    const views = page.match(/<button[^>]*data-view=[^>]*>/g) ?? [];
+    assert.ok(views.length >= 4);
+    for (const view of views) {
+      const id = /aria-describedby="([^"]+)"/.exec(view)?.[1] ?? 'none';
+      assert.match(page, new RegExp(`id="${id}" hidden>[^<]{20,}<`));
+    }
+  });
+
+  test('compares the current run against the previous run', async () => {
+    const r1 = aRun('run-1', [aTest('a', { status: 'failed' }), aTest('b')], at(1));
+    const r2 = aRun('run-2', [aTest('a'), aTest('b')], at(20));
+    await buildDashboard({ inputs: [await save(r1, 'r1'), await save(r2, 'r2')], output });
+    const latest = await read('index.html');
+    assert.match(latest, /Better than previous run/);
+    assert.match(latest, /1 fewer failure/);
+    const older = await read('runs', 'run-1', 'index.html');
+    assert.match(older, /Oldest run in history/);
+  });
+  test('warns when consecutive screenshots look nearly identical, noting burst mode', async () => {
+    await writeFile(join(folder, 'a.png'), PNG);
+    const input = await save(
+      aRun('r', [
+        aTest('burst', {
+          status: 'failed',
+          step: 3,
+          error_type: 'AssertionError',
+          error_message: 'stuck',
+          screenshots: [
+            { path: '../a.png', at: at(1), attempt: 1, step: 3 },
+            { path: '../a.png', at: at(2), attempt: 1, step: 3 },
+            { path: '../a.png', at: at(3), attempt: 1, step: 3 },
+          ],
+        }),
+      ]),
+    );
+    await buildDashboard({ inputs: [input], output });
+    const page = await read('index.html');
+    assert.match(page, /2 of 3 screenshots are identical to the one before/);
+    assert.match(page, /Often normal when they are taken in a burst\./);
+    assert.doesNotMatch(page, /Open them to be sure/);
+    assert.equal(page.match(/100% similar/g)?.length, 2);
+    // One strip, each screenshot once, and only the failure stands out.
+    assert.equal(page.match(/<ul class="film-strip"/g)?.length, 1);
+    assert.equal(page.match(/<img /g)?.length, 3);
+    assert.equal(page.match(/class="film-frame is-fail"/g)?.length, 1);
+    assert.match(page, /class="film-frame is-fail"[\s\S]{0,300}data-shot="3"/);
+  });
+
+  test('shows the full log of each attempt when the run kept it', async () => {
+    const trace = (n: number): string =>
+      `[date] 🛑  No page\nTraceback (most recent call last):\nSlowPageError: try ${String(n)}\n`;
+    const logs = [1, 2].map((attempt) => ({ attempt, text: trace(attempt) }));
+    const more = { attempt_logs: logs, retries: [retry('app_or_test')], retried: true };
+    const entry = { kind: 'error', message: 'No page', at: at(1), attempt: 1, step: 1 };
+    const cases = [
+      aTest('with messages', { ...more, log: [entry, { ...entry, attempt: 2 }] }),
+      aTest('without messages', more),
+      aTest('one attempt', { attempt_logs: [{ attempt: 1, text: trace(3) }] }),
+    ];
+    await buildDashboard({ inputs: [await save(aRun('r', cases))], output });
+    const page = await read('index.html');
+    assert.equal(page.match(/SlowPageError: try 1/g)?.length, 2);
+    assert.equal(page.match(/SlowPageError: try 2/g)?.length, 2);
+    assert.equal(page.match(/SlowPageError: try 3/g)?.length, 1);
+    assert.equal(page.match(/>As printed</g)?.length, 5);
+    assert.doesNotMatch(page, /last lines|Rebuilt from/);
+  });
+
+  test('reads a compressed PNG as the full one', () => {
+    for (const bitDepth of [1, 2, 4, 8]) {
+      assert.deepEqual(pngFingerprint(aSmallPng(9, bitDepth)), pngFingerprint(aPng(9)));
+    }
+  });
+
+  test('draws a site again from its own runs, with a note', async () => {
+    await assert.rejects(buildDashboard({ inputs: [], output }), /No manifest/);
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    assert.doesNotMatch(await read('index.html'), /class="note"/);
+    await buildDashboard({ inputs: [], output, note: 'Demo <1>' });
+    for (const page of ['index.html', 'runs/r/index.html']) {
+      assert.ok((await read(page)).includes('<p class="note">Demo &lt;1&gt;</p>'), page);
+    }
+  });
+
+  test('gives the bar a menu and a way past it, and the verdict to the tab', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    const page = await read('index.html');
+    assert.match(page, /<a class="skip-link" href="#content">/);
+    assert.match(page, /<main id="content"/);
+    assert.match(page, /<title>The test passed · Ocarina<\/title>/);
+    assert.match(page, /data-menu-toggle\s+aria-controls="nav-panel"\s+aria-expanded="false"/);
+    assert.match(page, /id="nav-panel"/);
+    assert.match(page, /<link rel="icon" href="data:image\/svg\+xml,/);
+    assert.match(page, /<meta name="theme-color"/);
+  });
+
+  test('says nothing of the other runs when there is only one', async () => {
+    const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
+    const others = /href="#history"|id="history"|>All runs<|previous run|Recurring flaky/;
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', flaky)]))], output });
+    assert.doesNotMatch(await read('index.html'), others);
+    await buildDashboard({ inputs: [await save(aRun('r2', [aTest('t', flaky)]))], output });
+    const page = await read('index.html');
+    for (const part of ['href="#history"', 'id="history"', '>All runs<', 'Recurring flaky']) {
+      assert.ok(page.includes(part), part);
+    }
+  });
+
+  test('shows the copies of a test with a badge, unless told not to', async () => {
+    const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
+    const cases = [
+      aTest('Login', { copy: null }),
+      aTest('[COPY 1] Login', { ...flaky, id: 'Login' }), // An older manifest does not say it.
+      aTest('[TWIN2] Login', { id: 'Login', copy: { number: 2, indicator: '[TWIN2]' } }),
+      aTest('[COPY 9] is my name', { copy: null }),
+    ];
+    const input = await save(aRun('r', cases));
+    const names = async (): Promise<string[]> =>
+      [
+        ...(await read('index.html')).matchAll(/data-name="([^"]*)"\s+data-copy-number="(\d*)"/g),
+      ].map(([, name = '', copy = '']) => `${name}|${copy}`);
+    await buildDashboard({ inputs: [input], output });
+    assert.deepEqual((await names()).sort(), [
+      'Login|',
+      'Login|1',
+      'Login|2',
+      '[COPY 9] is my name|',
+    ]);
+    const page = await read('index.html');
+    assert.equal(page.match(/class="copy-badge"/g)?.length, 2);
+    assert.doesNotMatch(page, /\sdata-copy="1"/, 'data-copy belongs to the button that copies');
+
+    await buildDashboard({ inputs: [input], output, copyBadges: false });
+    assert.ok((await names()).includes('[TWIN2] Login|'));
+    assert.doesNotMatch(await read('index.html'), /class="copy-badge"/);
+    const data = JSON.parse(await read('runs/r/data.json')) as {
+      campaigns: { suites: { tests: { copy: unknown }[] }[] }[];
+    };
+    assert.deepEqual(
+      data.campaigns[0]?.suites[0]?.tests.map(({ copy }) => copy),
+      [null, { number: 1, indicator: '[COPY 1]' }, { number: 2, indicator: '[TWIN2]' }, null],
+    );
+  });
+
+  test('reads the address before anything is drawn', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    const page = await read('index.html');
+    const first = page.indexOf("root.dataset.arriving = location.hash.includes('=')");
+    assert.ok(first > 0 && first < page.indexOf('<style>'));
+    assert.match(page, /root\.dataset\['arriving'\] = 'done'/);
+  });
+
+  test('gives every field a visible label', async () => {
+    const tags = [...'abcdefghi'];
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
+    const page = await read('index.html');
+    for (const label of ['Search', 'Tags', 'Find a tag', 'Sort by']) {
+      assert.match(page, new RegExp(`class="field-label"[^>]*>${label}</span>`));
+    }
+    assert.doesNotMatch(page, /<(input|select)[^>]*aria-label=/);
+  });
+
+  test('offers every tag as a box to check, and a search when there are many', async () => {
+    const draw = async (tags: string[]): Promise<string> => {
+      await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
+      return read('index.html');
+    };
+    const few = await draw(['b', 'a"<']);
+    assert.match(few, /type="checkbox" data-tag="a&quot;&lt;"[\s\S]*data-tag="b"/);
+    assert.doesNotMatch(few, /<input\s+type="search"\s+data-tag-search/);
+    const many = await draw([...'abcdefghi']);
+    assert.match(many, /<input\s+type="search"\s+data-tag-search/);
+    assert.doesNotMatch(await draw([]), /<button[^>]*data-tag-toggle/);
+  });
+
+  test('names the cause of a failure only when it is a crash of the browser', async () => {
+    const failed = { status: 'failed', error_type: 'E', error_message: 'no' };
+    const tests = [
+      aTest('a', { ...failed, cause: 'app_or_test', retries: [retry('app_or_test')] }),
+      aTest('b', { ...failed, cause: 'infra_crash' }),
+    ];
+    await buildDashboard({ inputs: [await save(aRun('r', tests))], output });
+    const page = await read('index.html');
+    assert.doesNotMatch(page, /Application or test/);
+    assert.match(page, /<span>Browser crash \(not an app bug\)<\/span>/);
+  });
+
+  test('compares the screenshots as they arrived, even if they were compressed since', async () => {
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const screenshots = ['../a.png', '../b.png'].map((path, i) => ({
+      path,
+      at: at(i),
+      attempt: 1,
+      step: 1,
+    }));
+    await buildDashboard({
+      inputs: [await save(aRun('r', [aTest('t', { screenshots })]))],
+      output,
+    });
+    const first = await read('index.html');
+    assert.ok(first.includes('99% similar'));
+    // A compression that loses the only pixel that changed.
+    for (const name of await readdir(join(output, 'screenshots'))) {
+      await writeFile(join(output, 'screenshots', name), aPng());
+    }
+    await buildDashboard({ inputs: [], output });
+    assert.equal(await read('index.html'), first);
+    // Without the file, or with a wrong one, it is computed again.
+    await writeFile(join(output, 'fingerprints.json'), '{"screenshots/x.png": "AAAA"');
+    await buildDashboard({ inputs: [], output });
+    assert.ok((await read('index.html')).includes('100% similar'));
+  });
+
+  test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
+    const a = pngFingerprint(aPng());
+    const b = pngFingerprint(aPng(1));
+    assert.ok(a && b);
+    assert.equal(fingerprintSimilarity(a, a), 100);
+    assert.equal(fingerprintSimilarity(a, b), 99);
+
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const shots = ['../a.png', '../a.png', '../b.png'].map((path, i) => ({
+      path,
+      at: at(i),
+      attempt: 1,
+      step: 1,
+    }));
+    await buildDashboard({
+      inputs: [await save(aRun('r', [aTest('t', { screenshots: shots })]))],
+      output,
+    });
+    const page = await read('index.html');
+    assert.match(page, />100% similar</);
+    assert.match(page, />99% similar</);
+    assert.match(page, /2 of 3 screenshots look almost the same/);
+    assert.match(page, /Open them to be sure/);
+  });
+
+  test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
+    await writeFile(join(folder, 'step1.png'), PNG);
+    await writeFile(join(folder, 'step2.png'), Buffer.concat([PNG, Buffer.from([1])]));
+    const entry = (
+      kind: string,
+      message: string,
+      step: number,
+      more: object = {},
+    ): Record<string, unknown> => ({
+      kind,
+      message,
+      at: at(step),
+      attempt: 1,
+      step,
+      error_type: null,
+      error_message: null,
+      ...more,
+    });
+
+    const failed = aTest('Broken booking', {
+      status: 'failed',
+      step: 2,
+      error_type: 'BookingError',
+      error_message: 'Date was in the past',
+      cause: 'app_or_test',
+      screenshots: [
+        { path: '../step1.png', at: at(1), attempt: 1, step: 1 },
+        { path: '../step2.png', at: at(2), attempt: 1, step: 2 },
+      ],
+      log: [
+        entry('success', 'Opened booking form', 1),
+        entry('error', 'Past-date booking accepted', 2, {
+          error_type: 'BookingError',
+          error_message: 'Date was in the past',
+        }),
+      ],
+    });
+    const flaky = aTest('Unstable page', {
+      flaky: true,
+      retried: true,
+      retries: [retry('app_or_test')],
+      warnings: [{ message: 'Test died! Life: 1/9', at: at(2), attempt: 1 }],
+      log: [
+        entry('success', 'Opened page', 1, { attempt: 1 }),
+        entry('error', 'HTTP 500 on first try', 2, {
+          attempt: 1,
+          error_type: 'SlowPageError',
+          error_message: 'too slow',
+        }),
+        entry('warning', 'Test died! Life: 1/9', 2, { attempt: 1 }),
+        entry('success', 'Opened page', 1, { attempt: 2 }),
+        entry('success', 'Verified page on retry', 2, { attempt: 2 }),
+      ],
+    });
+    const warned = aTest('Warned pass', {
+      warnings: [{ message: 'API key refused once', at: at(2), attempt: 1 }],
+      log: [
+        entry('success', 'Opened API key page', 1),
+        entry('warning', 'API key refused once', 2),
+        entry('info', 'Retried inside step', 2),
+        entry('success', 'Entered API key', 2),
+      ],
+    });
+    const clean = aTest('Clean pass', {
+      log: [entry('success', 'Opened homepage', 1), entry('success', 'Saw welcome banner', 2)],
+    });
+
+    await buildDashboard({
+      inputs: [await save(aRun('r', [failed, flaky, warned, clean]))],
+      output,
+    });
+    const page = await read('index.html');
+
+    // Failed test: quiet prior step, prominent broken step, and each screenshot rendered once.
+    assert.match(page, /class="step-row is-quiet"[\s\S]*Opened booking form/);
+    assert.match(page, /class="step-row is-broken"[\s\S]*Past-date booking accepted/);
+    assert.equal(page.match(/<img /g)?.length, 2);
+
+    // Flaky test: side-by-side Attempt 1 vs Attempt 2 with recovered step highlighted.
+    assert.match(page, /class="attempt-compare"[^>]*aria-label="2 attempts"/);
+    assert.match(page, /HTTP 500 on first try[\s\S]*Verified page on retry/);
+    assert.match(page, /class="step-row is-recovered"[\s\S]*Verified page on retry/);
+
+    // Warned test: warning appears in the step log and is not duplicated in a separate warnings box.
+    const warnedSection = page.slice(page.indexOf('Warned pass'), page.indexOf('Clean pass'));
+    assert.doesNotMatch(warnedSection, /class="warnings"/);
+    assert.match(warnedSection, /API key refused once/);
+    assert.match(warnedSection, /Retried inside step/);
+
+    // Clean passed test: steps stay folded by default.
+    const cleanSection = page.slice(page.indexOf('Clean pass'));
+    assert.match(cleanSection, /<details class="steps-fold">/);
+    assert.doesNotMatch(cleanSection, /<details class="steps-fold" open>/);
+    assert.match(cleanSection, /Saw welcome banner/);
+
+    // data.json keeps the log entries.
+    const data = JSON.parse(await read('runs', 'r', 'data.json')) as {
+      campaigns: { suites: { tests: { name: string; log: { message: string }[] | null }[] }[] }[];
+    };
+    const savedTests = data.campaigns[0]?.suites[0]?.tests ?? [];
+    assert.equal(savedTests[0]?.log?.[0]?.message, 'Opened booking form');
+    assert.equal(savedTests[3]?.log?.[1]?.message, 'Saw welcome banner');
+  });
+
+  test('handles null log and missing log field without showing an empty list', async () => {
+    const withNull = aTest('Null log test', { log: null });
+    const withoutField = aTest('Legacy test');
+    delete withoutField['log'];
+    await buildDashboard({
+      inputs: [await save(aRun('r', [withNull, withoutField]))],
+      output,
+    });
+    const page = await read('index.html');
+    assert.equal(page.match(/No step-by-step log was recorded for this run\./g)?.length, 2);
+    assert.doesNotMatch(page, /class="step-story"/);
+    const data = JSON.parse(await read('runs', 'r', 'data.json')) as {
+      campaigns: { suites: { tests: { log: unknown }[] }[] }[];
+    };
+    assert.equal(data.campaigns[0]?.suites[0]?.tests[0]?.log, null);
+    assert.equal(data.campaigns[0]?.suites[0]?.tests[1]?.log, null);
+  });
+
   test('ranks the flaky tests over the runs where they ran', () => {
     const runs = [
       aRun('1', [aTest('a', { flaky: true }), aTest('b', { flaky: true }), aTest('c')]),
@@ -279,6 +775,13 @@ describe('build', () => {
 describe('theme', () => {
   test('the default one is readable in both modes', () => {
     assert.deepEqual(contrastProblems(resolveTheme()), []);
+  });
+
+  test('has a dark shadow in both modes, never a glow', async () => {
+    const css = themeCss(resolveTheme());
+    assert.equal(css.match(/color-scheme:dark;--oc-shadow:#000/g)?.length, 2);
+    const style = await readFile(new URL('../dist/style.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(style, /box-shadow:0[^;}]*var\(--oc-ink\)/);
   });
 
   test('changes what is given, and reports a text that is hard to read', () => {
@@ -319,7 +822,7 @@ describe('command line', () => {
     );
     assert.match(stdout, /index\.html \(1 run\)/);
     assert.match(stderr, /hard to read.*dark: failed on bg/);
-    assert.match(await read('index.html'), /<title>The test passed, Shop<\/title>/);
+    assert.match(await read('index.html'), /<title>The test passed · Shop<\/title>/);
   });
 
   test('fails with a message, without a stack', async () => {

@@ -1,4 +1,4 @@
-/** What the page does once JavaScript is there: theme, filters kept in the address, screenshots enlarged. */
+/** What the page does once JavaScript is there: theme, views, step filmstrip, filters in the URL, zoom. */
 
 const root = document.documentElement;
 root.classList.add('js');
@@ -12,17 +12,18 @@ const one = <T extends Element>(selector: string, from: ParentNode = document): 
 // Theme. A page opened from a file, or a strict browser, may refuse the storage.
 
 const THEME_KEY = 'ocarina-dashboard-theme';
+const LAYOUT_KEY = 'ocarina-dashboard-layout';
 const storage = {
-  read(): string | null {
+  read(key: string): string | null {
     try {
-      return localStorage.getItem(THEME_KEY);
+      return localStorage.getItem(key);
     } catch {
       return null;
     }
   },
-  write(theme: string): void {
+  write(key: string, value: string): void {
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(key, value);
     } catch {
       // The choice lasts as long as the page.
     }
@@ -31,82 +32,2483 @@ const storage = {
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const isDark = (): boolean =>
   root.dataset['theme'] === undefined ? systemDark.matches : root.dataset['theme'] === 'dark';
-const stored = storage.read();
-if (stored === 'light' || stored === 'dark') root.dataset['theme'] = stored;
+const storedTheme = storage.read(THEME_KEY);
+if (storedTheme === 'light' || storedTheme === 'dark') root.dataset['theme'] = storedTheme;
+
+const SUN_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.5"/><path d="M9 1.8V3.4M9 14.6V16.2M1.8 9H3.4M14.6 9H16.2M3.9 3.9L5 5M13 13L14.1 14.1M14.1 3.9L13 5M5 13L3.9 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const MOON_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M14.6 10.7A5.8 5.8 0 0 1 7.3 3.4a5.9 5.9 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+/** Like the theme's: the drawing is the layout that a click gives. */
+const SPLIT_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 3V15M4.3 6.2H5.7M4.3 9H5.7M4.3 11.8H5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const LIST_SVG =
+  '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="7.3" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="12.1" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+/** A tooltip needs a real mouse. Without one, there is none at all, not even the browser's own. */
+const withMouse = matchMedia('(hover: hover) and (pointer: fine)');
+const nameTips = (): void => {
+  for (const element of all<HTMLElement>('[title]')) {
+    if (withMouse.matches) continue;
+    element.dataset['tooltip'] = element.title;
+    element.removeAttribute('title');
+  }
+  for (const element of all<HTMLElement>('[data-tooltip]')) {
+    if (!withMouse.matches) continue;
+    element.title = element.dataset['tooltip'] ?? '';
+    delete element.dataset['tooltip'];
+  }
+};
+withMouse.addEventListener('change', nameTips);
 
 const toggle = one<HTMLButtonElement>('[data-theme-toggle]');
 const nameToggle = (): void => {
-  if (toggle) toggle.textContent = isDark() ? 'Light theme' : 'Dark theme';
+  if (!toggle) return;
+  const dark = isDark();
+  toggle.innerHTML = dark ? SUN_SVG : MOON_SVG;
+  const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
+  nameTips();
+  // The color of the browser's own bar, on a phone.
+  one('meta[name=theme-color]')?.setAttribute(
+    'content',
+    getComputedStyle(root).getPropertyValue('--oc-surface').trim(),
+  );
 };
 toggle?.addEventListener('click', () => {
   const theme = isDark() ? 'light' : 'dark';
   root.dataset['theme'] = theme;
-  storage.write(theme);
+  storage.write(THEME_KEY, theme);
   nameToggle();
 });
 systemDark.addEventListener('change', nameToggle);
 nameToggle();
 
-// Filters. The address has them, so that a link shows the same thing to someone else.
+// The bar: the widest layout that holds, whatever the names, the font and its size.
 
+const MENU_SVG =
+  '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const CLOSE_SVG =
+  '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 4.5 15.5 15.5M15.5 4.5 4.5 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const topInner = one<HTMLElement>('.top-inner');
+const topTools = one<HTMLElement>('.top-tools');
+const navPanel = one<HTMLElement>('.nav-panel');
+const navTabs = one<HTMLElement>('.nav-tabs');
+const menuButton = one<HTMLButtonElement>('[data-menu-toggle]');
+const inMenu = (): boolean => root.dataset['nav'] === 'menu';
+
+function openMenu(open: boolean): void {
+  if (!navPanel || !menuButton) return;
+  navPanel.classList.toggle('is-open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.innerHTML = open ? CLOSE_SVG : MENU_SVG;
+}
+function fitBar(): void {
+  if (!topInner || !topTools) return;
+  const before = root.dataset['nav'];
+  for (const layout of ['full', 'short', 'menu']) {
+    root.dataset['nav'] = layout;
+    const edge =
+      topInner.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(topInner).paddingRight) -
+      parseFloat(getComputedStyle(topTools).marginRight);
+    if (layout === 'menu' || topTools.getBoundingClientRect().right <= edge + 0.5) break;
+  }
+  if (root.dataset['nav'] === before) return;
+  openMenu(false);
+  navTabs?.setAttribute('aria-orientation', inMenu() ? 'vertical' : 'horizontal');
+}
+menuButton?.addEventListener('click', () => {
+  const open = menuButton.getAttribute('aria-expanded') !== 'true';
+  openMenu(open);
+  if (open)
+    one<HTMLElement>('[aria-selected=true]', navPanel ?? document)?.focus({ preventScroll: true });
+});
+navPanel?.addEventListener('click', (event) => {
+  if (!inMenu() || !(event.target instanceof Element)) return;
+  const chosen = event.target.closest('button,a');
+  if (!chosen) return;
+  openMenu(false);
+  if (chosen instanceof HTMLButtonElement) {
+    menuButton?.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }
+});
+document.addEventListener('pointerdown', (event) => {
+  if (event.target instanceof Element && !event.target.closest('.top')) openMenu(false);
+});
+one('.top')?.addEventListener('focusout', (event) => {
+  const next = (event as FocusEvent).relatedTarget;
+  if (next instanceof Element && !next.closest('.top')) openMenu(false);
+});
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !navPanel?.classList.contains('is-open')) return;
+  openMenu(false);
+  menuButton?.focus();
+});
+openMenu(false);
+fitBar();
+if (topInner) new ResizeObserver(fitBar).observe(topInner);
+if (navTabs) new ResizeObserver(fitBar).observe(navTabs);
+
+/** Brings the failure into sight inside its strip. The page itself doesn't move. */
+function showFailures(scope: ParentNode): void {
+  for (const found of all<HTMLElement>('.film-frame.is-fail', scope)) {
+    const strip = found.closest<HTMLElement>('.film-strip');
+    if (strip) strip.scrollLeft = found.offsetLeft - (strip.clientWidth - found.offsetWidth) / 2;
+  }
+}
+
+/** The arrows of the attempts: there only when some of them are out of sight. */
+function wireAttempts(story: HTMLElement): void {
+  const strip = one<HTMLElement>('.attempt-compare', story);
+  const nav = one<HTMLElement>('[data-attempts-nav]', story);
+  const buttons = all<HTMLButtonElement>('[data-attempts-go]', story);
+  if (!strip || !nav) return;
+  const update = (): void => {
+    const rest = strip.scrollWidth - strip.clientWidth;
+    nav.hidden = rest <= 1;
+    for (const button of buttons) {
+      const done =
+        button.dataset['attemptsGo'] === '1' ? strip.scrollLeft >= rest - 1 : strip.scrollLeft <= 1;
+      button.setAttribute('aria-disabled', String(done));
+    }
+  };
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const first = strip.firstElementChild;
+      const width = first ? first.getBoundingClientRect().width + 14 : strip.clientWidth;
+      strip.scrollBy({
+        left: width * Number(button.dataset['attemptsGo']),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    });
+  }
+  strip.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(strip);
+}
+
+/** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
+function wireStoryInteractive(scope: ParentNode): void {
+  for (const story of all<HTMLElement>('.logged-story', scope)) wireAttempts(story);
+  for (const btn of all<HTMLButtonElement>('[data-copy]', scope)) {
+    btn.addEventListener('click', () => {
+      const text = btn.dataset['copy'] ?? '';
+      if (!text) return;
+      navigator.clipboard
+        ?.writeText(text)
+        .then(() => {
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = 'Copy error';
+          }, 1600);
+        })
+        .catch(() => {
+          btn.textContent = 'Copy failed';
+        });
+    });
+  }
+
+  for (const shot of all<HTMLAnchorElement>('.shot', scope)) {
+    shot.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      zoomFrom(shot);
+    });
+  }
+}
+
+// Views, pagination & filters. Grounded strictly in Ocarina's manifest fields.
+
+type Mode = 'tests' | 'campaigns' | 'timeline' | 'graphs' | 'screens';
+type SortMode = 'status' | 'slowest' | 'fastest' | 'name' | 'chrono';
+
+const PAGE_SIZE_TESTS = 10;
+const PAGE_SIZE_SPLIT = 12;
+const PAGE_SIZE_SUITE = 10;
+const PAGE_SIZE_SCREENS = 12;
+const PAGE_SIZE_SLOW = 8;
+const PAGE_SIZE_HISTORY = 10;
+/** Long enough to read the name of a test and see where it goes. Never the pace of the run itself. */
+const PLAY_INTERVAL_MS = 2500;
+
+const section = one<HTMLElement>('#tests');
 const form = one<HTMLFormElement>('.filters');
 const search = one<HTMLInputElement>('[name=q]');
-const tagSelect = one<HTMLSelectElement>('[name=tag]');
-const tests = all<HTMLElement>('.test').map((element) => ({
-  element,
-  views: (element.dataset['views'] ?? '').split(' '),
-  tags: JSON.parse(element.dataset['tags'] ?? '[]') as string[],
-  text: [
-    element.closest('.campaign')?.querySelector('h3')?.textContent,
-    element.closest('.suite')?.querySelector('h4')?.textContent,
-    one('.name', element)?.textContent,
-    ...all('.error', element).map((error) => error.textContent),
-  ]
-    .join('\n')
-    .toLowerCase(),
-}));
+const tagField = one<HTMLElement>('[data-tag-field]');
+const tagButton = one<HTMLButtonElement>('[data-tag-toggle]');
+const tagPanel = one<HTMLElement>('#tag-panel');
+const tagSearch = one<HTMLInputElement>('[data-tag-search]');
+const tagBoxes = all<HTMLInputElement>('[data-tag]');
+const tagClear = one<HTMLButtonElement>('[data-tag-clear]');
+const sortSelect = one<HTMLSelectElement>('[name=sort]');
+const resetButton = one<HTMLButtonElement>('[data-reset]');
+const resetTip = document.getElementById('tip-reset');
+const passedGroup = one<HTMLDetailsElement>('[data-passed-group]');
+const passedDefaultOpen = passedGroup?.open ?? false;
+const testsPanel = one<HTMLElement>('[data-panel="tests"]');
+const splitPanel = one<HTMLElement>('[data-panel="split"]');
+const altPanel = one<HTMLElement>('[data-panel="alt"]');
+const layoutToggle = one<HTMLButtonElement>('[data-layout-toggle]');
+const desktopSplitMedia = matchMedia('(min-width: 1024px)');
 
-const state = { view: '', q: '', tag: '' };
+const runWorkersRaw = section?.dataset['runWorkers'] ?? '';
+const runWorkers = runWorkersRaw === '' ? null : Number(runWorkersRaw);
+
+interface GalleryShot {
+  src: string;
+  label: string;
+}
+
+const galleryOf = (test: HTMLElement | null): GalleryShot[] =>
+  (JSON.parse(test?.dataset['gallery'] ?? '[]') as [string, string][]).map(([src, label]) => ({
+    src,
+    label,
+  }));
+
+interface TestEntry {
+  element: HTMLElement;
+  id: string;
+  name: string;
+  baseName: string;
+  badge: Element | null;
+  campaign: string;
+  suite: string;
+  status: string;
+  startedMs: number | null;
+  finishedMs: number | null;
+  duration: number | null;
+  tookText: string;
+  why: string;
+  hero: string;
+  heroLabel: string;
+  heroContext: string;
+  /** Every screenshot of the test, in the order they were taken. */
+  gallery: GalleryShot[];
+  /** The place, in the gallery, of the screenshot that stands for the test. */
+  heroIndex: number;
+  views: string[];
+  tags: string[];
+  text: string;
+}
+
+const parseMs = (iso: string | undefined): number | null => {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? null : ms;
+};
+
+/** `name` where only text can go: a badge says which copy it is everywhere else. */
+function namesOf(element: HTMLElement): Pick<TestEntry, 'name' | 'baseName' | 'badge'> {
+  const baseName = element.dataset['name'] ?? '';
+  const copy = element.dataset['copyNumber'] ?? '';
+  return {
+    name: copy === '' ? baseName : `${baseName} (copy ${copy})`,
+    baseName,
+    badge: one('.copy-badge', element),
+  };
+}
+
+const nameNodes = ({ badge, baseName }: TestEntry): (Node | string)[] =>
+  badge === null ? [baseName] : [badge.cloneNode(true), baseName];
+
+const tests: TestEntry[] = all<HTMLElement>('.test').map((element) => {
+  const details = one<HTMLDetailsElement>('details', element);
+  const durRaw = element.dataset['duration'] ?? '';
+  return {
+    element,
+    id: details?.id ?? '',
+    ...namesOf(element),
+    campaign: element.dataset['campaign'] ?? '',
+    suite: element.dataset['suite'] ?? '',
+    status: element.dataset['status'] ?? 'passed',
+    startedMs: parseMs(element.dataset['started']),
+    finishedMs: parseMs(element.dataset['finished']),
+    duration: durRaw === '' ? null : Number(durRaw),
+    tookText: one('.took', element)?.textContent?.trim() ?? '',
+    why: one('.row-why', element)?.textContent?.trim() ?? '',
+    hero: element.dataset['hero'] ?? '',
+    heroLabel: element.dataset['heroLabel'] ?? '',
+    heroContext: element.dataset['heroContext'] ?? '',
+    gallery: galleryOf(element),
+    heroIndex: Math.max(0, Number(element.dataset['heroNumber'] ?? '') - 1),
+    views: (element.dataset['views'] ?? '').split(' '),
+    tags: JSON.parse(element.dataset['tags'] ?? '[]') as string[],
+    text: [
+      one('.name', element)?.textContent,
+      namesOf(element).name,
+      one('.crumb', element)?.textContent,
+      one('.row-why', element)?.textContent,
+      ...all('.story-plain, .error-pre, .warnings, .step-story', element).map(
+        (node) => node.textContent,
+      ),
+    ]
+      .join('\n')
+      .toLowerCase(),
+  };
+});
+
+const state: {
+  mode: Mode;
+  sort: SortMode;
+  layout: 'list' | 'split';
+  selectedId: string;
+  /** 0: the page that holds the selected test. */
+  splitPage: number;
+  sortedListPage: number;
+  view: string;
+  q: string;
+  tags: string[];
+  screensPage: number;
+  runsPage: number;
+  slowPage: number;
+} = {
+  mode: 'tests',
+  sort: 'status',
+  layout: storage.read(LAYOUT_KEY) === 'split' ? 'split' : 'list',
+  selectedId: '',
+  splitPage: 0,
+  sortedListPage: 1,
+  view: '',
+  q: '',
+  /** A test with one of them is shown. */
+  tags: [],
+  screensPage: 1,
+  runsPage: 1,
+  slowPage: 1,
+};
+
+const groupPages = new Map<string, number>();
+const suitePages = new Map<string, number>();
+let cleanupAltView: (() => void) | null = null;
+
+const resetPages = (): void => {
+  groupPages.clear();
+  suitePages.clear();
+  state.splitPage = 0;
+  state.sortedListPage = 1;
+  state.screensPage = 1;
+  state.slowPage = 1;
+};
+
+/** Collapse all open test panels whenever the user switches tabs or filters. */
+const collapseOpenDetails = (): void => {
+  for (const details of all<HTMLDetailsElement>('.test details[open]')) {
+    details.open = false;
+  }
+};
+
+const isSortMode = (value: string | null): value is SortMode =>
+  value === 'status' ||
+  value === 'slowest' ||
+  value === 'fastest' ||
+  value === 'name' ||
+  value === 'chrono';
+
+function sortEntries(list: readonly TestEntry[]): TestEntry[] {
+  const copy = [...list];
+  if (state.sort === 'slowest') {
+    return copy.sort((a, b) => (b.duration ?? -1) - (a.duration ?? -1));
+  }
+  if (state.sort === 'fastest') {
+    return copy.sort(
+      (a, b) => (a.duration ?? Number.MAX_SAFE_INTEGER) - (b.duration ?? Number.MAX_SAFE_INTEGER),
+    );
+  }
+  if (state.sort === 'name') {
+    return copy.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  }
+  if (state.sort === 'chrono') {
+    return copy.sort(
+      (a, b) => (a.startedMs ?? Number.MAX_SAFE_INTEGER) - (b.startedMs ?? Number.MAX_SAFE_INTEGER),
+    );
+  }
+  return copy;
+}
+
+const useSplitNow = (): boolean =>
+  state.mode === 'tests' && state.layout === 'split' && desktopSplitMedia.matches;
+
+const syncLayoutButton = (): void => {
+  if (!layoutToggle) return;
+  const active = state.layout === 'split';
+  layoutToggle.innerHTML = active ? LIST_SVG : SPLIT_SVG;
+  const label = active ? 'Switch to single-column list' : 'Switch to split view';
+  layoutToggle.setAttribute('aria-label', label);
+  layoutToggle.title = label;
+  nameTips();
+};
+syncLayoutButton();
+
+const accentOf = (t: TestEntry): string => {
+  if (t.status === 'failed' || t.status === 'skipped') return t.status;
+  if (t.views.includes('flaky')) return 'flaky';
+  if (t.views.includes('crashed')) return 'crash';
+  if (t.status === 'passed' && t.views.includes('warned')) return 'warning';
+  return t.status;
+};
+
+const statusLabelOf = (t: TestEntry): string => {
+  if (t.status === 'failed') return 'Failed';
+  if (t.status === 'skipped') return 'Skipped';
+  if (t.views.includes('flaky')) return 'Passed · Flaky';
+  if (t.views.includes('crashed')) return 'Passed · Browser crash';
+  if (t.views.includes('warned')) return 'Passed · Warning';
+  return 'Passed';
+};
+
+/** Build a compact page list such as [1, '…', 4, 5, 6, '…', 12]. */
+function pageWindow(current: number, totalPages: number): (number | '…')[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const items: (number | '…')[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(totalPages - 1, current + 1);
+  if (start > 2) items.push('…');
+  for (let p = start; p <= end; p += 1) items.push(p);
+  if (end < totalPages - 1) items.push('…');
+  items.push(totalPages);
+  return items;
+}
+
+/** Consistent accessible pagination bar used across all views on desktop & mobile. */
+function createPager(
+  totalItems: number,
+  pageSize: number,
+  currentPage: number,
+  onChange: (page: number) => void,
+  noun = 'items',
+): HTMLElement | null {
+  if (totalItems <= pageSize) return null;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const page = Math.min(totalPages, Math.max(1, currentPage));
+  const first = (page - 1) * pageSize + 1;
+  const last = Math.min(totalItems, page * pageSize);
+
+  const bar = document.createElement('div');
+  bar.className = 'pager';
+  bar.dataset['pager'] = '';
+
+  const info = document.createElement('span');
+  info.className = 'pager-info';
+  info.textContent = `Showing ${String(first)}–${String(last)} of ${String(totalItems)} ${noun}`;
+
+  const nav = document.createElement('nav');
+  nav.className = 'pager-nav';
+  nav.setAttribute('aria-label', 'Pagination');
+
+  const mkBtn = (
+    label: string,
+    target: number,
+    disabled: boolean,
+    active = false,
+  ): HTMLButtonElement => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pager-btn';
+    btn.textContent = label;
+    if (active) btn.setAttribute('aria-current', 'page');
+    if (disabled) btn.setAttribute('aria-disabled', 'true');
+    btn.addEventListener('click', () => {
+      if (disabled || target === page) return;
+      onChange(target);
+      writeAddress(true);
+    });
+    return btn;
+  };
+
+  nav.append(mkBtn('Previous', page - 1, page <= 1));
+  for (const item of pageWindow(page, totalPages)) {
+    if (item === '…') {
+      const gap = document.createElement('span');
+      gap.className = 'pager-gap';
+      gap.setAttribute('aria-hidden', 'true');
+      gap.textContent = '…';
+      nav.append(gap);
+    } else {
+      nav.append(mkBtn(String(item), item, false, item === page));
+    }
+  }
+  nav.append(mkBtn('Next', page + 1, page >= totalPages));
+
+  bar.append(info, nav);
+  return bar;
+}
+
+const scrollIntoViewIfAbove = (el: Element | null): void => {
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
+  if (rect.top < bar) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+/** Paginate visible tests inside each group of the Tests view without touching filter [hidden] state. */
+function paginateTestsView(): void {
+  for (const group of all<HTMLElement>('[data-group]')) {
+    const key = group.dataset['group'] ?? '';
+    const container = one<HTMLElement>('.passed-campaigns', group) ?? group;
+    one('[data-pager]', container)?.remove();
+
+    const matching = all<HTMLElement>('.test:not([hidden])', group);
+    for (const el of all<HTMLElement>('.test', group)) {
+      el.classList.remove('is-paged-out');
+    }
+    for (const sub of all<HTMLElement>('[data-subgroup]', group)) {
+      sub.classList.remove('is-paged-out');
+    }
+    if (matching.length <= PAGE_SIZE_TESTS) continue;
+
+    const totalPages = Math.ceil(matching.length / PAGE_SIZE_TESTS);
+    const page = Math.min(totalPages, Math.max(1, groupPages.get(key) ?? 1));
+    groupPages.set(key, page);
+    const start = (page - 1) * PAGE_SIZE_TESTS;
+    const end = start + PAGE_SIZE_TESTS;
+    const onPage = new Set(matching.slice(start, end));
+
+    for (const el of matching) {
+      el.classList.toggle('is-paged-out', !onPage.has(el));
+    }
+    for (const sub of all<HTMLElement>('[data-subgroup]', group)) {
+      const hasVisibleOnPage = one('.test:not([hidden]):not(.is-paged-out)', sub) !== null;
+      sub.classList.toggle('is-paged-out', !hasVisibleOnPage);
+    }
+
+    const pager = createPager(
+      matching.length,
+      PAGE_SIZE_TESTS,
+      page,
+      (nextPage) => {
+        groupPages.set(key, nextPage);
+        paginateTestsView();
+        scrollIntoViewIfAbove(group);
+      },
+      'tests',
+    );
+    if (pager) container.append(pager);
+  }
+}
+
+const openTestById = (id: string): void => {
+  if (!id) return;
+  resetPages();
+  state.mode = 'tests';
+  state.sort = 'status';
+  state.view = '';
+  state.q = '';
+  state.tags = [];
+  state.selectedId = id;
+  if (useSplitNow()) {
+    save();
+    return;
+  }
+  const details = document.getElementById(id);
+  const testEl = details?.closest<HTMLElement>('.test') ?? null;
+  const group = testEl?.closest<HTMLElement>('[data-group]') ?? null;
+  if (testEl && group) {
+    const key = group.dataset['group'] ?? '';
+    const idx = all<HTMLElement>('.test', group).indexOf(testEl);
+    if (idx >= 0) groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
+  }
+  save();
+  if (!(details instanceof HTMLDetailsElement)) return;
+  for (let parent = details.parentElement; parent; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+  }
+  details.open = true;
+  details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  one<HTMLElement>('summary', details)?.focus({ preventScroll: true });
+};
+
+/** Desktop split view: paginated test list on the left, sticky test detail on the right. */
+function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'split-view';
+
+  let selectedIdx = visible.findIndex((t) => t.id === state.selectedId);
+  if (selectedIdx < 0) {
+    selectedIdx = 0;
+    state.selectedId = visible[0]?.id ?? '';
+  }
+  if (state.splitPage === 0) state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
+
+  const left = document.createElement('div');
+  left.className = 'split-left';
+  const list = document.createElement('div');
+  list.className = 'split-list';
+
+  const detail = document.createElement('article');
+  detail.className = 'split-detail';
+
+  const drawDetail = (): void => {
+    detail.replaceChildren();
+    const current = visible[selectedIdx];
+    if (!current) return;
+
+    const head = document.createElement('header');
+    head.className = 'split-detail-head';
+
+    const titleBox = document.createElement('div');
+    titleBox.className = 'split-detail-title';
+    const crumb = document.createElement('span');
+    crumb.className = 'split-detail-crumb';
+    crumb.textContent = `${statusLabelOf(current)} · ${current.campaign} › ${current.suite}${current.tookText ? ` · ${current.tookText}` : ''}`;
+    const h2 = document.createElement('h2');
+    h2.append(...nameNodes(current));
+    titleBox.append(crumb, h2);
+
+    const nav = document.createElement('div');
+    nav.className = 'split-nav';
+    const pos = document.createElement('span');
+    pos.className = 'split-nav-pos';
+    pos.textContent = `${String(selectedIdx + 1)} / ${String(visible.length)}`;
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.textContent = '↑';
+    prevBtn.setAttribute('aria-label', 'Previous test');
+    if (selectedIdx <= 0) prevBtn.setAttribute('aria-disabled', 'true');
+    prevBtn.addEventListener('click', () => {
+      if (selectedIdx <= 0) return;
+      selectAt(selectedIdx - 1);
+    });
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.textContent = '↓';
+    nextBtn.setAttribute('aria-label', 'Next test');
+    if (selectedIdx >= visible.length - 1) nextBtn.setAttribute('aria-disabled', 'true');
+    nextBtn.addEventListener('click', () => {
+      if (selectedIdx >= visible.length - 1) return;
+      selectAt(selectedIdx + 1);
+    });
+
+    nav.append(pos, prevBtn, nextBtn);
+    head.append(titleBox, nav);
+    detail.append(head);
+
+    const sourceStory = one('.story', current.element);
+    if (sourceStory) {
+      const cloned = sourceStory.cloneNode(true) as HTMLElement;
+      detail.append(cloned);
+      wireStoryInteractive(cloned);
+      // What is opened here is also opened in the list, and is found again after a change of layout.
+      const panels = all<HTMLDetailsElement>('details', sourceStory);
+      all<HTMLDetailsElement>('details', cloned).forEach((panel, at) => {
+        panel.addEventListener('toggle', () => {
+          const twin = panels[at];
+          if (twin) twin.open = panel.open;
+        });
+      });
+      requestAnimationFrame(() => {
+        showFailures(cloned);
+      });
+    }
+    detail.scrollTop = 0;
+  };
+
+  const drawList = (): void => {
+    list.replaceChildren();
+    one('[data-pager]', left)?.remove();
+    const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE_SPLIT));
+    const page = Math.min(totalPages, Math.max(1, state.splitPage));
+    state.splitPage = page;
+    const start = (page - 1) * PAGE_SIZE_SPLIT;
+    const slice = visible.slice(start, start + PAGE_SIZE_SPLIT);
+
+    for (let i = 0; i < slice.length; i += 1) {
+      const t = slice[i];
+      if (!t) continue;
+      const absIdx = start + i;
+      const accent = accentOf(t);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `split-item is-${accent}`;
+      if (absIdx === selectedIdx) btn.setAttribute('aria-current', 'true');
+      btn.addEventListener('click', () => {
+        selectAt(absIdx);
+      });
+
+      const top = document.createElement('span');
+      top.className = 'split-item-top';
+      const st = document.createElement('span');
+      st.className = `split-item-status is-${accent}`;
+      const ic =
+        accent === 'failed'
+          ? '✕'
+          : accent === 'skipped'
+            ? '–'
+            : accent === 'flaky' || accent === 'warning' || accent === 'crash'
+              ? '⚠️'
+              : '✓';
+      st.textContent = `${ic} ${statusLabelOf(t)}`;
+      const dur = document.createElement('span');
+      dur.className = 'took';
+      dur.textContent = t.tookText;
+      top.append(st, dur);
+
+      const name = document.createElement('span');
+      name.className = 'split-item-name';
+      name.append(...nameNodes(t));
+
+      const sub = document.createElement('span');
+      sub.className = 'split-item-sub';
+      sub.textContent = `${t.campaign} › ${t.suite}`;
+
+      btn.append(top, name, sub);
+      list.append(btn);
+    }
+
+    const pager = createPager(
+      visible.length,
+      PAGE_SIZE_SPLIT,
+      page,
+      (nextPage) => {
+        state.splitPage = nextPage;
+        drawList();
+        scrollIntoViewIfAbove(section);
+      },
+      'tests',
+    );
+    if (pager) left.append(pager);
+  };
+
+  const selectAt = (idx: number): void => {
+    selectedIdx = idx;
+    state.selectedId = visible[idx]?.id ?? '';
+    state.splitPage = Math.floor(idx / PAGE_SIZE_SPLIT) + 1;
+    drawList();
+    drawDetail();
+    writeAddress(false);
+  };
+
+  left.append(list);
+  wrap.append(left, detail);
+  drawList();
+  drawDetail();
+  return wrap;
+}
+
+/** Campaigns → Suites → Tests, matching Ocarina's exact hierarchy, with per-suite pagination. */
+function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'alt-view';
+  const campaigns = new Map<string, Map<string, TestEntry[]>>();
+  for (const t of visible) {
+    let suites = campaigns.get(t.campaign);
+    if (!suites) {
+      suites = new Map();
+      campaigns.set(t.campaign, suites);
+    }
+    const list = suites.get(t.suite) ?? [];
+    list.push(t);
+    suites.set(t.suite, list);
+  }
+  const orderedCampaigns = [...campaigns.entries()].sort(([, sa], [, sb]) => {
+    const fa = [...sa.values()].flat().filter((t) => t.status === 'failed').length;
+    const fb = [...sb.values()].flat().filter((t) => t.status === 'failed').length;
+    return fb - fa;
+  });
+
+  for (const [campaignName, suitesMap] of orderedCampaigns) {
+    const campTests = [...suitesMap.values()].flat();
+    const campFail = campTests.filter((t) => t.status === 'failed').length;
+    const campBlock = document.createElement('div');
+    campBlock.className = 'camp-block';
+
+    const campHead = document.createElement('div');
+    campHead.className = 'camp-head';
+    const h2 = document.createElement('h2');
+    h2.textContent = campaignName;
+    const campSummary = document.createElement('span');
+    campSummary.className = 'muted';
+    campSummary.textContent =
+      campFail > 0
+        ? `${String(campFail)} failed · ${String(campTests.length)} tests`
+        : `${String(campTests.length)} ${campTests.length === 1 ? 'test' : 'tests'}`;
+    campHead.append(h2, campSummary);
+    campBlock.append(campHead);
+
+    const orderedSuites = [...suitesMap.entries()].sort(
+      ([, a], [, b]) =>
+        b.filter((t) => t.status === 'failed').length -
+        a.filter((t) => t.status === 'failed').length,
+    );
+
+    for (const [suiteName, items] of orderedSuites) {
+      const suiteKey = `${campaignName} › ${suiteName}`;
+      const failed = items.filter((t) => t.status === 'failed').length;
+      const skipped = items.filter((t) => t.status === 'skipped').length;
+      const passed = items.filter((t) => t.status === 'passed').length;
+
+      const card = document.createElement('details');
+      card.className = `suite-card${failed > 0 ? ' has-fail' : ''}`;
+      if (failed > 0 || orderedCampaigns.length === 1) card.open = true;
+
+      const head = document.createElement('summary');
+      head.className = 'suite-head';
+      const name = document.createElement('span');
+      name.className = 'suite-name';
+      name.textContent = suiteName;
+
+      const right = document.createElement('div');
+      right.className = 'suite-right';
+      const counts = document.createElement('span');
+      counts.className = 'suite-counts';
+      if (failed > 0) {
+        const bad = document.createElement('span');
+        bad.className = 'bad';
+        bad.textContent = `${String(failed)} failed`;
+        counts.append(bad);
+        if (passed > 0) counts.append(` · ${String(passed)} passed`);
+        if (skipped > 0) counts.append(` · ${String(skipped)} skipped`);
+      } else {
+        const good = document.createElement('span');
+        good.className = 'good';
+        good.textContent = `${String(passed)} passed`;
+        counts.append(good);
+        if (skipped > 0) counts.append(` · ${String(skipped)} skipped`);
+      }
+
+      const mini = document.createElement('span');
+      mini.className = 'suite-mini';
+      mini.setAttribute('aria-hidden', 'true');
+      for (const [cls, n] of [
+        ['passed', passed],
+        ['skipped', skipped],
+        ['failed', failed],
+      ] as const) {
+        if (n > 0) {
+          const seg = document.createElement('span');
+          seg.className = cls;
+          seg.style.flexGrow = String(n);
+          mini.append(seg);
+        }
+      }
+      right.append(counts, mini);
+      head.append(name, right);
+
+      const body = document.createElement('div');
+      body.className = 'suite-body';
+
+      const drawSuitePage = (): void => {
+        body.replaceChildren();
+        const orderedItems = sortEntries(items);
+        const totalPages = Math.max(1, Math.ceil(orderedItems.length / PAGE_SIZE_SUITE));
+        const page = Math.min(totalPages, Math.max(1, suitePages.get(suiteKey) ?? 1));
+        suitePages.set(suiteKey, page);
+        const start = (page - 1) * PAGE_SIZE_SUITE;
+        const slice = orderedItems.slice(start, start + PAGE_SIZE_SUITE);
+        const rowsWrap = document.createElement('div');
+        rowsWrap.className = 'suite-rows';
+
+        for (const t of slice) {
+          const accent = accentOf(t);
+          const link = document.createElement('a');
+          link.className = `suite-row is-${accent}`;
+          link.href = `#${t.id}`;
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            openTestById(t.id);
+          });
+          const main = document.createElement('div');
+          main.className = 'suite-row-main';
+          const rowName = document.createElement('span');
+          rowName.className = 'suite-row-name';
+          const ic = document.createElement('span');
+          ic.className = 'suite-row-ic';
+          ic.setAttribute('aria-hidden', 'true');
+          ic.textContent =
+            accent === 'failed'
+              ? '✕'
+              : accent === 'skipped'
+                ? '–'
+                : accent === 'flaky' || accent === 'warning' || accent === 'crash'
+                  ? '⚠️'
+                  : '✓';
+          rowName.append(ic, ...nameNodes(t));
+          main.append(rowName);
+          if (t.why) {
+            const sub = document.createElement('span');
+            sub.className = 'suite-row-sub';
+            sub.textContent = t.why;
+            main.append(sub);
+          }
+          const dur = document.createElement('span');
+          dur.className = 'took';
+          dur.textContent = t.tookText;
+          link.append(main, dur);
+          rowsWrap.append(link);
+        }
+        body.append(rowsWrap);
+
+        const pager = createPager(
+          items.length,
+          PAGE_SIZE_SUITE,
+          page,
+          (nextPage) => {
+            suitePages.set(suiteKey, nextPage);
+            drawSuitePage();
+            scrollIntoViewIfAbove(card);
+          },
+          'tests',
+        );
+        if (pager) body.append(pager);
+      };
+
+      drawSuitePage();
+      card.append(head, body);
+      campBlock.append(card);
+    }
+    wrap.append(campBlock);
+  }
+  return wrap;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const svgEl = <K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string> = {},
+): SVGElementTagNameMap[K] => {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+};
+
+const utcClock = (ms: number): string => `${new Date(ms).toISOString().slice(11, 19)} UTC`;
+
+interface FlowEvent {
+  ms: number;
+  kind: 'start' | 'finish';
+  test: TestEntry;
+}
+
+interface FlowSnapshot {
+  queued: TestEntry[];
+  running: TestEntry[];
+  passed: TestEntry[];
+  issues: TestEntry[];
+}
+
+/**
+ * Execution flow inspired by figatellultimate's gitflow Overview:
+ * a 4-stage live pipeline (Queued → Running → Passed / Failed) with a concurrency sparkline,
+ * time scrubber and Replay/Play/Pause controls, followed by a paginated Slowest tests card.
+ */
+function renderTimelineView(visible: readonly TestEntry[]): {
+  node: HTMLElement;
+  cleanup: () => void;
+} {
+  const wrap = document.createElement('div');
+  wrap.className = 'alt-view';
+
+  const cleanups: (() => void)[] = [];
+  const timed = visible
+    .filter((t) => t.startedMs !== null)
+    .sort((a, b) => (a.startedMs ?? 0) - (b.startedMs ?? 0));
+  const untimed = visible.filter((t) => t.startedMs === null);
+
+  if (timed.length > 0) {
+    const tip = document.createElement('div');
+    tip.className = 'pipe-tip';
+    tip.hidden = true;
+    document.body.append(tip);
+    const hideTip = (): void => {
+      tip.hidden = true;
+    };
+    const showTip = (event: PointerEvent, text: string): void => {
+      if (event.pointerType !== 'mouse' || !withMouse.matches) return;
+      tip.textContent = text;
+      tip.hidden = false;
+      const x = Math.min(window.innerWidth - tip.offsetWidth - 12, event.clientX + 12);
+      const y = Math.max(12, event.clientY - tip.offsetHeight - 12);
+      tip.style.left = `${String(Math.max(12, x))}px`;
+      tip.style.top = `${String(y)}px`;
+    };
+    cleanups.push(() => {
+      tip.remove();
+    });
+
+    // 1. Tests over time, on a real UTC axis. A row only holds tests that did not overlap: the
+    //    manifest does not say which worker ran a test, so a row never carries a worker's name.
+    const firstMs = Math.min(...timed.map((t) => t.startedMs ?? 0));
+    const lastMs = Math.max(
+      ...timed.map((t) =>
+        t.finishedMs !== null && t.finishedMs >= (t.startedMs ?? 0)
+          ? t.finishedMs
+          : (t.startedMs ?? 0),
+      ),
+    );
+    const spanMs = Math.max(1, lastMs - firstMs);
+
+    const laneEnds: number[] = [];
+    const lanes: TestEntry[][] = [];
+    for (const t of timed) {
+      const start = t.startedMs ?? firstMs;
+      const end = t.finishedMs !== null && t.finishedMs >= start ? t.finishedMs : start;
+      let chosen = -1;
+      for (let i = 0; i < laneEnds.length; i += 1) {
+        if ((laneEnds[i] ?? 0) <= start + 2) {
+          chosen = i;
+          break;
+        }
+      }
+      if (chosen < 0) {
+        chosen = lanes.length;
+        lanes.push([]);
+        laneEnds.push(end);
+      } else {
+        laneEnds[chosen] = end;
+      }
+      lanes[chosen]?.push(t);
+    }
+
+    const wtCard = document.createElement('section');
+    wtCard.className = 'wt-card';
+    const wtHead = document.createElement('div');
+    wtHead.className = 'card-title-row';
+    const wth2 = document.createElement('h2');
+    wth2.textContent = 'Tests over time';
+    const wtSub = document.createElement('span');
+    wtSub.className = 'card-sub';
+    wtSub.textContent =
+      'Blocks above each other ran at the same time. Select one to open its test.';
+    wtHead.append(wth2, wtSub);
+
+    const lanesEl = document.createElement('div');
+    lanesEl.className = 'wt-lanes';
+    for (const laneTests of lanes) {
+      const laneRow = document.createElement('div');
+      laneRow.className = 'wt-lane';
+      const track = document.createElement('div');
+      track.className = 'wt-track';
+
+      for (const t of laneTests) {
+        const start = t.startedMs ?? firstMs;
+        const end = t.finishedMs !== null && t.finishedMs >= start ? t.finishedMs : start;
+        const leftPct = Math.max(0, Math.min(99, ((start - firstMs) / spanMs) * 100));
+        const widthPct = Math.max(0.7, Math.min(100 - leftPct, ((end - start) / spanMs) * 100));
+        const seg = document.createElement('a');
+        seg.className = `wt-seg is-${accentOf(t)}`;
+        seg.href = `#${t.id}`;
+        seg.style.left = `${leftPct.toFixed(2)}%`;
+        seg.style.width = `${widthPct.toFixed(2)}%`;
+        seg.setAttribute(
+          'aria-label',
+          `${t.name} (${statusLabelOf(t)}, ${t.tookText || 'Unknown'})`,
+        );
+        const tipLabel = `${t.name} · ${statusLabelOf(t)} · ${t.tookText || 'Unknown'}`;
+        seg.addEventListener('pointermove', (event) => {
+          showTip(event, tipLabel);
+        });
+        seg.addEventListener('pointerleave', hideTip);
+        seg.addEventListener('click', (event) => {
+          event.preventDefault();
+          hideTip();
+          openTestById(t.id);
+        });
+        track.append(seg);
+      }
+
+      laneRow.append(track);
+      lanesEl.append(laneRow);
+    }
+
+    const axis = document.createElement('div');
+    axis.className = 'wt-axis';
+    for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+      const tick = document.createElement('span');
+      const ms = firstMs + spanMs * frac;
+      tick.textContent = frac === 1 ? utcClock(ms) : new Date(ms).toISOString().slice(11, 19);
+      axis.append(tick);
+    }
+
+    const presentAccents = new Set(timed.map(accentOf));
+    const legend = document.createElement('div');
+    legend.className = 'wt-legend';
+    for (const [key, label] of [
+      ['passed', 'Passed'],
+      ['failed', 'Failed'],
+      ['flaky', 'Flaky'],
+      ['warning', 'Warning'],
+      ['crash', 'Browser crash'],
+      ['skipped', 'Skipped'],
+    ] as const) {
+      if (!presentAccents.has(key)) continue;
+      const item = document.createElement('span');
+      item.className = 'wt-legend-item';
+      const dot = document.createElement('span');
+      dot.className = `wt-dot is-${key}`;
+      item.append(dot, label);
+      legend.append(item);
+    }
+
+    wtCard.append(wtHead, lanesEl, axis, legend);
+    wrap.append(wtCard);
+
+    // 2. Run flow playback (figatellultimate-inspired, one event at a time, slow enough to read).
+    const events: FlowEvent[] = [];
+    for (const t of timed) {
+      const start = t.startedMs ?? 0;
+      const finish = t.finishedMs !== null && t.finishedMs >= start ? t.finishedMs : start;
+      events.push({ ms: start, kind: 'start', test: t });
+      events.push({ ms: finish, kind: 'finish', test: t });
+    }
+    events.sort(
+      (a, b) =>
+        a.ms - b.ms ||
+        (a.kind === b.kind ? 0 : a.kind === 'finish' ? -1 : 1) ||
+        a.test.name.localeCompare(b.test.name),
+    );
+    const last = events.length - 1;
+
+    // Precompute every moment's stage membership deterministically.
+    const snapshots: FlowSnapshot[] = [];
+    const queuedSet = new Set<TestEntry>(timed);
+    const runningSet = new Set<TestEntry>();
+    const passedSet = new Set<TestEntry>();
+    const issuesSet = new Set<TestEntry>();
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      if (!ev) continue;
+      if (ev.kind === 'start') {
+        queuedSet.delete(ev.test);
+        runningSet.add(ev.test);
+      } else {
+        runningSet.delete(ev.test);
+        queuedSet.delete(ev.test);
+        if (ev.test.status === 'passed') passedSet.add(ev.test);
+        else issuesSet.add(ev.test);
+      }
+      const isLast = i === last;
+      snapshots.push({
+        queued: isLast ? [...queuedSet] : [...queuedSet, ...untimed],
+        running: [...runningSet],
+        passed: [...passedSet],
+        issues: isLast ? [...issuesSet, ...untimed] : [...issuesSet],
+      });
+    }
+
+    const activeCounts = snapshots.map((s) => s.running.length);
+    const peak = Math.max(1, ...activeCounts);
+    const hasSkipped = visible.some((t) => t.status === 'skipped');
+    const issueStageTitle = hasSkipped ? 'Failed & skipped' : 'Failed';
+
+    let seen = new Set<string>();
+    let currentVisible = new Set<string>();
+    const opened = new Set<string>();
+    const initialIssues = snapshots[last]?.issues ?? [];
+    if (initialIssues.length > 0 && initialIssues.length <= 6) opened.add('issues');
+
+    const stages = document.createElement('div');
+    stages.className = 'pipe';
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.className = 'pipe-range';
+    range.min = '0';
+    range.max = String(spanMs);
+    range.step = 'any';
+    range.id = 'run-moment';
+
+    const date = document.createElement('p');
+    date.className = 'pipe-date';
+    date.setAttribute('aria-live', 'polite');
+
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.textContent = 'Previous';
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'pipe-play';
+    play.textContent = 'Replay';
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.textContent = 'Next';
+
+    // The curve, its cursor and the slider share one scale: milliseconds since the first test.
+    const atMs = (index: number): number => (events[index]?.ms ?? firstMs) - firstMs;
+    let current = last;
+    const width = spanMs;
+    const area = svgEl('svg', {
+      class: 'pipe-area',
+      viewBox: `0 0 ${String(width)} 100`,
+      preserveAspectRatio: 'none',
+    });
+    area.setAttribute('aria-hidden', 'true');
+    const pathD = `M0 100${activeCounts
+      .map((count, idx) => `H${String(atMs(idx))}V${String(100 - (count / peak) * 92)}`)
+      .join('')}H${String(width)}V100Z`;
+    area.append(svgEl('path', { class: 'pipe-fill', d: pathD }));
+    const cursor = svgEl('line', {
+      class: 'pipe-cursor',
+      x1: String(width),
+      y1: '0',
+      x2: String(width),
+      y2: '100',
+    });
+    area.append(cursor);
+
+    const makeMarks = (items: readonly TestEntry[], stageKey: string): HTMLElement => {
+      const row = document.createElement('span');
+      row.className = 'pipe-marks';
+      row.setAttribute('aria-hidden', 'true');
+      for (const t of items) {
+        const key = `${stageKey}:${t.id}`;
+        currentVisible.add(key);
+        const cls =
+          stageKey === 'queued'
+            ? 'is-queued'
+            : stageKey === 'running'
+              ? 'is-running'
+              : `is-${accentOf(t)}`;
+        const mark = document.createElement('span');
+        mark.className = `pipe-mark ${cls}${seen.size > 0 && !seen.has(key) ? ' is-new' : ''}`;
+        const label = `${t.name} · ${t.campaign}${t.tookText ? ` · ${t.tookText}` : ''}`;
+        mark.addEventListener('pointermove', (event) => {
+          showTip(event, label);
+        });
+        mark.addEventListener('pointerleave', hideTip);
+        row.append(mark);
+      }
+      return row;
+    };
+
+    const makeList = (items: readonly TestEntry[]): HTMLElement => {
+      const ul = document.createElement('ul');
+      ul.className = 'pipe-list';
+      for (const t of items) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${t.id}`;
+        if (t.status === 'failed') link.className = 'is-failed';
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          hideTip();
+          openTestById(t.id);
+        });
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'pipe-item-name';
+        nameSpan.append(...nameNodes(t));
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'pipe-item-meta';
+        metaSpan.textContent = t.tookText || statusLabelOf(t);
+        link.append(nameSpan, metaSpan);
+        li.append(link);
+        ul.append(li);
+      }
+      return ul;
+    };
+
+    const makeGroup = (
+      key: string,
+      label: string,
+      items: readonly TestEntry[],
+      stageKey: string,
+    ): HTMLElement => {
+      const box = document.createElement('details');
+      box.className = 'pipe-group';
+      box.open = opened.has(key);
+      box.addEventListener('toggle', () => {
+        if (box.open) opened.add(key);
+        else opened.delete(key);
+      });
+      const sum = document.createElement('summary');
+      const lab = document.createElement('span');
+      lab.className = 'pipe-label';
+      lab.textContent = label;
+      sum.append(lab, makeMarks(items, stageKey));
+      box.append(sum, makeList(items));
+      return box;
+    };
+
+    const makeStage = (
+      titleText: string,
+      tone: 'queued' | 'running' | 'passed' | 'failed',
+      count: number,
+      emptyText: string,
+      content: readonly HTMLElement[],
+    ): HTMLElement => {
+      const box = document.createElement('section');
+      box.className = `pipe-stage is-${tone}`;
+      const h3 = document.createElement('h3');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = titleText;
+      const countSpan = document.createElement('span');
+      countSpan.className = 'pipe-count';
+      countSpan.textContent = String(count);
+      h3.append(nameSpan, countSpan);
+      if (content.length === 0) {
+        const emptyP = document.createElement('p');
+        emptyP.className = 'pipe-empty';
+        emptyP.textContent = emptyText;
+        box.append(h3, emptyP);
+      } else {
+        box.append(h3, ...content);
+      }
+      return box;
+    };
+
+    let timer = 0;
+    const stop = (): void => {
+      if (timer !== 0) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+      play.textContent = current >= last ? 'Replay' : 'Play';
+    };
+    cleanups.push(stop);
+
+    const draw = (at: number): void => {
+      const snap = snapshots[at];
+      const ev = events[at];
+      if (!snap || !ev) return;
+      const isEnd = at >= last;
+
+      currentVisible = new Set<string>();
+      stages.replaceChildren();
+
+      // 1. Queued
+      const queuedContent =
+        snap.queued.length === 0
+          ? []
+          : [makeGroup('queued', `Waiting (${String(snap.queued.length)})`, snap.queued, 'queued')];
+
+      // 2. Running — directly lists active tests so playback shows parallel workers live
+      const runningContent: HTMLElement[] = [];
+      if (snap.running.length > 0) {
+        const activeList = document.createElement('div');
+        activeList.className = 'pipe-running-list';
+        for (const t of snap.running) {
+          currentVisible.add(`running:${t.id}`);
+          const a = document.createElement('a');
+          a.className = 'pipe-running-item';
+          a.href = `#${t.id}`;
+          a.addEventListener('click', (event) => {
+            event.preventDefault();
+            hideTip();
+            openTestById(t.id);
+          });
+          const strong = document.createElement('strong');
+          strong.append(...nameNodes(t));
+          const sub = document.createElement('span');
+          sub.textContent = `${t.campaign} › ${t.suite}`;
+          a.append(strong, sub);
+          activeList.append(a);
+        }
+        runningContent.push(activeList);
+      }
+
+      // 3. Passed — grouped by campaign (matches Ocarina's real campaigns)
+      const passedByCampaign = new Map<string, TestEntry[]>();
+      for (const t of snap.passed) {
+        const arr = passedByCampaign.get(t.campaign) ?? [];
+        arr.push(t);
+        passedByCampaign.set(t.campaign, arr);
+      }
+      const passedContent = [...passedByCampaign.entries()].map(([campName, items]) =>
+        makeGroup(`passed:${campName}`, `${campName} (${String(items.length)})`, items, 'passed'),
+      );
+
+      // 4. Failed (& skipped)
+      const issuesContent =
+        snap.issues.length === 0
+          ? []
+          : [
+              makeGroup(
+                'issues',
+                `${issueStageTitle} (${String(snap.issues.length)})`,
+                snap.issues,
+                'issues',
+              ),
+            ];
+
+      stages.append(
+        makeStage('Queued', 'queued', snap.queued.length, 'All tests started', queuedContent),
+        makeStage('Running', 'running', snap.running.length, 'Nothing running', runningContent),
+        makeStage('Passed', 'passed', snap.passed.length, 'None passed yet', passedContent),
+        makeStage(
+          issueStageTitle,
+          'failed',
+          snap.issues.length,
+          hasSkipped ? 'No failures or skips' : 'No failures',
+          issuesContent,
+        ),
+      );
+
+      seen = currentVisible;
+      current = at;
+      range.value = String(atMs(at));
+      cursor.setAttribute('x1', String(atMs(at)));
+      cursor.setAttribute('x2', String(atMs(at)));
+
+      date.replaceChildren();
+      const leadStrong = document.createElement('strong');
+      if (isEnd) {
+        leadStrong.textContent = `End of run · ${utcClock(ev.ms)}`;
+        const doneCount = snap.passed.length + snap.issues.length;
+        const summaryNote =
+          untimed.length > 0
+            ? ` · ${String(timed.length)} started, ${String(untimed.length)} never started`
+            : ` · ${String(doneCount)} of ${String(visible.length)} finished`;
+        date.append(leadStrong, summaryNote);
+      } else {
+        leadStrong.textContent = utcClock(ev.ms);
+        const verb =
+          ev.kind === 'start'
+            ? 'Started'
+            : ev.test.status === 'failed'
+              ? 'Failed'
+              : ev.test.status === 'skipped'
+                ? 'Skipped'
+                : 'Passed';
+        date.append(leadStrong, ` · ${verb}: ${ev.test.name} (${ev.test.campaign})`);
+      }
+
+      range.setAttribute(
+        'aria-valuetext',
+        `${date.textContent ?? ''}, ${String(snap.running.length)} running`,
+      );
+      previous.setAttribute('aria-disabled', String(at <= 0));
+      next.setAttribute('aria-disabled', String(at >= last));
+      if (timer === 0) play.textContent = isEnd ? 'Replay' : 'Play';
+    };
+
+    const step = (delta: number): void => {
+      const target = current + delta;
+      if (target < 0 || target > last) return;
+      stop();
+      date.setAttribute('aria-live', 'polite');
+      draw(target);
+    };
+
+    previous.addEventListener('click', () => {
+      step(-1);
+    });
+    next.addEventListener('click', () => {
+      step(1);
+    });
+    play.addEventListener('click', () => {
+      if (timer !== 0) {
+        stop();
+        return;
+      }
+      date.setAttribute('aria-live', 'off');
+      let at = current;
+      if (at >= last) {
+        at = 0;
+        draw(at);
+      }
+      play.textContent = 'Pause';
+      timer = window.setInterval(() => {
+        at += 1;
+        draw(at);
+        if (at >= last) stop();
+      }, PLAY_INTERVAL_MS);
+    });
+    range.addEventListener('input', () => {
+      date.setAttribute('aria-live', 'off');
+      stop();
+      const wanted = Number(range.value);
+      let at = 0;
+      while (at < last && atMs(at + 1) <= wanted) at += 1;
+      draw(at);
+    });
+    // One key press moves by one event: a millisecond would not be seen.
+    range.addEventListener('keydown', (event) => {
+      const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+      if (delta === undefined) return;
+      event.preventDefault();
+      step(delta);
+    });
+
+    const card = document.createElement('section');
+    card.className = 'flow-card';
+
+    const head = document.createElement('div');
+    head.className = 'flow-head';
+    const headText = document.createElement('div');
+    headText.className = 'flow-head-text';
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Run flow';
+    const note = document.createElement('p');
+    note.className = 'card-sub';
+    note.textContent = 'Scrub or replay how tests moved through the run.';
+    headText.append(h2, note);
+    head.append(headText);
+    if (last > 0) {
+      const ctls = document.createElement('div');
+      ctls.className = 'pipe-controls';
+      ctls.append(previous, play, next);
+      head.append(ctls);
+    }
+
+    const timeBox = document.createElement('div');
+    timeBox.className = 'pipe-time';
+    const cap = document.createElement('p');
+    cap.className = 'pipe-time-cap';
+    const workerNote =
+      runWorkers !== null
+        ? ` (${String(runWorkers)} ${runWorkers === 1 ? 'worker' : 'workers'})`
+        : '';
+    cap.textContent = `Running at once: up to ${String(peak)} ${peak === 1 ? 'test' : 'tests'}${workerNote}`;
+    const bounds = document.createElement('div');
+    bounds.className = 'pipe-bounds';
+    const firstEv = events[0];
+    const lastEv = events[last];
+    const startBound = document.createElement('span');
+    startBound.textContent = firstEv ? utcClock(firstEv.ms) : '';
+    const endBound = document.createElement('span');
+    endBound.textContent = lastEv ? utcClock(lastEv.ms) : '';
+    const rangeLabel = document.createElement('label');
+    rangeLabel.className = 'field-label';
+    rangeLabel.htmlFor = range.id;
+    rangeLabel.textContent = 'Run moment';
+    bounds.append(startBound, rangeLabel, endBound);
+    timeBox.append(cap, area, range, bounds);
+
+    const frame = document.createElement('div');
+    frame.className = 'pipe-frame';
+    frame.append(stages);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      let height = 0;
+      let anim: Animation | undefined;
+      const ro = new ResizeObserver(() => {
+        const nextHeight = stages.offsetHeight;
+        if (nextHeight === height) return;
+        const from = anim?.playState === 'running' ? frame.offsetHeight : height;
+        anim?.cancel();
+        height = nextHeight;
+        if (!from || !height || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        anim = frame.animate(
+          [
+            { height: `${String(from)}px`, overflow: 'clip' },
+            { height: `${String(height)}px`, overflow: 'clip' },
+          ],
+          { duration: 280, easing: 'ease-out' },
+        );
+      });
+      ro.observe(stages);
+      cleanups.push(() => {
+        ro.disconnect();
+      });
+    }
+
+    card.append(head, date, ...(last > 0 ? [timeBox] : []), frame);
+    draw(last);
+    wrap.append(card);
+  }
+
+  // Second compact card: Slowest tests (paginated, grounded strictly in duration_s).
+  const withDuration = visible.filter((t) => t.duration !== null);
+  if (withDuration.length > 0) {
+    const slowCard = document.createElement('section');
+    slowCard.className = 'slow-card';
+
+    const slowHead = document.createElement('div');
+    slowHead.className = 'slow-head';
+    const sh2 = document.createElement('h2');
+    sh2.textContent = 'Slowest tests';
+    slowHead.append(sh2);
+
+    const sorted = [...withDuration].sort((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
+    const maxDur = Math.max(0.1, sorted[0]?.duration ?? 0.1);
+    const listWrap = document.createElement('div');
+    listWrap.className = 'tl-list';
+
+    const drawSlowPage = (): void => {
+      listWrap.replaceChildren();
+      one('[data-pager]', slowCard)?.remove();
+      const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE_SLOW));
+      const page = Math.min(totalPages, Math.max(1, state.slowPage));
+      state.slowPage = page;
+      const start = (page - 1) * PAGE_SIZE_SLOW;
+      const slice = sorted.slice(start, start + PAGE_SIZE_SLOW);
+
+      for (const t of slice) {
+        const link = document.createElement('a');
+        link.className = `tl-row is-${accentOf(t)}`;
+        link.href = `#${t.id}`;
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          openTestById(t.id);
+        });
+        const top = document.createElement('div');
+        top.className = 'tl-top';
+        const name = document.createElement('span');
+        name.className = 'tl-name';
+        name.append(...nameNodes(t));
+        const dur = document.createElement('span');
+        dur.className = 'tl-dur';
+        dur.textContent = t.tookText || 'Unknown';
+        top.append(name, dur);
+
+        const meta = document.createElement('span');
+        meta.className = 'tl-meta';
+        meta.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
+
+        const track = document.createElement('div');
+        track.className = 'tl-track';
+        const barEl = document.createElement('div');
+        barEl.className = 'tl-bar';
+        const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
+        barEl.style.left = '0';
+        barEl.style.width = `${String(pct)}%`;
+        track.append(barEl);
+
+        link.append(top, meta, track);
+        listWrap.append(link);
+      }
+
+      const pager = createPager(
+        sorted.length,
+        PAGE_SIZE_SLOW,
+        page,
+        (nextPage) => {
+          state.slowPage = nextPage;
+          drawSlowPage();
+          scrollIntoViewIfAbove(slowCard);
+        },
+        'tests',
+      );
+      if (pager) slowCard.append(pager);
+    };
+
+    slowCard.append(slowHead, listWrap);
+    drawSlowPage();
+    wrap.append(slowCard);
+  }
+
+  return {
+    node: wrap,
+    cleanup: () => {
+      for (const fn of cleanups) fn();
+    },
+  };
+}
+
+/** Pure-SVG Graphs view grounded strictly in Ocarina's manifest fields. */
+function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
+  const grid = document.createElement('div');
+  grid.className = 'graphs-grid';
+
+  const total = visible.length;
+  const passed = visible.filter((t) => t.status === 'passed').length;
+  const failed = visible.filter((t) => t.status === 'failed').length;
+  const skipped = visible.filter((t) => t.status === 'skipped').length;
+  const flaky = visible.filter((t) => t.views.includes('flaky')).length;
+  const crashed = visible.filter((t) => t.views.includes('crashed')).length;
+  const warned = visible.filter((t) => t.views.includes('warned')).length;
+
+  // 1. Pass rate donut + status breakdown
+  {
+    const card = document.createElement('section');
+    card.className = 'graph-card';
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Status breakdown';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'graph-donut-wrap';
+    const r = 56;
+    const circ = 2 * Math.PI * r;
+    const svg = svgEl('svg', { class: 'donut-svg', viewBox: '0 0 148 148', role: 'img' });
+    svg.setAttribute(
+      'aria-label',
+      `${String(passed)} passed, ${String(failed)} failed, ${String(skipped)} skipped`,
+    );
+    svg.append(svgEl('circle', { class: 'donut-track', cx: '74', cy: '74', r: String(r) }));
+
+    let offset = 0;
+    for (const [cls, n] of [
+      ['is-passed', passed],
+      ['is-skipped', skipped],
+      ['is-failed', failed],
+    ] as const) {
+      if (n <= 0 || total === 0) continue;
+      const len = (n / total) * circ;
+      svg.append(
+        svgEl('circle', {
+          class: `donut-seg ${cls}`,
+          cx: '74',
+          cy: '74',
+          r: String(r),
+          'stroke-dasharray': `${len.toFixed(2)} ${circ.toFixed(2)}`,
+          'stroke-dashoffset': (-offset).toFixed(2),
+          transform: 'rotate(-90 74 74)',
+        }),
+      );
+      offset += len;
+    }
+
+    const pct = total === 0 ? 0 : (passed / total) * 100;
+    const pctText = svgEl('text', {
+      class: 'donut-pct',
+      x: '74',
+      y: '72',
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+    });
+    pctText.textContent =
+      pct === 100 || pct === 0 ? `${String(Math.round(pct))}%` : `${pct.toFixed(1)}%`;
+    const subText = svgEl('text', {
+      class: 'donut-sub',
+      x: '74',
+      y: '95',
+      'text-anchor': 'middle',
+    });
+    subText.textContent = `of ${String(total)} tests`;
+    svg.append(pctText, subText);
+
+    const legend = document.createElement('div');
+    legend.className = 'graph-legend';
+    for (const [cls, label, count] of [
+      ['is-passed', 'Passed', passed],
+      ['is-failed', 'Failed', failed],
+      ['is-skipped', 'Skipped', skipped],
+      ['is-flaky', 'Flaky (counted as passed)', flaky],
+      ['is-crash', 'Browser crash (retried)', crashed],
+      ['is-warning', 'With warnings', warned],
+    ] as const) {
+      if (count === 0 && cls !== 'is-passed' && cls !== 'is-failed') continue;
+      const row = document.createElement('div');
+      row.className = 'graph-legend-row';
+      const key = document.createElement('span');
+      key.className = 'graph-legend-key';
+      const dot = document.createElement('span');
+      dot.className = `wt-dot ${cls}`;
+      key.append(dot, label);
+      const val = document.createElement('span');
+      val.className = 'graph-legend-val';
+      val.textContent = String(count);
+      row.append(key, val);
+      legend.append(row);
+    }
+
+    wrap.append(svg, legend);
+    card.append(h2, wrap);
+    grid.append(card);
+  }
+
+  // 2. Results by campaign
+  {
+    const card = document.createElement('section');
+    card.className = 'graph-card';
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Results by campaign';
+
+    const byCamp = new Map<
+      string,
+      { passed: number; failed: number; skipped: number; total: number }
+    >();
+    for (const t of visible) {
+      const cur = byCamp.get(t.campaign) ?? { passed: 0, failed: 0, skipped: 0, total: 0 };
+      cur.total += 1;
+      if (t.status === 'failed') cur.failed += 1;
+      else if (t.status === 'skipped') cur.skipped += 1;
+      else cur.passed += 1;
+      byCamp.set(t.campaign, cur);
+    }
+    const ordered = [...byCamp.entries()].sort(
+      ([, a], [, b]) => b.failed - a.failed || b.total - a.total,
+    );
+
+    const list = document.createElement('div');
+    list.className = 'hbar-list';
+    for (const [name, c] of ordered) {
+      const item = document.createElement('div');
+      item.className = 'hbar-item';
+      const top = document.createElement('div');
+      top.className = 'hbar-top';
+      const nm = document.createElement('span');
+      nm.className = 'hbar-name';
+      nm.textContent = name;
+      const val = document.createElement('span');
+      val.className = 'hbar-val';
+      const parts: string[] = [];
+      if (c.failed > 0) parts.push(`${String(c.failed)} failed`);
+      if (c.passed > 0) parts.push(`${String(c.passed)} passed`);
+      if (c.skipped > 0) parts.push(`${String(c.skipped)} skipped`);
+      val.textContent = parts.join(' · ');
+      top.append(nm, val);
+
+      const track = document.createElement('div');
+      track.className = 'hbar-track';
+      for (const [cls, n] of [
+        ['is-passed', c.passed],
+        ['is-skipped', c.skipped],
+        ['is-failed', c.failed],
+      ] as const) {
+        if (n <= 0) continue;
+        const seg = document.createElement('span');
+        seg.className = `hbar-seg ${cls}`;
+        seg.style.flexGrow = String(n);
+        track.append(seg);
+      }
+      item.append(top, track);
+      list.append(item);
+    }
+
+    card.append(h2, list);
+    grid.append(card);
+  }
+
+  // 3. Duration distribution
+  {
+    const durations = visible
+      .map((t) => t.duration)
+      .filter((d): d is number => d !== null)
+      .sort((a, b) => a - b);
+    const card = document.createElement('section');
+    card.className = 'graph-card';
+    const head = document.createElement('div');
+    head.className = 'card-title-row';
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Test duration';
+    head.append(h2);
+
+    if (durations.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = 'No duration recorded.';
+      card.append(head, p);
+    } else {
+      const median = durations[Math.floor(durations.length / 2)] ?? 0;
+      const maxDur = durations.at(-1) ?? 0;
+      const fmtSec = (s: number): string =>
+        s < 60
+          ? `${s.toFixed(s < 10 ? 1 : 0)} s`
+          : `${String(Math.floor(s / 60))}m ${String(Math.round(s % 60))}s`;
+      const sub = document.createElement('span');
+      sub.className = 'card-sub';
+      sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}`;
+      head.append(sub);
+
+      const buckets: { label: string; min: number; max: number; count: number }[] = [
+        { label: '< 2 s', min: 0, max: 2, count: 0 },
+        { label: '2–5 s', min: 2, max: 5, count: 0 },
+        { label: '5–15 s', min: 5, max: 15, count: 0 },
+        { label: '15–30 s', min: 15, max: 30, count: 0 },
+        { label: '> 30 s', min: 30, max: Infinity, count: 0 },
+      ];
+      for (const d of durations) {
+        const b = buckets.find((x) => d >= x.min && d < x.max) ?? buckets.at(-1);
+        if (b) b.count += 1;
+      }
+      // Trim trailing empty buckets above max duration for clarity.
+      while (buckets.length > 2 && buckets.at(-1)?.count === 0) buckets.pop();
+      const maxCount = Math.max(1, ...buckets.map((b) => b.count));
+
+      const hist = document.createElement('div');
+      hist.className = 'hist-grid';
+      for (const b of buckets) {
+        const col = document.createElement('div');
+        col.className = 'hist-col';
+        const cnt = document.createElement('span');
+        cnt.className = 'hist-count';
+        cnt.textContent = String(b.count);
+        const barWrap = document.createElement('div');
+        barWrap.className = 'hist-bar-wrap';
+        if (b.count > 0) {
+          const bar = document.createElement('div');
+          bar.className = 'hist-bar';
+          bar.style.height = `${String(Math.max(8, Math.round((b.count / maxCount) * 100)))}%`;
+          barWrap.append(bar);
+        }
+        const lab = document.createElement('span');
+        lab.className = 'hist-label';
+        lab.textContent = b.label;
+        col.append(cnt, barWrap, lab);
+        hist.append(col);
+      }
+      card.append(head, hist);
+    }
+    grid.append(card);
+  }
+
+  // 4. Run trend (when history has ≥2 runs) OR Total time by campaign
+  {
+    const historyRows = all<HTMLTableRowElement>('#history tbody tr');
+    const card = document.createElement('section');
+    card.className = 'graph-card';
+    const h2 = document.createElement('h2');
+
+    if (historyRows.length >= 2) {
+      h2.textContent = 'Run history trend';
+      const parsed = historyRows
+        .map((tr) => {
+          const label = one('th a', tr)?.textContent?.trim().slice(5, 16) ?? '';
+          const tds = all('td', tr);
+          const f = Number(tds[2]?.textContent?.trim() ?? '0') || 0;
+          const p = Number(tds[3]?.textContent?.trim() ?? '0') || 0;
+          const s = Number(tds[4]?.textContent?.trim() ?? '0') || 0;
+          return { label, f, p, s, total: f + p + s };
+        })
+        .reverse()
+        .slice(-10);
+      const maxTotal = Math.max(1, ...parsed.map((r) => r.total));
+      const hist = document.createElement('div');
+      hist.className = 'hist-grid';
+      for (const r of parsed) {
+        const col = document.createElement('div');
+        col.className = 'hist-col';
+        const cnt = document.createElement('span');
+        cnt.className = 'hist-count';
+        cnt.textContent = r.f > 0 ? `${String(r.f)}✕` : `${String(r.p)}✓`;
+        const barWrap = document.createElement('div');
+        barWrap.className = 'hist-bar-wrap';
+        const stack = document.createElement('div');
+        stack.className = 'hist-stack';
+        stack.style.height = `${String(Math.max(12, Math.round((r.total / maxTotal) * 100)))}%`;
+        for (const [cls, n] of [
+          ['is-passed', r.p],
+          ['is-skipped', r.s],
+          ['is-failed', r.f],
+        ] as const) {
+          if (n <= 0) continue;
+          const seg = document.createElement('span');
+          seg.className = cls;
+          seg.style.flexGrow = String(n);
+          stack.append(seg);
+        }
+        barWrap.append(stack);
+        const lab = document.createElement('span');
+        lab.className = 'hist-label';
+        lab.textContent = r.label;
+        col.append(cnt, barWrap, lab);
+        hist.append(col);
+      }
+      card.append(h2, hist);
+    } else {
+      h2.textContent = 'Time by campaign';
+      const byCampDur = new Map<string, number>();
+      for (const t of visible) {
+        if (t.duration === null) continue;
+        byCampDur.set(t.campaign, (byCampDur.get(t.campaign) ?? 0) + t.duration);
+      }
+      const ordered = [...byCampDur.entries()].sort(([, a], [, b]) => b - a);
+      const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
+      const fmtSec = (s: number): string =>
+        s < 60
+          ? `${s.toFixed(s < 10 ? 1 : 0)} s`
+          : `${String(Math.floor(s / 60))} min ${String(Math.round(s % 60))} s`;
+      const list = document.createElement('div');
+      list.className = 'hbar-list';
+      for (const [name, sec] of ordered) {
+        const item = document.createElement('div');
+        item.className = 'hbar-item';
+        const top = document.createElement('div');
+        top.className = 'hbar-top';
+        const nm = document.createElement('span');
+        nm.className = 'hbar-name';
+        nm.textContent = name;
+        const val = document.createElement('span');
+        val.className = 'hbar-val';
+        val.textContent = fmtSec(sec);
+        top.append(nm, val);
+        const track = document.createElement('div');
+        track.className = 'hbar-track';
+        const seg = document.createElement('span');
+        seg.className = 'hbar-seg is-accent';
+        seg.style.width = `${String(Math.max(4, Math.round((sec / maxDur) * 100)))}%`;
+        track.append(seg);
+        item.append(top, track);
+        list.append(item);
+      }
+      card.append(h2, list);
+    }
+    grid.append(card);
+  }
+
+  return grid;
+}
+
+/** Flat sorted & paginated list when user chooses a custom sort (Slowest / Fastest / Name / Execution order) in Tests list view. */
+function renderSortedTestsView(visible: readonly TestEntry[]): HTMLElement {
+  const ordered = sortEntries(visible);
+  const wrap = document.createElement('div');
+  wrap.className = 'alt-view';
+
+  const drawPage = (): void => {
+    wrap.replaceChildren();
+    const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE_TESTS));
+    const page = Math.min(totalPages, Math.max(1, state.sortedListPage));
+    state.sortedListPage = page;
+    const start = (page - 1) * PAGE_SIZE_TESTS;
+    const slice = ordered.slice(start, start + PAGE_SIZE_TESTS);
+
+    const list = document.createElement('div');
+    list.className = 'test-list';
+    for (const t of slice) {
+      const accent = accentOf(t);
+      const link = document.createElement('a');
+      link.className = `suite-row is-${accent}`;
+      link.href = `#${t.id}`;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openTestById(t.id);
+      });
+      const main = document.createElement('div');
+      main.className = 'suite-row-main';
+      const rowName = document.createElement('span');
+      rowName.className = 'suite-row-name';
+      const ic = document.createElement('span');
+      ic.className = 'suite-row-ic';
+      ic.setAttribute('aria-hidden', 'true');
+      ic.textContent =
+        accent === 'failed'
+          ? '✕'
+          : accent === 'skipped'
+            ? '–'
+            : accent === 'flaky' || accent === 'warning' || accent === 'crash'
+              ? '⚠️'
+              : '✓';
+      rowName.append(ic, ...nameNodes(t));
+      const sub = document.createElement('span');
+      sub.className = 'suite-row-sub';
+      sub.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${t.why ? ` — ${t.why}` : ''}`;
+      main.append(rowName, sub);
+      const dur = document.createElement('span');
+      dur.className = 'took';
+      dur.textContent = t.tookText;
+      link.append(main, dur);
+      list.append(link);
+    }
+
+    wrap.append(list);
+    const pager = createPager(
+      ordered.length,
+      PAGE_SIZE_TESTS,
+      page,
+      (nextPage) => {
+        state.sortedListPage = nextPage;
+        drawPage();
+        scrollIntoViewIfAbove(section);
+      },
+      'tests',
+    );
+    if (pager) wrap.append(pager);
+  };
+
+  drawPage();
+  return wrap;
+}
+
+const SCREEN_GROUPS = [
+  { key: 'failed', title: 'Failed' },
+  { key: 'look', title: 'Worth a look' },
+  { key: 'passed', title: 'Passed' },
+] as const;
+
+const screenGroupOf = (t: TestEntry): (typeof SCREEN_GROUPS)[number]['key'] =>
+  t.status === 'failed' ? 'failed' : accentOf(t) === 'passed' ? 'passed' : 'look';
+
+/** One card per test: its result, its name, what it was doing, then the page it was on. */
+function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
+  const withScreens = visible.filter((t) => t.hero !== '');
+  if (withScreens.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'No screenshots captured for the matching tests.';
+    return p;
+  }
+  const ordered =
+    state.sort === 'status'
+      ? SCREEN_GROUPS.flatMap(({ key }) => withScreens.filter((t) => screenGroupOf(t) === key))
+      : sortEntries(withScreens);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'alt-view';
+
+  const drawScreensPage = (): void => {
+    wrap.replaceChildren();
+    const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE_SCREENS));
+    const page = Math.min(totalPages, Math.max(1, state.screensPage));
+    state.screensPage = page;
+    const start = (page - 1) * PAGE_SIZE_SCREENS;
+    const slice = ordered.slice(start, start + PAGE_SIZE_SCREENS);
+
+    const makeCard = (t: TestEntry): HTMLElement => {
+      const card = document.createElement('article');
+      card.className = `gal-card is-${accentOf(t)}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'gal-meta';
+      const line = (className: string, text: string): void => {
+        if (!text) return;
+        const el = document.createElement('p');
+        el.className = className;
+        el.textContent = text;
+        meta.append(el);
+      };
+      line('gal-status', statusLabelOf(t));
+      const title = document.createElement('a');
+      title.className = 'gal-title';
+      title.href = `#${t.id}`;
+      title.append(...nameNodes(t));
+      title.addEventListener('click', (event) => {
+        event.preventDefault();
+        openTestById(t.id);
+      });
+      meta.append(title);
+      if (t.status === 'failed') line('gal-why', t.why);
+      line('gal-sub', t.heroContext || t.heroLabel);
+
+      const imgBtn = document.createElement('button');
+      imgBtn.type = 'button';
+      imgBtn.className = 'gal-img-btn';
+      const count =
+        t.gallery.length > 1 ? `See all ${String(t.gallery.length)} screenshots` : 'Enlarge';
+      imgBtn.setAttribute('aria-label', `${count}: ${t.name}`);
+      const img = document.createElement('img');
+      img.src = t.hero;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const more = document.createElement('span');
+      more.className = 'gal-more';
+      more.textContent = count;
+      imgBtn.append(img, more);
+      imgBtn.addEventListener('click', () => {
+        zoom(t.name, t.gallery, t.heroIndex, imgBtn, whyHere(t));
+      });
+
+      card.append(meta, imgBtn);
+      return card;
+    };
+    const makeGrid = (entries: readonly TestEntry[]): HTMLElement => {
+      const grid = document.createElement('div');
+      grid.className = 'gallery';
+      grid.append(...entries.map(makeCard));
+      return grid;
+    };
+
+    if (state.sort === 'status') {
+      for (const { key, title } of SCREEN_GROUPS) {
+        const here = slice.filter((t) => screenGroupOf(t) === key);
+        if (here.length === 0) continue;
+        const group = document.createElement('section');
+        group.className = 'gal-group';
+        const head = document.createElement('div');
+        head.className = `gal-head is-${key}`;
+        const h2 = document.createElement('h2');
+        h2.textContent = `${title} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
+        head.append(h2);
+        group.append(head, makeGrid(here));
+        wrap.append(group);
+      }
+    } else {
+      wrap.append(makeGrid(slice));
+    }
+    const pager = createPager(
+      ordered.length,
+      PAGE_SIZE_SCREENS,
+      page,
+      (nextPage) => {
+        state.screensPage = nextPage;
+        drawScreensPage();
+        scrollIntoViewIfAbove(section);
+      },
+      'tests',
+    );
+    if (pager) wrap.append(pager);
+  };
+
+  drawScreensPage();
+  return wrap;
+}
+
+// Paginate history table when more than PAGE_SIZE_HISTORY runs are kept.
+let drawRuns: (() => void) | null = null;
+(() => {
+  const historySection = one<HTMLElement>('#history');
+  if (!historySection) return;
+  const rows = all<HTMLTableRowElement>('tbody tr', historySection);
+  if (rows.length <= PAGE_SIZE_HISTORY) return;
+  const scrollWrap = one<HTMLElement>('.scroll', historySection);
+  const drawHistoryPage = (): void => {
+    one('[data-pager]', historySection)?.remove();
+    const totalPages = Math.ceil(rows.length / PAGE_SIZE_HISTORY);
+    const page = Math.min(totalPages, Math.max(1, state.runsPage));
+    state.runsPage = page;
+    const start = (page - 1) * PAGE_SIZE_HISTORY;
+    const end = start + PAGE_SIZE_HISTORY;
+    rows.forEach((row, idx) => {
+      row.classList.toggle('is-paged-out', idx < start || idx >= end);
+    });
+    const pager = createPager(
+      rows.length,
+      PAGE_SIZE_HISTORY,
+      page,
+      (nextPage) => {
+        state.runsPage = nextPage;
+        drawHistoryPage();
+        scrollIntoViewIfAbove(historySection);
+      },
+      'runs',
+    );
+    if (pager && scrollWrap) scrollWrap.after(pager);
+  };
+  drawRuns = drawHistoryPage;
+  drawHistoryPage();
+})();
+
+/** The button names the chosen tags. The number of a tag is what the list would hold with it checked too. */
+function drawTags(countOf: (tag: string) => number): void {
+  if (!tagButton) return;
+  tagButton.textContent = state.tags.length === 0 ? 'Any' : state.tags.join(', ');
+  tagButton.classList.toggle('is-on', state.tags.length > 0);
+  tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
+  for (const box of tagBoxes) {
+    const tag = box.dataset['tag'] ?? '';
+    box.checked = state.tags.includes(tag);
+    const count = box.closest('.tag-option')?.querySelector('.tag-n');
+    if (count) count.textContent = String(countOf(tag));
+  }
+}
 
 function show(): void {
-  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-  let shown = 0;
-  for (const test of tests) {
-    const visible =
-      (state.view === '' || test.views.includes(state.view)) &&
-      (state.tag === '' || test.tags.includes(state.tag)) &&
-      words.every((word) => test.text.includes(word));
-    test.element.hidden = !visible;
-    if (visible) shown += 1;
+  if (cleanupAltView) {
+    cleanupAltView();
+    cleanupAltView = null;
   }
-  for (const group of all<HTMLElement>('.suite, .campaign')) {
-    group.hidden = one('.test:not([hidden])', group) === null;
+
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
+  const visibleTests: TestEntry[] = [];
+  const added = new Map<string, number>();
+  let already = 0;
+  for (const test of tests) {
+    const others =
+      (state.view === '' || test.views.includes(state.view)) &&
+      words.every((word) => test.text.includes(word));
+    const chosen = others && state.tags.some((tag) => test.tags.includes(tag));
+    const visible = chosen || (others && state.tags.length === 0);
+    // A test that a checked tag already brings is in every number; the others are in those of their tags.
+    if (chosen) already += 1;
+    else if (others) for (const tag of test.tags) added.set(tag, (added.get(tag) ?? 0) + 1);
+    test.element.hidden = !visible;
+    if (visible) visibleTests.push(test);
+  }
+  for (const subgroup of all<HTMLElement>('[data-subgroup]')) {
+    subgroup.hidden = one('.test:not([hidden])', subgroup) === null;
+  }
+  for (const group of all<HTMLElement>('[data-group]')) {
+    const visibleInGroup = all('.test:not([hidden])', group).length;
+    group.hidden = visibleInGroup === 0;
+    const count = one('[data-group-count]', group);
+    if (count) count.textContent = String(visibleInGroup);
+  }
+  if (passedGroup) {
+    passedGroup.open = filtering ? !passedGroup.hidden : passedDefaultOpen;
+  }
+
+  paginateTestsView();
+
+  for (const tab of all('[data-mode]')) {
+    const selected = tab.getAttribute('data-mode') === state.mode;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.setAttribute('tabindex', selected ? '0' : '-1');
+    const name = one('[data-current-view]');
+    if (selected && name) name.textContent = tab.textContent.trim();
   }
   for (const button of all('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
   }
   if (search && search.value !== state.q) search.value = state.q;
-  if (tagSelect) tagSelect.value = state.tag;
-  const status = one('.shown');
-  if (status) status.textContent = `${String(shown)} of ${String(tests.length)} tests shown`;
+  drawTags((tag) => already + (added.get(tag) ?? 0));
+  if (sortSelect) sortSelect.value = state.sort;
+  // Disabled, not hidden: nothing moves in the bar.
+  if (sortSelect) sortSelect.disabled = state.mode === 'timeline' || state.mode === 'graphs';
+  const pristine = !filtering && state.sort === 'status';
+  resetButton?.setAttribute('aria-disabled', String(pristine));
+  if (resetTip) {
+    resetTip.textContent = pristine
+      ? 'Nothing to reset: every test is shown.'
+      : 'Reset: shows every test again, without search, filter or sort.';
+  }
+  const status = one('.shown [role=status]');
+  if (status) {
+    status.textContent = `${String(visibleTests.length)} of ${String(tests.length)} shown`;
+  }
+
+  if (testsPanel && altPanel && splitPanel) {
+    if (state.mode === 'tests') {
+      if (useSplitNow() && visibleTests.length > 0) {
+        testsPanel.hidden = true;
+        altPanel.hidden = true;
+        altPanel.replaceChildren();
+        splitPanel.hidden = false;
+        splitPanel.replaceChildren(renderSplitView(sortEntries(visibleTests)));
+      } else if (state.sort !== 'status' && visibleTests.length > 0) {
+        testsPanel.hidden = true;
+        splitPanel.hidden = true;
+        splitPanel.replaceChildren();
+        altPanel.hidden = false;
+        altPanel.replaceChildren(renderSortedTestsView(visibleTests));
+      } else {
+        splitPanel.hidden = true;
+        splitPanel.replaceChildren();
+        altPanel.hidden = true;
+        altPanel.replaceChildren();
+        testsPanel.hidden = false;
+      }
+    } else {
+      testsPanel.hidden = true;
+      splitPanel.hidden = true;
+      splitPanel.replaceChildren();
+      altPanel.hidden = visibleTests.length === 0;
+      if (visibleTests.length > 0) {
+        if (state.mode === 'campaigns') {
+          altPanel.replaceChildren(renderCampaignsView(visibleTests));
+        } else if (state.mode === 'timeline') {
+          const rendered = renderTimelineView(visibleTests);
+          cleanupAltView = rendered.cleanup;
+          altPanel.replaceChildren(rendered.node);
+        } else if (state.mode === 'graphs') {
+          altPanel.replaceChildren(renderGraphsView(visibleTests));
+        } else {
+          altPanel.replaceChildren(renderScreensView(visibleTests));
+        }
+      } else {
+        altPanel.replaceChildren();
+      }
+    }
+  }
+
   const empty = one<HTMLElement>('.empty');
-  if (empty) empty.hidden = shown > 0;
+  if (empty) empty.hidden = visibleTests.length > 0;
+  const form = one<HTMLElement>('.filters');
+  if (form) form.dataset['count'] = placeOfCount();
+}
+
+/** On a phone, the count shares the line of the first heading. Without one, its line is kept for it. */
+function placeOfCount(): 'heading' | 'line' | 'none' {
+  if (one<HTMLElement>('.empty')?.hidden === false) return 'none';
+  const panel = [testsPanel, altPanel].find((one) => one && !one.hidden);
+  const from = panel === altPanel ? panel?.firstElementChild : panel;
+  const first = [...(from?.children ?? [])].find((child) => !(child as HTMLElement).hidden);
+  return first?.matches('.block,.gal-group') ? 'heading' : 'line';
+}
+
+/** On a phone, the status filters are tabs: as few rows as possible, and as even as possible. Never one tab alone. */
+const statusTabs = one<HTMLElement>('.views');
+const narrowTabs = matchMedia('(max-width: 640px)');
+function balanceTabs(): void {
+  if (!statusTabs) return;
+  for (const old of statusTabs.querySelectorAll('.tab-break')) old.remove();
+  if (!narrowTabs.matches) return;
+  const tabs = [...statusTabs.querySelectorAll<HTMLElement>('[data-view]')];
+  const widths = tabs.map((tab) => {
+    const text = document.createRange();
+    text.selectNodeContents(tab);
+    return text.getBoundingClientRect().width + 16;
+  });
+  const room = statusTabs.clientWidth;
+  // A row that is much shorter than another costs more: the squares choose the even ones.
+  const best = (from: number, rows: number): { cost: number; starts: number[] } => {
+    let found = { cost: Infinity, starts: [] as number[] };
+    let width = 0;
+    for (let end = from; end < tabs.length; end += 1) {
+      width += widths[end] ?? 0;
+      if (width > room && end > from) break;
+      const last = end === tabs.length - 1;
+      if (last !== (rows === 1)) continue;
+      const rest = last ? { cost: 0, starts: [] } : best(end + 1, rows - 1);
+      const cost = width ** 2 + rest.cost;
+      if (cost < found.cost) found = { cost, starts: last ? [] : [end + 1, ...rest.starts] };
+    }
+    return found;
+  };
+  for (let rows = 1; rows <= tabs.length; rows += 1) {
+    const { cost, starts } = best(0, rows);
+    if (cost === Infinity) continue;
+    for (const start of starts) {
+      const line = document.createElement('span');
+      line.className = 'tab-break';
+      tabs[start]?.before(line);
+    }
+    return;
+  }
+}
+balanceTabs();
+if (statusTabs) new ResizeObserver(balanceTabs).observe(statusTabs);
+
+/** The view that the address names: changing it adds a step to the browser's Back button. */
+let savedMode: Mode = 'tests';
+
+/** Which page of which list: `page` for the only list of a view, `page.passed` for one of several. */
+function pagesNow(): [string, number][] {
+  const several = (pages: ReadonlyMap<string, number>): [string, number][] =>
+    [...pages].map(([key, page]) => [`page.${key}`, page]);
+  if (state.mode === 'campaigns') return several(suitePages);
+  if (state.mode === 'screens') return [['page', state.screensPage]];
+  if (state.mode !== 'tests') return [['page', state.slowPage]];
+  if (useSplitNow()) return [['page', state.splitPage]];
+  return state.sort === 'status' ? several(groupPages) : [['page', state.sortedListPage]];
+}
+
+/** What is shown, as an address. What a page shows anyway is never written. */
+function addressNow(): string {
+  const entries: [string, string][] = [];
+  if (state.mode !== 'tests') entries.push(['mode', state.mode]);
+  if (state.layout === 'split') entries.push(['layout', 'split']);
+  if (state.sort !== 'status') entries.push(['sort', state.sort]);
+  if (state.view !== '') entries.push(['view', state.view]);
+  for (const tag of [...state.tags].sort()) entries.push(['tag', tag]);
+  if (state.q !== '') entries.push(['q', state.q]);
+  if (useSplitNow() && state.selectedId !== '') entries.push(['test', state.selectedId]);
+  for (const [name, page] of [...pagesNow(), ['runs', state.runsPage] as const]) {
+    if (page > 1) entries.push([name, String(page)]);
+  }
+  const hash = new URLSearchParams(entries).toString();
+  return hash === '' ? location.pathname + location.search : `#${hash}`;
+}
+
+/** Another view or another page adds a step to the Back button. A filter does not. */
+function writeAddress(step: boolean): void {
+  if (step) history.pushState(null, '', addressNow());
+  else history.replaceState(null, '', addressNow());
 }
 
 function save(): void {
-  const given = Object.entries(state).filter(([, value]) => value !== '');
-  const hash = new URLSearchParams(given).toString();
-  history.replaceState(null, '', hash === '' ? location.pathname + location.search : `#${hash}`);
+  const step = state.mode !== savedMode;
+  savedMode = state.mode;
   show();
+  writeAddress(step);
 }
 
-/** `#t-…` opens a test, `#view=failed` filters. */
-function follow(): void {
+function clearFilters(): void {
+  resetPages();
+  collapseOpenDetails();
+  Object.assign(state, { sort: 'status', view: '', q: '', tags: [] });
+  save();
+}
+
+const isMode = (value: string | null): value is Mode =>
+  value === 'tests' ||
+  value === 'campaigns' ||
+  value === 'timeline' ||
+  value === 'graphs' ||
+  value === 'screens';
+
+/** `#t-…` opens a test, `#mode=campaigns&view=failed` sets view & filters. */
+function follow(arriving = false): void {
   const hash = location.hash.slice(1);
   if (hash.startsWith('t-')) {
     const details = document.getElementById(hash);
     if (!(details instanceof HTMLDetailsElement)) return;
-    Object.assign(state, { view: '', q: '', tag: '' });
+    resetPages();
+    const testEl = details.closest<HTMLElement>('.test');
+    const group = testEl?.closest<HTMLElement>('[data-group]');
+    if (testEl && group) {
+      const key = group.dataset['group'] ?? '';
+      const idx = all<HTMLElement>('.test', group).indexOf(testEl);
+      if (idx >= 0) groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
+    }
+    Object.assign(state, { mode: 'tests', view: '', q: '', tags: [] });
+    savedMode = 'tests';
     show();
     for (let parent = details.parentElement; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
@@ -117,9 +2519,36 @@ function follow(): void {
     return;
   }
   const given = new URLSearchParams(hash);
-  state.view = given.get('view') ?? '';
+  const m = given.get('mode');
+  const s = given.get('sort');
+  const view = given.get('view') ?? '';
+  const pageOf = (name: string): number => {
+    const text = given.get(name) ?? '';
+    return /^[1-9]\d{0,5}$/.test(text) ? Number(text) : 1;
+  };
+  resetPages();
+  state.mode = isMode(m) ? m : 'tests';
+  savedMode = state.mode;
+  // Without a word on the layout, a page that opens takes the last one the reader chose.
+  if (given.has('layout') || !arriving) {
+    state.layout = given.get('layout') === 'split' ? 'split' : 'list';
+    syncLayoutButton();
+  }
+  state.sort = isSortMode(s) ? s : 'status';
+  state.view = all('[data-view]').some((one) => one.getAttribute('data-view') === view) ? view : '';
+  const tags = given.getAll('tag');
+  state.tags = tagBoxes.map((box) => box.dataset['tag'] ?? '').filter((tag) => tags.includes(tag));
   state.q = given.get('q') ?? '';
-  state.tag = given.get('tag') ?? '';
+  state.selectedId = given.get('test') ?? '';
+  const page = pageOf('page');
+  state.splitPage = given.has('page') ? page : 0;
+  state.sortedListPage = state.screensPage = state.slowPage = page;
+  for (const name of given.keys()) {
+    if (!name.startsWith('page.')) continue;
+    (state.mode === 'campaigns' ? suitePages : groupPages).set(name.slice(5), pageOf(name));
+  }
+  state.runsPage = pageOf('runs');
+  drawRuns?.();
   show();
 }
 
@@ -127,34 +2556,260 @@ form?.addEventListener('submit', (event) => {
   event.preventDefault();
 });
 search?.addEventListener('input', () => {
+  resetPages();
+  collapseOpenDetails();
   state.q = search.value;
   save();
 });
-tagSelect?.addEventListener('change', () => {
-  state.tag = tagSelect.value;
+// The tags: several at a time, the list stays open.
+{
+  const openTags = (open: boolean): void => {
+    if (!tagPanel || !tagButton || tagPanel.hidden !== open) return;
+    tagPanel.hidden = !open;
+    tagButton.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    if (tagSearch) {
+      tagSearch.value = '';
+      findTags();
+    }
+    // Not on a phone: its keyboard would cover the list.
+    if (withMouse.matches) (tagSearch ?? tagBoxes[0])?.focus();
+  };
+  const plain = (text: string): string =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  const findTags = (): void => {
+    const wanted = plain(tagSearch?.value.trim() ?? '');
+    let found = 0;
+    for (const box of tagBoxes) {
+      const row = box.closest<HTMLElement>('.tag-option');
+      if (!row) continue;
+      row.hidden = !plain(box.dataset['tag'] ?? '').includes(wanted);
+      if (!row.hidden) found += 1;
+    }
+    const none = one<HTMLElement>('.tag-none', tagPanel ?? document);
+    if (none) none.hidden = found > 0;
+  };
+  const choose = (tags: string[]): void => {
+    resetPages();
+    collapseOpenDetails();
+    state.tags = tags;
+    save();
+  };
+  tagButton?.addEventListener('click', () => {
+    openTags(tagPanel?.hidden ?? false);
+  });
+  tagSearch?.addEventListener('input', findTags);
+  for (const box of tagBoxes) {
+    box.addEventListener('change', () => {
+      choose(tagBoxes.filter((one) => one.checked).map((one) => one.dataset['tag'] ?? ''));
+    });
+  }
+  tagClear?.addEventListener('click', () => {
+    if (state.tags.length > 0) choose([]);
+  });
+  tagField?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && tagPanel?.hidden === false) {
+      event.preventDefault();
+      openTags(false);
+      tagButton?.focus();
+      return;
+    }
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+      if (event.target.type === 'checkbox') event.target.click();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step === undefined || tagPanel?.hidden !== false) return;
+    const stops = all<HTMLElement>('input,button', tagPanel).filter((stop) => stop.offsetParent);
+    const at = stops.findIndex((stop) => stop === document.activeElement);
+    event.preventDefault();
+    stops[Math.min(stops.length - 1, Math.max(0, at + step))]?.focus();
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !tagField?.contains(event.target)) openTags(false);
+  });
+  tagField?.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !tagField.contains(event.relatedTarget)) {
+      openTags(false);
+    }
+  });
+}
+sortSelect?.addEventListener('change', () => {
+  resetPages();
+  collapseOpenDetails();
+  const s = sortSelect.value;
+  state.sort = isSortMode(s) ? s : 'status';
   save();
 });
+for (const tab of all<HTMLElement>('[data-mode]')) {
+  tab.addEventListener('keydown', (event) => {
+    const tabs = all<HTMLElement>('[data-mode]');
+    const at = tabs.indexOf(tab);
+    const target = {
+      [inMenu() ? 'ArrowDown' : 'ArrowRight']: (at + 1) % tabs.length,
+      [inMenu() ? 'ArrowUp' : 'ArrowLeft']: (at - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    tabs[target]?.focus();
+    // In the menu, a choice closes it: the arrows only move.
+    if (!inMenu()) tabs[target]?.click();
+  });
+  tab.addEventListener('click', () => {
+    const mode = tab.dataset['mode'] ?? 'tests';
+    if (isMode(mode)) {
+      resetPages();
+      collapseOpenDetails();
+      state.mode = mode;
+      save();
+    }
+  });
+}
 for (const button of all<HTMLElement>('[data-view]')) {
   button.addEventListener('click', () => {
     const view = button.dataset['view'] ?? '';
+    resetPages();
+    collapseOpenDetails();
     state.view = state.view === view ? '' : view;
     save();
   });
 }
-one('[data-clear]')?.addEventListener('click', () => {
-  Object.assign(state, { view: '', q: '', tag: '' });
-  save();
-  search?.focus();
-});
-for (const link of all('.kpis a')) {
-  link.addEventListener('click', () => {
-    one('#tests')?.scrollIntoView();
+// What a filter means: on hover with a mouse, on focus with the keyboard. Escape hides it.
+{
+  const tip = document.createElement('div');
+  tip.className = 'filter-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.hidden = true;
+  document.body.append(tip);
+  let timer = 0;
+  const hide = (): void => {
+    window.clearTimeout(timer);
+    tip.hidden = true;
+  };
+  const show = (button: HTMLElement): void => {
+    if (!withMouse.matches) return;
+    const text = document.getElementById(
+      button.getAttribute('aria-describedby') ?? button.dataset['tip'] ?? '',
+    );
+    if (!text) return;
+    tip.textContent = text.textContent;
+    tip.hidden = false;
+    const box = button.getBoundingClientRect();
+    const left = Math.min(box.left, document.documentElement.clientWidth - tip.offsetWidth - 12);
+    const below = box.bottom + 8;
+    const fits = below + tip.offsetHeight <= window.innerHeight;
+    tip.style.left = `${String(Math.max(12, left))}px`;
+    tip.style.top = `${String(fits ? below : box.top - tip.offsetHeight - 8)}px`;
+  };
+  for (const button of all<HTMLElement>('[data-view],[data-reset]')) {
+    button.addEventListener('click', hide);
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        show(button);
+      }, 150);
+    });
+    button.addEventListener('pointerleave', hide);
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) show(button);
+    });
+    button.addEventListener('blur', hide);
+  }
+  // The badges of the copies come and go with the views.
+  const badgeOf = (event: Event): HTMLElement | null =>
+    event.target instanceof Element ? event.target.closest<HTMLElement>('.copy-badge') : null;
+  document.addEventListener('pointerover', (event) => {
+    const badge = badgeOf(event);
+    if (!badge || event.pointerType !== 'mouse') return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      show(badge);
+    }, 150);
+  });
+  document.addEventListener('pointerout', (event) => {
+    if (badgeOf(event)) hide();
+  });
+  addEventListener('scroll', hide, { passive: true });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hide();
   });
 }
-// The same link twice does not change the address: the test must open all the same.
-for (const link of all('.failures a')) link.addEventListener('click', () => setTimeout(follow));
-addEventListener('hashchange', follow);
-follow();
+resetButton?.addEventListener('click', () => {
+  if (resetButton.getAttribute('aria-disabled') !== 'true') clearFilters();
+});
+/** From the list to the split view, or back: the test being read stays open, with its panels. */
+function changeLayout(): void {
+  const isOpen = (test: TestEntry): boolean =>
+    one<HTMLDetailsElement>(':scope > details', test.element)?.open ?? false;
+  const inSight = tests.filter((test) => test.element.offsetParent !== null && isOpen(test));
+  const wasSplit = splitPanel !== null && !splitPanel.hidden;
+  const passedOpen = passedGroup?.open ?? false;
+  if (!wasSplit && inSight.length > 0 && !inSight.some((test) => test.id === state.selectedId)) {
+    state.selectedId = inSight[0]?.id ?? '';
+  }
+  const read = tests.find((test) => test.id === state.selectedId);
+  const group = read?.element.closest<HTMLElement>('[data-group]');
+  if (wasSplit && read && group) {
+    const at = all<HTMLElement>('.test:not([hidden])', group).indexOf(read.element);
+    if (at >= 0) groupPages.set(group.dataset['group'] ?? '', Math.floor(at / PAGE_SIZE_TESTS) + 1);
+  }
+  show();
+  if (passedGroup) passedGroup.open = passedOpen;
+  if (!wasSplit || !read || testsPanel?.hidden !== false) return;
+  for (let part: Element | null = one(':scope > details', read.element); part;) {
+    if (part instanceof HTMLDetailsElement) part.open = true;
+    part = part.parentElement;
+  }
+  const { top } = read.element.getBoundingClientRect();
+  if (top < 0 || top > window.innerHeight) read.element.scrollIntoView();
+}
+layoutToggle?.addEventListener('click', () => {
+  state.layout = state.layout === 'split' ? 'list' : 'split';
+  storage.write(LAYOUT_KEY, state.layout);
+  syncLayoutButton();
+  if (state.layout === 'split' && state.mode !== 'tests') {
+    state.mode = 'tests';
+    save();
+    return;
+  }
+  changeLayout();
+  writeAddress(false);
+});
+desktopSplitMedia.addEventListener('change', () => {
+  // The list is the same at every width: only the split view comes and goes.
+  if (state.mode === 'tests' && state.layout === 'split') changeLayout();
+});
+addEventListener('hashchange', () => {
+  // A link to a place of this page, such as #history, keeps the view and its filters.
+  const place = location.hash.slice(1);
+  if (place !== '' && !place.startsWith('t-') && document.getElementById(place)) return;
+  follow();
+});
+wireStoryInteractive(document);
+for (const details of all<HTMLDetailsElement>('.test > details')) {
+  details.addEventListener('toggle', () => {
+    if (details.open) showFailures(details);
+  });
+}
+follow(true);
+// What is right shows at once, without sliding from the default.
+root.dataset['arriving'] = 'done';
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    delete root.dataset['arriving'];
+  });
+});
+// The address says what is shown, even after a wrong one. A link to a place stays as it is.
+if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.slice(1))) {
+  writeAddress(false);
+}
 
 // Screenshots.
 
@@ -167,10 +2822,40 @@ for (const image of all<HTMLImageElement>('.shot img')) {
   });
 }
 
-function zoom(opener: HTMLAnchorElement): void {
-  // The other screenshots of the same test, in order.
-  const group = all<HTMLAnchorElement>('.shot', opener.closest('.test') ?? document);
-  let index = group.indexOf(opener);
+/** Why the viewer opens on the screenshot that stands for the test, and not on the first one. */
+const whyHere = (t: TestEntry): string =>
+  t.status === 'failed'
+    ? 'This is the page when the test failed'
+    : 'This is the last page of the test';
+
+/** Opens the viewer on the screenshot that was selected, among all those of its test. */
+function zoomFrom(opener: HTMLAnchorElement): void {
+  const inSplit = opener.closest('.split-detail') !== null;
+  const entry = tests.find((t) =>
+    inSplit ? t.id === state.selectedId : t.element.contains(opener),
+  );
+  const number = Number(opener.dataset['shot'] ?? '');
+  if (entry && number >= 1 && number <= entry.gallery.length) {
+    zoom(entry.name, entry.gallery, number - 1, opener);
+    return;
+  }
+  // Seen by a watcher: not one of the numbered screenshots of the test.
+  const label = opener.dataset['title'] ?? '';
+  zoom('', [{ src: opener.href, label }], 0, opener);
+}
+
+/** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
+const SMALLEST_SHOT = 320;
+
+function zoom(
+  testName: string,
+  group: readonly GalleryShot[],
+  first: number,
+  returnTo: HTMLElement,
+  why = '',
+): void {
+  let index = first;
+  /** 1 is the size at which the viewer opens: the whole screenshot. */
   let level = 1;
   const dialog = document.createElement('dialog');
   dialog.className = 'zoom';
@@ -189,18 +2874,40 @@ function zoom(opener: HTMLAnchorElement): void {
   const draw = (): void => {
     const shot = group[index];
     if (!shot) return;
-    const name = shot.dataset['title'] ?? '';
-    title.textContent = `${name} (${String(index + 1)} of ${String(group.length)})`;
+    const name = testName ? `${testName}: ${shot.label}` : shot.label;
+    title.textContent =
+      group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
     dialog.setAttribute('aria-label', name);
-    image.src = shot.href;
+    image.src = shot.src;
     image.alt = name;
-    image.style.width = `${String(level * 100)}%`;
     // Marked, never disabled: a disabled button would lose the focus.
     previous.setAttribute('aria-disabled', String(index === 0));
     next.setAttribute('aria-disabled', String(index === group.length - 1));
-    out.setAttribute('aria-disabled', String(level <= 0.25));
-    more.setAttribute('aria-disabled', String(level >= 4));
+    fit();
   };
+  /** The widths of the screenshot, in pixels: as the viewer opens, the smallest and the largest. */
+  const widths = (): { opened: number; least: number; most: number } | null => {
+    if (image.naturalWidth === 0) return null;
+    const room = getComputedStyle(stage);
+    const wide = stage.offsetWidth - parseFloat(room.paddingLeft) - parseFloat(room.paddingRight);
+    const high = stage.offsetHeight - parseFloat(room.paddingTop) - parseFloat(room.paddingBottom);
+    const whole = Math.min(
+      wide,
+      (high * image.naturalWidth) / image.naturalHeight,
+      image.naturalWidth,
+    );
+    const opened = Math.max(whole, Math.min(SMALLEST_SHOT, wide));
+    return { opened, least: whole, most: Math.max(opened, image.naturalWidth) * 2 };
+  };
+  const fit = (): void => {
+    const size = widths();
+    if (!size) return;
+    const width = Math.min(size.most, Math.max(size.least, size.opened * level));
+    image.style.width = `${String(Math.floor(width))}px`;
+    out.setAttribute('aria-disabled', String(width <= size.least));
+    more.setAttribute('aria-disabled', String(width >= size.most));
+  };
+  image.addEventListener('load', fit);
   const button = (label: string, text: string, act: () => void): HTMLButtonElement => {
     const element = document.createElement('button');
     element.type = 'button';
@@ -209,15 +2916,48 @@ function zoom(opener: HTMLAnchorElement): void {
     element.addEventListener('click', act);
     return element;
   };
+  // Two screenshots of a burst can be the same: the number is what shows that the page changed.
+  const flash = (): void => {
+    if (group.length < 2) return;
+    one('.zoom-number', dialog)?.remove();
+    const number = document.createElement('p');
+    number.className = 'zoom-number';
+    number.setAttribute('aria-hidden', 'true');
+    const total = document.createElement('span');
+    total.textContent = ` / ${String(group.length)}`;
+    number.append(String(index + 1), total);
+    number.addEventListener('animationend', () => {
+      number.remove();
+    });
+    dialog.append(number);
+  };
   const go = (step: number): void => {
-    index = Math.min(group.length - 1, Math.max(0, index + step));
+    const target = Math.min(group.length - 1, Math.max(0, index + step));
+    if (target === index) return;
+    index = target;
+    one('.zoom-toast', dialog)?.classList.add('is-leaving');
     stage.scrollTo(0, 0);
     draw();
+    flash();
   };
   const scale = (factor: number): void => {
-    level = Math.min(4, Math.max(0.25, level * factor));
-    draw();
+    const size = widths();
+    if (!size) return;
+    const from = level;
+    level = Math.min(size.most / size.opened, Math.max(size.least / size.opened, level * factor));
+    // Never past the opening size without a stop on it.
+    if ((from < 1 && level > 1) || (from > 1 && level < 1)) level = 1;
+    // What is in the middle stays in the middle.
+    const x = (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth;
+    const y = (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight;
+    fit();
+    stage.scrollTo(
+      x * stage.scrollWidth - stage.clientWidth / 2,
+      y * stage.scrollHeight - stage.clientHeight / 2,
+    );
   };
+  /** The arrows change the screenshot, unless they are needed to move inside it. */
+  const turns = (): boolean => stage.scrollWidth <= stage.clientWidth;
   const previous = button('Previous screenshot', '←', () => {
     go(-1);
   });
@@ -225,10 +2965,10 @@ function zoom(opener: HTMLAnchorElement): void {
     go(1);
   });
   const out = button('Zoom out', '−', () => {
-    scale(0.5);
+    scale(1 / 1.5);
   });
   const more = button('Zoom in', '+', () => {
-    scale(2);
+    scale(1.5);
   });
   const close = button('Close', '×', () => {
     dialog.close();
@@ -236,24 +2976,29 @@ function zoom(opener: HTMLAnchorElement): void {
   head.append(title, previous, next, out, more, close);
   dialog.append(head, stage);
   dialog.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft' && level <= 1) go(-1);
-    if (event.key === 'ArrowRight' && level <= 1) go(1);
+    if (event.key === 'ArrowLeft' && turns()) go(-1);
+    if (event.key === 'ArrowRight' && turns()) go(1);
+    if (event.key === 'Home' && turns()) go(-group.length);
+    if (event.key === 'End' && turns()) go(group.length);
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
-    opener.focus();
+    returnTo.focus();
   });
   draw();
   document.body.append(dialog);
   dialog.showModal();
+  new ResizeObserver(fit).observe(stage);
+  flash();
+  if (why && first > 0) {
+    const text = document.createElement('p');
+    text.className = 'zoom-toast';
+    text.setAttribute('role', 'status');
+    text.addEventListener('animationend', (event) => {
+      if (event.animationName !== 'toast-in') text.remove();
+    });
+    dialog.append(text);
+    text.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}. ${why}.`;
+  }
   close.focus();
-}
-
-for (const shot of all<HTMLAnchorElement>('.shot')) {
-  shot.addEventListener('click', (event) => {
-    // A new tab stays possible, as for any link.
-    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    zoom(shot);
-  });
 }

@@ -2,6 +2,29 @@
 
 export type Status = 'passed' | 'failed' | 'skipped';
 export type Cause = 'infra_crash' | 'app_or_test';
+export type LogKind =
+  'success' | 'error' | 'warning' | 'info' | 'debug' | 'critical' | 'exception' | 'raw';
+
+const LOG_KINDS: readonly LogKind[] = [
+  'success',
+  'error',
+  'warning',
+  'info',
+  'debug',
+  'critical',
+  'exception',
+  'raw',
+];
+
+export interface LogEntry {
+  kind: LogKind;
+  message: string;
+  at: string;
+  attempt: number | null;
+  step: number | null;
+  error_type: string | null;
+  error_message: string | null;
+}
 
 export interface Screenshot {
   /** In a manifest: relative to it. In a report: relative to the site's root, null when the file is missing. */
@@ -35,8 +58,22 @@ export interface Retry {
   log_excerpt: string | null;
 }
 
+export interface AttemptLog {
+  attempt: number;
+  text: string;
+}
+
+/** Which copy of a test it is. Ocarina adds copies when there are more workers than tests. */
+export interface TestCopy {
+  number: number;
+  /** What the name starts with, such as `[COPY 1]`. */
+  indicator: string;
+}
+
 export interface TestCase {
   name: string;
+  /** null for the original. */
+  copy: TestCopy | null;
   id: string;
   tags: string[];
   status: Status;
@@ -50,10 +87,13 @@ export interface TestCase {
   retried: boolean;
   flaky: boolean;
   retries: Retry[];
-  /** null: the run did not record them. The same for the two others. */
+  /** null: the run did not record them. The same for the others below. */
   warnings: Warning[] | null;
   screenshots: Screenshot[] | null;
   watcher_emissions: WatcherEmission[] | null;
+  log: LogEntry[] | null;
+  /** What each attempt printed. */
+  attempt_logs: AttemptLog[] | null;
 }
 
 export interface Suite {
@@ -176,8 +216,23 @@ class Reader {
   }
 }
 
+/** Older manifests do not say it: then, it is read at the start of the name. */
+function readCopy(test: Reader): TestCopy | null {
+  const name = test.text('name');
+  if (test.get('copy') === null) return null;
+  if (test.get('copy') === undefined) {
+    const [indicator, number] = /^\[COPY ?(\d+)\]/.exec(name) ?? [];
+    return indicator === undefined ? null : { number: Number(number), indicator };
+  }
+  const copy = test.child('copy');
+  const indicator = copy.text('indicator');
+  const number = copy.maybe('number', 'number');
+  return number === null || !name.startsWith(indicator) ? null : { number, indicator };
+}
+
 const readTest = (test: Reader): TestCase => ({
   name: test.text('name'),
+  copy: readCopy(test),
   id: test.text('id'),
   tags: test.texts('tags'),
   status: test.oneOf('status', ['passed', 'failed', 'skipped']),
@@ -216,6 +271,19 @@ const readTest = (test: Reader): TestCase => ({
     at: emission.date('at'),
     attempt: emission.maybe('attempt', 'number'),
     screenshots: emission.paths('screenshots'),
+  })),
+  log: test.maybeList('log', (entry) => ({
+    kind: entry.oneOf<LogKind>('kind', LOG_KINDS),
+    message: entry.text('message'),
+    at: entry.date('at'),
+    attempt: entry.maybe('attempt', 'number'),
+    step: entry.maybe('step', 'number'),
+    error_type: entry.maybe('error_type', 'string'),
+    error_message: entry.maybe('error_message', 'string'),
+  })),
+  attempt_logs: test.maybeList('attempt_logs', (log) => ({
+    attempt: log.maybe('attempt', 'number') ?? 0,
+    text: log.text('text'),
   })),
 });
 

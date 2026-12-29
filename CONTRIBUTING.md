@@ -7,6 +7,7 @@
 | `examples/`              | Three complete projects, to copy from                                |
 | `books/ocarina-melody`   | The book that teaches Ocarina, and the skills for AI agents          |
 | `books/ocarina-symphony` | The book that explains it                                            |
+| `demos/`                 | Frozen test runs, shown by the dashboard. See `demos/build.mjs`      |
 | `tooling/`               | The scripts of this repository                                       |
 
 `igoristan`, the site that two examples test, and `tests-workers`, which gives them one-time codes, have their own repositories.
