@@ -37,17 +37,17 @@ Un premier scénario de test doit paraître évident à qui le lit. S'il faut l'
 
 La complexité doit donc se justifier&nbsp;: elle a sa place dans le framework quand elle allège les scénarios, et n'en a aucune quand elle ne sert qu'à faire étalage de technique.
 
-## Mieux vaut un échec documenté qu'un vert forcé
+## Mieux vaut un échec documenté qu'un succès forcé
 
-Le même raisonnement vaut pour les résultats de test. Une suite toujours au vert n'apprend pas grand-chose si, pour y arriver, on a masqué les défauts connus.
+Le même raisonnement vaut pour les résultats de test. Une suite qui réussit toujours n'apprend pas grand-chose si, pour y arriver, on a masqué les défauts connus.
 
-`ocarina-with-ai-example` _conserve_ ses tests en échec sur les gaps de CURA (cf. [`../08-ai-example/05-security-gaps.md`](../08-ai-example/05-security-gaps.md))&nbsp;:
+`ocarina-with-ai-example` _conserve_ ses tests en échec sur les gaps de CURA (cf. [`../08-ai-example/05-security-gaps.md`](../08-ai-example/05-security-gaps.md)). Sa stratégie de test donne le tableau des échecs attendus, puis précise&nbsp;:
 
-> Anything red _outside_ those categories is a real regression or a transient network error.
+> A red outside this table is a regression, or a network error that survived its retries. A green inside it means that CURA, or the browser, changed: find out which before touching the test.
 
 Et la règle est gravée dans le `CLAUDE.md` du projet IA&nbsp;:
 
-> **Les tests gap sont reformulés, pas basculés au vert.** Inverser l'assertion, renommer, déplacer la ligne dans le doc de stratégie, consigner la date dans `IDENTIFIED_GAPS.md`.
+> **Never turn an intentional-fail gap test green.** It stays red until the SUT changes (`empiricism`, `update-frd-and-tests`).
 
 ## La praticité comme objectif
 

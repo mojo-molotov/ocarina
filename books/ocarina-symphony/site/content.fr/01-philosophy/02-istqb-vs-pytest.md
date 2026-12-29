@@ -38,7 +38,7 @@ Ce ne sont pas des «&nbsp;_namespaces décoratifs_&nbsp;»&nbsp;: chaque niveau
 | -------------- | -------------------------------------------------------------------------------------- |
 | `act`          | Une action atomique sur une page.                                                      |
 | `Test`         | Métadonnées (`name`, `test_id`, `skipped`) + scénario + fragments pre/post + watchers. |
-| `TestSuite`    | Pool de drivers, parallélisation, _saturation_, filtrage IDs, retries policy.          |
+| `TestSuite`    | Pool de drivers, parallélisation, _saturation_, filtrage par IDs et par tags, rejeux.  |
 | `TestCampaign` | Séquence de suites avec config workers partagée.                                       |
 | `TestCycle`    | Smoke + main, _mode_ appliqué aux smokes tests (fail-fast \| wait-for-all).            |
 
@@ -46,7 +46,7 @@ Ce ne sont pas des «&nbsp;_namespaces décoratifs_&nbsp;»&nbsp;: chaque niveau
 
 Ocarina n'est **pas** un plugin pytest. Le README l'affirme explicitement&nbsp;:
 
-> Ships its own test runner: Ocarina is NOT a pytest plugin.
+> **Its own runner.** Ocarina isn't a pytest plugin.
 
 Pourquoi&nbsp;?
 
@@ -99,18 +99,18 @@ Trois indentations, trois niveaux&nbsp;: campagne, suite, cas. Le _step_ est men
 
 ## Glossaire ISTQB ↔ Ocarina
 
-| Terme ISTQB     | Terme Ocarina                                                          | Note                                                                      |
-| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| _Test step_     | `act()`                                                                | Action atomique.                                                          |
-| _Test case_     | `Test[Driver]`                                                         | Encapsule un scénario.                                                    |
-| _Test scenario_ | `Scenario[Driver]`                                                     | Composé d'une `test_chain`, d'un `setup`, d'un `teardown`, de `watchers`. |
-| _Test suite_    | `TestSuite[Driver]`                                                    | Parallélisé.                                                              |
-| _Test campaign_ | `TestCampaign[Driver]`                                                 | Séquentiel (entre suites).                                                |
-| _Test cycle_    | `TestCycle[Driver]`                                                    | Smoke + main, fail-fast ou wait-for-all.                                  |
-| _Smoke test_    | `smoke_tests_campaigns=`                                               | Gate.                                                                     |
-| _Setup_         | `Scenario.setup: Effect`                                               | `Effect`.                                                                 |
-| _Teardown_      | `Scenario.teardown: Effect`                                            | `Effect` également&nbsp;; toujours exécuté, erreurs ignorées.             |
-| _Test report_   | `pretty_print_results`, `generate_docx_proof`, `generate_json_results` | Plugins post-exec.                                                        |
+| Terme ISTQB     | Terme Ocarina                                                                                   | Note                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| _Test step_     | `act()`                                                                                         | Action atomique.                                                          |
+| _Test case_     | `Test[Driver]`                                                                                  | Encapsule un scénario.                                                    |
+| _Test scenario_ | `Scenario[Driver]`                                                                              | Composé d'une `test_chain`, d'un `setup`, d'un `teardown`, de `watchers`. |
+| _Test suite_    | `TestSuite[Driver]`                                                                             | Parallélisé.                                                              |
+| _Test campaign_ | `TestCampaign[Driver]`                                                                          | Séquentiel (entre suites).                                                |
+| _Test cycle_    | `TestCycle[Driver]`                                                                             | Smoke + main, fail-fast ou wait-for-all.                                  |
+| _Smoke test_    | `smoke_tests_campaigns=`                                                                        | Gate.                                                                     |
+| _Setup_         | `Scenario.setup: Effect`                                                                        | `Effect`.                                                                 |
+| _Teardown_      | `Scenario.teardown: Effect`                                                                     | `Effect` également&nbsp;; toujours exécuté, erreurs ignorées.             |
+| _Test report_   | `pretty_print_results`, `generate_docx_proof`, `generate_json_results`, `generate_run_manifest` | Plugins post-exec.                                                        |
 
 ## Lien avec l'évolution du système de types Python
 

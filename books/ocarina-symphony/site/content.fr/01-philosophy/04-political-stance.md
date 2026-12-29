@@ -77,13 +77,11 @@ En contrepartie, personne ne peut racheter le projet, en changer les conditions 
 
 Le `CLAUDE.md` d'`ocarina-with-ai-example` détaille la mise en pratique&nbsp;:
 
-> «&nbsp;_No tricks or hacks. JS-clicks to skip hit-testing, `# noqa` to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern._&nbsp;»
+> **No tricks or hacks.** JS-clicks to skip hit-testing, lint suppressions to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern.
 
 C'est la **mise en discipline** des principes ci-dessus dans une suite réelle.
 
-Contre-exemple cité&nbsp;:
-
-> «&nbsp;_The JS-click-for-logout incident is the canonical anti-example: `ElementClickInterceptedException` had a clean polling fix; the JS click hid the problem._&nbsp;»
+Un exemple vécu&nbsp;: un clic sur «&nbsp;_Logout_&nbsp;» levait `ElementClickInterceptedException`, et un clic en JavaScript faisait passer le test. Il ne faisait que cacher le problème&nbsp;: il fallait attendre que le lien soit vraiment cliquable.
 
 ## Tableau de synthèse
 

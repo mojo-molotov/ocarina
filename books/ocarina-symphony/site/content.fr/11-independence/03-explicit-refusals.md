@@ -15,10 +15,10 @@ series_order: 3
 
 | Refus                                 | Raison                                                                                                                | Référence                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `async`/`await`                       | Selenium synchrone, Requests synchrone&nbsp;;&nbsp;lisibilité&nbsp;;&nbsp;aucun intérêt d'introduire une _event-loop_ | Mélodie                                                           |
+| `async`/`await`                       | Selenium synchrone, Requests synchrone&nbsp;;&nbsp;lisibilité&nbsp;;&nbsp;aucun intérêt d'introduire une _event-loop_ | Mélodie                                                             |
 | Plugin pytest                         | Indépendance, fidélité ISTQB                                                                                          | `README` Ocarina                                                    |
-| DSL textuel (Robot, Gherkin)          | Pas de couche de traduction                                                                                           | Mélodie                                                           |
-| Programmation réactive                | Static scenarios, cache in-memory suffit                                                                              | Mélodie                                                           |
+| DSL textuel (Robot, Gherkin)          | Pas de couche de traduction                                                                                           | Mélodie                                                             |
+| Programmation réactive                | Static scenarios, cache in-memory suffit                                                                              | Mélodie                                                             |
 | Tricks et hacks                       | «&nbsp;_Teach the pattern, not the symptom_&nbsp;»                                                                    | `CLAUDE.md` ai-example                                              |
 | Contributions «&nbsp;_stylées_&nbsp;» | Une seule direction, un seul mainteneur                                                                               | [`04-political-stance.md`](../01-philosophy/04-political-stance.md) |
 | Tests sécurité actifs                 | Fonctionnel et statique uniquement, jamais d'attaques                                                                 | `CLAUDE.md` ai-example                                              |
@@ -41,7 +41,7 @@ La Mélodie (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
 
 `README` d'Ocarina&nbsp;:
 
-> Ships its own test runner: Ocarina is NOT a pytest plugin.
+> **Its own runner.** Ocarina isn't a pytest plugin.
 
 | Avec plugin pytest                                  | Standalone runner                                |
 | --------------------------------------------------- | ------------------------------------------------ |
@@ -90,7 +90,7 @@ Réponse&nbsp;: cache in-memory + clés réservées (cf. [`../07-ocarina-example
 
 `CLAUDE.md` `ocarina-with-ai-example`&nbsp;:
 
-> **No tricks or hacks.** JS-clicks to skip hit-testing, `# noqa` to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern. The JS-click-for-logout incident is the canonical anti-example: `ElementClickInterceptedException` had a clean polling fix; the JS click hid the problem.
+> **No tricks or hacks.** JS-clicks to skip hit-testing, lint suppressions to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern.
 
 | Hack                                                          | Pourquoi c'est non                                                           |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -112,16 +112,9 @@ Critère d'acceptation des contributions&nbsp;: **alignement** avec la direction
 
 `CLAUDE.md` `ocarina-with-ai-example`&nbsp;:
 
-> This is a **functional** test suite. (...) Inside that scope:
->
-> - Static analysis is welcome and encouraged.
-> - Functional tests that exercise security-relevant behaviour through the **normal UI/HTTP path** (...) are fine.
->
-> **Forbidden, no exceptions:**
->
-> - Crafted attack payloads of any kind: SQL injection strings, XSS /&nbsp;HTML /&nbsp;JS payloads, command injection, header/parameter pollution, path traversal, deserialisation payloads.
-> - Token tampering, signature stripping, cookie forgery, session-fixation attempts, forced-browsing fuzzers.
-> - Cross-origin POSTs constructed outside the suite, scripted directory enumeration, DOS, rate-floods&nbsp;—&nbsp;anything that escalates from "use the app like a user" to "attack the app like an adversary".
+> - Static analysis of the SUT source for spec/security gaps: **encouraged.**
+> - Functional tests through the normal UI/HTTP path that exercise security-relevant behaviour: **fine.**
+> - **Forbidden, no exceptions:** crafted attack payloads (SQLi, XSS, command injection, path traversal, deserialisation), token tampering, signature stripping, cookie forgery, session-fixation, cross-origin POSTs constructed outside the suite, directory enumeration, DOS, rate-floods. Anything that escalates from "use the app like a user" to "attack the app like an adversary" belongs in Burp / ZAP / sqlmap, not this suite.
 
 → Limite **stricte**&nbsp;: on _utilise_ l'app comme un utilisateur, on _ne l'attaque pas_ comme un acteur malveillant.
 

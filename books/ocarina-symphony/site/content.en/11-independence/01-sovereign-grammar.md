@@ -96,7 +96,7 @@ The project adapter **shrinks** Ocarina's API surface to what the project needs.
 
 See [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md):
 
-> _Robot Framework_ tried to dodge that with a _DSL_ (_Domain Specific Language_), including **their own format** and **their own plugin ecosystem**. So RF de-facto imposes its own standards: that's the immediate cost of its promise.
+> _Robot Framework_ tried to **work around it** with a _DSL_ (_Domain Specific Language_), complete with **its own format** and **its own plugin ecosystem**. In doing so, RF de facto imposes its own standards: that's the immediate cost of its promise.
 
 Ocarina **refuses** to have a plugin ecosystem.
 

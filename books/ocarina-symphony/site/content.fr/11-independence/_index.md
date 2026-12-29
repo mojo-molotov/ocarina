@@ -43,7 +43,7 @@ Rappel de la Mélodie (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nb
 | ------------------------------------ | ---------------------------------------- |
 | Apprendre un DSL spécifique          | Python pur                               |
 | Dépendre d'un écosystème de plugins  | Une seule dep d'exécution                |
-| Plateforme SaaS pour les rapports    | Plugins locaux (DOCX, JSON)              |
+| Plateforme SaaS pour les rapports    | Plugins locaux (DOCX, JSON, dashboard)   |
 | Roadmap éditeur dictant les features | Roadmap auteur                           |
 | Convention complexe à respecter      | Convention ISTQB (établie depuis 30 ans) |
 

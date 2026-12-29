@@ -1,7 +1,7 @@
 ### Key concepts
 
 - **"Sovereign grammar"**: Ocarina uses its own vocabulary (`Test`, `TestSuite`, `TestCampaign`, `TestCycle`, `Scenario`, `act`, `validate`) rather than pytest fixtures, unittest assertions, or any third-party DSL. Changing the test runner doesn't break your tests.
-- **"Auditable in an afternoon"**: the entire framework is ~4,060 SLOC (AST count, excluding blank lines, comments and docstrings; ~8,700 raw lines in `src/`) with one runtime dependency (`python-docx`) and ~2 SBOM entries. Any competent developer can read and understand the full source in a working day. This is a design constraint, not an accident.
+- **"Auditable in an afternoon"**: the entire framework is ~5,050 SLOC (AST count, excluding blank lines, comments and docstrings; ~10,170 raw lines in `src/`) with one runtime dependency (`python-docx`) and ~2 SBOM entries. Any competent developer can read and understand the full source in a working day. This is a design constraint, not an accident.
 - **Anti-No-Code**: No-Code tools abstract away the code in a way that makes auditing impossible and puts the user at the mercy of the tool vendor. Ocarina explicitly refuses this direction.
 - **`async`/`await` refusal**: explicitly documented. Selenium is synchronous; adding `async` complexity to tests adds cognitive overhead with no benefit for the use case. The refusal is final, not provisional.
 - **Pytest plugin refusal**: Ocarina does not integrate as a pytest plugin. It is a standalone orchestrator. Using pytest as a runner would mean living under pytest's conventions and lifecycle, which contradicts sovereign grammar.

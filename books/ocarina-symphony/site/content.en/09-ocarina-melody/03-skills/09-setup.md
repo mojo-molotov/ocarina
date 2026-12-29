@@ -57,7 +57,7 @@ The `setup-environment` skill:
 
 `CLAUDE.md`:
 
-> `CLAUDE.local.md` is gitignored and stores per-machine paths. If it's missing, create it with the template below&nbsp;—&nbsp;and ask for the paths, don't guess.
+> `CLAUDE.local.md` is gitignored and stores per-machine paths and the **driver-adapter choice**. If it's missing, create it with the template below&nbsp;—&nbsp;and ask for the paths, don't guess.
 
 ## Step 5: runner smoke-check
 
@@ -115,9 +115,9 @@ Run it at the start of any engagement that **isn't** the open public-demo case (
 
 A project must be bootstrappable by following a recipe. No tribal knowledge, no "_oh yeah you have to do that too_".
 
-Melody quotes:
+The skill does it for the rules too: it asks whether to go with Selenium or Playwright, copies the other skills, and assembles the project's `CLAUDE.md`.
 
-> Onboarding steps (venv, `pip install`, the skill battery copied into Claude Code, `ruff` / `mypy` / `pre-commit`, runner smoke-check) live in `setup-environment`.
+Melody quote:
 
 > Ocarina is **dense, immediately operational and strict**. Built so that both humans and LLMs can understand its core and usage without friction.
 

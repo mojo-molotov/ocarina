@@ -52,25 +52,35 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: .eslintcache
-          key: eslint-cache-${{ hashFiles('eslint.config.ts', 'src/**/*.*', 'package.json') }}
-      - name: Lint
-        run: pnpm lint
+          key: eslint-cache-${{ runner.os }}-${{ hashFiles('.eslintcache') }}
+          restore-keys: |
+            eslint-cache-${{ runner.os }}-
+      - name: Run ESLint
+        run: make lint
 
-  typecheck:
+  typecheck-project:
     runs-on: ubuntu-latest
     env:
       WIREIT_CACHE: github
     steps:
       # ... same ...
       - name: Typecheck
-        run: pnpm typecheck
+        run: make typecheck
+
+  build:
+    if: github.event.pull_request.draft == false
+    steps:
+      # ... same ...
+      - name: Install & build project
+        run: make
 ```
 
-| Job            | Command                                         | Cache                                   |
-| -------------- | ----------------------------------------------- | --------------------------------------- |
-| `format-check` | `pnpm exec prettier . --check` (via wireit)     | wireit + node_modules                   |
-| `lint`         | `pnpm exec eslint ... --max-warnings 0 --cache` | wireit + `.eslintcache` (actions/cache) |
-| `typecheck`    | `tsc --build --pretty tsconfig.json`            | wireit + `tsbuildinfo`                  |
+| Job                 | Command                                         | Cache                                   |
+| ------------------- | ----------------------------------------------- | --------------------------------------- |
+| `format-check`      | `pnpm exec prettier . --check` (via wireit)     | wireit + node_modules                   |
+| `lint`              | `pnpm exec eslint ... --max-warnings 0 --cache` | wireit + `.eslintcache` (actions/cache) |
+| `typecheck-project` | `tsc --build --pretty tsconfig.json`            | wireit + `tsbuildinfo`                  |
+| `build`             | `make` (`pnpm install`, `pnpm build`)           | wireit. It doesn't run on a draft PR    |
 
 ```
                           PR opened / push
@@ -120,7 +130,7 @@ jobs:
       - name: Build
         run: pnpm build
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with: { path: dist/client }
 
   deploy:

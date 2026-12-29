@@ -1,6 +1,6 @@
 ---
 title: "09.05 — PDF generation (generate-books)"
-description: "The Melody's public PDF generation: FR and EN books produced by AI from the docs folder, a Python script and a prompt."
+description: "How the Melody makes its two PDFs, in FR and EN: a Python script, its specification and a script that checks them."
 weight: 5
 date: 2026-05-20
 series: ["ocarina-melody"]
@@ -9,7 +9,7 @@ series_order: 5
 
 # 09.05&nbsp;—&nbsp;PDF generation (`generate-books`)
 
-> The public PDFs (`ocarina-en.pdf`, `ocarina-fr.pdf`) are **AI-generated** from the `docs/` folder, a Python script, and a Markdown prompt.
+> The public PDFs (`ocarina-en.pdf`, `ocarina-fr.pdf`) are made by a Python script from the `docs/` folder. An AI wrote this script, and a prompt is its specification.
 
 ## Tree
 
@@ -28,6 +28,8 @@ prompts/generate-books/
 └── NotoColorEmoji-Regular.ttf
 ```
 
+Two files go with them: `requirements.txt` pins the versions of the libraries, and `check.py` compares two versions of the PDFs page by page.
+
 ### 1. A `prompt.md` + a `script.py`
 
 `prompt.md`:
@@ -36,18 +38,9 @@ prompts/generate-books/
 >
 > ## What this is
 >
-> A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs&nbsp;—&nbsp;one English and one French. The system is two files: this prompt (the spec) and `script.py` (the implementation). They are designed to be used together in an agentic environment.
->
-> ## How to run it
->
-> ### Inputs you receive
->
-> 1. **`docs.zip`**&nbsp;—&nbsp;a ZIP archive containing a VitePress `docs/` folder with `.md` files and images.
-> 2. **Font files**&nbsp;—&nbsp;a set of Noto `.ttf` files. They are provided as a convenience to avoid download issues; they are ordinary fonts, nothing special.
-> 3. **`prompt.md`**&nbsp;—&nbsp;this file.
-> 4. **`script.py`**&nbsp;—&nbsp;the Python script.
+> A system that turns a VitePress `docs/` folder (Markdown + images) into two polished A4 PDFs&nbsp;—&nbsp;one English and one French.
 
-The AI receives these 4 inputs, follows `prompt.md`, runs `script.py`. Output: N PDFs.
+Anyone can run the script by hand, without an AI. When it has to change, the agent gets `prompt.md`: it says what the script must do, and which traps were already met.
 
 ### 2. The Noto fonts
 
@@ -82,10 +75,8 @@ Ocarina PDF Generator
 Generates one compressed A4 PDF per locale from a VitePress docs/ folder.
 
 Usage:
-    1. Set DOCS_DIR and FONTS_DIR below to match your environment.
-    2. pip install reportlab pillow pyyaml pygments pikepdf numpy \\
-                  arabic-reshaper python-bidi fonttools cairosvg
-    3. python3 script.py
+    pip install -r requirements.txt
+    python3 script.py [output folder]     # pub/ by default
 
 Inputs:  docs/ folder with .md files + images, Noto font files
 Outputs: ocarina-en.pdf, ocarina-fr.pdf in OUTPUT_DIR
@@ -148,13 +139,9 @@ The `pub.ts` plugin on the VitePress side then exposes these files.
 
 Not automatic. The author launches it manually to refresh the PDFs. Releasing a new version is a deliberate choice.
 
-## "_Agentic environment_"
+## Check before publishing
 
-`prompt.md`:
-
-> They are designed to be used together in an agentic environment.
-
-The AI receives the files, reads the prompt, runs the script, iterates on errors, and returns the PDFs. Typically Claude Code or equivalent.
+One sentence added at the start of the book can shift every page after it. So the new PDFs are made in a folder of their own, then `check.py` compares them with the published ones. It reports the pages that changed, and those left almost empty. We look at these pages, and only then copy the PDFs to `pub/`.
 
 ## Result
 

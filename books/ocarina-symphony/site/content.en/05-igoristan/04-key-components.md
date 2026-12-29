@@ -98,9 +98,13 @@ setOtpResponse(parseResult.output);
 
 ## `ChaoticForm.tsx`
 
-- **Parasite validation** (error message appears on correct input).
-- **Ephemeral toasts** (appear, vanish).
-- **Form randomly rejected on submit** (incomprehensible random error message).
+This form misbehaves in three ways:
+
+- every five seconds, an error banner may show up for no reason, then go away;
+- when a field loses the focus, it may be refused, even when it is filled in correctly;
+- on submit, the whole form may be refused, with a message that makes no sense.
+
+The banner and the field errors carry the `.catch-me-if-you-can` class.
 
 Tests side:
 
@@ -110,49 +114,43 @@ Tests side:
 ## `Dropzone.tsx`
 
 ```tsx
-const onDrop = useCallback((acceptedFiles: File[]) => {
-  setFiles((prev) => [...prev, ...acceptedFiles]);
-}, []);
-
-const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
+const Dropzone: FunctionComponent<DropzoneProps> = ({ handleKeyDown, getInputProps, getRootProps, isHidden, required, isSingle, title, id }) => {
+  const inputProps = getInputProps({ multiple: isSingle ? false : true, required, name: id, id });
+  ...
+};
 ```
 
-- Multi-file drag-and-drop.
-- Per-file preview via `UploadPreview`.
-- No real upload&nbsp;—&nbsp;fake (animation, no POST).
+This component only displays the area. It is `FakeUpload/ImagesDropzone.tsx` that calls `useDropzone`, keeps the chosen images and shows them with `UploadPreview`. Nothing is sent: the upload is fake.
 
-`tests/scenarios/sacred_upload/upload_files.py`:
-
-- Open the page,
-- Drag a fixture file,
-- Verify the preview.
+On the tests side, `tests/scenarios/sacred_upload/upload_files.py` adds images, deletes some, then clicks the "_Amen_" button.
 
 ## `RandomLoader.tsx`
 
 ```tsx
-const LOADERS = [SpinnerStyle1, SpinnerStyle2, SpinnerStyle3, ...] as const;
+useEffect(() => {
+  const randomDelay = randint(1000, 5000);
 
-const RandomLoader = () => {
-  const [Loader] = useState(() => pickRandom(LOADERS));
-  return <Loader />;
-};
+  const timer = setTimeout(() => {
+    setIsLoaded(true);
+  }, randomDelay);
+
+  return () => clearTimeout(timer);
+}, []);
 ```
 
-→ Picks a random loader **at creation time**. Lives for the component's lifetime.
-
-Tests side: the `RANDOM_LOADERS` page shows several `RandomLoader`s; the test just verifies that _something_ shows up. No specific loader expected.
+It spins for one to five seconds, then displays a kind word. The `RANDOM_LOADERS` page shows 64 of them, each with its own delay.
 
 ## `Loading.tsx` vs `RandomLoader.tsx`
 
-| `Loading`                                    | `RandomLoader`             |
-| -------------------------------------------- | -------------------------- |
-| Fixed spinner (doesn't change)               | Picked at random           |
-| Used by `Dashboard` (waiting on `isLoading`) | Used by `RANDOM_LOADERS`   |
-| Deterministic behavior                       | Non-deterministic behavior |
+| `Loading`                                    | `RandomLoader`           |
+| -------------------------------------------- | ------------------------ |
+| Displays nothing but a wait                  | Gives way to a text      |
+| Used by `Dashboard` (waiting on `isLoading`) | Used by `RANDOM_LOADERS` |
+| Depends on the page                          | Random duration          |
 
 ## `ErrorCode.tsx` + `InternalErrorMsg.tsx`
 
-Visual error components. Typically display "_500 Internal Server Error_". The `RANDOM_ERROR` page uses them to _simulate_ an error page, and the title gets matched by `ERROR_PAGE_REGEX` on the tests side.
+They make up the site's error page: a large code (`-404-` or `500`) and a message. It is what the `random-error` address shows. On the tests side, `ERROR_PAGE_REGEX` recognizes it by its title.
 
 ## `RandomBibleVerse.tsx`
 

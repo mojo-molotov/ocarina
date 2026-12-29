@@ -51,7 +51,7 @@ tags: ["references"]
 | Terme                                     | Définition                                                                                                                           |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **`Test[Driver]`**                        | Test ISTQB. Métadonnées +&nbsp;scenario factory +&nbsp;fragments +&nbsp;skip.                                                        |
-| **`TestSuite[Driver]`**                   | Suite ISTQB. Parallélisation (_thread pool_), saturation, filtrage IDs, retries.                                                     |
+| **`TestSuite[Driver]`**                   | Suite ISTQB. Parallélisation (_thread pool_), saturation, filtrage par IDs et par tags, rejeux.                                      |
 | **`TestCampaign[Driver]`**                | Campagne. Séquence de suites avec config workers partagée.                                                                           |
 | **`TestCycle[Driver]`**                   | Cycle ISTQB. Smoke (avec modes `fail-fast` vs `wait-for-all`) +&nbsp;main.                                                           |
 | **`TestExecutor[Driver]`**                | Exécute une seule tentative d'un test. Stateless.                                                                                    |
@@ -63,7 +63,14 @@ tags: ["references"]
 | **`Saturation`**                          | Mécanisme de clonage aléatoire de tests pour atteindre `max_workers`. Copies nommées `[COPY N] <name>` (ou `[+N]` selon convention). |
 | **`Transient errors`**                    | Tuple d'exceptions qui déclenchent un rejeu.                                                                                         |
 | **`max_retries_per_test`**                | Nombre de rejeux. Par défaut, 8 («&nbsp;_9 vies comme un chat_ 🐱&nbsp;»).                                                           |
-| **`autoscreen_on_fail`**                  | Capture automatique de captures d'écran lors d'un pas de test en échec.                                                              |
+| **`Attempt`**                             | Une tentative&nbsp;: une exécution du test, du début à la fin. Garde ses heures, son erreur, la cause de l'échec et son journal.     |
+| **`FailureCause`**                        | `"infra_crash"` quand le navigateur ou son driver est mort, `"app_or_test"` pour tout le reste.                                      |
+| **`attempts_of(result)`**                 | Rend les tentatives d'un résultat de test.                                                                                           |
+| **`is_retried` /&nbsp;`is_flaky`**        | Dit si un test a été rejoué, et s'il est instable.                                                                                   |
+| **`tags`**                                | Étiquettes libres d'un test, d'une suite ou d'une campagne. `--tag` ne lance que les tests qui les portent.                          |
+| **`TestCopy`**                            | Dit quelle copie d'un test on regarde, quand la saturation en a créé.                                                                |
+| **`NoTestSelectedError`**                 | Levée quand un filtre ne laisse aucun test à lancer.                                                                                 |
+| **`autoscreen_on_fail`**                  | Prend une capture d'écran quand un pas de test échoue.                                                                               |
 
 ## Ocarina (DSL invariants)
 
@@ -98,7 +105,9 @@ tags: ["references"]
 | **`ActCounter`**                                                                       | Interface. Compte les `act` appelés par tentative.                                                                                                                                  |
 | **`ThreadsBasedActCounter`**                                                           | Implémentation thread-local d'`ActCounter`.                                                                                                                                         |
 | **`ILogger`**                                                                          | Port (ABC) de logging. Méthodes&nbsp;: `debug`, `info`, `warning`, `error`, `critical`, `success`, `test_name`, `exception`, `raw`, `set_prefix`, `set_domain_taxonomy`, `cleanup`. |
-| **`ITakeScreenshot[Driver]`**                                                          | Protocol `(driver, logger, category) -> None`.                                                                                                                                      |
+| **`ITakeScreenshot[Driver]`**                                                          | Alias de type&nbsp;: `(driver, logger, category) -> None`.                                                                                                                          |
+| **`IReadableLog`**                                                                     | Protocol d'un logger dont on peut relire le journal.                                                                                                                                |
+| **`IScopedLogger`**                                                                    | Protocol d'un logger à qui l'on dit quel test et quelle tentative il raconte.                                                                                                       |
 | **`PrintLogger` /&nbsp;`FileLogger` /&nbsp;`PrintAndFileLogger` /&nbsp;`MutedLogger`** | 4 implémentations canoniques d'`ILogger`.                                                                                                                                           |
 | **`driver_healthcheck(driver)`**                                                       | Ping `driver.title`&nbsp;; lève `DriverDiedError` si LE DRIVER EST DEAD.                                                                                                            |
 | **`DriverDiedError`**                                                                  | Exception levée par `driver_healthcheck`.                                                                                                                                           |
@@ -107,21 +116,25 @@ tags: ["references"]
 
 ## Ocarina (opinionated)
 
-| Terme                                               | Définition                                                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **`CliBuilder`**                                    | Builder déclaratif au-dessus d'argparse. Agrégation des erreurs.                            |
-| **`CliArg`**                                        | Déclaration d'un argument CLI.                                                              |
-| **`CliStore[TKeys]`**                               | Store write-once des valeurs CLI parsées. `TKeys: Literal[...]` pour autocomplétion.        |
-| **`_CliField[T]`**                                  | Field write-once avec validator.                                                            |
-| **`phantom_validate`**                              | No-op validator pour les fields qui n'ont pas besoin de validation supplémentaire.          |
-| **`CliStoreSingleton`**                             | Singleton autour de `CliStore`.                                                             |
-| **`create_selenium_auto_cli_store()`**              | Factory qui dispatch par OS.                                                                |
-| **`bootstrap(test_cycle, run_plugins, post_exec)`** | Point d'entrée canonique.                                                                   |
-| **`run_plugins(*plugins, exceptions_logger)`**      | Exécute les plugins en parallèle si N>1.                                                    |
-| **`pretty_print_results`**                          | Plugin d'affichage des résultats dans le terminal (ANSI).                                   |
-| **`generate_docx_proof`**                           | Plugin de créations de preuves de test au format DOCX.                                      |
-| **`generate_json_results`**                         | Plugin qui retranscrit les mêmes résultats que `pretty_print_results`, mais au format JSON. |
-| **`timing`**                                        | Context manager qui mesure la durée.                                                        |
+| Terme                                               | Définition                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **`CliBuilder`**                                    | Builder déclaratif au-dessus d'argparse. Agrégation des erreurs.                                             |
+| **`CliArg`**                                        | Déclaration d'un argument CLI.                                                                               |
+| **`CliStore[TKeys]`**                               | Store write-once des valeurs CLI parsées. `TKeys: Literal[...]` pour autocomplétion.                         |
+| **`_CliField[T]`**                                  | Field write-once avec validator.                                                                             |
+| **`phantom_validate`**                              | No-op validator pour les fields qui n'ont pas besoin de validation supplémentaire.                           |
+| **`CliStoreSingleton`**                             | Singleton autour de `CliStore`.                                                                              |
+| **`create_selenium_auto_cli_store()`**              | Factory qui dispatch par OS.                                                                                 |
+| **`bootstrap(test_cycle, run_plugins, post_exec)`** | Point d'entrée canonique.                                                                                    |
+| **`run_plugins(*plugins, exceptions_logger)`**      | Exécute les plugins en parallèle si N>1.                                                                     |
+| **`pretty_print_results`**                          | Plugin d'affichage des résultats dans le terminal (ANSI).                                                    |
+| **`generate_docx_proof`**                           | Plugin de créations de preuves de test au format DOCX.                                                       |
+| **`generate_json_results`**                         | Plugin qui retranscrit les mêmes résultats que `pretty_print_results`, mais au format JSON.                  |
+| **`generate_run_manifest`**                         | Plugin qui écrit un fichier JSON par exécution&nbsp;: tests, copies, tentatives, journaux, captures d'écran. |
+| **`generate_dashboard`**                            | Plugin qui appelle `@ocarina/dashboard` pour faire un site statique de vos exécutions.                       |
+| **`create_run_id()`**                               | Donne un identifiant à une exécution, par exemple `20261229T101259Z-08fc1647`.                               |
+| **`EventLogger`**                                   | Entoure un autre logger et écrit une ligne JSON par événement.                                               |
+| **`timing`**                                        | Context manager qui mesure la durée.                                                                         |
 
 ## Programmation fonctionnelle
 

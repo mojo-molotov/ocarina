@@ -153,16 +153,16 @@ Wrong or missing `x-api-key` → 401. History is only readable by someone who kn
 
 ## Contract with Ocarina
 
-`ocarina-example/api/get_otp_history.py`:
+`ocarina-example/src/api/get_otp_history.py`:
 
 ```python
-def get_otp_history(*, igor_api_key: str, timeout: int) -> list[dict[str, Any]]:
+def get_otp_history(*, igor_api_key: str, timeout: int) -> Any:  # noqa: ANN401
+    """Get OTP history."""
     response = requests.get(
-        "https://tests-workers.vercel.app/api/otp-history",
+        OTP_HISTORY_ENDPOINT_URL,
         headers={"x-api-key": igor_api_key},
         timeout=timeout,
     )
-    response.raise_for_status()
     return response.json()
 ```
 

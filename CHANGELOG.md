@@ -15,4 +15,4 @@ One version for the `ocarina` package, the `@ocarina` npm packages and the examp
 ### Books
 
 - Melody: TODO
-- Symphony: TODO
+- Symphony: two new pages, on the attempts of a test and on the way from a run to the dashboard. Every chapter was checked again against the code, in both languages.

@@ -57,7 +57,7 @@ Le skill `setup-environment`&nbsp;:
 
 `CLAUDE.md`&nbsp;:
 
-> `CLAUDE.local.md` is gitignored and stores per-machine paths. If it's missing, create it with the template below&nbsp;—&nbsp;and ask for the paths, don't guess.
+> `CLAUDE.local.md` is gitignored and stores per-machine paths and the **driver-adapter choice**. If it's missing, create it with the template below&nbsp;—&nbsp;and ask for the paths, don't guess.
 
 ## Étape 5&nbsp;: smoke-check du runner
 
@@ -116,9 +116,9 @@ Il produit un appendice **`CLAUDE.profile.md`** versionné que `setup-environmen
 
 C'est l'incarnation du principe&nbsp;: un projet doit être _bootstrappable_ en suivant une recette. Pas de savoir tribal, pas de «&nbsp;_ah oui faut faire ça aussi_&nbsp;».
 
-Citations de la Mélodie&nbsp;:
+Le skill s'en charge aussi pour les règles&nbsp;: il demande s'il faut partir sur Selenium ou Playwright, copie les autres skills, et assemble le `CLAUDE.md` du projet.
 
-> Les étapes d'onboarding (venv, `pip install`, `ruff` /&nbsp;`mypy` /&nbsp;`pre-commit`, smoke-check du runner) vivent dans `setup-environment`.
+Citation de la Mélodie&nbsp;:
 
 > Ocarina est **dense, immédiatement opérationnel et strict**. Pensé pour que les humains ainsi que les LLMs en comprennent le cœur et l'usage sans friction.
 

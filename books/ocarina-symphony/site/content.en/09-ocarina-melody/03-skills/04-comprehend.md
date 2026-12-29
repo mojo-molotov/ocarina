@@ -14,12 +14,12 @@ tags: ["ocarina-melody"]
 
 ## Listing (potentially non-exhaustive)
 
-| Skill                        | Target                                                                                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assess-test-base`           | Catalogs the existing test base                                                                                                                       |
-| `assess-ecosystem`           | Bounded public research, capped by a token budget                                                                                                     |
-| `assess-impact`              | Forward impact analysis: a change's blast radius through the dependency graph                                                                         |
-| `understand-sut-constraints` | Understands the SUT's "boundaries" so as not to exceed them                                                                                           |
+| Skill                        | Target                                                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assess-test-base`           | Catalogs the existing test base                                                                                                                |
+| `assess-ecosystem`           | Bounded public research, capped by a token budget                                                                                              |
+| `assess-impact`              | Forward impact analysis: a change's blast radius through the dependency graph                                                                  |
+| `understand-sut-constraints` | Understands the SUT's "boundaries" so as not to exceed them                                                                                    |
 | `understand-ocarina`         | Routes by question class: Melody for reference, the ocarina-symphony book for intent; then Ocarina source + the adapter-matched worked example |
 
 ## `understand-ocarina`
@@ -38,17 +38,15 @@ output : Claude loads, by question class:
          then answers with citations (tier + page/chapter URL or file:line)
 ```
 
-`SKILL.md`:
+The `SKILL.md` sorts the sources into tiers:
 
-> **Tier 1&nbsp;—&nbsp;The Melody of Ocarina (reference, public).** What a primitive _is_ — signature, contract, lifecycle. Reach via `WebFetch` for specific pages once the page-list is known.
->
-> **Tier 1B&nbsp;—&nbsp;the ocarina-symphony book (intent / cartography / philosophy, public).** Why Ocarina is shaped this way and how the ecosystem repos relate. The two doc sites are routed by question class, not a fixed order; a question with both halves consults both.
->
-> **Tier 2&nbsp;—&nbsp;doc-site repos (cloned + built locally, per-site fallback).** If a site is down (DNS /&nbsp;not-yet-published /&nbsp;offline /&nbsp;404), clone + build that site locally. The fallback is per-site: a 404 on the Melody doesn't mean the book is down too.
->
-> **Tier 3&nbsp;—&nbsp;Ocarina source clone.** For behaviour the docs don't cover.
->
-> **Tier 4&nbsp;—&nbsp;worked-example clones, matched to the driver adapter.** Selenium: ocarina-example, ocarina-with-ai-example. Playwright: ocarina-with-playwright-example.
+> 1. Tier 1 — The Melody of Ocarina (LLM-oriented reference, public)
+> 2. Tier 1B — the book `ocarina-symphony` (intent, cartography, philosophy, public)
+> 3. Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
+> 4. Tier 3 — Ocarina source clone (`<gitignored>/ocarina/`)
+> 5. Tier 4 — worked-example clones (per adapter)
+
+The agent moves on to the next tier when the previous one doesn't answer, or when its site can't be reached.
 
 ## `assess-test-base`
 

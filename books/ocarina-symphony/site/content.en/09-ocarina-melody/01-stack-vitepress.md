@@ -14,24 +14,19 @@ series_order: 1
 ```json
 {
   "dependencies": {
-    "@sugarat/theme": "0.5.34"
+    "@sugarat/theme": "0.5.34",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "21.3.0",
-    "@commitlint/cz-commitlint": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
-    "commitizen": "4.3.2",
+    "@types/three": "0.188.0",
     "editorconfig": "4.0.3",
     "eslint": "10.17.0",
     "eslint-plugin-import-x": "4.20.4",
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "globals": "17.15.1",
-    "husky": "9.1.7",
-    "inquirer": "12.9.6",
-    "is-ci": "4.1.0",
-    "lint-staged": "17.7.1",
     "pagefind": "1.6.0",
     "prettier": "3.10.3",
     "sass-embedded": "1.99.0",
@@ -56,7 +51,7 @@ series_order: 1
 | `vitepress-plugin-image-optimize` | Build-time image optimization                            |
 | `pagefind 1.6.0`                  | Static search engine (full-text, side-CDN)               |
 | `sass-embedded`                   | Compiles SCSS (used by `@sugarat/theme`)                 |
-| Husky / lint-staged / commitlint  | Same tools as the other repos (Conventional Commits)     |
+| `three`                           | Draws the turning pages                                  |
 
 ## `docs/.vitepress/config.mts`
 
@@ -79,10 +74,10 @@ export default defineConfig({
   locales: {
     root: {
       themeConfig: {
-        outline: { label: 'Table of content' },
+        outline: { label: 'Table of contents' },
         lastUpdated: { text: 'Last update', formatOptions: { ... } },
         skipToContentLabel: 'Skip to content',
-        sidebarMenuLabel: 'Related articles',
+        sidebarMenuLabel: 'Chapters',
         returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
@@ -96,7 +91,7 @@ export default defineConfig({
         returnToTopLabel: 'Retour en haut de page',
         lastUpdated: { text: 'Dernière mise à jour ', formatOptions: { ... } },
         skipToContentLabel: 'Passer au contenu',
-        sidebarMenuLabel: 'Voir aussi'
+        sidebarMenuLabel: 'Chapitres'
       },
       description: "Ocarina est le framework de test de navigateur web automatisé d'Igor.",
       title: "La Mélodie d'Ocarina",
@@ -114,8 +109,7 @@ export default defineConfig({
 ### 1. `base`
 
 ```typescript
-const base =
-  process.env.GITHUB_ACTIONS === "true" ? "/ocarina/melody/" : "/";
+const base = process.env.GITHUB_ACTIONS === "true" ? "/ocarina/melody/" : "/";
 ```
 
 In CI (GitHub Actions): base = `/ocarina/melody/` (GitHub Pages prefix).
@@ -152,14 +146,14 @@ import { generatePub } from "./plugins/pub.ts";
 import webpConfig from "./plugins/webp.ts";
 ```
 
-| Plugin          | Role                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `skills.ts`     | Publishes `ai/skills/*/SKILL.md` and the `CLAUDE*.md` files, and lists them in `llms.txt` |
-| `llm.ts`        | Generates `llms.txt`, `llms-full.txt` and the Markdown version of each page    |
-| `manual.ts`     | Adds the links to the neighbouring projects at the end of the `llms.txt` and `llms-full.txt` files           |
-| `well-known.ts` | Generates the agent catalogs under `.well-known/`                                         |
-| `pub.ts`        | Serves PDFs from `pub/`                                                                   |
-| `webp.ts`       | Converts images to WebP at build                                                          |
+| Plugin          | Role                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `skills.ts`     | Publishes `ai/skills/*/SKILL.md` and the `CLAUDE*.md` files, and lists them in `llms.txt`          |
+| `llm.ts`        | Generates `llms.txt`, `llms-full.txt` and the Markdown version of each page                        |
+| `manual.ts`     | Adds the links to the neighbouring projects at the end of the `llms.txt` and `llms-full.txt` files |
+| `well-known.ts` | Generates the agent catalogs under `.well-known/`                                                  |
+| `pub.ts`        | Serves PDFs from `pub/`                                                                            |
+| `webp.ts`       | Converts images to WebP at build                                                                   |
 
 ### 5. `blogTheme`
 

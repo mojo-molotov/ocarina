@@ -39,17 +39,17 @@ Melody reminder (chapter "_What is Ocarina?_"):
 
 ## Contrast
 
-| Typical test tool                 | Ocarina                             |
-| --------------------------------- | ----------------------------------- |
-| Learn a specific DSL              | Plain Python                        |
-| Depend on a plugin ecosystem      | A single runtime dep                |
-| SaaS platform for reports         | Local plugins (DOCX, JSON)          |
-| Vendor roadmap dictating features | Author roadmap                      |
-| Complex convention to follow      | ISTQB convention (set for 30 years) |
+| Typical test tool                 | Ocarina                               |
+| --------------------------------- | ------------------------------------- |
+| Learn a specific DSL              | Plain Python                          |
+| Depend on a plugin ecosystem      | A single runtime dep                  |
+| SaaS platform for reports         | Local plugins (DOCX, JSON, dashboard) |
+| Vendor roadmap dictating features | Author roadmap                        |
+| Complex convention to follow      | ISTQB convention (set for 30 years)   |
 
 ## Practical consequences
 
-> In practice, a consultant can show up at a client with Ocarina in their pocket, _almost_ without asking anyone's permission.
+> In practice, a consultant can show up at a client site with Ocarina in their pocket, _almost_ without asking anyone's permission.
 
 Operational promise. Install via pip (or copy Ocarina into your project by hand), write the adapters, run.
 

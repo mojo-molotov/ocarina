@@ -35,8 +35,8 @@ output : DRY refactor suggestions:
 > **When to extract a fragment**
 >
 > - **Don't extract preemptively.** Two scenarios sharing 3 acts is a coincidence. Wait for **3+ scenarios** with the same block.
-> - **The block must be a precondition/postcondition, not the focus of any test.** `valid_login.py` does not use the login fragment&nbsp;—&nbsp;login _is_ the test there, and uses `log_and_screenshot` for the meaningful page transition.
-> - **Unhappy-path login tests stay self-contained.** `failed_logins` and `unauthenticated_history_access` don't use the fragment&nbsp;—&nbsp;they must stay independent of demo-user state.
+> - **The block must be a precondition/postcondition, not the focus of any test.** A login-focused test doesn't use a `login_as_X` fragment&nbsp;—&nbsp;login _is_ the test there, and uses `log_and_screenshot` for the meaningful page transition. […]
+> - **Unhappy-path tests stay self-contained.** Tests like `failed_logins` or `unauthenticated_*_access` don't use the auth fragment&nbsp;—&nbsp;they must stay independent of authenticated state.
 
 1. **Quantity**: 3+ scenarios with the same block.
 2. **Role**: pre/postcondition, not the test's focus.

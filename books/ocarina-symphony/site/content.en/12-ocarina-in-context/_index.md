@@ -10,7 +10,7 @@ sidebar:
 
 # Chapter 12&nbsp;—&nbsp;Ocarina in context
 
-> Where Ocarina stands in the testing industry, how its six projects hold together, why it refuses SaaS, the theory it applies, and why AI works well with it.
+> Where Ocarina stands in the testing industry, how its projects hold together, why it refuses SaaS, the theory it applies, and why AI works well with it.
 
 ## Outline
 

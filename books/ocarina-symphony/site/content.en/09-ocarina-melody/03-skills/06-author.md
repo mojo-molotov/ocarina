@@ -25,6 +25,8 @@ tags: ["ocarina-melody"]
 | `manage-backlog`            | `BACKLOG.md`                                                                                                                     |
 | `pr-report`                 | PR report adapted to context                                                                                                     |
 | `plan-test-effort`          | First-pass test-effort plan: graded requirements, lightweight risk register, relative effort weights (S / M / L), open questions |
+| `assess-product-risks`      | Builds the risk matrix with the team, using the PRISMA method                                                                    |
+| `design-pairwise-datasets`  | Cuts down the combinations when a form has too many parameters                                                                   |
 
 ## `empiricism`
 
@@ -41,7 +43,7 @@ output : before encoding X:
             4. if X ambiguous → ask the human
 ```
 
-> "_Fair point, I'm assuming. Let me verify empirically._"
+The habit to form fits in one sentence: "_I am assuming, so I check._"
 
 ## `write-a-probe`
 
@@ -59,7 +61,7 @@ output : throwaway Python script that:
 
 `CLAUDE.md`:
 
-> A **probe** is a one-off script that drives the browser (or raw HTTP) through a suspect flow and prints concrete runtime state. It **bypasses the Ocarina workflow entirely**&nbsp;—&nbsp;no `create_selenium_test`, no suites, no campaigns, no assertions. Probes live in a gitignored directory, are **never committed or pushed**, and are deleted once the answer lands in a durable artifact.
+> A **probe** is a one-off script that drives the browser (or raw HTTP) through a suspect flow and prints concrete runtime state (URL, page title, form HTML, hidden inputs, cookies, inter-request timings, network events). It **bypasses the Ocarina workflow entirely**&nbsp;—&nbsp;no `create_*_test`, no suites, no campaigns, no assertions. Probes live in a gitignored directory, are **never committed or pushed**, and are deleted once the answer lands in a durable artifact.
 
 And:
 
@@ -105,7 +107,7 @@ output : atomic diff:
 
 The _only_ skill that modifies the spec it's given as reference.
 
-> **Don't rewrite the spec; only `update-frd-and-tests` does, with a revision line.**
+**Don't rewrite the spec; only `update-frd-and-tests` does, with a revision line.**
 
 ## `manual-reproduction-guide`
 

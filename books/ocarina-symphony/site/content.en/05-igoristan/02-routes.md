@@ -40,7 +40,7 @@ const ROUTES = createRoutes(__ROUTES, __ROOT);
 | `DASHBOARD`               | `/igoristan/dashboard`                     | Login (password `figatellu`), optional MFA OTP   | `useAuth` may fail 10% of the time even with the right pwd |
 | `DASHBOARD_NESTED`        | `/igoristan/dashboard/nested`              | Protected page, requires MFA                     | &nbsp;—&nbsp;                                              |
 | `CORSICAMON`              | `/igoristan/corsicamon`                    | "_Corsican Pokédex_", 3 random picks via API key | 1/5 chance of artificially raising `Error('lol')`          |
-| `RANDOM_ERROR`            | `/igoristan/random-error`                  | Fake error page                                  | Title matched by `ERROR_PAGE_REGEX` on the test side       |
+| `RANDOM_ERROR`            | `/igoristan/random-error`                  | No page here, on purpose: the error page answers | Shows a 404, or a 500 in 30% of cases                      |
 | `CHAOTIC_FORM`            | `/igoristan/chaotic-form`                  | Unstable form                                    | `.catch-me-if-you-can` elements appear at random           |
 | `MADNESS`                 | `/igoristan/madness`                       | Alternating stories (Cors, ThisIsBastia)         | Renders one OR the other at random                         |
 | `DONKEY_SAUSAGE_DETECTOR` | `/igoristan/donkey-sausage-eater-detector` | Detector for filthy Sicilian shits               | 30% random fail (BSOD-style)                               |
@@ -121,8 +121,7 @@ export default function PokemonPicker() {
 
 On the tests side:
 
-- `corsicamon_enter_api_key.py`: enters the API key into the UI.
-- `corsicamon_main.py`: draw, error handling ("_lol_"), retries.
+The scenarios are in `tests/scenarios/corsicamon/`: `enter_api_key.py` types the API key, `new_draw.py` draws new cards, `add_corsicamon.py` adds one to the collection.
 
 ### `donkey-sausage-eater-detector`
 
@@ -160,7 +159,7 @@ Special case: see [`03-use-auth.md`](03-use-auth.md) for `useAuth` and OTP detai
 ### Other pages
 
 - **`random-loaders`**: loaders that take more or less time to display a result.
-- **`random-error`**: deliberate error page with `ErrorCode`, `InternalErrorMsg` components.
+- **`random-error`**: this address has no page. `src/pages/_error/+Page.tsx` answers in its place, with a 404, or a 500 in 30% of cases.
 - **`madness`**: `Cors` and `ThisIsBastia` rendered alternately.
 - **`sacred-upload`**: Dropzone + preview, log files uploads.
 

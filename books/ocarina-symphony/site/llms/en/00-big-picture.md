@@ -1,10 +1,10 @@
 ### Key concepts
 
-- **Six projects**: `ocarina` (framework, Python, MIT), `ocarina-example` (canonical e2e suite), `ocarina-with-ai-example` (AI co-written suite), `igoristan` (public SUT, React/Vike/Tailwind, GitHub Pages), `tests-workers` (Vercel Edge OTP backend), `ocarina-melody` (VitePress public docs).
+- **Three repositories**: `ocarina` holds the framework (Python, MIT), the three examples (`ocarina-example`, the canonical suite; `ocarina-with-ai-example`, co-written with an AI; `ocarina-with-playwright-example`), the two books and the dashboard. The other two are `igoristan` (public SUT, React/Vike/Tailwind, GitHub Pages) and `tests-workers` (Vercel Edge OTP backend).
 - `ocarina` is the only shared runtime dependency — all test suites import it, nothing else does.
 - `igoristan` is intentionally chaotic; it is the SUT for `ocarina-example`.
 - `tests-workers` exposes OTP and Corsicadex endpoints (primitives). It does not coordinate anything — coordinating across distributed parallel runs is left to the tests, which must make do with what the endpoints expose (e.g. the deliberately ms-stripped OTP timestamp).
-- The global execution flow: a CLI call starts the `TestCycle`, which runs `TestCampaign`s, then their `TestSuite`s. The `Test` objects run against the SUT with the drivers of a `DriversPool`, and the results go to the report plugins (DOCX, JSON).
+- The global execution flow: a CLI call starts the `TestCycle`, which runs `TestCampaign`s, then their `TestSuite`s. The `Test` objects run against the SUT with the drivers of a `DriversPool`, and the results go to the report plugins (DOCX, JSON, run manifest, dashboard).
 
 ### Connections
 
@@ -18,4 +18,4 @@
 
 ### Not covered here
 
-Stack versions beyond v1.1.10, runtime environment state, secrets layout, live deployment status.
+Exact stack versions, runtime environment state, secrets layout, live deployment status.

@@ -14,12 +14,12 @@ tags: ["ocarina-melody"]
 
 ## Listing (potentiellement non exhaustif)
 
-| Skill                        | Cible                                                                                                                                                                                              |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `assess-test-base`           | Catalogue la base de test existante                                                                                                                                                                |
-| `assess-ecosystem`           | Recherche publique bornée, plafonnée par budget de tokens                                                                                                                                          |
-| `assess-impact`              | Analyse d'impact : ce qu'un changement touche en aval, à travers le graphe de dépendances                                                                                                          |
-| `understand-sut-constraints` | Comprend les "bornes" du SUT pour ne pas les dépasser                                                                                                                                              |
+| Skill                        | Cible                                                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `assess-test-base`           | Catalogue la base de test existante                                                                                                                                                          |
+| `assess-ecosystem`           | Recherche publique bornée, plafonnée par budget de tokens                                                                                                                                    |
+| `assess-impact`              | Analyse d'impact : ce qu'un changement touche en aval, à travers le graphe de dépendances                                                                                                    |
+| `understand-sut-constraints` | Comprend les "bornes" du SUT pour ne pas les dépasser                                                                                                                                        |
 | `understand-ocarina`         | Aiguille selon la classe de question : la Mélodie pour la référence, le livre ocarina-symphony pour l'intention ; puis la source d'Ocarina + l'exemple correspondant à l'adaptateur en place |
 
 ## `understand-ocarina`
@@ -38,17 +38,15 @@ output : Claude charge, selon la classe de question :
          puis répond avec citations (tier + URL de page/chapitre ou file:line)
 ```
 
-`SKILL.md`&nbsp;:
+Le `SKILL.md` range les sources par niveaux&nbsp;:
 
-> **Tier 1&nbsp;—&nbsp;La Mélodie d'Ocarina (reference, public).** What a primitive _is_ — signature, contract, lifecycle. Reach via `WebFetch` for specific pages once the page-list is known.
->
-> **Tier 1B&nbsp;—&nbsp;the ocarina-symphony book (intent / cartography / philosophy, public).** Why Ocarina is shaped this way and how the ecosystem repos relate. The two doc sites are routed by question class, not a fixed order; a question with both halves consults both.
->
-> **Tier 2&nbsp;—&nbsp;doc-site repos (cloned + built locally, per-site fallback).** If a site is down (DNS /&nbsp;not-yet-published /&nbsp;offline /&nbsp;404), clone + build that site locally. The fallback is per-site: a 404 on the Mélodie doesn't mean the book is down too.
->
-> **Tier 3&nbsp;—&nbsp;Ocarina source clone.** For behaviour the docs don't cover.
->
-> **Tier 4&nbsp;—&nbsp;worked-example clones, matched to the driver adapter.** Selenium: ocarina-example, ocarina-with-ai-example. Playwright: ocarina-with-playwright-example.
+> 1. Tier 1 — The Melody of Ocarina (LLM-oriented reference, public)
+> 2. Tier 1B — the book `ocarina-symphony` (intent, cartography, philosophy, public)
+> 3. Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
+> 4. Tier 3 — Ocarina source clone (`<gitignored>/ocarina/`)
+> 5. Tier 4 — worked-example clones (per adapter)
+
+L'agent passe au niveau suivant quand le précédent ne répond pas, ou quand son site est inaccessible.
 
 ## `assess-test-base`
 

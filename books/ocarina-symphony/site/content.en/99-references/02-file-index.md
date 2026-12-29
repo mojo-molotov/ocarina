@@ -30,6 +30,7 @@ series_order: 2
 ### `src/ocarina/custom_types/`
 
 - [`effect.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_types/effect.py)
+- [`failure_cause.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_types/failure_cause.py)
 - [`thunk.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_types/thunk.py)
 - [`tpom.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_types/tpom.py)
 - [`scenario.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_types/scenario.py)
@@ -40,6 +41,7 @@ series_order: 2
 ### `src/ocarina/custom_errors/test_framework/`
 
 - [`no_matching_branch.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/no_matching_branch.py)
+- [`no_test_selected.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/no_test_selected.py)
 - [`driver_died.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/driver_died.py)
 - [`pages.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/pages.py)
 
@@ -67,10 +69,16 @@ series_order: 2
 - [`oc_test_cycle.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/oc_test_cycle.py)
 - [`watcher.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/watcher.py)
 - [`filter_tests_by_ids.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/filter_tests_by_ids.py)
+- [`attempts.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/attempts.py)
+- [`classify_failure.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/classify_failure.py)
+- [`tags.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/tags.py)
+- [`test_copy.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/test_copy.py)
 - [`internals/test_executor.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/internals/test_executor.py)
 - [`internals/test_flow.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/internals/test_flow.py)
 - [`selenium/create_test.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/selenium/create_test.py)
 - [`selenium/create_watcher.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/selenium/create_watcher.py)
+- [`playwright/create_test.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/playwright/create_test.py)
+- [`playwright/create_watcher.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/playwright/create_watcher.py)
 
 ### `src/ocarina/dsl/testing_with_railway/`
 
@@ -94,11 +102,21 @@ series_order: 2
 - [`selenium/create_screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/selenium/create_screenshotter.py)
 - [`selenium/driver_healthcheck.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/selenium/driver_healthcheck.py)
 - [`selenium/mixins.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/selenium/mixins.py)
+- [`selenium/is_infra_crash.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/selenium/is_infra_crash.py)
+- [`playwright/driver.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/driver.py)
+- [`playwright/create_driver.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/create_driver.py)
+- [`playwright/create_drivers_pool.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/create_drivers_pool.py)
+- [`playwright/create_screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/create_screenshotter.py)
+- [`playwright/driver_healthcheck.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/driver_healthcheck.py)
+- [`playwright/mixins.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/mixins.py)
+- [`playwright/is_infra_crash.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/playwright/is_infra_crash.py)
 
 ### `src/ocarina/ports/`
 
 - [`ilogger.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/ports/ilogger.py)
 - [`itake_screenshot.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/ports/itake_screenshot.py)
+- [`ireadable_log.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/ports/ireadable_log.py)
+- [`iscoped_logger.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/ports/iscoped_logger.py)
 
 ### `src/ocarina/pom/`
 
@@ -107,17 +125,22 @@ series_order: 2
 ### `src/ocarina/opinionated/`
 
 - [`infra/act_counter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/act_counter.py)
+- [`infra/run_id.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/run_id.py)
 - [`cli/builder.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/builder.py)
 - [`cli/store.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/store.py)
 - [`cli/phantoms.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/phantoms.py)
 - [`cli/selenium/create_cli_store.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/selenium/create_cli_store.py)
+- [`cli/playwright/create_cli_store.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/playwright/create_cli_store.py)
 - [`dsl/drive_page.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/dsl/drive_page.py)
 - [`launcher/bootstrap.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/launcher/bootstrap.py)
 - [`loggers/print_logger.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/loggers/print_logger.py)
 - [`loggers/file_logger.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/loggers/file_logger.py)
+- [`loggers/event_logger.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/loggers/event_logger.py)
 - [`loggers/utils/format_metadata_str.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/loggers/utils/format_metadata_str.py)
 - [`plugins/reports/pretty_print_results.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/pretty_print_results.py)
 - [`plugins/reports/results_to_json.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/results_to_json.py)
+- [`plugins/reports/run_manifest.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/run_manifest.py)
+- [`plugins/reports/dashboard.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/dashboard.py)
 - [`plugins/reports/docx_tests_proofs.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/docx_tests_proofs.py)
 - [`plugins/reports/timing.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/timing.py)
 
@@ -136,10 +159,14 @@ series_order: 2
 
 - [`.github/workflows/main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)
 - [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)
+- [`.github/workflows/examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)
+- [`.github/workflows/js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)
+- [`.github/workflows/pages.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/pages.yml)
+- [`.github/workflows/release.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/release.yml)
 - [`.github/workflows/unstable_python_full_build.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/unstable_python_full_build.yml)
 - [`.github/actions/allure-history/action.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/actions/allure-history/action.yml)
 
-## `mojo-molotov/ocarina-example`
+## `mojo-molotov/ocarina`&nbsp;—&nbsp;`examples/ocarina-example`
 
 ### Code
 
@@ -161,7 +188,7 @@ series_order: 2
 - [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/dev_ci.yml)
 - [`.github/workflows/e2e.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/e2e.yml)
 
-## `mojo-molotov/ocarina-with-ai-example`
+## `mojo-molotov/ocarina`&nbsp;—&nbsp;`examples/ocarina-with-ai-example`
 
 ### Docs
 
@@ -223,7 +250,7 @@ series_order: 2
 
 (No GitHub Actions workflow.)
 
-## `mojo-molotov/ocarina-melody`
+## `mojo-molotov/ocarina`&nbsp;—&nbsp;`books/ocarina-melody`
 
 ### Docs (EN)
 
@@ -248,13 +275,16 @@ series_order: 2
 
 - [`ai/CLAUDE.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.md)
 - [`ai/CLAUDE.slim.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.slim.md)
+- [`ai/CLAUDE.selenium.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.selenium.md)
+- [`ai/CLAUDE.playwright.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.playwright.md)
 - [`ai/skills/README.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/skills/README.md)
-- `ai/skills/<name>/SKILL.md` × 40+
+- `ai/skills/<name>/SKILL.md` × 52
 
 ### Prompts
 
 - [`prompts/generate-books/prompt.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/prompts/generate-books/prompt.md)
 - [`prompts/generate-books/script.py`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/prompts/generate-books/script.py)
+- [`prompts/generate-books/check.py`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/prompts/generate-books/check.py)
 
 ### Workflows
 

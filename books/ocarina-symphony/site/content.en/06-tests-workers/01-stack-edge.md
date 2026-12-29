@@ -15,14 +15,14 @@ tags: ["otp"]
 ```json
 {
   "name": "tests-workers",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "scripts": {
     "vercel-build": "echo 'Build skipped'"
   },
   "packageManager": "pnpm@11.2.2",
   "dependencies": {
-    "@upstash/redis": "^1.36.2",
-    "otplib": "^13.2.1"
+    "@upstash/redis": "1.36.2",
+    "otplib": "13.2.1"
   },
   "devDependencies": {
     "@types/node": "^25.2.0",

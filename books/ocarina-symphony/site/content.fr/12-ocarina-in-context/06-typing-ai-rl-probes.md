@@ -75,7 +75,7 @@ Avec le RL, l'agent apprend en **explorant** l'espace des actions et en **renfor
 | ---------------- | --------------------------------------------------------------------------------------- |
 | Espace d'actions | Tous les caractères /&nbsp;tokens possibles                                             |
 | État             | Le prompt +&nbsp;ce que le LLM a déjà répondu (la _sortie partielle_)                   |
-| Reward différé   | mypy vert, tests correspondent à l'attendu, PR mergées                                  |
+| Reward différé   | mypy n'a rien à redire, les tests donnent le résultat attendu, PR mergées               |
 | Episode          | Une session de dév                                                                      |
 | Policy           | Distribution sur les tokens conditionnée au contexte (poids +&nbsp;prompt +&nbsp;tools) |
 

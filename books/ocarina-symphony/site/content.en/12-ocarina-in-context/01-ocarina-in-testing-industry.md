@@ -75,7 +75,7 @@ Ocarina _actively_ exposes to LLMs:
 
 - `llms.txt`, `llms-full.txt`.
 - `CLAUDE.md`, `CLAUDE.slim.md`.
-- 40+ versioned skills (`SKILL.md`).
+- 52 versioned skills (`SKILL.md`).
 - An entire e2e suite co-written by Claude (`ocarina-with-ai-example`).
 
 Ocarina is no longer alone here. Cypress and Playwright now open their tools to agents, and Robot Framework publishes [its own recommendations](https://robotframework.org/ai). The difference is the starting point: they adapt an existing tool, while Ocarina's grammar was designed from day one for AI as much as for humans.
