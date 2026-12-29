@@ -143,6 +143,9 @@ class CorsicamonEnterXXXKeyPage(SeleniumTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             self.click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still no XXX Key. After {retries} attempts."
+            raise UnexpectedResultError(msg)  # <- [!]
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the XXX Key. After {attempts_count} attempt{s}."
@@ -150,6 +153,9 @@ class CorsicamonEnterXXXKeyPage(SeleniumTitleMixin, POMBase):
         logger.info(msg)
         return self
 ```
+
+The `else` of the `while` only runs when every attempt has failed. Without it, the log would announce a success.  
+And ten failures in a row are no longer bad luck: this error stays out of `transient_errors`.
 
 This also raises a question about _connectors_: how to pass parameters to them?
 

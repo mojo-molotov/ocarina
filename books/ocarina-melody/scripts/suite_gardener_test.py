@@ -92,6 +92,22 @@ class SuiteGardenerTest(unittest.TestCase):
         files |= self.add("src/tests/cycles/e2e.py", "from lib.connectors.home import old\n")
         self.assertEqual(self.rules(files), ["DEAD_CONNECTOR"])
 
+    def test_a_scenario_with_the_same_name_does_not_keep_a_connector_alive(self):
+        scenario = "src/tests/scenarios/known_gaps/past_date.py"
+        dead = self.add("src/lib/connectors/home.py", "\ndef past_date(page): ...\n")
+        self.assertEqual(self.rules(dead), ["DEAD_CONNECTOR"])
+        used = CLEAN[scenario].replace("import open_home,", "import past_date as _past_date, open_home,").replace("act(page, open_home)", "act(page, open_home), act(page, _past_date)")
+        self.assertEqual(self.rules({**dead, scenario: used}), [])
+
+    def test_a_secret_typed_in_a_page_must_be_hidden_on_the_screenshots(self):
+        page = self.add("src/pages/home.py", "\ndef _f(page): page.fill('#key', env.get_value('api_key'))\n")
+        shooter = "src/lib/ext/ocarina/adapters/playwright/screenshotter.py"
+        for text in ("create_playwright_screenshotter(driver, logger)\n", "create_selenium_screenshotter(driver, logger)\n", "page.screenshot(path=path)\n"):
+            with self.subTest(text):
+                self.assertEqual(self.rules({shooter: text}), [])
+                self.assertEqual(self.rules({**page, shooter: text}), ["SECRET_ON_SCREENSHOT"])
+        self.assertEqual(self.rules({**page, shooter: "page.screenshot(path=path, mask=[field])\n"}), [])
+
     def test_the_incubator_is_left_alone(self):
         self.assertEqual(self.rules({"src/incubator/pages/x.py": "class X(POMBase):\n    def f(self): raise AssertionError\n"}), [])
 

@@ -145,6 +145,9 @@ class CorsicamonEnterXXXKeyPage(SeleniumTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             self.click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still no XXX Key. After {retries} attempts."
+            raise UnexpectedResultError(msg)  # <- [!]
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the XXX Key. After {attempts_count} attempt{s}."
@@ -152,6 +155,9 @@ class CorsicamonEnterXXXKeyPage(SeleniumTitleMixin, POMBase):
         logger.info(msg)
         return self
 ```
+
+Le `else` du `while` ne s'exécute que si toutes les tentatives ont échoué. Sans lui, le log annoncerait une réussite.  
+Et dix échecs d'affilée, ce n'est plus de la malchance&nbsp;: cette erreur reste en dehors de `transient_errors`.
 
 Cela soulève aussi une question sur les _connectors_&nbsp;:&nbsp;comment leur ajouter des paramètres&nbsp;?
 

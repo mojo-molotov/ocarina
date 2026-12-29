@@ -15,6 +15,7 @@ there are findings.
 | `STRATEGY_DRIFT`                                             | Sections out of order, a title twice in section 7, a test name that does not exist    |
 | `GAP_REFS_DRIFT`                                             | A reference to a gap that is retracted or unknown                                     |
 | `CI_ARTIFACT_LOST`                                           | Logs, screenshots or reports that the CI does not upload, or whose absence it ignores |
+| `SECRET_ON_SCREENSHOT`                                       | A key, token or secret typed in a page, and a screenshot that does not hide it        |
 | `CI_PRECOMMIT_DRIFT`                                         | A CI with its own copy of the lint commands                                           |
 | `UNADAPTED_TESTSUITE_IMPORT`                                 | A campaign with the framework's `TestSuite` instead of the project's                  |
 | `WATCHER_BURST_4`                                            | Four screenshots for each report of a watcher                                         |
@@ -23,11 +24,13 @@ there are findings.
 
 ## Its limits
 
-- It follows names, not types. Two functions with the same name count as one: a dead one can escape.
+- It follows names, not types. A function called through something else than its import can count for another one with the same name.
 - A strategy document may describe its tests with sentences. The missing tests are reported only when most of the exact names are there.
 - For a gap test, it looks at the last `act` of each scenario. An error raised by a function outside the page object is not followed.
 - `WRONG_VALUE_RETRIED` does not see a raw driver timeout, nor an error raised in an `except`. Read those by hand: does the timeout mean "the page is
   slow" or "the result is wrong"?
+
+- `SECRET_ON_SCREENSHOT` recognises a secret by the key given to `get_value` (`key`, `token`, `secret`). It does not look at videos or traces.
 
 ## Zero findings is not a proof
 

@@ -101,6 +101,7 @@ Each candidate resolves as:
   `ocarina-example`) rather than letting a zero silently mean "single attempt".
 - **Re-attempt is outcome-driven.** The loop breaks when the success condition is _observed_ (the form gone, the draw complete), not when a particular
   exception was caught. Real errors from the base operation still bubble.
+- **When the attempts run out, it raises `UnexpectedResultError`** (`while … else`). Never a success message after a loop that failed.
 - **Every failed attempt warns and screenshots.** `logger.warning(...)` with `Life: N/retries` + current URL, and a `WARNING`-category screenshot.
   That trail is the empirical evidence the flake exists — the two-test split rests on it.
 - **Cross-check the environmental section of the gap inventory before recommending.** Environment artifacts are not POM-fixable.

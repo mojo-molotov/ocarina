@@ -301,6 +301,11 @@ copying the dance).
 - **Every other SUT: secrets come from the environment**, through Ocarina's `EnvGetters` (`ocarina.opinionated.infra.env`), with `Literal` keys that
   mypy checks. Locally they are in a gitignored `.env`, in the CI in its secrets. Never in the source, never in a chat. Use accounts made for the
   tests, with the fewest rights possible. The Playwright example has the pattern in `adapters/agnostic/env_getters.py`.
+- **A secret typed in a page is hidden on every screenshot.** Many apps show an API key in clear text while it is typed, and the CI hands out the
+  screenshots: on a public repository, to anyone. Hide the field in **one** screenshotter that everything uses, the watchers included. Mind the
+  fallback: when the full page fails, Ocarina calls the driver's own `save_screenshot`, without your mask. Test it with a **fake** key, and look at
+  the picture. Videos and Playwright traces show the secret too: never upload them. A key that may have been seen is replaced, not hidden. → see the
+  adapter appendix.
 - **URLs go in `src/constants/urls.py` as full URLs.** Never inline a URL in a scenario, page, or connector. POMs take a single
   `url: str = <DEFAULT_URL>` parameter, defaulted to the constant. Scenarios construct pages with just `Page(driver=driver)` and pass `url=...` only
   to override. Same rule for shared fixture data (credentials, hardcoded names) — extract to `src/constants/<topic>.py`.

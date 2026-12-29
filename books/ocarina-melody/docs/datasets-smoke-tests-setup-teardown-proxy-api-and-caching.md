@@ -137,12 +137,8 @@ A tool computes the rows, never a person by hand. The `design-pairwise-datasets`
 
 ## Smoke tests
 
-<llm-exclude>
-
 > 📖 A smoke test is a quick, shallow verification of a software system to ensure its core functions work correctly, before running deeper tests. The
 > goal is to catch obvious blocking failures early: if things go up in smoke right away, there's no point going further.
-
-</llm-exclude>
 
 To run smoke tests at the start of a cycle with Ocarina:
 

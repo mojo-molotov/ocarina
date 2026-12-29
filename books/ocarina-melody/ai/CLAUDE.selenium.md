@@ -170,6 +170,12 @@ The full BFcache `back()` → reload rule is in `CLAUDE.md` (framework-neutral; 
 are adapter-independent). The Selenium instrument of the assertion is `driver.refresh()`. Catch Selenium's `TimeoutException` from the reload-wait
 (`ec.url_changes`) and re-raise as the dedicated type. (Playwright uses `page.reload()`; see `CLAUDE.playwright.md`.)
 
+## A secret typed in a page — hide it on every screenshot
+
+Selenium has no mask. In a small wrapper of the driver given to the `Screenshotter`, hide the field (`arguments[0].style.visibility = 'hidden'`), take
+the shot, then put the style back in a `finally`. Do it in `save_screenshot` **and** in `save_full_page`; if hiding fails, take no shot. This script
+changes only the look of the field, never its value nor what protects the form.
+
 ## The suite's own adapters
 
 - **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. Every other check raises `UnexpectedResultError`, or its

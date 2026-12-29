@@ -131,21 +131,36 @@ class Suite:
             "lib/ext/playwright": ("DEAD_HELPER", "Use it in a page object, or delete it."),
             "lib/ext/selenium": ("DEAD_HELPER", "Use it in a page object, or delete it."),
         }
+        # A scenario often has the name of the connector it uses: a name counts for the
+        # module that it comes from. When that is unknown, it counts for every module.
+        defined = {
+            f"{module.path.removeprefix('src/').removesuffix('.py').replace('/', '.')}:{name}"
+            for module in self.modules
+            for node in module.tree.body
+            for name in (
+                [node.name]
+                if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+                else [target.id for target in getattr(node, "targets", []) if isinstance(target, ast.Name)]
+            )
+        }
         units: list[tuple[str, str, ast.stmt, str, str, set[str]]] = []
         live: set[str] = set()
         for module in self.modules:
-            renamed = {
-                alias.asname or alias.name.split(".")[0]: alias.name
-                for node in ast.walk(module.tree)
-                if isinstance(node, (ast.Import, ast.ImportFrom))
-                for alias in node.names
-            }
+            here = module.path.removeprefix("src/").removesuffix(".py").replace("/", ".")
+            renamed = {}
+            for node in ast.walk(module.tree):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    origin = (getattr(node, "module", None) or "").removeprefix("src.")
+                    for alias in node.names:
+                        source = f"{origin}:{alias.name}"
+                        renamed[alias.asname or alias.name.split(".")[0]] = source if source in defined else alias.name
 
-            def names(tree: ast.AST, renamed: dict[str, str] = renamed) -> set[str]:
+            def names(tree: ast.AST, renamed: dict[str, str] = renamed, here: str = here) -> set[str]:
                 found = set()
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Name):
-                        found.add(renamed.get(node.id, node.id))
+                        local = f"{here}:{node.id}"
+                        found.add(renamed.get(node.id, local if local in defined else node.id))
                     elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in renamed:
                         found.add(node.attr)
                 return found
@@ -153,18 +168,19 @@ class Suite:
             kind = next((value for folder, value in kinds.items() if module.is_in(folder)), None)
             for node in module.tree.body:
                 if kind and isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-                    units.append((node.name, module.path, node, *kind, names(node) - {node.name}))
+                    units.append((f"{here}:{node.name}", module.path, node, *kind, names(node) - {f"{here}:{node.name}"}))
                 else:
                     live |= names(node)
         changed = True
         while changed:
             before = len(live)
-            for name, _, _, _, _, uses in units:
-                if name in live:
+            for key, _, _, _, _, uses in units:
+                if key in live or key.split(":")[1] in live:
                     live |= uses
             changed = len(live) > before
-        for name, path, node, rule, fix, _ in units:
-            if name in live or name.startswith("_"):
+        for key, path, node, rule, fix, _ in units:
+            name = key.split(":")[1]
+            if key in live or name in live or name.startswith("_"):
                 continue
             if rule == "DEAD_POM" and not (isinstance(node, ast.ClassDef) and "POMBase" in self.family(name)):
                 continue
@@ -453,8 +469,27 @@ class Suite:
                         self.add("CI_PRECOMMIT_DRIFT", path, number, "the CI has its own copy of the checks", "Run: pre-commit run --all-files --config .pre-commit-config.yaml")
                         break
 
+    def secrets(self) -> None:
+        """A secret typed in a page ends up on the screenshots, and the CI hands those out."""
+        typed = any(
+            isinstance(argument, ast.Constant) and re.search(r"key|token|secret", str(argument.value), re.IGNORECASE)
+            for module in self.modules
+            if module.is_in("pages", "lib/connectors", "tests")
+            for call in calls(module.tree, "get_value")
+            for argument in call.args
+        )
+        if not typed:
+            return
+        fix = "Use one screenshotter that hides the field, for the full page and for the fallback save_screenshot."
+        for module in self.modules:
+            for call in calls(module.tree, "create_playwright_screenshotter", "create_selenium_screenshotter"):
+                self.add("SECRET_ON_SCREENSHOT", module.path, call.lineno, "a page receives a secret, and this screenshot does not hide it", fix)
+            for call in calls(module.tree, "screenshot"):
+                if not any(keyword.arg == "mask" for keyword in call.keywords):
+                    self.add("SECRET_ON_SCREENSHOT", module.path, call.lineno, "a page receives a secret, and this screenshot has no mask", fix)
+
     def inspect(self) -> list[Finding]:
-        for check in (self.dead_code, self.patterns, self.constants, self.gap_tests, self.strategy, self.gap_references, self.local_paths, self.pipelines):
+        for check in (self.dead_code, self.patterns, self.constants, self.gap_tests, self.strategy, self.gap_references, self.local_paths, self.pipelines, self.secrets):
             check()
         kept = []
         for finding in sorted(set(self.findings), key=lambda item: (item.rule, item.file, item.line, item.message)):

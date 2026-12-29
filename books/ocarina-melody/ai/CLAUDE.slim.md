@@ -90,6 +90,7 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
   for sign-off before running. Mechanical refactors (renames, reordering) don't trigger this; only changes to _what is being tested_ do.
 - **Nobody there to approve? Stop before the live run.** Write the test, run the static checks, present the dataset. The one exception is a clause
   that a human signed in `CLAUDE.profile.md`; never write it yourself. Approval after the run does not exist.
+- **A secret typed in a page is hidden on every screenshot**, the fallback one included. Videos and traces are never uploaded.
 - **Never real personal data** in an input, even on an app without accounts: the screenshots and the DOCX proofs copy it.
 - **Test names must not contain `/` or `\`.** Ocarina writes the test name as a filename; either slash creates a missing subdirectory and the run
   fails at step 1 with `[Errno 2] No such file or directory`. Use `-` instead.

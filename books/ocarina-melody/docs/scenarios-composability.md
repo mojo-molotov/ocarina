@@ -164,9 +164,7 @@ drive_page(
 # error: Expected type 'ActionSuccess[Homepage]' (matched generic type 'ActionSuccess[TPOM ≤: POMBase]'), got 'ActionSuccess[BookCallPage]' instead
 ```
 
-<llm-exclude>
 NONE of these fantasies compile. Ocarina is anti _smart ass_.
-</llm-exclude>
 
 A lot of teams fight over _coding styles_.  
 Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**, with one exception,

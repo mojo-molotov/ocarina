@@ -139,13 +139,9 @@ cela.
 
 ## Tests de fumée
 
-<llm-exclude>
-
 > 📖 Un test de fumée (_smoke test_) est une vérification rapide et superficielle d'un logiciel ou d'un système pour s'assurer que ses fonctions de
 > base fonctionnent correctement, avant de lancer des tests plus approfondis. L'objectif est de détecter rapidement les défauts bloquants
 > évidents&nbsp;:&nbsp; si ça "prend feu" dès le départ, inutile d'aller plus loin.
-
-</llm-exclude>
 
 Pour lancer des tests de fumée en début de cycle avec Ocarina&nbsp;:
 
