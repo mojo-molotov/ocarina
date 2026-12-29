@@ -3,9 +3,6 @@
 from typing import TYPE_CHECKING, final
 
 from ocarina.dsl.testing.oc_test_suite import TestSuite as OriginalTestSuite
-from ocarina.infra.playwright.create_screenshotter import (
-    create_playwright_screenshotter,
-)
 from ocarina.infra.playwright.driver import PlaywrightDriver
 from ocarina.opinionated.loggers.create_matching_logger import create_matching_logger
 
@@ -14,6 +11,9 @@ from lib.ext.ocarina.adapters.playwright.cli_getters import (
     get_exclude,
     get_logger_mode,
     get_only,
+)
+from lib.ext.ocarina.adapters.playwright.screenshotter import (
+    create_masked_screenshotter,
 )
 
 if TYPE_CHECKING:
@@ -34,7 +34,7 @@ def _take_screenshot(driver: PlaywrightDriver, logger: ILogger, prefix: str) -> 
     # observation — bursting it just machine-guns near-identical frames into the
     # DOCX proofs (one report() -> 4 screenshots), so it gets a single shot.
     shots = 4 if prefix == "FAIL" else 1
-    create_playwright_screenshotter(driver, logger).take_screenshot(
+    create_masked_screenshotter(driver, logger).take_screenshot(
         prefix=prefix, burst_delay=0.350, shots=shots
     )
 

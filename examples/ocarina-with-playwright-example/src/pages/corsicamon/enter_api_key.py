@@ -13,9 +13,11 @@ from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.corsicamon import CORSICAMON_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.agnostic.env_getters import create_env_getters
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.playwright.screenshotter import take_screenshot
+from lib.ext.playwright.pages.expected_result import expected_result
 from lib.ext.playwright.pages.verify_elements_presence import verify_elements_presence
 from lib.ext.playwright.pages.waits import wait_for_h1_contains, wait_for_title_contains
 
@@ -173,7 +175,9 @@ class CorsicamonEnterApiKeyPage(PlaywrightTitleMixin, POMBase):
             self._get_random_confirm_api_key_dispatchers_key()
         ]()
 
-        self._wait_visible(self._corsicamon_network_error_container, timeout)
+        with expected_result("the error message for an invalid API key"):
+            self._wait_visible(self._corsicamon_network_error_container, timeout)
+
         return self
 
     def enter_api_key(self) -> CorsicamonEnterApiKeyPage:
@@ -220,6 +224,9 @@ class CorsicamonEnterApiKeyPage(PlaywrightTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             self.click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still refused by the Corsicadex. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the API Key. After {attempts_count} attempt{s}."

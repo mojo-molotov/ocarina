@@ -87,7 +87,8 @@ python -u ./src/main.py \
 pass `--not-headless` to see the browsers. The Playwright CLI replaces Selenium's
 `--driver-path` with two optional artifact flags — `--video-dir` (record a session
 video per driver) and `--trace-dir` (write a `trace_<id>.zip` per driver, open with
-`playwright show-trace`). All other flags (`--wait-timeout`, `--profile-path`,
+`playwright show-trace`). Both record the API key while it is typed: keep these files
+to yourself. The screenshots hide it. All other flags (`--wait-timeout`, `--profile-path`,
 `--logger`, `--only`, `--exclude`, …) come straight from Ocarina's opinionated
 Playwright CLI.
 
@@ -114,7 +115,7 @@ src/
 ├── constants/                      # URLs, Redis keys, transient error sets
 ├── lib/
 │   ├── connectors/test_steps/      # pure action functions operating on POMs (unchanged)
-│   ├── custom_errors/              # HttpErrorPageReachedError, TransientError, …
+│   ├── custom_errors/              # HttpErrorPageReachedError, UnexpectedResultError, …
 │   └── ext/                        # adapters for Ocarina (Playwright), Redis, Playwright extras
 └── tests/
     ├── cycles/                     # TestCycle definitions (e2e)
@@ -129,7 +130,7 @@ Two GitHub Actions workflows live in [`.github/workflows/`](.github/workflows):
 
 - [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`,
   across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style`
-  (mypy + ruff) only; no browser tests.
+  (mypy + ruff), the format check and the Holy Book's suite gardener; no browser tests.
 - [`e2e.yml`](.github/workflows/e2e.yml) — manual-dispatch workflow that spins up a
   Redis service, installs the Playwright Chromium engine
   (`playwright install --with-deps chromium`), runs the full suite, and uploads

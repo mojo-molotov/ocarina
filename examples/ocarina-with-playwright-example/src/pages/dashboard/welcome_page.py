@@ -9,8 +9,13 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.dashboard import DASHBOARD_URL
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
+from lib.ext.playwright.pages.expected_result import expected_result
 from lib.ext.playwright.pages.verify_elements_presence import verify_elements_presence
-from lib.ext.playwright.pages.waits import wait_for_h1_contains, wait_for_title_contains
+from lib.ext.playwright.pages.waits import (
+    wait_for_h1_contains,
+    wait_for_title_contains,
+    wait_for_visible,
+)
 
 if TYPE_CHECKING:
     from ocarina.infra.playwright.driver import PlaywrightDriver
@@ -30,11 +35,6 @@ class DashboardWelcomePage(PlaywrightTitleMixin, POMBase):
         self._missing_otp_msg = (
             "xpath=//*[contains(text(), 'requires OTP authentication')]"
         )
-
-    def open(self) -> DashboardWelcomePage:
-        """Open the page."""
-        self._driver.submit(lambda page: page.goto(self._URL))
-        return self
 
     def verify(self, *, timeout: float | None = None) -> DashboardWelcomePage:
         """Verify function."""
@@ -61,19 +61,8 @@ class DashboardWelcomePage(PlaywrightTitleMixin, POMBase):
 
     def verify_missing_otp_msg_is_displayed(self) -> DashboardWelcomePage:
         """Verify the missing OTP msg is displayed."""
-        try:
-            timeout = get_timeout()
-
-            verify_elements_presence(
-                driver=self._driver,
-                selectors={
-                    "Missing OTP msg": self._missing_otp_msg,
-                },
-                timeout=timeout,
-            )
-
-        except PlaywrightTimeoutError as exc:
-            raise PageVerificationError from exc
+        with expected_result("the message that asks for an OTP login"):
+            wait_for_visible(self._driver, self._missing_otp_msg, get_timeout())
 
         return self
 

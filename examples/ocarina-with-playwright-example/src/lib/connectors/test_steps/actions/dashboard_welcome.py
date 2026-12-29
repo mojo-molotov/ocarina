@@ -6,11 +6,6 @@ if TYPE_CHECKING:
     from pages.dashboard.welcome_page import DashboardWelcomePage
 
 
-def open_dashboard_welcome_page(p: DashboardWelcomePage) -> DashboardWelcomePage:
-    """Open the Dashboard welcome page."""
-    return p.open()
-
-
 def verify_dashboard_welcome_page(p: DashboardWelcomePage) -> DashboardWelcomePage:
     """Verify we are on the Dashboard welcome page."""
     return p.verify()

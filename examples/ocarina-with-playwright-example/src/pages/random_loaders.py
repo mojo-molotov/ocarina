@@ -9,6 +9,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.random_loaders import RANDOM_LOADERS_PAGE_URL
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
+from lib.ext.playwright.pages.expected_result import expected_result
 from lib.ext.playwright.pages.verify_elements_presence import verify_elements_presence
 from lib.ext.playwright.pages.waits import wait_for_hidden, wait_for_title_contains
 
@@ -138,13 +139,14 @@ class RandomLoadersPage(PlaywrightTitleMixin, POMBase):
         """Verify that all random loaders page is loaded."""
         timeout = 20  # Hard-coded since loaders are slow here.
 
-        self._driver.submit(
-            lambda page: page.wait_for_function(
-                _ALL_LOADERS_PRESENT_AND_VALID_JS,
-                arg=_DECK,
-                timeout=timeout * 1000,
+        with expected_result("every random loader replaced by a valid card"):
+            self._driver.submit(
+                lambda page: page.wait_for_function(
+                    _ALL_LOADERS_PRESENT_AND_VALID_JS,
+                    arg=_DECK,
+                    timeout=timeout * 1000,
+                )
             )
-        )
 
         return self
 

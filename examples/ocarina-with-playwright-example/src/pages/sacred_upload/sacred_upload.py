@@ -13,6 +13,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.sacred_upload import SACRED_UPLOAD_PAGE_URL
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
+from lib.ext.playwright.pages.expected_result import expected_result
 from lib.ext.playwright.pages.waits import wait_for_hidden, wait_for_title_contains
 
 if TYPE_CHECKING:
@@ -74,13 +75,14 @@ class SacredUploadPage(PlaywrightTitleMixin, POMBase):
 
     def _wait_previews_count(self, expected: int, timeout: float) -> None:
         selector = f"{self._previews_container_selector} img"
-        self._driver.submit(
-            lambda page: page.wait_for_function(
-                _PREVIEWS_COUNT_JS,
-                arg=[selector, expected],
-                timeout=int(timeout * 1000),
+        with expected_result(f"previews in the dropzone: {expected}"):
+            self._driver.submit(
+                lambda page: page.wait_for_function(
+                    _PREVIEWS_COUNT_JS,
+                    arg=[selector, expected],
+                    timeout=int(timeout * 1000),
+                )
             )
-        )
 
     def _verify_images_dropzone_error_message(
         self, error_message_needle: str
@@ -88,13 +90,14 @@ class SacredUploadPage(PlaywrightTitleMixin, POMBase):
         """Verify dropzone error message contains the needle."""
         timeout = get_timeout()
         selector = self._images_dropzone_error_message
-        self._driver.submit(
-            lambda page: page.wait_for_function(
-                _DROPZONE_ERROR_JS,
-                arg=[selector, error_message_needle],
-                timeout=int(timeout * 1000),
+        with expected_result(f"a dropzone error with '{error_message_needle}'"):
+            self._driver.submit(
+                lambda page: page.wait_for_function(
+                    _DROPZONE_ERROR_JS,
+                    arg=[selector, error_message_needle],
+                    timeout=int(timeout * 1000),
+                )
             )
-        )
         return self
 
     def open(self) -> SacredUploadPage:

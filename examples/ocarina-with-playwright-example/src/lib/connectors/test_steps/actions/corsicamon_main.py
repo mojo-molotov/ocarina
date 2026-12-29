@@ -10,13 +10,6 @@ if TYPE_CHECKING:
     from pages.corsicamon.main import CorsicamonPage
 
 
-def open_corsicamon_main_page(
-    p: CorsicamonPage,
-) -> CorsicamonPage:
-    """Open the Igoristan's Corsicamon main page."""
-    return p.open()
-
-
 def verify_corsicamon_main_page(
     p: CorsicamonPage,
 ) -> CorsicamonPage:
@@ -29,13 +22,6 @@ def click_back_to_igoristan_link(
 ) -> CorsicamonPage:
     """Click on the 'back to Igoristan' link."""
     return p.click_back_to_igoristan_link()
-
-
-def enter_fresh_corsicamon_id(
-    p: CorsicamonPage,
-) -> CorsicamonPage:
-    """Enter fresh Corsicamon ID."""
-    return p.enter_fresh_corsicamon_id()
 
 
 def enter_fresh_corsicamon_id_with_retries(
@@ -63,13 +49,6 @@ def enter_already_in_draw_corsicamon_id(
 ) -> CorsicamonPage:
     """Enter already in draw id, then check the presence of an error message."""
     return p.enter_already_in_draw_corsicamon_id()
-
-
-def make_a_new_draw(
-    p: CorsicamonPage,
-) -> CorsicamonPage:
-    """Make a new draw."""
-    return p.make_a_new_draw()
 
 
 def make_a_new_draw_with_retries(

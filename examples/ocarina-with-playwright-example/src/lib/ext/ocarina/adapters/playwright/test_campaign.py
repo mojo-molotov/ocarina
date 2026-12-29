@@ -10,7 +10,7 @@ from lib.ext.ocarina.adapters.playwright.cli_getters import get_max_workers
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from ocarina.dsl.testing.oc_test_suite import TestSuite
+    from lib.ext.ocarina.adapters.playwright.test_suite import TestSuite
 
 
 @final
@@ -21,7 +21,7 @@ class TestCampaign(OriginalTestCampaign[PlaywrightDriver]):
         self,
         *,
         name: str,
-        suites: Sequence[TestSuite[PlaywrightDriver]],
+        suites: Sequence[TestSuite],
         max_workers: int | None = None,
         saturate_workers: bool | None = None,
     ) -> None:

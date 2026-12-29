@@ -16,8 +16,3 @@ def verify_dashboard_protected_page(
 ) -> DashboardProtectedPage:
     """Verify we are on the Dashboard welcome page."""
     return p.verify()
-
-
-def click_on_back_to_dashboard_btn(p: DashboardProtectedPage) -> DashboardProtectedPage:
-    """Click on go to nested page btn."""
-    return p.click_on_back_to_dashboard_btn()

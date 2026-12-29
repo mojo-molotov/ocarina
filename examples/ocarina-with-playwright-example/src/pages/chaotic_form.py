@@ -11,6 +11,7 @@ from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.chaotic_form import CHAOTIC_FORM_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.playwright.screenshotter import take_screenshot
 from lib.ext.playwright.humanize.proxy import humanized_fill
@@ -180,6 +181,9 @@ class ChaoticFormPage(PlaywrightTitleMixin, POMBase):
                 )
             )
             attempts_count += 1
+        else:
+            msg = f"The form is still refused. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Sent the form. After {attempts_count} attempt{s}."

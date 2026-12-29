@@ -24,13 +24,6 @@ def verify_corsicamon_enter_api_key_page(
     return p.verify()
 
 
-def enter_api_key(
-    p: CorsicamonEnterApiKeyPage,
-) -> CorsicamonEnterApiKeyPage:
-    """Enter the API key."""
-    return p.enter_api_key()
-
-
 def fail_to_enter_api_key(
     p: CorsicamonEnterApiKeyPage,
 ) -> CorsicamonEnterApiKeyPage:
@@ -43,13 +36,6 @@ def click_back_to_igoristan_link(
 ) -> CorsicamonEnterApiKeyPage:
     """Click on the back to Igoristan link."""
     return p.click_back_to_igoristan_link()
-
-
-def click_retry_button(
-    p: CorsicamonEnterApiKeyPage,
-) -> CorsicamonEnterApiKeyPage:
-    """Click on the retry button."""
-    return p.click_retry_button()
 
 
 def enter_api_key_with_retries(

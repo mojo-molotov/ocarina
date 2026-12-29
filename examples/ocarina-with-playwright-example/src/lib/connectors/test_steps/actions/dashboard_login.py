@@ -44,26 +44,6 @@ def login_without_otp_and_with_retries(
     return unwrapped
 
 
-def start_to_login_with_otp(
-    creds: ImmutableCredentials,
-    *,
-    username_cache_key: str,
-    otp_send_button_click_date_cache_key: str,
-    cache: CacheRegion,
-) -> Callable[[DashboardLoginPage], DashboardLoginPage]:
-    """Type creds and confirm input to connect to the dashboard, without OTP."""
-
-    def unwrapped(p: DashboardLoginPage) -> DashboardLoginPage:
-        return p.start_to_login_with_otp(
-            creds,
-            username_cache_key=username_cache_key,
-            otp_send_button_click_date_cache_key=otp_send_button_click_date_cache_key,
-            cache=cache,
-        )
-
-    return unwrapped
-
-
 def start_to_login_with_otp_and_with_retries(  # noqa: PLR0913
     creds: ImmutableCredentials,
     retries: int,
@@ -91,26 +71,6 @@ def start_to_login_with_otp_and_with_retries(  # noqa: PLR0913
 def verify_otp_screen(p: DashboardLoginPage) -> DashboardLoginPage:
     """Verify the OTP screen."""
     return p.verify_otp_screen()
-
-
-def type_otp(
-    *,
-    username_cache_key: str,
-    otp_send_button_click_date_cache_key: str,
-    logger: ILogger,
-    cache: CacheRegion,
-) -> Callable[[DashboardLoginPage], DashboardLoginPage]:
-    """Type the OTP code but don't confirm it."""
-
-    def unwrapped(p: DashboardLoginPage) -> DashboardLoginPage:
-        return p.type_otp(
-            username_cache_key=username_cache_key,
-            otp_send_button_click_date_cache_key=otp_send_button_click_date_cache_key,
-            logger=logger,
-            cache=cache,
-        )
-
-    return unwrapped
 
 
 def type_otp_with_retries(

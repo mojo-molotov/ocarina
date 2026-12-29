@@ -12,7 +12,7 @@ Fork of [`ocarina-example`](https://github.com/mojo-molotov/ocarina-example) whe
 ## Current state
 
 ✅ Full port complete and **validated live** against the Igoristan site
-(`https://mojo-molotov.github.io/igoristan`): **full suite 47/47 PASSED** via
+(`https://mojo-molotov.github.io/igoristan`): **full suite PASSED** via
 `python src/main.py --browser chromium --workers 3` (dashboard OTP/no-OTP, corsicamon,
 sacred upload, randomness, smoke). DOCX/JSON reports + screenshots generated.
 
@@ -66,6 +66,28 @@ while evaluating conditions. The reliable signal is the content wrapper's `id`
 (`#content-loading` → `#content-error` / `#content-success`), which only flips once the outcome
 is actually decided. Madness doesn't have this pitfall: its `h1` (`CORS Errors:` / `This is
 bastia`) doesn't exist during loading, so settling on it is correct.
+
+## ⚠️ A wrong result is never retried
+
+`playwright.sync_api.Error` is in `transient_errors`, and a timeout is one: a bare wait on a
+**result** (a refusal message, an empty dropzone) restarts the whole test, so a bug that shows up
+once in a while passes at the second attempt. Two rules:
+
+- wrap the check in `expected_result("…")`
+  ([expected_result.py](src/lib/ext/playwright/pages/expected_result.py)): it raises
+  `UnexpectedResultError`, which is never retried. `PageVerificationError` stays for a page that
+  did not arrive;
+- a `…_with_retries` loop ends with `else: raise UnexpectedResultError(...)`. Without it, the log
+  announces a success after ten failures.
+
+## ⚠️ The API key never appears on a screenshot
+
+The Igoristan shows the key in clear text while it is typed, and the CI publishes `.screenshots/`
+on a public repository. Every shot goes through `create_masked_screenshotter`
+([screenshotter.py](src/lib/ext/ocarina/adapters/playwright/screenshotter.py)); never call
+`create_playwright_screenshotter`, nor `page.screenshot` without `mask`: the CI refuses it. A new
+field that receives a secret goes into `_FIELDS_TO_MASK`. Never upload what `--video-dir` and
+`--trace-dir` record: the key is in there.
 
 ## ⚠️ Pitfall #3: prefer Locators, never keep an ElementHandle
 

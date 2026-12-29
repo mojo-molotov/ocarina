@@ -14,7 +14,6 @@ from lib.ext.playwright.pages.waits import wait_for_h1_contains, wait_for_title_
 
 if TYPE_CHECKING:
     from ocarina.infra.playwright.driver import PlaywrightDriver
-    from playwright.sync_api import Page
 
 
 @final
@@ -56,15 +55,4 @@ class DashboardProtectedPage(PlaywrightTitleMixin, POMBase):
         except PlaywrightTimeoutError as exc:
             raise PageVerificationError from exc
 
-        return self
-
-    def click_on_back_to_dashboard_btn(self) -> DashboardProtectedPage:
-        """Click on back to dashboard button."""
-        timeout = get_timeout()
-        selector = self._dashboard_home_link
-
-        def _click(page: Page) -> None:
-            page.locator(selector).first.click(timeout=timeout * 1000)
-
-        self._driver.submit(_click)
         return self

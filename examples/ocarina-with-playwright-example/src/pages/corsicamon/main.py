@@ -12,8 +12,10 @@ from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from constants.pages.corsicamon import CORSICAMON_PAGE_URL
+from lib.custom_errors.unexpected_result import UnexpectedResultError
 from lib.ext.ocarina.adapters.playwright.cli_getters import get_timeout
 from lib.ext.ocarina.adapters.playwright.screenshotter import take_screenshot
+from lib.ext.playwright.pages.expected_result import expected_result
 from lib.ext.playwright.pages.verify_elements_presence import verify_elements_presence
 from lib.ext.playwright.pages.waits import wait_for_hidden, wait_for_title_contains
 
@@ -54,7 +56,6 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         self._already_in_draw_msg = (
             "xpath=//*[contains(text(), 'is already in your draw!')]"
         )
-        self._draw_complete_msg = "xpath=//*[contains(text(), 'Draw Complete!')]"
         self._failed_to_add_corsicamon_msg = (
             "xpath=//*[contains(text(), "
             "'Failed to load Corsicamon. Please try again.')]"
@@ -64,7 +65,7 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
 
         self._add_corsicamon_dispatchers: dict[str, Effect] = {
             "focus_add_corsicamon_input_then_press_enter": lambda: self._press_enter(
-                self._add_corsicamon_btn, timeout
+                self._enter_id_input, timeout
             ),
             "click_add_corsicamon_button": lambda: self._click(
                 self._add_corsicamon_btn, timeout
@@ -184,7 +185,8 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        self._wait_visible(self._invalid_id_msg, timeout)
+        with expected_result("the message that refuses an invalid ID"):
+            self._wait_visible(self._invalid_id_msg, timeout)
 
         return self
 
@@ -200,12 +202,13 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        self._wait_visible(self._already_in_draw_msg, timeout)
+        with expected_result("the message that refuses an ID already in the draw"):
+            self._wait_visible(self._already_in_draw_msg, timeout)
 
         return self
 
-    def enter_fresh_corsicamon_id(self, *, skip_check: bool = False) -> CorsicamonPage:
-        """Enter fresh id, then check the presence of an error message."""
+    def _enter_fresh_corsicamon_id(self) -> CorsicamonPage:
+        """Enter an id that is not in the draw yet."""
         timeout = get_timeout()
 
         corsicamon_ids = self._read_card_ids(timeout)
@@ -220,10 +223,6 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
             self._get_random_add_corsicamon_dispatchers_key()
         ]()
 
-        if not skip_check:
-            slow_timeout = 20  # Hard-coded since loaders are slow here.
-            self._wait_visible(self._draw_complete_msg, slow_timeout)
-
         return self
 
     def enter_fresh_corsicamon_id_with_retries(
@@ -236,7 +235,7 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
 
         attempts_count = 1
         while attempts_count <= retries:
-            self.enter_fresh_corsicamon_id(skip_check=True)
+            self._enter_fresh_corsicamon_id()
             timeout = get_timeout()
             with suppress(Exception):
                 wait_for_hidden(self._driver, self._new_draw_btn, timeout)
@@ -254,6 +253,9 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
             logger.warning(msg)
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             attempts_count += 1
+        else:
+            msg = f"Still no fresh Corsicamon in the draw. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Entered the fresh Corsicamon ID. After {attempts_count} attempt{s}."
@@ -261,15 +263,11 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         logger.info(msg)
         return self
 
-    def make_a_new_draw(self, *, skip_check: bool = False) -> CorsicamonPage:
+    def _make_a_new_draw(self) -> CorsicamonPage:
         """Make a new draw."""
         timeout = get_timeout()
 
         self._click(self._new_draw_btn, timeout)
-
-        if not skip_check:
-            slow_timeout = 20  # Hard-coded since loaders are slow here.
-            self._wait_visible(self._new_draw_btn, slow_timeout)
 
         return self
 
@@ -288,7 +286,7 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         ).execute().raise_if_invalid()
 
         attempts_count = 1
-        self.make_a_new_draw(skip_check=True)
+        self._make_a_new_draw()
         while attempts_count <= retries:
             slow_timeout = 20  # Hard-coded since loaders are slow here.
             with suppress(Exception):
@@ -308,6 +306,9 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
             take_screenshot(driver=self._driver, logger=logger, category="WARNING")
             _click_retry_button()
             attempts_count += 1
+        else:
+            msg = f"Still no new draw. After {retries} attempts."
+            raise UnexpectedResultError(msg)
 
         s = "s" if attempts_count > 1 else ""
         msg = f"Made a new draw. After {attempts_count} attempt{s}."
@@ -320,15 +321,16 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         timeout = get_timeout()
         selector = self._enter_id_input
 
-        self._driver.submit(
-            lambda page: page.wait_for_function(
-                """sel => {
-                    const e = document.querySelector(sel);
-                    return !!e && e.value === '';
-                }""",
-                arg=selector,
-                timeout=int(timeout * 1000),
+        with expected_result("an empty ID field"):
+            self._driver.submit(
+                lambda page: page.wait_for_function(
+                    """sel => {
+                        const e = document.querySelector(sel);
+                        return !!e && e.value === '';
+                    }""",
+                    arg=selector,
+                    timeout=int(timeout * 1000),
+                )
             )
-        )
 
         return self
