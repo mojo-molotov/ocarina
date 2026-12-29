@@ -18,9 +18,16 @@ ignore = [
     "COM812",  # conflicts with the ruff formatter
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# A chain is named, then returned: see below.
+"src/tests/scenarios/**" = ["RET504"]
+
 [tool.ruff]
 exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__"]
 ```
+
+**`RET504` is off in the scenarios, and must stay off.** It asks to replace `chain = (...)` then `return chain` with `return (...)`, where mypy stops
+seeing two different pages in one `drive_page`. Its automatic fix brings the blind spot back.
 
 `select = ["ALL"]` is the load-bearing baseline. The `ignore` list is **project-owned and deliberate** — the `D203`/`D213`/`COM812` entries resolve
 real conflicts with the formatter / each other, and the `ANN`/`TRY003`/`C901` entries are the project's chosen relaxations. Don't strip them to "make

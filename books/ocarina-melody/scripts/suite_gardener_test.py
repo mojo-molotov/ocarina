@@ -133,6 +133,12 @@ class SuiteGardenerTest(unittest.TestCase):
         for error, expected in (("PageVerificationError", ["TRANSIENT_GAP_TEST"]), ("AssertionError", ["BARE_ASSERTION_ERROR", "TRANSIENT_GAP_TEST"]), ("OtherError", [])):
             with self.subTest(error):
                 self.assertEqual(self.rules({"src/pages/home.py": page.replace("NoDateCheckError", error)}), expected)
+        page = page.replace("NoDateCheckError", "PageVerificationError")
+        scenario = CLEAN["src/tests/scenarios/known_gaps/past_date.py"]
+        for step, expected in (("rejected(gap=NoDateCheckError)", []), ("rejected(gap=OtherError)", ["TRANSIENT_GAP_TEST"])):
+            with self.subTest(step):
+                earlier = scenario.replace("act(page, open_home)", f"act(page, open_home), act(page, {step})")
+                self.assertEqual(self.rules({"src/pages/home.py": page, "src/tests/scenarios/known_gaps/past_date.py": earlier}), expected)
         bad = "class KnownGapError(PageVerificationError): ...\nclass NoDateCheckError(KnownGapError): ...\n"
         self.assertIn("TRANSIENT_GAP_TEST", self.rules({"src/lib/custom_errors/known_gaps.py": bad}))
 

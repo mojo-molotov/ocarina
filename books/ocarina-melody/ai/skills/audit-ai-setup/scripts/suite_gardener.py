@@ -308,6 +308,9 @@ class Suite:
                 acts = sorted(calls(function, "act"), key=lambda call: (call.lineno, call.col_offset)) if isinstance(function, ast.FunctionDef) else []
                 if not acts or len(acts[-1].args) < 2:
                     continue
+                # An earlier step may already stop on the gap: verify_rejected(gap=SomeKnownGapError).
+                if any("KnownGapError" in self.family(node.id) for call in acts for node in ast.walk(call) if isinstance(node, ast.Name)):
+                    continue
                 connector = connectors.get(called(acts[-1].args[1]))
                 for call in calls(connector) if connector else []:
                     for owner_module, owner, method in methods.get(called(call), []):

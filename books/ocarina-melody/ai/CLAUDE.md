@@ -147,6 +147,7 @@ def _scenario(driver: WebDriver, logger: ILogger) -> TestChain:
 - **Parentheses or brackets.** A tuple works everywhere. A list works only when the function has no return annotation: across several pages mypy
   infers `list[object]` and rejects it against `TestChain`. Switch to a tuple; never answer with `# type: ignore` or an annotation on the variable.
 - **Keep the trailing comma** in a one-element tuple: without it, the chain is not a sequence.
+- **Ruff's `RET504` asks for the opposite**: switch it off for `src/tests/scenarios/**` in `per-file-ignores`, and never apply its fix.
 
 Full explanation: [Holy Book — blind spot](https://mojo-molotov.github.io/ocarina-holy-book/scenarios-composability.html#blind-spot).
 
