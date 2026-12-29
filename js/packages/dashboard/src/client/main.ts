@@ -151,7 +151,8 @@ const search = one<HTMLInputElement>('[name=q]');
 const tagSelect = one<HTMLSelectElement>('[name=tag]');
 const sortSelect = one<HTMLSelectElement>('[name=sort]');
 const sortField = sortSelect?.closest<HTMLElement>('.sort-field') ?? null;
-const clearInline = one<HTMLButtonElement>('[data-clear-inline]');
+const resetButton = one<HTMLButtonElement>('[data-reset]');
+const resetTip = document.getElementById('tip-reset');
 const passedGroup = one<HTMLDetailsElement>('[data-passed-group]');
 const passedDefaultOpen = passedGroup?.open ?? false;
 const testsPanel = one<HTMLElement>('[data-panel="tests"]');
@@ -2165,12 +2166,16 @@ function show(): void {
   if (tagSelect) tagSelect.value = state.tag;
   if (sortSelect) sortSelect.value = state.sort;
   if (sortField) sortField.hidden = state.mode === 'timeline' || state.mode === 'graphs';
-  if (clearInline) clearInline.hidden = !filtering && state.sort === 'status';
+  const pristine = !filtering && state.sort === 'status';
+  resetButton?.setAttribute('aria-disabled', String(pristine));
+  if (resetTip) {
+    resetTip.textContent = pristine
+      ? 'Nothing to reset: every test is shown.'
+      : 'Reset: shows every test again, without search, filter or sort.';
+  }
   const status = one('.shown');
   if (status) {
-    status.textContent = filtering
-      ? `${String(visibleTests.length)} of ${String(tests.length)} shown`
-      : '';
+    status.textContent = `${String(visibleTests.length)} of ${String(tests.length)} shown`;
   }
 
   if (testsPanel && altPanel && splitPanel) {
@@ -2371,7 +2376,8 @@ for (const button of all<HTMLElement>('[data-view]')) {
     tip.style.left = `${String(Math.max(12, left))}px`;
     tip.style.top = `${String(fits ? below : box.top - tip.offsetHeight - 8)}px`;
   };
-  for (const button of all<HTMLElement>('[data-view]')) {
+  for (const button of all<HTMLElement>('[data-view],[data-reset]')) {
+    button.addEventListener('click', hide);
     button.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'mouse') return;
       window.clearTimeout(timer);
@@ -2394,9 +2400,8 @@ one('[data-clear]')?.addEventListener('click', () => {
   clearFilters();
   search?.focus();
 });
-clearInline?.addEventListener('click', () => {
-  clearFilters();
-  search?.focus();
+resetButton?.addEventListener('click', () => {
+  if (resetButton.getAttribute('aria-disabled') !== 'true') clearFilters();
 });
 layoutToggle?.addEventListener('click', () => {
   state.layout = state.layout === 'split' ? 'list' : 'split';

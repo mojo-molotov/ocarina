@@ -97,9 +97,9 @@ main>*{min-width:0}
 .views [aria-pressed=true]{background:var(--oc-accent);color:var(--oc-accent-ink);border-color:var(--oc-accent)}
 .views [aria-pressed=true] .pill-n{color:inherit}
 .filter-tip{position:fixed;z-index:20;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-ink) 28%,transparent)}
-.clear-btn{height:44px;padding:0 14px;font-size:.9rem;font-weight:600;background:transparent}
-.shown{font-size:.875rem;color:var(--oc-ink-soft)}
-.shown:empty{display:none}
+.reset-btn{width:44px;height:44px;padding:0;flex:none}
+.reset-btn[aria-disabled=true]{opacity:.45;cursor:default}
+.shown{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 
@@ -617,7 +617,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink)}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-ink) 6%,transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
   .wt-seg:hover{opacity:.82}
