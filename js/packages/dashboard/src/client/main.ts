@@ -58,7 +58,15 @@ toggle?.addEventListener('click', () => {
 systemDark.addEventListener('change', nameToggle);
 nameToggle();
 
-/** Wire copy buttons, interactive filmstrips, and screenshot lightbox inside any container (main list or split pane). */
+/** Brings the failure into sight inside its strip. The page itself doesn't move. */
+function showFailures(scope: ParentNode): void {
+  for (const found of all<HTMLElement>('.film-frame.is-fail', scope)) {
+    const strip = found.closest<HTMLElement>('.film-strip');
+    if (strip) strip.scrollLeft = found.offsetLeft - (strip.clientWidth - found.offsetWidth) / 2;
+  }
+}
+
+/** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope: ParentNode): void {
   for (const btn of all<HTMLButtonElement>('[data-copy]', scope)) {
     btn.addEventListener('click', () => {
@@ -78,57 +86,7 @@ function wireStoryInteractive(scope: ParentNode): void {
     });
   }
 
-  for (const seq of all<HTMLElement>('[data-sequence]', scope)) {
-    const stageLink = one<HTMLAnchorElement>('[data-stage-link]', seq);
-    const stageImg = stageLink ? one<HTMLImageElement>('img', stageLink) : null;
-    const stageCaption = one<HTMLElement>('[data-stage-caption]', seq);
-    const frames = all<HTMLElement>('[data-frame-src]', seq);
-    if (!stageLink || !stageImg || frames.length < 2) continue;
-
-    const testTitle = (stageLink.dataset['title'] ?? '').split(':')[0] ?? '';
-    const selectFrame = (frame: HTMLElement): void => {
-      const src = frame.dataset['frameSrc'] ?? '';
-      const label = frame.dataset['frameLabel'] ?? '';
-      if (!src) return;
-      stageLink.href = src;
-      stageLink.dataset['shot'] = frame.dataset['frameNumber'] ?? '';
-      stageLink.dataset['title'] = testTitle ? `${testTitle}: ${label}` : label;
-      stageImg.src = src;
-      stageImg.alt = label;
-      if (stageCaption) stageCaption.textContent = label;
-      for (const item of all('.frame', seq)) {
-        const active = item.contains(frame);
-        item.classList.toggle('is-active', active);
-        const target = one('[data-frame-src]', item);
-        if (target) target.setAttribute('aria-current', String(active));
-      }
-    };
-    for (const frame of frames) {
-      frame.addEventListener('click', (event) => {
-        if (
-          frame instanceof HTMLAnchorElement &&
-          (event.ctrlKey || event.metaKey || event.shiftKey)
-        ) {
-          return;
-        }
-        event.preventDefault();
-        selectFrame(frame);
-      });
-    }
-    for (const pill of all<HTMLButtonElement>('[data-step-jump]', seq)) {
-      pill.addEventListener('click', () => {
-        const step = pill.dataset['stepJump'] ?? '';
-        const matching = frames.filter((f) => f.dataset['frameStep'] === step);
-        const target = matching.at(-1);
-        if (target) selectFrame(target);
-      });
-    }
-  }
-
-  for (const shot of all<HTMLAnchorElement>(
-    '.hero-shot-link, .shots .shot, .step-shots .shot',
-    scope,
-  )) {
+  for (const shot of all<HTMLAnchorElement>('.shot', scope)) {
     shot.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
@@ -583,6 +541,9 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
       const cloned = sourceStory.cloneNode(true) as HTMLElement;
       detail.append(cloned);
       wireStoryInteractive(cloned);
+      requestAnimationFrame(() => {
+        showFailures(cloned);
+      });
     }
     detail.scrollTop = 0;
   };
@@ -2417,6 +2378,11 @@ desktopSplitMedia.addEventListener('change', () => {
 });
 addEventListener('hashchange', follow);
 wireStoryInteractive(document);
+for (const details of all<HTMLDetailsElement>('.test > details')) {
+  details.addEventListener('toggle', () => {
+    if (details.open) showFailures(details);
+  });
+}
 follow();
 
 // Screenshots.
@@ -2444,8 +2410,7 @@ function zoomFrom(opener: HTMLAnchorElement): void {
   );
   const number = Number(opener.dataset['shot'] ?? '');
   if (entry && number >= 1 && number <= entry.gallery.length) {
-    const failure = entry.status === 'failed' && number - 1 === entry.heroIndex;
-    zoom(entry.name, entry.gallery, number - 1, opener, failure ? whyHere(entry) : '');
+    zoom(entry.name, entry.gallery, number - 1, opener);
     return;
   }
   // Seen by a watcher: not one of the numbered screenshots of the test.
@@ -2519,7 +2484,7 @@ function zoom(
     const target = Math.min(group.length - 1, Math.max(0, index + step));
     if (target === index) return;
     index = target;
-    one('.zoom-toast', dialog)?.remove();
+    one('.zoom-toast', dialog)?.classList.add('is-leaving');
     stage.scrollTo(0, 0);
     draw();
     flash();
@@ -2560,20 +2525,13 @@ function zoom(
   dialog.showModal();
   flash();
   if (why && first > 0) {
-    const toast = document.createElement('div');
-    toast.className = 'zoom-toast';
-    toast.setAttribute('role', 'status');
     const text = document.createElement('p');
-    const toFirst = button('Go to screenshot 1', 'Go to screenshot 1', () => {
-      go(-group.length);
-      close.focus();
+    text.className = 'zoom-toast';
+    text.setAttribute('role', 'status');
+    text.addEventListener('animationend', (event) => {
+      if (event.animationName !== 'toast-in') text.remove();
     });
-    toast.append(text, toFirst);
-    toast.addEventListener('animationend', () => {
-      if (toast.contains(document.activeElement)) close.focus();
-      toast.remove();
-    });
-    dialog.append(toast);
+    dialog.append(text);
     text.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}. ${why}.`;
   }
   close.focus();

@@ -99,6 +99,9 @@ const splitMessage = (text: string | null | undefined): { lead: string; rest: st
 };
 
 interface ShotView {
+  caption?: string;
+  failed?: boolean;
+  note?: Html | null;
   number?: string;
   path: string | null;
   label: string;
@@ -112,11 +115,6 @@ const shotLabel = (shot: Screenshot, atFailure = false): string => {
         ? `Step ${String(shot.step)} (at failure), `
         : `Step ${String(shot.step)}, `;
   return `${stepPart}${time(shot.at)} UTC`;
-};
-
-const shortStepLabel = (shot: Screenshot, atFailure = false): string => {
-  if (shot.step === null) return time(shot.at);
-  return atFailure ? `✕ Step ${String(shot.step)}` : `Step ${String(shot.step)}`;
 };
 
 const lazyImg = (src: string, alt: string): Html =>
@@ -134,26 +132,33 @@ const numberShots = (test: TestCase): Screenshot[] => {
 };
 const numberOf = (shot: Screenshot): string => String(shotNumbers.get(shot) ?? '');
 
+const frame = (view: ShotView, name: string, root: string): Html =>
+  html`<li class="film-frame${view.failed ? ' is-fail' : ''}">
+    ${
+      view.path === null
+        ? html`<span class="missing">Screenshot missing</span>`
+        : html`<a
+            class="shot"
+            href="${root}${view.path}"
+            data-title="${name}: ${view.label}"
+            data-shot="${view.number ?? ''}"
+            >${lazyImg(`${root}${view.path}`, view.label)}${
+              view.failed ? html`<span class="film-flag">✕ Failed here</span>` : null
+            }</a
+          >`
+    }
+    <span class="film-cap"
+      >${view.number ? html`<b>${view.number}</b> · ` : null}${view.caption ?? view.label}</span
+    >
+    ${view.note ?? null}
+  </li>`;
+
+/** What a watcher saw: in the same frames as the screenshots of the test. */
 const thumbGrid = (list: readonly ShotView[], name: string, root: string): Html | null =>
   list.length === 0
     ? null
-    : html`<ul class="shots">
-        ${list.map(
-          ({ path, label, number }) =>
-            html`<li>
-              ${
-                path === null
-                  ? html`<span class="missing">Screenshot missing</span>`
-                  : html`<a
-                      class="shot"
-                      href="${root}${path}"
-                      data-title="${name}: ${label}"
-                      data-shot="${number ?? ''}"
-                      >${lazyImg(`${root}${path}`, label)}</a
-                    >`
-              }<span class="caption">${label}</span>
-            </li>`,
-        )}
+    : html`<ul class="film-strip">
+        ${list.map((view) => frame(view, name, root))}
       </ul>`;
 
 interface AttemptView {
@@ -263,135 +268,45 @@ function consecutiveSimilarities(
   return result;
 }
 
-/** Visual sequence up to the final/failing screenshot. Each `<img>` appears once in the HTML. */
-function screenshotSequence(
+/**
+ * The screenshots in the order they were taken, all of one size, in a strip that scrolls by itself.
+ * Only the one of the failure stands out. A click opens the viewer: nothing else enlarges an image.
+ */
+function filmstrip(
+  shots: readonly Screenshot[],
+  failure: Screenshot | null,
   test: TestCase,
-  attempts: readonly AttemptView[],
   root: string,
-  fingerprints?: ReadonlyMap<string, Uint8Array>,
+  fingerprints: ReadonlyMap<string, Uint8Array> | undefined,
+  title = 'Screenshots',
 ): Html | null {
-  const { key, keyIndex, all } = splitKeyScreenshot(test, attempts);
-  if (key === null) return null;
-  const isFailure = test.status === 'failed';
-  const heroLabel = shotLabel(key, isFailure);
-  const hasSequence = all.length > 1;
-  const sims = hasSequence ? consecutiveSimilarities(all, fingerprints) : [];
-  const similarCount = sims.filter((s) => s !== null && s >= SIMILARITY_THRESHOLD).length;
-
-  // Build step trail chips (deduplicating consecutive identical step numbers while keeping all frames in the filmstrip).
-  const stepTrail: { step: number; isFail: boolean }[] = [];
-  for (const s of all) {
-    if (s.step !== null && stepTrail.at(-1)?.step !== s.step) {
-      stepTrail.push({ step: s.step, isFail: isFailure && s.step === test.step });
-    }
-  }
-  if (isFailure && test.step !== null && stepTrail.at(-1)?.step !== test.step) {
-    stepTrail.push({ step: test.step, isFail: true });
-  }
-
-  return html`<div class="seq" data-sequence>
-    ${
-      hasSequence && stepTrail.length > 1
-        ? html`<div class="seq-rail" aria-label="Captured steps sequence">
-            <span class="seq-rail-label">Sequence</span>
-            <ol class="seq-steps">
-              ${stepTrail.map(
-                (entry, i) =>
-                  html`<li>
-                    ${i > 0 ? html`<span class="seq-arrow" aria-hidden="true">→</span>` : null}
-                    <button
-                      type="button"
-                      class="seq-pill${entry.isFail ? ' is-fail' : ''}"
-                      data-step-jump="${String(entry.step)}"
-                    >
-                      ${entry.isFail ? `✕ Step ${String(entry.step)}` : `Step ${String(entry.step)}`}
-                    </button>
-                  </li>`,
-              )}
-            </ol>
-          </div>`
-        : null
-    }
-    <figure class="hero-shot">
-      ${
-        key.path === null
-          ? html`<span class="missing hero-missing">Screenshot missing</span>`
-          : html`<a
-              class="shot hero-shot-link"
-              href="${root}${key.path}"
-              data-title="${test.name}: ${heroLabel}"
-              data-shot="${numberOf(key)}"
-              data-stage-link
-              >${lazyImg(`${root}${key.path}`, heroLabel)}</a
-            >`
-      }
-      <figcaption>
-        <span data-stage-caption>${heroLabel}</span>${
-          key.path === null ? null : html`<span class="muted"> · Click image to zoom</span>`
-        }
-      </figcaption>
-    </figure>
-    ${
-      hasSequence
-        ? html`<div class="filmstrip-wrap">
-            ${similarCount === 0 ? null : similarityNote(similarCount, all.length)}
-            <p class="filmstrip-label">
-              ${all.length} frames${test.step !== null ? ` up to step ${String(test.step)}` : ''}
-            </p>
-            <ul class="filmstrip">
-              ${all.map((shot, idx) => {
-                const isKey = idx === keyIndex;
-                const isFailShot = isFailure && isKey;
-                const fullLabel = shotLabel(shot, isFailShot);
-                const chip = shortStepLabel(shot, isFailShot);
-                const simPct = sims[idx] ?? null;
-                const simTag =
-                  simPct !== null && simPct >= SIMILARITY_THRESHOLD ? similarityTag(simPct) : null;
-                if (isKey) {
-                  // Do not emit a second <img> for the key frame already shown in the stage above.
-                  return html`<li class="frame is-active${isFailShot ? ' is-fail' : ''}">
-                    <button
-                      type="button"
-                      class="frame-btn is-stage-ref"
-                      data-frame-src="${shot.path ? `${root}${shot.path}` : ''}"
-                      data-frame-label="${fullLabel}"
-                      data-frame-number="${numberOf(shot)}"
-                      data-frame-step="${shot.step === null ? '' : String(shot.step)}"
-                      aria-current="true"
-                    >
-                      <span class="frame-current"
-                        >${isFailShot ? '✕ Failure screen' : 'Final screen'}</span
-                      >
-                      <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
-                    </button>
-                  </li>`;
-                }
-                if (shot.path === null) {
-                  return html`<li class="frame">
-                    <span class="missing frame-missing">Screenshot missing</span>
-                    <span class="frame-cap">${chip} · ${time(shot.at)}</span>
-                  </li>`;
-                }
-                return html`<li class="frame">
-                  <a
-                    class="shot frame-shot"
-                    href="${root}${shot.path}"
-                    data-title="${test.name}: ${fullLabel}"
-                    data-shot="${numberOf(shot)}"
-                    data-frame-src="${root}${shot.path}"
-                    data-frame-label="${fullLabel}"
-                    data-frame-number="${numberOf(shot)}"
-                    data-frame-step="${shot.step === null ? '' : String(shot.step)}"
-                    >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
-                  >
-                  <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
-                </li>`;
-              })}
-            </ul>
-          </div>`
-        : null
-    }
-  </div>`;
+  if (shots.length === 0) return null;
+  const similar = consecutiveSimilarities(shots, fingerprints).map((percent) =>
+    percent !== null && percent >= SIMILARITY_THRESHOLD ? percent : null,
+  );
+  const similarCount = similar.filter((percent) => percent !== null).length;
+  return html`<section class="film">
+    <h3 class="steps-title">${title} (${shots.length})</h3>
+    ${similarCount === 0 ? null : similarityNote(similarCount, shots.length)}
+    <ul class="film-strip">
+      ${shots.map((shot, i) => {
+        const failed = shot === failure;
+        const percent = similar[i] ?? null;
+        return frame(
+          {
+            path: shot.path,
+            label: shotLabel(shot, failed),
+            caption: `${shot.step === null ? '' : `Step ${String(shot.step)} · `}${time(shot.at)}`,
+            number: numberOf(shot),
+            failed,
+            note: percent === null ? null : similarityTag(percent),
+          },
+          test.name,
+          root,
+        );
+      })}
+    </ul>
+  </section>`;
 }
 
 function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root: string): Html {
@@ -406,9 +321,9 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
     <h4 class="attempt-head">
       <span>Attempt ${attempt.index}</span>
       <span class="state is-${outcomeClass}">${outcomeText}</span>
-      ${attempt.cause === null ? null : html`<span class="muted">· ${CAUSE[attempt.cause]}</span>`}
-      ${attempt.took === null ? null : html`<span class="muted">· ${duration(attempt.took)}</span>`}
-      ${last ? null : html`<span class="muted">· retried</span>`}
+      ${attempt.cause === null ? null : html`<span class="muted">${CAUSE[attempt.cause]}</span>`}
+      ${attempt.took === null ? null : html`<span class="muted">${duration(attempt.took)}</span>`}
+      ${last ? null : html`<span class="muted">retried</span>`}
     </h4>
     ${
       attempt.error === null
@@ -559,189 +474,37 @@ const kindIcon = (kind: LogKind): { icon: string; cls: string } => {
 interface StepGroup {
   step: number | null;
   entries: LogEntry[];
-  shots: Screenshot[];
   tone: 'passed' | 'failed' | 'warning' | 'info';
 }
 
-function groupStepLog(
-  entries: readonly LogEntry[],
-  allShots: readonly Screenshot[],
-  attemptIndex: number | null,
-  singleAttempt: boolean,
-  usedShots: Set<Screenshot>,
-): StepGroup[] {
+function groupStepLog(entries: readonly LogEntry[]): StepGroup[] {
   const groups: StepGroup[] = [];
   for (const entry of entries) {
     const prev = groups.at(-1);
     if (prev && prev.step === entry.step && entry.step !== null) {
       prev.entries.push(entry);
     } else {
-      groups.push({ step: entry.step, entries: [entry], shots: [], tone: 'info' });
+      groups.push({ step: entry.step, entries: [entry], tone: 'info' });
     }
   }
-  const lastGroupByStep = new Map<number, StepGroup>();
   for (const group of groups) {
-    if (group.step !== null) lastGroupByStep.set(group.step, group);
     if (group.entries.some((e) => isErrorKind(e.kind))) group.tone = 'failed';
     else if (group.entries.some((e) => e.kind === 'warning')) group.tone = 'warning';
     else if (group.entries.some((e) => e.kind === 'success')) group.tone = 'passed';
     else group.tone = 'info';
   }
-  for (const shot of allShots) {
-    if (usedShots.has(shot) || shot.step === null) continue;
-    const sameAttempt =
-      shot.attempt === attemptIndex ||
-      (singleAttempt && (shot.attempt === null || attemptIndex === null));
-    if (!sameAttempt) continue;
-    const target = lastGroupByStep.get(shot.step);
-    if (target) {
-      target.shots.push(shot);
-      usedShots.add(shot);
-    }
-  }
   return groups;
-}
-
-function renderStepShots(
-  shots: readonly Screenshot[],
-  testName: string,
-  root: string,
-  featured: boolean,
-  fingerprints?: ReadonlyMap<string, Uint8Array>,
-): Html | null {
-  if (shots.length === 0) return null;
-  if (!featured) {
-    return html`<ul class="step-shots">
-      ${shots.map((shot) => {
-        const label = shotLabel(shot, false);
-        return html`<li>
-          ${
-            shot.path === null
-              ? html`<span class="missing step-missing">Screenshot missing</span>`
-              : html`<a
-                  class="shot"
-                  href="${root}${shot.path}"
-                  data-title="${testName}: ${label}"
-                  data-shot="${numberOf(shot)}"
-                  >${lazyImg(`${root}${shot.path}`, label)}</a
-                >`
-          }<span class="caption">${time(shot.at)} UTC</span>
-        </li>`;
-      })}
-    </ul>`;
-  }
-  // Featured (broken step): big uncropped screenshot + filmstrip when multiple frames exist.
-  let keyIndex = shots.length - 1;
-  for (let i = shots.length - 1; i >= 0; i -= 1) {
-    if (shots[i]?.path !== null) {
-      keyIndex = i;
-      break;
-    }
-  }
-  const key = shots[keyIndex];
-  if (!key) return null;
-  const heroLabel = shotLabel(key, true);
-  const hasMultiple = shots.length > 1;
-  const sims = hasMultiple ? consecutiveSimilarities(shots, fingerprints) : [];
-  const similarCount = sims.filter((s) => s !== null && s >= SIMILARITY_THRESHOLD).length;
-  return html`<div class="seq step-featured-shots" data-sequence>
-    <figure class="hero-shot">
-      ${
-        key.path === null
-          ? html`<span class="missing hero-missing">Screenshot missing</span>`
-          : html`<a
-              class="shot hero-shot-link"
-              href="${root}${key.path}"
-              data-title="${testName}: ${heroLabel}"
-              data-shot="${numberOf(key)}"
-              data-stage-link
-              >${lazyImg(`${root}${key.path}`, heroLabel)}</a
-            >`
-      }
-      <figcaption>
-        <span data-stage-caption>${heroLabel}</span>${
-          key.path === null ? null : html`<span class="muted"> · Click image to zoom</span>`
-        }
-      </figcaption>
-    </figure>
-    ${
-      hasMultiple
-        ? html`<div class="filmstrip-wrap">
-            ${similarCount === 0 ? null : similarityNote(similarCount, shots.length)}
-            <p class="filmstrip-label">${shots.length} frames at this step</p>
-            <ul class="filmstrip">
-              ${shots.map((shot, idx) => {
-                const isKey = idx === keyIndex;
-                const fullLabel = shotLabel(shot, isKey);
-                const chip = shortStepLabel(shot, isKey);
-                const simPct = sims[idx] ?? null;
-                const simTag =
-                  simPct !== null && simPct >= SIMILARITY_THRESHOLD ? similarityTag(simPct) : null;
-                if (isKey) {
-                  return html`<li class="frame is-active is-fail">
-                    <button
-                      type="button"
-                      class="frame-btn is-stage-ref"
-                      data-frame-src="${shot.path ? `${root}${shot.path}` : ''}"
-                      data-frame-label="${fullLabel}"
-                      data-frame-number="${numberOf(shot)}"
-                      data-frame-step="${shot.step === null ? '' : String(shot.step)}"
-                      aria-current="true"
-                    >
-                      <span class="frame-current">✕ Failure screen</span>
-                      <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
-                    </button>
-                  </li>`;
-                }
-                if (shot.path === null) {
-                  return html`<li class="frame">
-                    <span class="missing frame-missing">Screenshot missing</span>
-                    <span class="frame-cap">${chip} · ${time(shot.at)}</span>
-                  </li>`;
-                }
-                return html`<li class="frame">
-                  <a
-                    class="shot frame-shot"
-                    href="${root}${shot.path}"
-                    data-title="${testName}: ${fullLabel}"
-                    data-shot="${numberOf(shot)}"
-                    data-frame-src="${root}${shot.path}"
-                    data-frame-label="${fullLabel}"
-                    data-frame-number="${numberOf(shot)}"
-                    data-frame-step="${shot.step === null ? '' : String(shot.step)}"
-                    >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
-                  >
-                  <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
-                </li>`;
-              })}
-            </ul>
-          </div>`
-        : null
-    }
-  </div>`;
 }
 
 function renderStepStory(
   groups: readonly StepGroup[],
   options: {
-    testName: string;
-    root: string;
     quietPrior: boolean;
-    featuredBroken: boolean;
     recoveredStep: number | null;
     topErrorMessage?: string | null;
-    fingerprints: ReadonlyMap<string, Uint8Array> | undefined;
   },
 ): Html {
-  const {
-    testName,
-    root,
-    quietPrior,
-    featuredBroken,
-    recoveredStep,
-    topErrorMessage = null,
-    fingerprints,
-  } = options;
+  const { quietPrior, recoveredStep, topErrorMessage = null } = options;
   const normTopErr = topErrorMessage ? withoutAnsi(topErrorMessage).trim() : '';
   const showEntryErr = (entry: LogEntry): boolean => {
     if (!entry.error_type && !entry.error_message) return false;
@@ -829,7 +592,6 @@ function renderStepStory(
                 </div>`
           }
         </div>
-        ${renderStepShots(group.shots, testName, root, featuredBroken && isBroken, fingerprints)}
       </li>`;
     })}
   </ol>`;
@@ -843,7 +605,6 @@ function renderLoggedStory(
 ): Html {
   const entries = test.log ?? [];
   const allShots = test.screenshots ?? [];
-  const usedShots = new Set<Screenshot>();
   const logHasWarnings = entries.some((e) => e.kind === 'warning');
   const extraWarnings = logHasWarnings ? [] : (test.warnings ?? []);
 
@@ -876,11 +637,13 @@ function renderLoggedStory(
     const cards = attemptList.map((attempt, i) => {
       const isLast = i === attemptList.length - 1;
       const mineEntries = entries.filter((e) => e.attempt === attempt.index);
-      const groups = groupStepLog(mineEntries, allShots, attempt.index, false, usedShots);
-      const leftoverShots = allShots.filter(
-        (s) => !usedShots.has(s) && s.attempt === attempt.index,
-      );
-      for (const s of leftoverShots) usedShots.add(s);
+      const groups = groupStepLog(mineEntries);
+      const shots = allShots.filter((s) => s.attempt === attempt.index);
+      const errorStep = mineEntries.findLast((e) => isErrorKind(e.kind))?.step ?? null;
+      const failure =
+        attempt.passed === false && !(isLast && test.status === 'skipped')
+          ? (shots.findLast((s) => s.path !== null && s.step === errorStep) ?? null)
+          : null;
       const emissions = (test.watcher_emissions ?? []).filter((e) => e.attempt === attempt.index);
       const mineWarnings = extraWarnings.filter((w) => w.attempt === attempt.index);
       const outcomeText =
@@ -907,30 +670,14 @@ function renderLoggedStory(
               .join(' · ')}
           </p>
         </header>
+        ${filmstrip(shots, failure, test, root, fingerprints)}
         ${
           groups.length > 0
             ? renderStepStory(groups, {
-                testName: test.name,
-                root,
                 quietPrior: !attempt.passed,
-                featuredBroken: test.status === 'failed' && isLast,
                 recoveredStep: i > 0 && attempt.passed ? firstFailedStep : null,
-                fingerprints,
               })
             : html`<p class="muted log-missing">No step details recorded for this attempt.</p>`
-        }
-        ${
-          leftoverShots.length === 0
-            ? null
-            : thumbGrid(
-                leftoverShots.map((s) => ({
-                  path: s.path,
-                  number: numberOf(s),
-                  label: shotLabel(s, false),
-                })),
-                test.name,
-                root,
-              )
         }
         ${
           mineWarnings.length === 0
@@ -972,63 +719,36 @@ function renderLoggedStory(
       </section>`;
     });
 
-    const unlinkedShots = allShots.filter((s) => !usedShots.has(s));
+    const known = new Set(attemptList.map((attempt) => attempt.index));
+    const otherShots = allShots.filter((s) => !known.has(s.attempt));
     return html`<div class="logged-story">
       <div class="attempt-compare${attemptList.length === 2 ? ' is-two' : ''}">${cards}</div>
-      ${
-        unlinkedShots.length === 0
-          ? null
-          : html`<div class="unlinked-shots">
-              <p class="muted">Other screenshots</p>
-              ${thumbGrid(
-                unlinkedShots.map((s) => ({
-                  path: s.path,
-                  number: numberOf(s),
-                  label: shotLabel(s, false),
-                })),
-                test.name,
-                root,
-              )}
-            </div>`
-      }
+      ${filmstrip(otherShots, null, test, root, fingerprints, 'Other screenshots')}
     </div>`;
   }
 
   // Single-attempt test with step log.
-  const attemptIndex = attempts[0]?.index ?? entries[0]?.attempt ?? 1;
-  const groups = groupStepLog(entries, allShots, attemptIndex, true, usedShots);
-  const unlinkedShots = allShots.filter((s) => !usedShots.has(s));
+  const groups = groupStepLog(entries);
   const emissions = test.watcher_emissions ?? [];
   const isFailure = test.status === 'failed';
   const hasWarn = !isFailure && (logHasWarnings || extraWarnings.length > 0);
   const isClean = isCleanPass(test) && !hasWarn;
 
   const stepList = renderStepStory(groups, {
-    testName: test.name,
-    root,
     quietPrior: isFailure || hasWarn,
-    featuredBroken: isFailure,
     recoveredStep: null,
     topErrorMessage: isFailure ? test.error_message : null,
-    fingerprints,
   });
 
+  const strip = filmstrip(
+    allShots,
+    isFailure ? splitKeyScreenshot(test, attempts).key : null,
+    test,
+    root,
+    fingerprints,
+  );
+
   const extraBlocks = html`${
-    unlinkedShots.length === 0
-      ? null
-      : html`<div class="unlinked-shots">
-          <p class="muted">Additional screenshots</p>
-          ${thumbGrid(
-            unlinkedShots.map((s) => ({
-              path: s.path,
-              number: numberOf(s),
-              label: shotLabel(s, false),
-            })),
-            test.name,
-            root,
-          )}
-        </div>`
-  }${
     extraWarnings.length === 0
       ? null
       : html`<ul class="warnings">
@@ -1055,6 +775,7 @@ function renderLoggedStory(
   // On a clean passed test, keep the steps folded.
   if (isClean) {
     return html`<div class="logged-story">
+      ${strip}
       <details class="steps-fold">
         <summary>
           <span>Steps (${groups.length})</span>
@@ -1067,6 +788,7 @@ function renderLoggedStory(
 
   // On a failed or warned test, show the step story directly (quiet before the failure/warning).
   return html`<div class="logged-story">
+    ${strip}
     <div class="steps-section">
       <h3 class="steps-title">
         Steps
@@ -1162,7 +884,7 @@ function testStory(
                 <p class="story-plain">
                   Attempt 1
                   failed${test.retries[0]?.error_message ? ` (“${splitMessage(test.retries[0].error_message).lead}”)` : ''},
-                  then retry passed. Counted as passed with a warning.
+                  then attempt ${attempts.length} passed. Counted as passed.
                 </p>
               </div>`
             : hasCrash(test)
@@ -1172,7 +894,7 @@ function testStory(
                   </p>
                   <p class="story-plain">
                     The browser closed unexpectedly during attempt 1 (test-environment issue, not an
-                    app bug), then retry passed.
+                    app bug), then attempt ${attempts.length} passed.
                   </p>
                 </div>`
               : null
@@ -1180,7 +902,13 @@ function testStory(
     ${
       hasLog
         ? renderLoggedStory(test, attempts, root, fingerprints)
-        : html`${screenshotSequence(test, attempts, root, fingerprints)}${
+        : html`${filmstrip(
+            test.screenshots ?? [],
+            isFailure ? splitKeyScreenshot(test, attempts).key : null,
+            test,
+            root,
+            fingerprints,
+          )}${
             topWarnings.length === 0
               ? null
               : html`<ul class="warnings">

@@ -399,6 +399,11 @@ describe('build', () => {
     assert.match(page, /2 of 3 screenshots look almost\s+the\s+same\s+as\s+the\s+one\s+before/);
     assert.match(page, /in\s+a\s+burst/);
     assert.equal(page.match(/100% similar/g)?.length, 2);
+    // One strip, each screenshot once, and only the failure stands out.
+    assert.equal(page.match(/<ul class="film-strip"/g)?.length, 1);
+    assert.equal(page.match(/<img /g)?.length, 3);
+    assert.equal(page.match(/class="film-frame is-fail"/g)?.length, 1);
+    assert.match(page, /class="film-frame is-fail"[\s\S]{0,300}data-shot="3"/);
   });
 
   test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
