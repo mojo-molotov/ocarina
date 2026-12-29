@@ -82,10 +82,11 @@ class TestSuite(OriginalTestSuite[WebDriver]):
         )
 ```
 
-::: warning On ne met ici que ce qu'une seconde tentative peut guérir. `PageVerificationError` signifie ici que **la page n'est pas arrivée**.
+Attention cependant&nbsp;: on ne met ici que ce qu'une seconde tentative peut guérir. `PageVerificationError` signifie ici que **la page n'est pas
+arrivée**.
 
 Une page bien arrivée, mais avec le mauvais montant, ou encore ouverte après la déconnexion, mérite sa propre erreur, tenue à l'écart de
-`transient_errors`. Sinon, un bug qui apparaît une fois sur trois finit au vert. :::
+`transient_errors`. Sinon, un bug qui apparaît une fois sur trois finit au vert.
 
 Enfin, si `match_page` est également utilisé dans le projet et qu'une variable partagée `transient_errors` n'est pas souhaitée, il ne faudra pas
 oublier d'ajouter ces nouvelles définitions d'erreurs aléatoires dans le `raised_exceptions` du constructeur de `match_page`.

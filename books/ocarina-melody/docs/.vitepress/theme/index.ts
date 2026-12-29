@@ -10,6 +10,7 @@ import './home-pager.css';
 import './page-turn.css';
 import './style.css';
 import './touch-hover.css';
+import { installStalePageRecovery } from './stale-page.ts';
 import { installTouchHoverGuard } from './touch-hover.ts';
 import { installSiteSound } from './site-sound.ts';
 import { installHomePager } from './home-pager.ts';
@@ -38,6 +39,7 @@ export default {
     installPageTurn(ctx);
     installHomePager();
     installNavTitle();
+    installStalePageRecovery(ctx.router);
   },
   Layout: defineComponent({
     setup() {

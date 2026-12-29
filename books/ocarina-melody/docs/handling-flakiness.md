@@ -82,10 +82,10 @@ class TestSuite(OriginalTestSuite[WebDriver]):
         )
 ```
 
-::: warning Only list what a second attempt can cure. `PageVerificationError` means here that **the page did not arrive**.
+But be careful: only list what a second attempt can cure. Here, `PageVerificationError` means that **the page did not arrive**.
 
-A page that did arrive with the wrong amount, or still open after logout, deserves its own error, kept out of `transient_errors`. Otherwise, a bug
-that shows up one time in three ends up green. :::
+A page that did arrive, but with the wrong amount, or that is still open after logout, deserves its own error, kept out of `transient_errors`.
+Otherwise, a bug that shows up one time in three ends up green.
 
 Finally, if `match_page` is also used in the project and a shared `transient_errors` variable is undesirable, don't forget to add these new error
 definitions to the `raised_exceptions` parameter of the `match_page` constructor.
