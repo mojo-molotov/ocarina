@@ -450,6 +450,18 @@ describe('build', () => {
     assert.doesNotMatch(page, /last lines|Rebuilt from/);
   });
 
+  test('says nothing of the other runs when there is only one', async () => {
+    const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
+    const others = /href="#history"|id="history"|>All runs<|previous run|Recurring flaky/;
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', flaky)]))], output });
+    assert.doesNotMatch(await read('index.html'), others);
+    await buildDashboard({ inputs: [await save(aRun('r2', [aTest('t', flaky)]))], output });
+    const page = await read('index.html');
+    for (const part of ['href="#history"', 'id="history"', '>All runs<', 'Recurring flaky']) {
+      assert.ok(page.includes(part), part);
+    }
+  });
+
   test('shows the copies of a test with a badge, unless told not to', async () => {
     const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
     const cases = [

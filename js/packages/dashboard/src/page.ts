@@ -1819,8 +1819,9 @@ export function renderPage(options: PageOptions): string {
         <footer>
           <p class="foot-meta">
             ${env ? html`${env} ` : null}Run ${run.run_id}.
-            <a href="${root}runs/${run.run_id}/data.json">Run data</a> ·
-            <a href="${root}reports.json">All runs</a>
+            <a href="${root}runs/${run.run_id}/data.json">Run data</a>${
+              runs.length < 2 ? null : html` · <a href="${root}reports.json">All runs</a>`
+            }
           </p>
         </footer>
         <script type="module">
