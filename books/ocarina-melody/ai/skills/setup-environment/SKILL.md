@@ -33,7 +33,7 @@ differently), surface the diff and **ask before changing it** — same rule as S
 
 Read `references/pre-commit-hooks.md` before this step: it has the details.
 
-## Step 4 — Install the Ocarina skill battery into Claude Code
+## Step 4 — Install the Ocarina skill battery
 
 Read `references/install-the-ocarina-skill-battery-into-claude-code.md` before this step: it has the details.
 
@@ -110,7 +110,7 @@ See `references/when-to-re-run-this-skill.md`.
 - It does not symlink the skill battery or version it. Step 4 copies — the Claude Code copy drifts from `ai/skills/` until re-run. This is deliberate
   (a copy survives the repo being moved or deleted); the cost is the manual refresh noted above.
 - It does not edit the Holy Book's `ai/skills/` or `ai/CLAUDE*.md`. Those are the Holy Book's tracked source of truth; this skill only
-  copies/assembles them outward — the skill battery into Claude Code's reach (Step 4), the adapter-resolved `CLAUDE.md` into the suite root (Step 7).
+  copies/assembles them outward — the skill battery into the agent's reach (Step 4), the adapter-resolved `CLAUDE.md` into the suite root (Step 7).
 - It does not hand-edit the suite's generated `CLAUDE.md`, nor silently overwrite a `CLAUDE.md` that carries project-specific rules. Step 7 generates
   by concatenation (core + chosen appendix) and asks before clobbering a non-generated file; project-specific rules live in a fenced section or
   `CLAUDE.local.md`, never as hand edits to the generated body.
