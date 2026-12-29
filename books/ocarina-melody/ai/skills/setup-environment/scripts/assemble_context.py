@@ -85,7 +85,7 @@ def run(args: argparse.Namespace) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Assemble a suite's context file.")
-    parser.add_argument("--melody", type=Path, required=True, help="the clone of ocarina-melody")
+    parser.add_argument("--melody", type=Path, required=True, help="books/ocarina-melody, in the clone of ocarina")
     parser.add_argument("--adapter", required=True, choices=["selenium", "playwright"])
     parser.add_argument("--suite", type=Path, default=Path())
     parser.add_argument("--output", default="CLAUDE.md", help="AGENTS.md for the agents that read that name")

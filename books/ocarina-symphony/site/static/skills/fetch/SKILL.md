@@ -29,8 +29,8 @@ description: "Fetch Ocarina primer content at the right depth, chapter brief or 
 The repo is at a known path. Use `Read` directly.
 
 ```
-Brief:    site/static/llms/ch{NN}-{slug}.md
-Article:  site/content.en/{path-from-navigate}
+Brief:    books/ocarina-symphony/site/static/llms/ch{NN}-{slug}.md
+Article:  books/ocarina-symphony/site/content.en/{path-from-navigate}
 ```
 
 Read the brief first. If the brief answers the question: stop.  
@@ -43,10 +43,10 @@ If article depth is needed: read the specific article file. Do not read the whol
 No local copy. Run once, then switch to Local mode.
 
 ```bash
-git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina-symphony
+git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina
 ```
 
-Then read from `/tmp/ocarina-symphony/site/content.en/` and `/tmp/ocarina-symphony/site/static/llms/`.
+Then read from `/tmp/ocarina/books/ocarina-symphony/site/content.en/` and `/tmp/ocarina/books/ocarina-symphony/site/static/llms/`.
 
 Clone is preferred over remote fetching: the raw markdown is unprocessed, diagrams are intact, all articles are available offline for the session.
 

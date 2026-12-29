@@ -1,6 +1,6 @@
 # Ocarina — manual
 
-> A multi-chapter primer reverse-engineering the Ocarina test-framework ecosystem (six public repos): framework internals, canonical examples, AI integration, CI/CD, and the philosophy behind every refusal.
+> A multi-chapter primer reverse-engineering the Ocarina test-framework ecosystem (six public projects): framework internals, canonical examples, AI integration, CI/CD, and the philosophy behind every refusal.
 
 Each chapter has a **brief** under `/llms/` — a dense, navigable summary that lists every article, flags ASCII diagrams, states key concepts, and declares what is NOT covered. Fetch a brief first; only fetch individual articles when you need the full depth.
 
@@ -8,7 +8,7 @@ Every article is also served as Markdown: add `index.md` to its page's URL (`…
 
 ## Docs
 
-- [Ch 00 — Big picture](https://mojo-molotov.github.io/ocarina/symphony/llms/ch00-big-picture.md): Ecosystem cartography across six repos, stack matrix, repo-to-repo contracts, end-to-end execution flow from CLI to artefacts.
+- [Ch 00 — Big picture](https://mojo-molotov.github.io/ocarina/symphony/llms/ch00-big-picture.md): Ecosystem cartography across six projects, stack matrix, repo-to-repo contracts, end-to-end execution flow from CLI to artefacts.
 - [Ch 01 — Philosophy](https://mojo-molotov.github.io/ocarina/symphony/llms/ch01-philosophy.md): Why Ocarina refuses features — KISS, ISTQB alignment, political stance, operational consequences.
 - [Ch 02 — Ocarina framework](https://mojo-molotov.github.io/ocarina/symphony/llms/ch02-ocarina.md): Framework internals — Result[T], Railway-Oriented Programming, invariants, orchestration (TestExecutor), infra adapters, opinionated layer, custom types.
 - [Ch 03 — Functional programming](https://mojo-molotov.github.io/ocarina/symphony/llms/ch03-functional.md): FP underpinnings — thunks, closures, lazy evaluation, fold, PEP 695 generics, discriminated unions, Effect/Thunk/Result.
@@ -18,7 +18,7 @@ Every article is also served as Markdown: add `index.md` to its page's URL (`…
 - [Ch 07 — ocarina-example](https://mojo-molotov.github.io/ocarina/symphony/llms/ch07-ocarina-example.md): Canonical end-to-end suite — adapters, every scenario family, HumanizedDriver, cache/locks, CI matrix.
 - [Ch 08 — ocarina-with-ai-example](https://mojo-molotov.github.io/ocarina/symphony/llms/ch08-ai-example.md): The AI co-written suite against CURA Healthcare — README, SUT, docs, test strategy, declared gaps, CI.
 - [Ch 09 — Melody](https://mojo-molotov.github.io/ocarina/symphony/llms/ch09-ocarina-melody.md): Public documentation site — VitePress, i18n, 40+ LLM skills, CLAUDE.md, PDF generation pipeline, public resources.
-- [Ch 10 — CI/CD](https://mojo-molotov.github.io/ocarina/symphony/llms/ch10-cicd.md): Every workflow across all six repos, presented as one matrix and per-repo breakdowns.
+- [Ch 10 — CI/CD](https://mojo-molotov.github.io/ocarina/symphony/llms/ch10-cicd.md): Every workflow across all six projects, presented as one matrix and per-repo breakdowns.
 - [Ch 11 — Independence](https://mojo-molotov.github.io/ocarina/symphony/llms/ch11-independence.md): Sovereign grammar, auditability, explicit refusals — operational consequences of the philosophy in everyday code.
 - [Ch 12 — Ocarina in context](https://mojo-molotov.github.io/ocarina/symphony/llms/ch12-context.md): Where Ocarina stands — testing industry, ecosystem coherence, refusal of SaaS, λ-calculus and ROP origins, AI and typing.
 - [Ch 99 — References](https://mojo-molotov.github.io/ocarina/symphony/llms/ch99-references.md): Glossary and index of cited source files across the ecosystem.

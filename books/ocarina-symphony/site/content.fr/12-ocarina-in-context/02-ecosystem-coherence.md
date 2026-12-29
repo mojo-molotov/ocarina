@@ -1,6 +1,6 @@
 ---
 title: "12.02 — Cohérence de l'écosystème"
-description: "Comment six dépôts hétérogènes en langages, licences et plateformes servent rigoureusement le même pari : la cohérence de l'écosystème Ocarina."
+description: "Comment six projets hétérogènes en langages, licences et plateformes servent rigoureusement le même pari : la cohérence de l'écosystème Ocarina."
 weight: 2
 date: 2026-05-20
 series: ["contexte"]
@@ -9,9 +9,9 @@ series_order: 2
 
 # 12.02&nbsp;—&nbsp;Cohérence de l'écosystème
 
-> Six dépôts, plusieurs langages, plusieurs technologies, plusieurs licences, plusieurs plateformes de déploiement. À première vue, hétérogène. À deuxième lecture, **rigoureusement cohérent**&nbsp;:&nbsp;chaque pièce sert _exactement le même_ pari.
+> Six projets, plusieurs langages, plusieurs technologies, plusieurs licences, plusieurs plateformes de déploiement. À première vue, hétérogène. À deuxième lecture, **rigoureusement cohérent**&nbsp;:&nbsp;chaque pièce sert _exactement le même_ pari.
 
-## 1. Vue d'ensemble&nbsp;:&nbsp;six dépôts, une éthique
+## 1. Vue d'ensemble&nbsp;:&nbsp;six projets, une éthique
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐

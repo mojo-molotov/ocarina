@@ -1,6 +1,6 @@
 ---
 title: "00.01 — Ecosystem cartography"
-description: "The six public repositories of the Ocarina ecosystem, their five roles and the contracts that link them, shown in a single map."
+description: "The six public projects of the Ocarina ecosystem, their five roles and the contracts that link them, shown in a single map."
 weight: 1
 date: 2026-05-20
 series: ["big-picture"]
@@ -10,7 +10,7 @@ tags: ["otp"]
 
 # 00.01&nbsp;—&nbsp;Ecosystem cartography
 
-The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https://github.com/mojo-molotov) GitHub account. They cover **five distinct roles**:
+The Ocarina ecosystem is **six public projects** under the [`mojo-molotov`](https://github.com/mojo-molotov) GitHub account. They cover **five distinct roles**:
 
 | Role                               | Repo                                                          | Form                                       |
 | ---------------------------------- | ------------------------------------------------------------- | ------------------------------------------ |
@@ -19,6 +19,8 @@ The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https:/
 | **Coordination backend**           | `tests-workers`                                               | Vercel Edge API + Upstash Redis            |
 | **Example suites**                 | `ocarina-example` (canonical), `ocarina-with-ai-example` (AI) | Python e2e suites driving Igoristan / CURA |
 | **Public documentation**           | `ocarina-melody`                                           | VitePress site (EN + FR), PDFs, AI skills  |
+
+The framework, the examples and the documentation live in **one repository**, `ocarina`, so that they always go together. `igoristan` and `tests-workers` each have their own.
 
 ## The big picture
 

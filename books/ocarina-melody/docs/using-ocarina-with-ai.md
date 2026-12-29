@@ -57,7 +57,7 @@ git clone https://github.com/mojo-molotov/ocarina.git
 
 Then open the agent in the test project, and ask:
 
-> Read `../ocarina-melody/ai/skills/setup-environment/SKILL.md` and follow it.
+> Read `../ocarina/books/ocarina-melody/ai/skills/setup-environment/SKILL.md` and follow it.
 
 It asks whether to go with Selenium or Playwright, prepares the Python environment, copies the skills (into the project or a personal folder, as
 preferred) and assembles the rules. In the end, the project contains this:

@@ -16,7 +16,7 @@ sidebar:
 
 |  #  | Fichier                                                      | Contenu                                                                                                                     |
 | :-: | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-ecosystem-map.md`](01-ecosystem-map.md)                 | Les six dépôts en un seul schéma, leur rôle, leur licence, le contrat qui les lie.                                          |
+| 01  | [`01-ecosystem-map.md`](01-ecosystem-map.md)                 | Les six projets en un seul schéma, leur rôle, leur licence, le contrat qui les lie.                                          |
 | 02  | [`02-stack-matrix.md`](02-stack-matrix.md)                   | Stack technique par dépôt (langage, deps, build, déploiement, version).                                                     |
 | 03  | [`03-global-execution-flow.md`](03-global-execution-flow.md) | Flux d'exécution complet d'une campagne e2e&nbsp;: USER&nbsp;→&nbsp;CLI →&nbsp;Pool →&nbsp;Cycle →&nbsp;Plugins →&nbsp;SUT. |
 | 04  | [`04-repo-relations.md`](04-repo-relations.md)               | Détail des relations bilatérales&nbsp;: qui importe quoi, qui consomme quel artefact, quels secrets sont partagés.          |

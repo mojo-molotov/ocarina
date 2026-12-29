@@ -21,6 +21,7 @@
     `~/Library/Caches/ms-playwright/...` cache directory if non-default.
   - HTTP / API adapter → no driver path; record the SUT base URL override if the local environment uses one.
   - Custom local adapter → whatever paths the adapter's `<Name>CliStoreSingleton` reads.
-- **Ocarina source repo clones** — Ocarina, the example repos, and the Melody (`ocarina-melody` — the docs _and_ the `ai/skills/` battery Step 4
-  copies from). Used for framework-internals lookup (the Melody is authoritative for the documented surface; the source / example clones are
-  authoritative for everything else). A source clone is also the canonical reference when building a local adapter (Step 5).
+- **Ocarina source repo clone** — one clone of `mojo-molotov/ocarina` has the framework, the examples (`examples/`) and the Melody
+  (`books/ocarina-melody`: the docs _and_ the `ai/skills/` battery Step 4 copies from). Used for framework-internals lookup (the Melody is
+  authoritative for the documented surface; the source and the examples for everything else). It is also the canonical reference when building a local
+  adapter (Step 5).

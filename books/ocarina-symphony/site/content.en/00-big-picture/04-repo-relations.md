@@ -1,6 +1,6 @@
 ---
-title: "00.04 — Relations between the six repositories"
-description: "The bilateral relations between the six repositories: who imports what, which artifacts flow, which secrets and contracts are shared."
+title: "00.04 — Relations between the six projects"
+description: "The bilateral relations between the six projects: who imports what, which artifacts flow, which secrets and contracts are shared."
 weight: 4
 date: 2026-05-20
 series: ["big-picture"]
@@ -8,7 +8,7 @@ series_order: 4
 tags: ["otp"]
 ---
 
-# 00.04&nbsp;—&nbsp;Relations between the six repositories
+# 00.04&nbsp;—&nbsp;Relations between the six projects
 
 Every edge of the graph is a _contract_&nbsp;—&nbsp;a secret, a URL, a payload type, or a version. One pair per section below.
 
@@ -103,7 +103,7 @@ CURA is **not part of the ecosystem repos**. It's an external SUT&nbsp;—&nbsp;
 | `REDIS_URL`                          | user (`.env`)                                               | `ocarina-example` (`lib/ext/redis/client.py`)                        | Local Redis URL used for **distributed locks** (distinct from Upstash) |
 | `WAIT_TIMEOUT`                       | CI                                                          | `ocarina-with-ai-example` (`ai_proof_e2e.yml`)                       | `--wait-timeout 15`                                                    |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` | CI                                                          | `actions/*`                                                          | Forces Node 24 on JS-based actions                                     |
-| `TZ`                                 | CI                                                          | `ocarina-melody/deploy.yml` (`Europe/Paris`)                      | Date rendering in the docs / PDFs                                      |
+| `TZ`                                 | CI                                                          | `books.yml, pages.yml` (`Europe/Paris`)                      | Date rendering in the docs / PDFs                                      |
 
 ## Secrets diagram
 

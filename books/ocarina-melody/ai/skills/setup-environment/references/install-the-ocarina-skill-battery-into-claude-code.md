@@ -1,8 +1,9 @@
 # Install the Ocarina skill battery
 
-The workflow skills ship with **the Melody** (`mojo-molotov/ocarina-melody`), under its `ai/skills/` directory (catalogued in `ai/skills/README.md`
-there). They are **not** vendored into the test suite — a suite checkout has no `ai/skills/` of its own. So the source is a local clone of the Melody:
-use the path recorded in `CLAUDE.local.md` (Step 6 lists it among the repo clones), or clone it now if it is missing:
+The workflow skills ship with **the Melody** (`books/ocarina-melody` in the `mojo-molotov/ocarina` repository), under its `ai/skills/` directory
+(catalogued in `ai/skills/README.md` there). They are **not** vendored into the test suite — a suite checkout has no `ai/skills/` of its own. So the
+source is a local clone of the Melody: use the path recorded in `CLAUDE.local.md` (Step 6 lists it among the repo clones), or clone it now if it is
+missing:
 
 ```bash
 git clone https://github.com/mojo-molotov/ocarina.git <path>
@@ -28,7 +29,7 @@ characters. Copy only the families you need, or raise `skills.max_context_tokens
 From the suite's root, run the script of the clone. Try it with `--dry-run` first:
 
 ```bash
-MELODY="<path to the ocarina-melody clone>"   # the path recorded in CLAUDE.local.md
+MELODY="<path to the ocarina clone>/books/ocarina-melody"   # the path recorded in CLAUDE.local.md
 
 # --agent claude: Claude Code. --agent agents: Codex, Cursor, Copilot, OpenCode.
 # --scope project: this project only. --scope user: every project of this machine.

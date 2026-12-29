@@ -257,61 +257,6 @@ pnpm build              # → docs/.vitepress/dist/
 Output: `docs/.vitepress/dist/`  
 Contains HTML, assets, `pagefind/`, `llms.txt`, `llms-full*.txt`, the Markdown pages, `.well-known/`, `skills/`, PDFs (copied from `pub/`).
 
-## `deploy.yml`
+## In the CI
 
-```yaml
-name: Deploy La Mélodie d'Ocarina
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-env:
-  TZ: Europe/Paris
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5a... # v7.0.1
-        with: { fetch-depth: 0, persist-credentials: false } # ← full clone (for auto Last update)
-      - uses: pnpm/action-setup@73e46992e... # v6.1.1
-        with: { version: 11 }
-      - uses: actions/setup-node@8fccf151e... # v7.2.0
-        with: { node-version: 26, cache: "pnpm" }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format-check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm build
-      - uses: actions/upload-pages-artifact@184611a94... # v5.0.1
-        with: { path: ./docs/.vitepress/dist, include-hidden-files: true }
-
-  deploy:
-    if: github.repository_visibility != 'private' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528... # v5.0.1
-```
-
-1. **`fetch-depth: 0`**: full git clone&nbsp;—&nbsp;VitePress needs full history to compute each page's "_Last update_" from Git log.
-2. **`TZ: Europe/Paris`**: dates render in Paris time ("_Last update: 05/18/2026 11h42_").
-3. **`concurrency: pages, cancel-in-progress: false`**: one deploy at a time; the second waits rather than canceling.
-4. **`include-hidden-files: true`**: without it, the upload action leaves out `.well-known/`.
+The checks, the build and the publication are in [`../10-cicd/06-ocarina-melody-workflow.md`](../10-cicd/06-ocarina-melody-workflow.md).

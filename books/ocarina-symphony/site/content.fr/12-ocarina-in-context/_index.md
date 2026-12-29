@@ -10,7 +10,7 @@ sidebar:
 
 # Chapitre 12&nbsp;—&nbsp;Ocarina dans son contexte
 
-> La place d'Ocarina dans l'industrie du test, ce qui relie ses six dépôts, son refus du SaaS, la théorie qu'il applique, et pourquoi l'IA y travaille bien.
+> La place d'Ocarina dans l'industrie du test, ce qui relie ses six projets, son refus du SaaS, la théorie qu'il applique, et pourquoi l'IA y travaille bien.
 
 ## Plan
 

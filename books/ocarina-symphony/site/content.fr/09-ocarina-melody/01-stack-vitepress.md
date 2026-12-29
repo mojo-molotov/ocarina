@@ -261,61 +261,6 @@ pnpm build              # → docs/.vitepress/dist/
 Output&nbsp;: `docs/.vitepress/dist/`  
 Contient HTML, assets, `pagefind/`, `llms.txt`, `llms-full*.txt`, les pages en Markdown, `.well-known/`, `skills/`, PDFs (copiés depuis `pub/`).
 
-## `deploy.yml`
+## Dans la CI
 
-```yaml
-name: Deploy La Mélodie d'Ocarina
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-env:
-  TZ: Europe/Paris
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5a... # v7.0.1
-        with: { fetch-depth: 0, persist-credentials: false } # ← full clone (pour Last update auto)
-      - uses: pnpm/action-setup@73e46992e... # v6.1.1
-        with: { version: 11 }
-      - uses: actions/setup-node@8fccf151e... # v7.2.0
-        with: { node-version: 26, cache: "pnpm" }
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format-check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm build
-      - uses: actions/upload-pages-artifact@184611a94... # v5.0.1
-        with: { path: ./docs/.vitepress/dist, include-hidden-files: true }
-
-  deploy:
-    if: github.repository_visibility != 'private' && github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528... # v5.0.1
-```
-
-1. **`fetch-depth: 0`**&nbsp;: full git clone&nbsp;—&nbsp;nécessaire pour que VitePress puisse calculer la date «&nbsp;_Last update_&nbsp;» de chaque page à partir du log Git.
-2. **`TZ: Europe/Paris`**&nbsp;: tous les rendus de dates en heure de Paris (utile pour «&nbsp;_Dernière mise à jour&nbsp;: 18/05/2026 11h42_&nbsp;»).
-3. **`concurrency: pages, cancel-in-progress: false`**&nbsp;: un seul deploy à la fois&nbsp;; le second attend (race condition).
-4. **`include-hidden-files: true`**&nbsp;: sans cette option, l'action d'upload laisse `.well-known/` de côté.
+Les vérifications, le build et la publication sont décrits dans [`../10-cicd/06-ocarina-melody-workflow.md`](../10-cicd/06-ocarina-melody-workflow.md).

@@ -65,14 +65,13 @@ and reads** the built artifacts locally. The fallback is per-site: a 404 on the 
 Standard local homes (proposed, confirm with user before creating):
 
 ```
-<gitignored>/ocarina-melody/        # Melody repo  (mojo-molotov/ocarina-melody)
-<gitignored>/ocarina-symphony/     # the book repo   (mojo-molotov/ocarina-symphony)
+<gitignored>/ocarina/books/ocarina-melody/
+<gitignored>/ocarina/books/ocarina-symphony/
 ```
 
-Both are **Hugo + hugo-book** sites: the book builds via its `site/build.sh` (Hugo with minification + a Pagefind index via `npx`); confirm the Holy
-Book's generator from its README rather than assuming it matches. Either way, **read the repo's README on first clone and follow its build
-instructions** — don't assume the build invocation. Read the built artifacts (commonly `site/`, `public/`, `build/`); the built form is preferred
-because it matches what the public site serves.
+The Melody is a VitePress site (`pnpm build`), the book a Hugo one (`site/build.sh`). Either way, **read the repo's README on first clone and follow
+its build instructions** — don't assume the build invocation. Read the built artifacts (commonly `site/`, `public/`, `build/`); the built form is
+preferred because it matches what the public site serves.
 
 ### Tier 3 — Ocarina source clone (`<gitignored>/ocarina/`)
 
@@ -83,10 +82,10 @@ shows the _what_.
 Already present per memory:
 
 - `<gitignored>/ocarina` — the Ocarina source.
-- `<gitignored>/ocarina-example` — minimal Selenium example showing canonical patterns.
-- `<gitignored>/ocarina-with-ai-example` — richer Selenium example (gap inventory, AI proof, dispatcher dataset, full cycle).
-- `<gitignored>/ocarina-with-playwright-example` — the Playwright worked example (same suite as `ocarina-example`, Selenium backend swapped for
-  Playwright). May not yet be in the clones memory — see the Tier-4 note.
+- `<gitignored>/ocarina/examples/ocarina-example` — minimal Selenium example showing canonical patterns.
+- `<gitignored>/ocarina/examples/ocarina-with-ai-example` — richer Selenium example (gap inventory, AI proof, dispatcher dataset, full cycle).
+- `<gitignored>/ocarina/examples/ocarina-with-playwright-example` — the Playwright worked example (same suite as `ocarina-example`, Selenium backend
+  swapped for Playwright).
 
 ### Tier 4 — worked-example clones (per adapter)
 
@@ -102,6 +101,3 @@ shape, the example clones are the canonical _shape_ source. **The right example 
 
 When the question is adapter-neutral (hierarchy, scenario DSL, reporting), prefer the simplest example (`ocarina-example`). When it's adapter-specific
 (how waits, locators, or submission differ), read the example matching the adapter in play — and the matching `CLAUDE.<adapter>.md` appendix.
-
-> **Naming note.** The Playwright example's canonical repo is `mojo-molotov/ocarina-with-playwright-example`. The older URL
-> `…/ocarina-with-playwright` (as still linked in `CLAUDE.md`) 301-redirects to it — same repo, stale name. Clone the canonical name.

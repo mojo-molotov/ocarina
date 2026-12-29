@@ -74,44 +74,43 @@ Use the index to find the right page; then fetch.
 
 ### Step 3 — Fall to Tier 2 (the unreachable site, cloned + built)
 
-Clone only the site that's actually down — the repos are independent. **Confirm the repo URL with the user before cloning**; the skill never clones
-unconfirmed repos unilaterally.
+Both books are in the `ocarina` repository, under `books/`. **Confirm the repo URL with the user before cloning**; the skill never clones unconfirmed
+repos unilaterally.
 
-| Down site | Repo (confirm before cloning)   | Local home                       |
-| --------- | ------------------------------- | -------------------------------- |
-| Melody    | `mojo-molotov/ocarina-melody`   | `<gitignored>/ocarina-melody/`   |
-| The book  | `mojo-molotov/ocarina-symphony` | `<gitignored>/ocarina-symphony/` |
+| Down site | Folder in the clone      |
+| --------- | ------------------------ |
+| Melody    | `books/ocarina-melody`   |
+| The book  | `books/ocarina-symphony` |
 
 ```bash
-# Clone if absent (else: cd <home> && git pull && cd -)
-git clone <repo URL> <local home>
+# Clone if absent (else: cd <gitignored>/ocarina && git pull && cd -)
+git clone https://github.com/mojo-molotov/ocarina.git <gitignored>/ocarina
 
 # Read the README for build instructions, then build per it
-cat <local home>/README.md
+cat <gitignored>/ocarina/<folder>/README.md
 ```
 
-Both are Hugo + hugo-book; the book builds via its `site/build.sh`. Don't assume the invocation — read the README first. Read the built artifacts
-(commonly `site/`, `public/`, `build/`); the _built_ form is preferred because it matches what the public site would serve.
+The Melody builds with VitePress (`pnpm build`), the book with Hugo (`site/build.sh`). Don't assume the invocation — read the README first. Read the
+built artifacts (commonly `site/`, `public/`, `build/`); the _built_ form is preferred because it matches what the public site would serve.
 
 ### Step 4 — Fall to Tier 3 / 4 (source / example clones) if the docs lack the answer
 
 ```bash
 ls <gitignored>/ocarina
-ls <gitignored>/ocarina-example                  # Selenium
-ls <gitignored>/ocarina-with-ai-example          # Selenium
-ls <gitignored>/ocarina-with-playwright-example  # Playwright
+ls <gitignored>/ocarina/examples/ocarina-example                  # Selenium
+ls <gitignored>/ocarina/examples/ocarina-with-ai-example          # Selenium
+ls <gitignored>/ocarina/examples/ocarina-with-playwright-example  # Playwright
 ```
 
-The Ocarina source and the Selenium examples should be present per the local-clones memory; the Playwright example may not be yet. If any needed clone
-is absent, surface the gap and ask the user before cloning (the URLs are not unilaterally confirmed by this skill).
+If the clone is absent, surface the gap and ask the user before cloning.
 
 Search for the symbol, then open the file. Grep the example matching the project's adapter — there's no point reading Selenium `By.*` locators for a
 Playwright project, or vice versa:
 
 ```bash
 grep -rn "<symbol>" <gitignored>/ocarina/src
-grep -rn "<symbol>" <gitignored>/ocarina-example                  # Selenium project
-grep -rn "<symbol>" <gitignored>/ocarina-with-playwright-example  # Playwright project
+grep -rn "<symbol>" <gitignored>/ocarina/examples/ocarina-example                  # Selenium project
+grep -rn "<symbol>" <gitignored>/ocarina/examples/ocarina-with-playwright-example  # Playwright project
 ```
 
 ### Step 5 — Synthesise the answer

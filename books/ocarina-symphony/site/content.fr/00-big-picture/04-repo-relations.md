@@ -1,6 +1,6 @@
 ---
-title: "00.04 — Relations entre les six dépôts"
-description: "Les relations bilatérales entre les six dépôts : qui importe quoi, quels artefacts circulent, quels secrets et contrats sont partagés."
+title: "00.04 — Relations entre les six projets"
+description: "Les relations bilatérales entre les six projets : qui importe quoi, quels artefacts circulent, quels secrets et contrats sont partagés."
 weight: 4
 date: 2026-05-20
 series: ["big-picture"]
@@ -8,7 +8,7 @@ series_order: 4
 tags: ["otp"]
 ---
 
-# 00.04&nbsp;—&nbsp;Relations entre les six dépôts
+# 00.04&nbsp;—&nbsp;Relations entre les six projets
 
 Chaque arête du graphe est un _contrat_&nbsp;: un secret, une URL, un type de payload, ou une version. On les détaille ici, par paire.
 
@@ -103,7 +103,7 @@ CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, ope
 | `REDIS_URL`                            | utilisateur (`.env`)                                              | `ocarina-example` (`lib/ext/redis/client.py`)                        | URL Redis local utilisé pour les **verrous distribués** (différent d'Upstash)   |
 | `WAIT_TIMEOUT`                         | CI                                                                | `ocarina-with-ai-example` (`ai_proof_e2e.yml`)                       | `--wait-timeout 15`                                                             |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`   | CI                                                                | `actions/*`                                                          | force Node 24 sur les actions JS                                                |
-| `TZ`                                   | CI                                                                | `ocarina-melody/deploy.yml` (`Europe/Paris`)                      | rendu des dates dans la doc /&nbsp;PDF                                          |
+| `TZ`                                   | CI                                                                | `books.yml, pages.yml` (`Europe/Paris`)                      | rendu des dates dans la doc /&nbsp;PDF                                          |
 
 ## Diagramme des secrets
 

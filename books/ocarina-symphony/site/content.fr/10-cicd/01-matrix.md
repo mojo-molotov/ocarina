@@ -25,7 +25,7 @@ series_order: 1
 | `ocarina-with-ai-example` | `ai_proof_e2e.yml`               | dispatch                                    | ubuntu&nbsp;×&nbsp;**matrice&nbsp;firefox+chrome**                                                  | venv cache, geckodriver 0.36.0 /&nbsp;chromedriver auto-matché | warm-up Heroku&nbsp;dyno, run, filtrage sed des stacktraces ChromeDriver, upload         | [`04-ai-workflows.md`](04-ai-workflows.md)                 |
 | `igoristan`               | `ci-pr.yml`                      | PR `**`, dispatch                           | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | wireit                                                         | format&nbsp;check&nbsp;+&nbsp;lint&nbsp;+&nbsp;typecheck&nbsp;(parallélisés)             | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   |
 | `igoristan`               | `deploy.yml`                     | push main, dispatch                         | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | concurrency group `pages`                                      | `pnpm install --frozen-lockfile` +&nbsp;`pnpm build` +&nbsp;upload&nbsp;Pages            | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   |
-| `ocarina-melody`       | `deploy.yml`                     | push main, PR, dispatch                     | ubuntu&nbsp;×&nbsp;node&nbsp;26&nbsp;+&nbsp;pnpm 11                                                 | `TZ=Europe/Paris`, concurrency group `pages`                   | `pnpm install` + format check + lint + typecheck + `pnpm build` +&nbsp;upload&nbsp;Pages | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     |
+| `ocarina-melody`       | `books.yml`, `pages.yml`                     | push main, PR, dispatch                     | ubuntu&nbsp;×&nbsp;node&nbsp;26&nbsp;+&nbsp;pnpm 11                                                 | `TZ=Europe/Paris`, concurrency group `pages`                   | `pnpm install` + format check + lint + typecheck + `pnpm build` +&nbsp;upload&nbsp;Pages | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     |
 | `tests-workers`           | _aucun_                          | &nbsp;—&nbsp;                               | &nbsp;—&nbsp;                                                                                       | Vercel                                                         | `vercel deploy`                                                                          | [`07-tests-workers-vercel.md`](07-tests-workers-vercel.md) |
 
 ## Action composite
@@ -62,7 +62,7 @@ Manuels (`workflow_dispatch`). Démarrent service Redis ou warm-up Heroku. Tél�
 
 ```
 igoristan/deploy.yml                                      # Pages
-ocarina-melody/deploy.yml                              # Pages
+books.yml, pages.yml                              # Pages
 ```
 
 Sur push main&nbsp;→&nbsp;GitHub Pages.

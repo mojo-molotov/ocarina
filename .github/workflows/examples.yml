@@ -1,0 +1,100 @@
+name: Examples
+
+# Each example, against the Ocarina of this commit. It is copied out of the repository first,
+# as somebody who starts from it would do: a folder that only works in here is not an example.
+on:
+  push:
+    branches: [main, dev, "feature/**", "fix/**"]
+    paths: &paths ["examples/**", "src/**", "pyproject.toml", "books/ocarina-melody/ai/**", ".github/workflows/examples.yml"]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      browsers:
+        description: Also run the real browser tests, on the live sites
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: ${{ matrix.example }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [ocarina-example, ocarina-with-ai-example, ocarina-with-playwright-example]
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - run: bash tooling/check-example.sh "${{ matrix.example }}" .
+
+  browsers:
+    name: ${{ matrix.example }} in ${{ matrix.browser }}
+    if: github.event_name == 'workflow_dispatch' && inputs.browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: OC
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { example: ocarina-example, browser: firefox }
+          - { example: ocarina-with-ai-example, browser: firefox }
+          - { example: ocarina-with-ai-example, browser: chrome }
+          - { example: ocarina-with-playwright-example, browser: chromium }
+    services:
+      redis:
+        image: redis:8.8.0
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - name: Install the example with this Ocarina
+        run: pip install . "./examples/${{ matrix.example }}"
+      - name: Install Playwright's browser
+        if: matrix.browser == 'chromium'
+        run: playwright install --with-deps chromium
+      # The runner has Firefox, Chrome and their drivers, which match.
+      - name: Run the tests
+        working-directory: examples/${{ matrix.example }}
+        env:
+          REDIS_URL: redis://localhost:6379
+          DASH_USERNAME: SacredFigatellu
+          DASH_PASSWORD: figatellu
+          IGOR_API_KEY: ${{ secrets.IGOR_API_KEY }}
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          driver=()
+          if [ "$BROWSER" = firefox ]; then driver=(--driver-path "$GECKOWEBDRIVER/geckodriver"); fi
+          if [ "$BROWSER" = chrome ]; then driver=(--driver-path "$CHROMEWEBDRIVER/chromedriver"); fi
+          python -u src/main.py --browser "$BROWSER" "${driver[@]}" --workers 3 --wait-timeout 15 --logger terminal+file
+      - name: Keep the proofs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.example }}-${{ matrix.browser }}
+          path: |
+            examples/${{ matrix.example }}/.screenshots/
+            examples/${{ matrix.example }}/.ocarina_logs*/
+            examples/${{ matrix.example }}/.reports/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

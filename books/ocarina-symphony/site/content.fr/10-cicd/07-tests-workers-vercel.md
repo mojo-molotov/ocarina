@@ -99,7 +99,7 @@ Cf. [`../06-tests-workers/`](../06-tests-workers/README.md)
 | Dépôt                       | Hébergement  | Trigger deploy                    | YAML CI                               |
 | --------------------------- | ------------ | --------------------------------- | ------------------------------------- |
 | `igoristan`                 | GitHub Pages | push main                         | `deploy.yml`                          |
-| `ocarina-melody`         | GitHub Pages | push main                         | `deploy.yml`                          |
+| `ocarina-melody`         | GitHub Pages | push main                         | `books.yml`, `pages.yml`                          |
 | `tests-workers`             | Vercel       | push main (auto Vercel)           | _aucun_                               |
 | `ocarina` (artefact Allure) | GitHub Pages | push main +&nbsp;action composite | `main_ci.yml` +&nbsp;action composite |
 

@@ -185,37 +185,13 @@ jobs:
         with:
           branch-name: allure-history
 
-  deploy:
-    name: Deploy Allure report to GitHub Pages
+  pages:
+    name: Site
     needs: allure-history
-    if: always() && github.repository_visibility != 'private' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-
+    if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     permissions:
+      actions: read
+      contents: read
       pages: write
       id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Download report
-        uses: actions/download-artifact@v8
-        with:
-          name: allure-report
-          path: allure-report/
-
-      - name: Prepare Pages structure
-        run: |
-          mkdir -p pages-root
-          mv allure-report pages-root/allure-report
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: pages-root/
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+    uses: ./.github/workflows/pages.yml

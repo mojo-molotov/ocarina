@@ -1,26 +1,25 @@
 # La Mélodie d'Ocarina
 
-[📖 Amen.](https://mojo-molotov.github.io/ocarina/melody)
+The book that teaches [Ocarina](https://github.com/mojo-molotov/ocarina), in English and in French.
 
-## See also
+**[Read it.](https://mojo-molotov.github.io/ocarina/melody/)**
 
-[🎶 Ocarina](https://github.com/mojo-molotov/ocarina)  
-[📙 Ocarina canonical example](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example)
+It also carries the skills and the rules that help an AI write good tests, in [`ai/`](ai).
+
+To work on it, you need Node.js 26 and pnpm 11:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to write a page, and what to do when a skill misbehaves.
 
 ## License
 
-MIT — Igor Casanova.
+MIT, Igor Casanova.
 
 ---
 
 Built by [@mojo-molotov](https://github.com/mojo-molotov)  
 Fueled by figatellu and Квас.
-
-🤖 Illustrations proudly generated with Nano Banania 2 (as in Abidjan 🇨🇮).
-
-<p align="center">
-  <img src="./Assets/nano-banania.png" alt="description" width="1408"/>
-</p>
-
-**This project is not affiliated with or endorsed by Banania.**  
-**Banania is a trademark of Nutrimaine SAS.**

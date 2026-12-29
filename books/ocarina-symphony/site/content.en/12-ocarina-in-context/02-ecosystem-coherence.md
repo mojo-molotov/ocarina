@@ -1,6 +1,6 @@
 ---
 title: "12.02 — Ecosystem coherence"
-description: "How six repositories heterogeneous in languages, licenses and platforms serve rigorously the same bet: the coherence of the Ocarina ecosystem."
+description: "How six projects heterogeneous in languages, licenses and platforms serve rigorously the same bet: the coherence of the Ocarina ecosystem."
 weight: 2
 date: 2026-05-20
 series: ["context"]
@@ -9,9 +9,9 @@ series_order: 2
 
 # 12.02&nbsp;—&nbsp;Ecosystem coherence
 
-> Six repos, several languages, several technologies, several licenses, several deployment platforms. At first glance, heterogeneous. On a second read, **rigorously coherent**: every piece serves _exactly the same_ bet.
+> Six projects, several languages, several technologies, several licenses, several deployment platforms. At first glance, heterogeneous. On a second read, **rigorously coherent**: every piece serves _exactly the same_ bet.
 
-## 1. Overview: six repos, one ethic
+## 1. Overview: six projects, one ethic
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐

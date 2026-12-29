@@ -258,4 +258,4 @@ series_order: 2
 
 ### Workflows
 
-- [`.github/workflows/deploy.yml`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/.github/workflows/deploy.yml)
+- [`.github/workflows/books.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/books.yml)

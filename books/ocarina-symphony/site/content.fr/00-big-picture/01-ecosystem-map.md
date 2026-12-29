@@ -1,6 +1,6 @@
 ---
 title: "00.01 — Cartographie de l'écosystème"
-description: "Les six dépôts publics de l'écosystème Ocarina, leurs cinq rôles et les contrats qui les relient, présentés en une seule cartographie."
+description: "Les six projets publics de l'écosystème Ocarina, leurs cinq rôles et les contrats qui les relient, présentés en une seule cartographie."
 weight: 1
 date: 2026-05-20
 series: ["big-picture"]
@@ -10,7 +10,7 @@ tags: ["otp"]
 
 # 00.01&nbsp;—&nbsp;Cartographie de l'écosystème
 
-L'écosystème Ocarina est constitué de **six dépôts publics** sur le compte
+L'écosystème Ocarina est constitué de **six projets publics** sur le compte
 GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
 **cinq rôles distincts** qui se composent&nbsp;:
 
@@ -21,6 +21,8 @@ GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
 | **Backend de coordination**              | `tests-workers`                                                   | API Vercel Edge + Upstash Redis                         |
 | **Suite d'exemples**                     | `ocarina-example` _(canonique)_, `ocarina-with-ai-example` _(IA)_ | Projets Python e2e tournés vers l'Igoristan /&nbsp;CURA |
 | **Documentation publique**               | `ocarina-melody`                                               | Site VitePress FR + EN, PDF, skills IA                  |
+
+Le framework, les exemples et la documentation vivent dans **un seul dépôt**, `ocarina`, pour toujours avancer ensemble. `igoristan` et `tests-workers` ont chacun le leur.
 
 ## Schéma d'ensemble (big picture)
 

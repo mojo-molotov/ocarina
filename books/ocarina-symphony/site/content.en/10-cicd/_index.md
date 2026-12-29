@@ -1,6 +1,6 @@
 ---
 title: "Chapter 10 — CI/CD across the whole ecosystem"
-description: "The CI/CD of the whole Ocarina ecosystem: a summary table and the detailed workflows of each of the six repositories."
+description: "The CI/CD of the whole Ocarina ecosystem: a summary table and the detailed workflows of each of the six projects."
 weight: 11
 date: 2026-05-20
 tags: ["ci-cd"]
@@ -21,7 +21,7 @@ sidebar:
 | 03  | [`03-example-workflows.md`](03-example-workflows.md)       | `ocarina-example`: `main_ci.yml`, `dev_ci.yml`, `e2e.yml`                |
 | 04  | [`04-ai-workflows.md`](04-ai-workflows.md)                 | `ocarina-with-ai-example`: `ai_proof_ci.yml`, `ai_proof_e2e.yml`         |
 | 05  | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   | `igoristan`: `ci-pr.yml`, `deploy.yml`                                   |
-| 06  | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     | `ocarina-melody`: `deploy.yml`                                        |
+| 06  | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     | `ocarina-melody`: `books.yml`, `pages.yml`                                        |
 | 07  | [`07-tests-workers-vercel.md`](07-tests-workers-vercel.md) | `tests-workers`: no GitHub CI, deployment handled directly by Vercel.    |
 
 ## Overview

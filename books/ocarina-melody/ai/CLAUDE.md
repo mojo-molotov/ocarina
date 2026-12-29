@@ -106,17 +106,15 @@ path; Playwright needs none — it manages its own browsers). The exact per-mach
 - Adapter: `selenium` | `playwright` (the choice from setup-environment)
 - Adapter-specific paths (see the adapter appendix): chromedriver path for Selenium; nothing for Playwright.
 
-## Ocarina source repos (git clones)
+## Ocarina source repo (git clone)
+
+One clone has everything: the framework in `src/`, the examples in `examples/`, the books in `books/`.
 
 - **ocarina**: `/path/to/ocarina`
-- **ocarina-example**: `/path/to/ocarina-example`
-- **ocarina-with-ai-example**: `/path/to/ocarina-with-ai-example`
-- **ocarina-with-playwright-example**: `/path/to/ocarina-with-playwright-example`
-- **ocarina-melody**: `/path/to/ocarina-melody`
 ```
 
-Use the clones to look up framework internals, public types, opinionated interfaces, and conventions. The Melody is authoritative for the documented
-surface; the clones are authoritative for everything else.
+Use the clone to look up framework internals, public types, opinionated interfaces, and conventions. The Melody is authoritative for the documented
+surface; the clone is authoritative for everything else.
 
 ## Ocarina hierarchy
 

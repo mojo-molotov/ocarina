@@ -94,6 +94,7 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
   for sign-off before running. Mechanical refactors (renames, reordering) don't trigger this; only changes to _what is being tested_ do.
 - **Nobody there to approve? Stop before the live run.** Write the test, run the static checks, present the dataset. The one exception is a clause
   that a human signed in `CLAUDE.profile.md`; never write it yourself. Approval after the run does not exist.
+- **A secret typed in a page is hidden on every screenshot**, the fallback one included. Videos and traces are never uploaded.
 - **Never real personal data** in an input, even on an app without accounts: the screenshots and the DOCX proofs copy it.
 - **Test names must not contain `/` or `\`.** Ocarina writes the test name as a filename; either slash creates a missing subdirectory and the run
   fails at step 1 with `[Errno 2] No such file or directory`. Use `-` instead.
@@ -123,10 +124,10 @@ Every intentional-fail test raises a subclass of `KnownGapError`, which inherits
 `AssertionError`, `PageVerificationError` or a driver timeout: a retried gap wastes minutes and looks like a flake. The exception's name is the
 diagnosis.
 
-**A flake never fails a journey, a wrong result is never retried.** Something did not show up in time → `PageVerificationError`, retried with a warning:
-a timeout is not a proof. The page **shows** a wrong result (another clinic, a history on screen after logout), or a known flaky step is refused at
-every attempt of its loop → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`. To test a flake itself, write a separate test
-for it, without retries.
+**A flake never fails a journey, a wrong result is never retried.** Something did not show up in time → `PageVerificationError`, retried with a
+warning: a timeout is not a proof. The page **shows** a wrong result (another clinic, a history on screen after logout), or a known flaky step is
+refused at every attempt of its loop → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`. To test a flake itself, write a
+separate test for it, without retries.
 
 **Prove that a check can still fail.** After a change to error classes, `transient_errors`, waits or the `act` hook: compare each check before and
 after (error, retried or not), then make a page object read a wrong value once, on a throwaway copy. It must be red. The same reds as before and 0
@@ -339,10 +340,20 @@ The full BFcache `back()` → reload rule is in `CLAUDE.md` (framework-neutral; 
 are adapter-independent). The Selenium instrument of the assertion is `driver.refresh()`. Catch Selenium's `TimeoutException` from the reload-wait
 (`ec.url_changes`) and re-raise as the dedicated type. (Playwright uses `page.reload()`; see `CLAUDE.playwright.md`.)
 
+## A secret typed in a page — hide it on every screenshot
+
+Selenium has no mask. In a small wrapper of the driver given to the `Screenshotter`, black the field out, take the shot, then put the style back in a
+`finally`. It takes **both** `style.background = 'black'` and `style.filter = 'brightness(0)'`: with the filter alone, a field without a background
+keeps its text readable. Not `visibility: hidden`: a watcher can take a shot while the test is typing in the field. Try it on **every** form that
+receives the secret, one can work and the next one leak. Worked example:
+[`screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/selenium/screenshotter.py).
+Do it in `save_screenshot` **and** in `save_full_page`; if hiding fails, take no shot. This script changes only the look of the field, never its value
+nor what protects the form.
+
 ## The suite's own adapters
 
-- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A check that **sees** a wrong
-  result raises `UnexpectedResultError`, or its `KnownGapError`. A raw `TimeoutException` is retried, and that is right: it proves nothing.
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A check that **sees** a wrong result raises `UnexpectedResultError`,
+  or its `KnownGapError`. A raw `TimeoutException` is retried, and that is right: it proves nothing.
 - **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
 - **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 - **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.
@@ -384,23 +395,21 @@ are adapter-independent). The Selenium instrument of the assertion is `driver.re
 
 ## Key documents
 
-- [`README.md`](README.md) — human-facing entry point.
 - [`CURA_FRD.md`](CURA_FRD.md) — reconstructed functional requirements (pages, IDs, URLs, business rules, §9 known bugs). Read it before writing or
   changing tests.
-- [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) — strategy, taxonomy, expected pass/fail categories. Keep coverage tables, the suite/campaign tree,
-  and §7 in sync with the code.
+- [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) — strategy, taxonomy, expected pass/fail categories. Keep it in sync
+  with the code.
 - [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md) — source-cited CURA defect inventory. Add an entry when you find a new gap; remove it when CURA fixes it.
-- [`CLAUDE.profile.md`](CLAUDE.profile.md) — what an agent may do here. The generated part above already contains it.
-- [`CLAUDE.local.md`](CLAUDE.local.md) — gitignored, machine-specific (driver paths, ocarina clones).
+- [`CLAUDE.profile.md`](CLAUDE.profile.md) — what an agent may do here.
+- [`CLAUDE.local.md`](CLAUDE.local.md) — gitignored, machine-specific (driver paths).
 
 ## Project
 
-Selenium E2E suite for [CURA Healthcare](https://katalon-demo-cura.herokuapp.com/), built on the **Ocarina** framework (Railway-Oriented-Programming
-test runner). Python 3.14+. Demo credentials `John Doe` / `ThisIsNotAPassword` are public, in `src/constants/credentials.py`.
+Selenium E2E suite for [CURA Healthcare](https://katalon-demo-cura.herokuapp.com/). Demo credentials `John Doe` / `ThisIsNotAPassword` are public, in `src/constants/credentials.py`.
 
 ## Layout
 
-The annotated tree is in [`README.md`](README.md#layout). A commit that adds, removes, renames or moves a file under `src/` updates it.
+The annotated tree is in [`LAYOUT.md`](LAYOUT.md). A commit that adds, removes, renames or moves a file under `src/` updates it.
 
 ## Test strategy
 

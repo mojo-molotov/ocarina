@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Checks an example as somebody who copies it would use it: on its own, in a new environment.
+#
+#   tooling/check-example.sh ocarina-example dist/ocarina-1.2.0-py3-none-any.whl
+#
+# The second argument is the Ocarina to check it with: a wheel, or a folder.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+example="$1"
+ocarina="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+cp -R "$root/examples/$example/." "$work"
+cd "$work"
+rm -rf .venv
+git init --quiet
+git add --all
+
+"${PYTHON:-python}" -m venv .venv
+if [ -d .venv/Scripts ]; then bin=.venv/Scripts; else bin=.venv/bin; fi
+"$bin/python" -m pip install --quiet --upgrade pip
+# Both at once: the example can ask for a version that is not on PyPI yet.
+"$bin/python" -m pip install --quiet "$ocarina" . --group dev
+"$bin/python" -m pip check
+export PATH="$work/$bin:$PATH" PYTHONUTF8=1
+
+mypy src/
+ruff check .
+pre-commit run --all-files --show-diff-on-failure
+python "$root/books/ocarina-melody/ai/skills/audit-ai-setup/scripts/suite_gardener.py" --root . --strict
+# Every import, and the command line.
+python src/main.py --help > /dev/null
+echo "$example: OK with $(python -m pip show ocarina | sed -n 's/^Version: /ocarina /p')"

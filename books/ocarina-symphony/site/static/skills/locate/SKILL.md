@@ -206,7 +206,7 @@ If no match: go to **Step 3 — not found**.
 | `main_ci.yml`, `e2e.yml` (ocarina-example) | `10-cicd/03-example-workflows.md` |
 | `ai_proof_ci.yml`, `ai_proof_e2e.yml` | `10-cicd/04-ai-workflows.md` |
 | `ci-pr.yml`, `deploy.yml` (igoristan) | `10-cicd/05-igoristan-workflows.md` |
-| `deploy.yml` (ocarina-melody) | `10-cicd/06-ocarina-melody-workflow.md` |
+| `books.yml`, `pages.yml` (ocarina) | `10-cicd/06-ocarina-melody-workflow.md` |
 | Vercel auto-deploy, tests-workers deploy | `10-cicd/07-tests-workers-vercel.md` |
 
 ### Glossary and references (`99-references/`)

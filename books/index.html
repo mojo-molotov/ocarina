@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Ocarina</title>
+    <style>
+      :root {
+        --paper: #f6f6f4;
+        --ink: #111;
+        --soft: #5e5e5a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0c0c0c;
+          --ink: #f4f4f1;
+          --soft: #a3a39d;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        padding: 24px;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1.125rem/1.5 Charter, 'Bitstream Charter', Cambria, serif;
+      }
+      h1 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+      }
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+      a {
+        display: block;
+        padding: 12px 0;
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      span {
+        color: var(--soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ocarina</h1>
+      <ul>
+        <li><a href="/ocarina/melody/">La Mélodie d'Ocarina</a><span>Learn it, and use it.</span></li>
+        <li><a href="/ocarina/symphony/">La Symphonie d'Ocarina</a><span>How it is built, and why.</span></li>
+        <li><a href="/ocarina/allure-report/">Test report</a><span>The tests of Ocarina itself.</span></li>
+      </ul>
+    </main>
+  </body>
+</html>

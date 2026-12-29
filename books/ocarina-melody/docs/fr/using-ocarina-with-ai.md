@@ -56,7 +56,7 @@ git clone https://github.com/mojo-molotov/ocarina.git
 
 Ensuite, on ouvre l'agent dans le projet de test, et on lui demande&nbsp;:
 
-> Lis `../ocarina-melody/ai/skills/setup-environment/SKILL.md` et suis-le.
+> Lis `../ocarina/books/ocarina-melody/ai/skills/setup-environment/SKILL.md` et suis-le.
 
 Il demande s'il faut partir sur Selenium ou Playwright, prépare l'environnement Python, copie les skills (dans le projet ou dans son dossier
 personnel, au choix) et assemble les règles. À la fin, le projet contient ceci&nbsp;:

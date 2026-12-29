@@ -97,11 +97,11 @@ Read the ch02 brief only if you need the overall map. For a precise question, ju
 | Tools available | Mode |
 | --- | --- |
 | Bash/shell (Read, grep, git) | **Local** — read files directly from the cloned repo |
-| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina-symphony`, then use Local mode |
+| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina`, then use Local mode |
 | WebFetch only, no shell | **Remote** — fetch by URL |
 
 **Fetch the brief first:**
-- Local/Clone: `site/static/llms/{brief-slug}.md`
+- Local/Clone: `books/ocarina-symphony/site/static/llms/{brief-slug}.md`
 - Remote: `https://mojo-molotov.github.io/ocarina/symphony/llms/{brief-slug}.md`
 
 **Read the brief. Stop here if it answers the question.**
@@ -109,7 +109,7 @@ Read the ch02 brief only if you need the overall map. For a precise question, ju
 Brief is enough when: the question is about what exists, the general flow, or which file to look at.
 
 **If article depth is needed**, fetch the specific article:
-- Local/Clone: `site/content.en/{article-path}`
+- Local/Clone: `books/ocarina-symphony/site/content.en/{article-path}`
 - Remote (GitHub raw): `https://raw.githubusercontent.com/mojo-molotov/ocarina/main/books/ocarina-symphony/site/content.en/{article-path}`
 
 **Volume guideline**: ~8 articles is roughly the dense content of one full chapter. Beyond that, you're consuming more context than you're producing answer value — ask the user to narrow the scope. Treat it as a soft ceiling, not a hard cliff.
@@ -156,7 +156,7 @@ Write the gap declaration in your own words. Be specific about what's missing an
 In decreasing authority:
 
 1. **Melody** `https://mojo-molotov.github.io/ocarina/melody/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
-2. **Source code** — six public repos at `https://github.com/mojo-molotov/`. `ocarina` is ~3 000 lines with dense docstrings.
+2. **Source code** — three public repositories at `https://github.com/mojo-molotov/`: `ocarina` (with the examples and the books), `igoristan` and `tests-workers`. `ocarina` is ~3 000 lines with dense docstrings.
 3. **Melody skills** — `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`
 
 When you synthesize from these rather than quote the primer, label it: _"This is synthesis from [source], not official primer documentation."_
