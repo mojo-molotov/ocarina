@@ -599,7 +599,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
 .zoom-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
 .zoom-head h2{flex:1 1 200px;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
 .zoom-head [aria-disabled=true]{opacity:.5}
-.zoom-stage{grid-area:2 / 1;overflow:auto;padding:16px}
+.zoom-stage{grid-area:2 / 1;display:grid;overflow:auto;padding:16px}
 .zoom-number{grid-area:2 / 1;place-self:center;z-index:1;pointer-events:none;padding:.12em .3em;border-radius:.16em;background:color-mix(in srgb,var(--oc-ink) 82%,transparent);color:var(--oc-bg);font:700 clamp(5rem,24vmin,13rem)/1 var(--oc-text);font-variant-numeric:tabular-nums;white-space:nowrap;animation:zoom-number 1.3s ease-in forwards}
 .zoom-number span{font-size:.4em;font-weight:600}
 .zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;max-width:min(460px,calc(100% - 32px));margin:24px 24px 0 16px;padding:18px 22px;border:2px solid var(--oc-bg);border-radius:var(--oc-radius);background:var(--oc-ink);color:var(--oc-bg);font-size:1.125rem;font-weight:600;line-height:1.4;box-shadow:0 8px 32px color-mix(in srgb,var(--oc-ink) 45%,transparent);animation:toast-in .6s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .5s ease-in 7s forwards}
@@ -614,7 +614,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
   @keyframes toast-leave{to{opacity:0}}
 }
 @keyframes zoom-number{0%,55%{opacity:1}100%{opacity:0}}
-.zoom-stage img{display:block;margin-inline:auto;max-width:none}
+.zoom-stage img{display:block;margin:auto;max-width:none}
 
 @media(min-width:641px){
   .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}

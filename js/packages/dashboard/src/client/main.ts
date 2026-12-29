@@ -2573,6 +2573,9 @@ function zoomFrom(opener: HTMLAnchorElement): void {
   zoom('', [{ src: opener.href, label }], 0, opener);
 }
 
+/** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
+const SMALLEST_SHOT = 320;
+
 function zoom(
   testName: string,
   group: readonly GalleryShot[],
@@ -2581,6 +2584,7 @@ function zoom(
   why = '',
 ): void {
   let index = first;
+  /** 1 is the size at which the viewer opens: the whole screenshot. */
   let level = 1;
   const dialog = document.createElement('dialog');
   dialog.className = 'zoom';
@@ -2605,13 +2609,34 @@ function zoom(
     dialog.setAttribute('aria-label', name);
     image.src = shot.src;
     image.alt = name;
-    image.style.width = `${String(level * 100)}%`;
     // Marked, never disabled: a disabled button would lose the focus.
     previous.setAttribute('aria-disabled', String(index === 0));
     next.setAttribute('aria-disabled', String(index === group.length - 1));
-    out.setAttribute('aria-disabled', String(level <= 0.25));
-    more.setAttribute('aria-disabled', String(level >= 4));
+    fit();
   };
+  /** The widths of the screenshot, in pixels: as the viewer opens, the smallest and the largest. */
+  const widths = (): { opened: number; least: number; most: number } | null => {
+    if (image.naturalWidth === 0) return null;
+    const room = getComputedStyle(stage);
+    const wide = stage.offsetWidth - parseFloat(room.paddingLeft) - parseFloat(room.paddingRight);
+    const high = stage.offsetHeight - parseFloat(room.paddingTop) - parseFloat(room.paddingBottom);
+    const whole = Math.min(
+      wide,
+      (high * image.naturalWidth) / image.naturalHeight,
+      image.naturalWidth,
+    );
+    const opened = Math.max(whole, Math.min(SMALLEST_SHOT, wide));
+    return { opened, least: whole, most: Math.max(opened, image.naturalWidth) * 2 };
+  };
+  const fit = (): void => {
+    const size = widths();
+    if (!size) return;
+    const width = Math.min(size.most, Math.max(size.least, size.opened * level));
+    image.style.width = `${String(Math.floor(width))}px`;
+    out.setAttribute('aria-disabled', String(width <= size.least));
+    more.setAttribute('aria-disabled', String(width >= size.most));
+  };
+  image.addEventListener('load', fit);
   const button = (label: string, text: string, act: () => void): HTMLButtonElement => {
     const element = document.createElement('button');
     element.type = 'button';
@@ -2645,9 +2670,23 @@ function zoom(
     flash();
   };
   const scale = (factor: number): void => {
-    level = Math.min(4, Math.max(0.25, level * factor));
-    draw();
+    const size = widths();
+    if (!size) return;
+    const from = level;
+    level = Math.min(size.most / size.opened, Math.max(size.least / size.opened, level * factor));
+    // Never past the opening size without a stop on it.
+    if ((from < 1 && level > 1) || (from > 1 && level < 1)) level = 1;
+    // What is in the middle stays in the middle.
+    const x = (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth;
+    const y = (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight;
+    fit();
+    stage.scrollTo(
+      x * stage.scrollWidth - stage.clientWidth / 2,
+      y * stage.scrollHeight - stage.clientHeight / 2,
+    );
   };
+  /** The arrows change the screenshot, unless they are needed to move inside it. */
+  const turns = (): boolean => stage.scrollWidth <= stage.clientWidth;
   const previous = button('Previous screenshot', '←', () => {
     go(-1);
   });
@@ -2655,10 +2694,10 @@ function zoom(
     go(1);
   });
   const out = button('Zoom out', '−', () => {
-    scale(0.5);
+    scale(1 / 1.5);
   });
   const more = button('Zoom in', '+', () => {
-    scale(2);
+    scale(1.5);
   });
   const close = button('Close', '×', () => {
     dialog.close();
@@ -2666,10 +2705,10 @@ function zoom(
   head.append(title, previous, next, out, more, close);
   dialog.append(head, stage);
   dialog.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft' && level <= 1) go(-1);
-    if (event.key === 'ArrowRight' && level <= 1) go(1);
-    if (event.key === 'Home' && level <= 1) go(-group.length);
-    if (event.key === 'End' && level <= 1) go(group.length);
+    if (event.key === 'ArrowLeft' && turns()) go(-1);
+    if (event.key === 'ArrowRight' && turns()) go(1);
+    if (event.key === 'Home' && turns()) go(-group.length);
+    if (event.key === 'End' && turns()) go(group.length);
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
@@ -2678,6 +2717,7 @@ function zoom(
   draw();
   document.body.append(dialog);
   dialog.showModal();
+  new ResizeObserver(fit).observe(stage);
   flash();
   if (why && first > 0) {
     const text = document.createElement('p');
