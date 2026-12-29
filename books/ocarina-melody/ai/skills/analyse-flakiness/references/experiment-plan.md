@@ -29,7 +29,7 @@ Before editing anything, print the plan:
 
 ## Output capture
 
-- Logs root: latest `.ocarina_logs_<id>/` per `pick-logs`.
+- Logs root: latest `.ocarina_logs*/` per `pick-logs`.
 - Reports: latest `.reports/json/<uuid>.json` per `pick-reports`.
 
 ## Restore

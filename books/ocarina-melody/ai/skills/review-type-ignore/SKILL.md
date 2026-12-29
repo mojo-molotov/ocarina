@@ -20,17 +20,14 @@ silently.
 
 ## Procedure
 
-### 1. Locate every `# type: ignore` in the target
+### 1. Locate and sort them
 
 ```bash
-grep -rnE "type:\s*ignore" <target> --include="*.py"
+python scripts/type_ignores.py src/                                              # in this skill
+python scripts/type_ignores.py $(git diff --name-only main..HEAD -- '*.py')      # a branch
 ```
 
-For a diff/branch audit, restrict to changed Python files:
-
-```bash
-git diff --name-only main..HEAD -- '*.py' | xargs grep -nE "type:\s*ignore" 2>/dev/null
-```
+It reads comments only, not a text that quotes one, and finds the Ocarina names from the imports, on all the lines of the statement.
 
 ### 2. Classify each hit
 

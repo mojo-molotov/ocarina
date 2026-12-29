@@ -51,63 +51,30 @@ The screenshot directory is a **flat heap**. Every cycle run dumps `PASS_*` / `F
 one run ends and the next begins. mtime sorts the heap by recency, but recency is not run membership — the newest N files can straddle two runs, and a
 shot's filename tells you nothing about which test or step produced it.
 
-**The logs are what segment the heap.** Each run writes a fresh `.ocarina_logs_<id>/` tree, and every screenshot is named in exactly one log line
-(`… — Screenshot: /…/PASS_<uuid>.png`). So before picking, locate the latest log root — the same motion as `pick-logs`:
+**The logs are what segment the heap.** Every screenshot is named in exactly one log line, so the script of `pick-logs` gives the shots of one run,
+test by test, in the order of the journey:
 
 ```bash
-# Read main.py's bootstrap call for the configured log dir (see pick-logs), then:
-latest_logs=$(ls -dt <logs-parent>/.ocarina_logs_* 2>/dev/null | head -1)
-echo "$latest_logs"   # → the fresh run's log root
+python scripts/latest_run.py --root <suite> [--failed]          # in the pick-logs skill
+python scripts/latest_run.py --root <suite> --shot <name>.png   # which run and which test
 ```
 
-If log-root resolution is non-trivial, defer to `pick-logs` — it owns that location step. The fresh log root's mtime is the **boundary**: shots
-modified at or after it are candidates for "this run"; anything older is heap residue from earlier runs.
+It reads `.screenshots/`, Ocarina's default folder. It also says how many shots of the heap belong to other runs.
 
-If there is **no** log root at all (a `--logger mute` run, or logs were cleaned), say so — the heap then has no context source, and every picked shot
-is surfaced **(no log)**. Picking still works; it just can't be contextualised.
+- **The shot is in the latest run**: its test and its place in the journey are known.
+- **It is in an earlier run**: mark the row **(earlier run)**.
+- **No log names it**: mark it **(no log)**. A probe, a manual shot, or logs that were deleted.
 
-## Pick the N most recent — strictly by mtime
-
-Default `N = 12` (enough to see one fail burst + 8 PASS frames of context, or about three drive_pages' worth of a passing scenario). Override on
-request. Substitute the resolved path for `<screenshots-dir>` below.
+Without any log (`--logger mute`, or logs deleted), fall back to the date of the files, and mark every row **(no log)**:
 
 ```bash
-ls -t <screenshots-dir>/*.png 2>/dev/null | head -N
-# or, with mtime for the table (macOS):
-stat -f '%Sm %N' -t '%Y-%m-%d %H:%M:%S' <screenshots-dir>/*.png 2>/dev/null | sort -r | head -N
-# Linux:
-find <screenshots-dir> -name "*.png" -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -N
+ls -t <screenshots-dir>/*.png | head -12
 ```
-
-## Cross-reference each screenshot to its log line
-
-Use the fresh log root resolved above (`$latest_logs`). The Ocarina log writes a line per shot:
-
-```
-[UTC_DATE::…] ℹ️  <SUT-NAME> E2E/Authentication/Session management/Logout - Session Cleared (via sidebar link) — Screenshot: /…/PASS_<uuid>.png
-```
-
-The line carries the test path (campaign / suite / test name) and the absolute path of the file. Grep the fresh log root for each picked shot:
-
-```bash
-grep -rh "PASS_<uuid>.png" "$latest_logs"
-```
-
-Two outcomes, and both are findings:
-
-- **Hit in the fresh logs** → the shot belongs to the latest run. Its test/step context comes from the matched line; carry it into the table.
-- **No hit in the fresh logs** → the shot is _not_ from the latest run, however recent its mtime looks. Widen across all `.ocarina_logs_*` roots to
-  find which earlier run names it (`grep -rln "<basename>" <logs-parent>/.ocarina_logs_*`); mark the row **(earlier run)**. If no root names it at
-  all, mark it **(no log)** — orphaned, possibly a probe or a manual click.
-
-**This cross-reference is the point of the skill, not a footnote.** Because the directory is a heap, "the N newest files by mtime" is not "the last
-run's N screenshots" — a slow earlier run, a probe, or an interleaved manual shot can land a stale file inside the mtime window. The fresh-log check
-is what tells the user which rows are actually the run they asked about.
 
 ## Identify fail bursts
 
-`FAIL_<uuid>_<n>.png` files (with `_1`, `_2`, `_3`, `_4` suffixes that share a UUID) belong to **one act failure**. When listing, group the four shots
-together — they are one event, not four separate findings.
+The four shots of a failure end with `_1` to `_4`, but **each has its own random id**: the names do not tell which four go together. The log does:
+they are four lines in a row. Show them as one event, not as four findings.
 
 ## Surface — structured table
 

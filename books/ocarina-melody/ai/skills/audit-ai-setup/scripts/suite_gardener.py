@@ -413,16 +413,17 @@ class Suite:
         hooks = (self.root / ".pre-commit-config.yaml").exists()
         for path, text in self.workflows():
             lines = [re.sub(r"(^|\s)#.*", "", line) for line in text.splitlines()]
-            for number, line in enumerate(lines, 1):
-                if re.search(r"\.ocarina_logs(?![\w*])", line):
-                    self.add("CI_LOG_ARTIFACT_GLOB", path, number, "the log folder is .ocarina_logs_<id>, this path finds nothing", "Write .ocarina_logs*/ instead.")
             starts = [index for index, line in enumerate(lines) if re.match(r"\s*- (name|uses|run|id|if):", line)] + [len(lines)]
             for start, end in zip(starts, starts[1:]):
                 step = "\n".join(lines[start:end])
-                if "upload-artifact" in step and re.search(r"\.ocarina_logs|\.reports", step):
+                if "upload-artifact@" in step and re.search(r"\.ocarina_logs|\.reports|\.screenshots", step):
+                    if "include-hidden-files: true" not in step:
+                        self.add("CI_ARTIFACT_LOST", path, start + 1, "upload-artifact skips hidden folders: nothing is uploaded", "Add include-hidden-files: true.")
+                    if re.search(r"\.ocarina_logs_", step) and not re.search(r"\.ocarina_logs(?!_)", step):
+                        self.add("CI_ARTIFACT_LOST", path, start + 1, "the first run writes to .ocarina_logs, without a suffix", "Upload .ocarina_logs*/ instead.")
                     for offset, line in enumerate(lines[start:end]):
                         if re.search(r"if-no-files-found:\s*['\"]?ignore", line):
-                            self.add("CI_LOG_ARTIFACT_GLOB", path, start + offset + 1, "missing logs or reports are ignored in silence", "Use if-no-files-found: error (or warn).")
+                            self.add("CI_ARTIFACT_LOST", path, start + offset + 1, "missing logs, shots or reports are ignored in silence", "Use if-no-files-found: error (or warn).")
             if hooks and "pre-commit run" not in "\n".join(lines):
                 for number, line in enumerate(lines, 1):
                     if re.search(r"\b(ruff (check|format)|mypy) ", line + " ") and "install" not in line and not re.match(r"\s*(- )?name:", line):

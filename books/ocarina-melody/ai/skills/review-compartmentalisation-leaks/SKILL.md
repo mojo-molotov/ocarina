@@ -45,9 +45,15 @@ canonical module yet (e.g. messages), surface that as part of the audit — the 
 
 ### Step 2 — Walk the seven leak kinds
 
+```bash
+python scripts/leaks.py --root <suite>   # in this skill
+```
+
+It lists candidates for kinds 1 to 6, and hides the values of credentials. Kind 7 (texts of the interface) needs a reader.
+
 For each kind:
 
-- Run the detection grep.
+- Read its candidates.
 - Filter false positives (comments, docstrings, test data that's _intentionally_ literal).
 - Capture each true positive as `(file:line, leak kind, current value, recommended move)`.
 

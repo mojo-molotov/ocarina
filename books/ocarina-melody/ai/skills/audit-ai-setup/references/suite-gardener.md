@@ -3,22 +3,22 @@
 `python scripts/suite_gardener.py --root <suite> [--strict] [--format text|json]`. Standard library only. With `--strict`, the exit code is 1 when
 there are findings.
 
-| Rule                                                         | What it finds                                                                      |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `DEAD_POM`, `DEAD_CONNECTOR`, `DEAD_FRAGMENT`, `DEAD_HELPER` | Code that no test reaches, even through other code. `src/incubator/` is left alone |
-| `DOM_TAMPERING`                                              | A script that removes what protects a form                                         |
-| `BARE_ASSERTION_ERROR`                                       | A page object that raises `AssertionError`                                         |
-| `TRANSIENT_GAP_TEST`                                         | A gap test that ends with an error that is retried, or without a name              |
-| `HARDCODED_CONSTANT_DRIFT`                                   | A text of 8 characters or more, typed again although it has a constant             |
-| `LOCAL_PATH_LEAK`                                            | A path of somebody's machine in a tracked file                                     |
-| `STRATEGY_DRIFT`                                             | Sections out of order, a title twice in section 7, a test name that does not exist |
-| `GAP_REFS_DRIFT`                                             | A reference to a gap that is retracted or unknown                                  |
-| `CI_LOG_ARTIFACT_GLOB`                                       | Logs that the CI never uploads, or missing artifacts that it ignores               |
-| `CI_PRECOMMIT_DRIFT`                                         | A CI with its own copy of the lint commands                                        |
-| `UNADAPTED_TESTSUITE_IMPORT`                                 | A campaign with the framework's `TestSuite` instead of the project's               |
-| `WATCHER_BURST_4`                                            | Four screenshots for each report of a watcher                                      |
-| `SEL_IMPLICIT_WAIT_MIX`, `SEL_SUPPRESSED_FULL_TIMEOUT`       | Selenium waits that lose the whole timeout                                         |
-| `PW_MKDTEMP_LEAK`, `PW_UNSAFE_FILE_URI`                      | Downloads that stay on the disk, file addresses that break on Windows              |
+| Rule                                                         | What it finds                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `DEAD_POM`, `DEAD_CONNECTOR`, `DEAD_FRAGMENT`, `DEAD_HELPER` | Code that no test reaches, even through other code. `src/incubator/` is left alone    |
+| `DOM_TAMPERING`                                              | A script that removes what protects a form                                            |
+| `BARE_ASSERTION_ERROR`                                       | A page object that raises `AssertionError`                                            |
+| `TRANSIENT_GAP_TEST`                                         | A gap test that ends with an error that is retried, or without a name                 |
+| `HARDCODED_CONSTANT_DRIFT`                                   | A text of 8 characters or more, typed again although it has a constant                |
+| `LOCAL_PATH_LEAK`                                            | A path of somebody's machine in a tracked file                                        |
+| `STRATEGY_DRIFT`                                             | Sections out of order, a title twice in section 7, a test name that does not exist    |
+| `GAP_REFS_DRIFT`                                             | A reference to a gap that is retracted or unknown                                     |
+| `CI_ARTIFACT_LOST`                                           | Logs, screenshots or reports that the CI does not upload, or whose absence it ignores |
+| `CI_PRECOMMIT_DRIFT`                                         | A CI with its own copy of the lint commands                                           |
+| `UNADAPTED_TESTSUITE_IMPORT`                                 | A campaign with the framework's `TestSuite` instead of the project's                  |
+| `WATCHER_BURST_4`                                            | Four screenshots for each report of a watcher                                         |
+| `SEL_IMPLICIT_WAIT_MIX`, `SEL_SUPPRESSED_FULL_TIMEOUT`       | Selenium waits that lose the whole timeout                                            |
+| `PW_MKDTEMP_LEAK`, `PW_UNSAFE_FILE_URI`                      | Downloads that stay on the disk, file addresses that break on Windows                 |
 
 ## Its limits
 

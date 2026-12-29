@@ -42,10 +42,10 @@ For a single-run review: the latest pair. For a "last K runs" comparison: the to
 
 ### Step 2 — Pick the matching log root
 
-Per `pick-logs`: latest `.ocarina_logs_<id>/` by mtime, cross-checked against the report's run id.
+Per `pick-logs`: latest `.ocarina_logs*/` by mtime, cross-checked against the report's run id.
 
 ```bash
-ls -dt .ocarina_logs_* | head -1
+ls -dt .ocarina_logs* | head -1
 ```
 
 ### Step 3 — Read the JSON; build the raw table

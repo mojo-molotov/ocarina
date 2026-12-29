@@ -817,8 +817,10 @@ Two workflows are conventional:
 The e2e matrix uses `fail-fast: false` — a Firefox failure doesn't abort Chrome. **Never collapse the matrix to a single browser** to "simplify" a
 run; browser-specific back-navigation (BFcache, session) is exactly what the matrix catches. Both jobs must pass before calling the suite green.
 
-**Lost artifacts must be visible.** The log folder is `.ocarina_logs_<id>/`, so upload `.ocarina_logs*/`; and never set `if-no-files-found: ignore` on
-logs or reports. **The CI runs the same hooks as you**: `pre-commit run --all-files`, not a second copy of the `ruff` and `mypy` commands.
+**Lost artifacts must be visible.** Logs, screenshots and reports sit in hidden folders, which `upload-artifact` skips without
+`include-hidden-files: true`. Never set `if-no-files-found: ignore` on them. The first run of a job writes to `.ocarina_logs/`, the next ones to
+`.ocarina_logs_<id>/`: upload `.ocarina_logs*/`. **The CI runs the same hooks as you**: `pre-commit run --all-files`, not a second copy of the `ruff`
+and `mypy` commands.
 
 If e2e is manual, it doesn't gate merges — it's explicit and expensive. To require it on a PR, dispatch from the branch and link the run in the PR
 description.

@@ -57,6 +57,15 @@ The `<run-id>` and `<uuid>` are random. **Picking by sort order over the names r
 
 ## Pick the latest run
 
+With `--logger file` or `terminal+file`, each report plugin writes its output path in the logs of its run. The script of `pick-logs` reads it, so the
+reports, the logs and the screenshots are surely from the same run:
+
+```bash
+python scripts/latest_run.py --root <suite>   # in the pick-logs skill: the "Report:" lines
+```
+
+"Report: none is named in the logs"? Then use the dates of the files, as below.
+
 Substitute the path you resolved in steps 1–2 above for `<reports-root>` below.
 
 ### DOCX side

@@ -22,5 +22,5 @@ Always include:
 - **Test** — from the log line.
 - **Step** — the success or failure message, which describes what the act was doing.
 
-Mark each row by its cross-reference outcome: **(earlier run)** when an older `.ocarina_logs_*` root names the shot, **(no log)** when no root does
+Mark each row by its cross-reference outcome: **(earlier run)** when an older `.ocarina_logs*` root names the shot, **(no log)** when no root does
 (orphaned — a probe or a manual click). A row with neither marker is confirmed fresh — it belongs to the run named by `$latest_logs`.

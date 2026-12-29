@@ -33,21 +33,13 @@ surface chains where `match` would genuinely improve clarity, and to _not_ surfa
 
 ### 1. Locate `if/elif` chains in the target
 
-A first-pass grep:
-
 ```bash
-grep -nE "^\s*elif " <target>/**/*.py
+python scripts/match_candidates.py src/                                          # in this skill
+python scripts/match_candidates.py $(git diff --name-only main..HEAD -- '*.py')  # a branch
 ```
 
-This finds every `elif`. The chain _length_ is what matters: count consecutive `elif`s under one `if` to find chains of 3+ branches. For precision
-when there's any doubt, walk the AST (find `ast.If` whose `orelse` is another `ast.If`, recursively, ≥ 3 levels). The grep first pass is usually
-enough.
-
-For a diff/branch audit, restrict to changed Python files first:
-
-```bash
-git diff --name-only main..HEAD -- '*.py'
-```
+It lists the chains of 3 branches or more on one expression. **High** means that every branch translates directly. **Maybe** means a guard, or a
+comparison with a bare name: `case LIMIT:` does not compare, it catches everything. The table below has the last word, on the closed set above all.
 
 ### 2. Classify each chain
 

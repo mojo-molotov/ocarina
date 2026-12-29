@@ -51,7 +51,7 @@ const broken: [string, string, () => void][] = [
     'ORPHAN_REFERENCE ai/skills/setup-environment/references/lost.md',
     () => fs.writeFileSync(path.join(copy, 'ai/skills/setup-environment/references/lost.md'), '# Lost')
   ],
-  ['a skill over 8 KB', `SKILL_OVER_CODEX_CAP ${SKILL}`, () => append(SKILL, 'word '.repeat(200))],
+  ['a skill over 8 KB', `SKILL_OVER_CODEX_CAP ${SKILL}`, () => append(SKILL, 'word '.repeat(9_000))],
   ['a default context over 32 KB', 'CONTEXT_CAP ai/CLAUDE.selenium.md', () => append('ai/CLAUDE.selenium.md', 'word '.repeat(2000))],
   ['a dead skill name', `DEAD_CROSS_REF ${SKILL}`, () => append(SKILL, 'Then `review-nothing`.')],
   ['a dead skill link', 'DEAD_CROSS_REF ai/skills/README.md', () => append('ai/skills/README.md', '[x](nothing/SKILL.md)')],

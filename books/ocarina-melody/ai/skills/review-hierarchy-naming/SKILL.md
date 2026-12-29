@@ -55,6 +55,12 @@ Read `references/what-does-not-count.md` before you start: it has the details.
 
 ### 1. Build the hierarchy map
 
+```bash
+python scripts/hierarchy.py --root <suite>   # in this skill
+```
+
+It prints the tree, with the place of each `name=`, then the exact and near repetitions. A line with `?` was not followed: open that file.
+
 Walk imports from the cycle file inward. The cycle calls factories, not constructors (`CLAUDE.md` → _"The cycle file calls factories, not
 constructors"_), so a literal-text grep for `TestCampaign(` and `TestSuite(` only finds the constructors inside the factory files.
 

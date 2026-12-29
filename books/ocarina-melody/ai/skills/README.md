@@ -86,8 +86,8 @@ Build / refresh a mental model — of the codebase, the ecosystem, the SUT's con
 
 Pick the right files from run output. Always mtime-sorted.
 
-- [pick-screenshots](pick-screenshots/SKILL.md) — screenshots from the flat screenshot heap; inspects the latest `.ocarina_logs_*` root to segment the heap by run and contextualise each shot (fresh / earlier run / no log).
-- [pick-logs](pick-logs/SKILL.md) — log roots from `.ocarina_logs_<id>/`.
+- [pick-screenshots](pick-screenshots/SKILL.md) — screenshots from the flat screenshot heap; inspects the latest `.ocarina_logs*` root to segment the heap by run and contextualise each shot (fresh / earlier run / no log).
+- [pick-logs](pick-logs/SKILL.md) — log roots from `.ocarina_logs*/`.
 - [pick-reports](pick-reports/SKILL.md) — DOCX / JSON from `.reports/`.
 
 ## Author (workflows that produce code or durable artifacts)
@@ -157,4 +157,4 @@ A few recurring chains:
 - Local environment bring-up → `setup-environment` (venv + tooling + skill-battery install into Claude Code + driver adapter choice + `CLAUDE.local.md` + strict `ruff`/`mypy`/pre-commit config + quality loop).
 - Engagement isn't the open public demo (client site / internal app / NDA / live PII) → `profile-environment` (seven-dimension latitude interview, emits `CLAUDE.profile.md`) → `setup-environment` Step 7 concatenates the profile appendix into `CLAUDE.md`. Re-run profiling and Step 7 when the engagement's terms change (staging → prod, demo data → real, an NDA lands).
 - About to dispatch a run → `propose-visual-review` (headed vs headless choice, command composed, user runs).
-- Inspecting run output → `pick-screenshots` always reaches into `pick-logs`' territory: the screenshot folder is a flat heap, so the latest `.ocarina_logs_*` root is what segments it by run and contextualises each shot. Picking screenshots without checking fresh logs gives recency but not meaning.
+- Inspecting run output → `pick-screenshots` always reaches into `pick-logs`' territory: the screenshot folder is a flat heap, so the latest `.ocarina_logs*` root is what segments it by run and contextualises each shot. Picking screenshots without checking fresh logs gives recency but not meaning.

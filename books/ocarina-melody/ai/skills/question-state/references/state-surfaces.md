@@ -40,20 +40,20 @@ so a _new_ login starts fresh. But state from a still-live cookie is a different
 
 ### 3. Leftover local artifacts
 
-Each run writes to `.reports/`, `.ocarina_logs_*`, `.screenshots/`, and creates a `.webdriver_profile_*/` temp dir per chrome driver. Accumulation:
+Each run writes to `.reports/`, `.ocarina_logs*`, `.screenshots/`, and creates a `.webdriver_profile_*/` temp dir per chrome driver. Accumulation:
 
 - **`.reports/json/*.json`** — every prior run's JSON results pile up. The most-recent one is the one to read
   (`ls -t .reports/json/*.json | head -1`).
 - **`.reports/docx/<run-id>/`** — same, plus the DOCX proofs.
-- **`.ocarina_logs_*/`** — one directory per run.
+- **`.ocarina_logs*/`** — one directory per run.
 - **`.webdriver_profile_*/`** — Selenium chrome temp profiles. `DriverBuilder` should clean these on `dispose()`, but force-killed runs leave them.
   (On Playwright, the equivalent leftovers are browser contexts and any `--video-dir` / `--trace-dir` artefacts.)
 
 Verification:
 
 ```bash
-ls -dt .reports/json/* .reports/docx/* .ocarina_logs_* .webdriver_profile_* 2>/dev/null | head -10
-du -sh .reports .ocarina_logs_* .webdriver_profile_* 2>/dev/null
+ls -dt .reports/json/* .reports/docx/* .ocarina_logs* .webdriver_profile_* 2>/dev/null | head -10
+du -sh .reports .ocarina_logs* .webdriver_profile_* 2>/dev/null
 ```
 
 The runtime CLI flag `--dont-force-delete-tmp-dirs` controls automatic cleanup on Windows (per Ocarina's `create_cli_store.py`). Leftover artifacts

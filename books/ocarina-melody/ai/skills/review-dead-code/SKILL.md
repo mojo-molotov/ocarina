@@ -52,6 +52,9 @@ Apply the resolution rules above. Surface both decisions in the audit header so 
 
 ### Step 2 — Walk the seven kinds
 
+Start with `suite_gardener.py` of the `audit-ai-setup` skill: its `DEAD_*` findings cover the page objects, connectors, fragments and driver helpers.
+Scenarios, suites and constants are still to walk.
+
 Read `references/walk-the-seven-kinds.md` before this step: it has the details.
 
 ### Step 3 — Surface the audit

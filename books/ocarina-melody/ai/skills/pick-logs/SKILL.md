@@ -19,78 +19,28 @@ Same rule as `pick-screenshots`. Each cycle run produces a directory tree like:
         ...
 ```
 
-The root carries a random suffix; **log directories do not sort by recency alphabetically**. Always use mtime. Anything else picks the wrong run.
+The first run writes to `.ocarina_logs/`, the next ones to `.ocarina_logs_<random>/`. **The names do not sort by date**, and a pattern such as
+`.ocarina_logs_*` misses the first run.
 
-## Locate the log root
+## Run the script
 
-### Step 1 — Read the bootstrap call
-
-The log dir is determined by `get_default_log_dir()` from `ocarina.opinionated.loggers.create_matching_logger`, called inside `main.py` or whichever
-file invokes `bootstrap(...)`. Look for it:
-
-```bash
-grep -rn "get_default_log_dir\|bootstrap(" src --include="*.py"
-```
-
-In the default Ocarina setup this resolves to `.ocarina_logs_<id>/` at the cwd. If the project customises it (an explicit `logger` config, an env
-override), follow the trail.
-
-### Step 2 — Fall back to filesystem if config is opaque
+`scripts/latest_run.py` of this skill finds the runs, reads the dates inside the logs, and ties each test to its log, its screenshots and the reports
+of the same run. It only reads.
 
 ```bash
-find . -maxdepth 3 -type d -name ".ocarina_logs_*" 2>/dev/null
+python scripts/latest_run.py --root <suite> --runs              # every run, newest first
+python scripts/latest_run.py --root <suite>                     # the latest run, test by test
+python scripts/latest_run.py --root <suite> --failed            # only what failed
+python scripts/latest_run.py --root <suite> --run 1             # the run before
+python scripts/latest_run.py --root <suite> --shot <name>.png   # the test of a screenshot
 ```
 
-### Step 3 — Pick the latest by mtime
+- **The status comes from the JSON result** of the run. Without it, the script writes `FAIL?`: a `🛑` in a log may be an attempt that a retry saved.
+- **Several recent runs?** Show the list and let the user pick.
+- **No log folder?** No run has written logs, or the logger was `mute` or `terminal`. Say so and stop.
+- **Logs elsewhere?** The suite passes its own `base_dir` to `create_matching_logger`. Read the call in `main.py`; the script does not look there.
 
-Substitute the resolved path for `<logs-parent>` below.
-
-```bash
-latest=$(ls -dt <logs-parent>/.ocarina_logs_* 2>/dev/null | head -1)
-echo "$latest"
-```
-
-If nothing matches, no run has produced logs yet — say so and stop. If multiple recent roots exist (two runs back-to-back), surface both:
-`ls -dt ... | head -3` and let the user pick which run they meant.
-
-## List the per-test logs under one root
-
-```bash
-find "$latest" -name "*.log" -type f -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -<N>
-# macOS:
-find "$latest" -name "*.log" -type f -exec stat -f '%m %N' {} + | sort -rn | head -<N>
-```
-
-Default `N = 20` — enough to surface every test in a small-to-medium cycle. Override on request.
-
-Strip the `[COPY N] ` prefix when bucketing for status: a copy belongs to the same test as the base; their outcomes should match (per
-`review-suite-stability`).
-
-## Filter to failures only
-
-A failing test's log contains:
-
-- A line starting with `🛑` (the failure marker from Ocarina's logger).
-- A Python traceback (`Traceback (most recent call last):`).
-- The autoscreen burst of four screenshot lines in quick succession (one per `FAIL_<uuid>_<n>.png`).
-
-```bash
-# all failing test logs in the latest root
-grep -rl "🛑" "$latest" --include="*.log"
-# or grep for Traceback if the icon isn't reliable in your terminal
-grep -rl "^Traceback " "$latest" --include="*.log"
-```
-
-## Cross-reference from a screenshot to its log
-
-Given a screenshot basename (`PASS_<uuid>.png` or `FAIL_<uuid>_<n>.png`), find the log line that names it:
-
-```bash
-grep -rln "<basename>" <logs-parent>/.ocarina_logs_* --include="*.log" | head -1
-```
-
-That gives you the test log; opening it shows the surrounding success/failure messages, the chronology, and any traceback. The pair
-`pick-screenshots → pick-logs` is the standard motion for investigating a failure: see the shots, then read the trail.
+A `[COPY N]` test is the same test, repeated by `--workers`.
 
 ## Surface — structured table
 
@@ -127,48 +77,6 @@ A common pattern when investigating a failure: open the failing test's log (full
 
 Like `pick-screenshots`, this is a navigation skill. The user reads the surfaced log files themselves.
 
-## Examples
-
-### Right after a run
-
-```bash
-ls -dt <logs-parent>/.ocarina_logs_* | head -1
-# → <logs-parent>/.ocarina_logs_<id>
-```
-
-Then list the 20 most recent `.log` files under that root, with `PASS`/`FAIL` flags inferred from content.
-
-### Failing-test-only listing
-
-```bash
-grep -rl "🛑" "$latest" --include="*.log"
-```
-
-A short list — only the tests that failed. For a fully expected run (5 intentional fails + 2 BFcache reds on Chrome), expect 7 entries. Anything else
-is a regression candidate (see `review-suite-stability`).
-
-### Cross-reference from a screenshot
-
-The user is looking at `FAIL_837f3b8c_1.png` from `pick-screenshots`. They want the log trail:
-
-```bash
-grep -rln "FAIL_837f3b8c_1.png" <logs-parent>/.ocarina_logs_* --include="*.log"
-# → .../Authentication/Session management/Logout - Back-button does not restore authenticated history view.log
-```
-
-Then open that log to read the chronology — the success messages leading up to the failure, the failure message itself, the traceback, the burst of
-four screenshot citations.
-
-### Sorting trap — what NOT to do
-
-```bash
-# wrong — UUIDs sort lexicographically, not by recency
-ls <logs-parent>/.ocarina_logs_* | head -1
-```
-
-Returns _whichever directory sorts first alphabetically_, not the most recent run. Same rule as for screenshots: filenames/dirnames with random
-suffixes do not encode time.
-
 ## When to run this skill
 
 - The user asks: "show me the latest log", "what did test X log?", "which tests failed in the last run?", "what's the trail for that screenshot?"
@@ -181,7 +89,7 @@ suffixes do not encode time.
 - It does not sort by filename. Ever.
 - It does not delete or move log files.
 - It does not open logs itself — the listing is the deliverable; opening is a follow-up action.
-- It does not parse semantic structure beyond PASS/FAIL inference — extracting "what step failed" / "what was the assertion" / "what was the
-  traceback" is the user's read, not the skill's parse.
+- It does not parse semantic structure beyond PASS/FAIL — extracting "what step failed" / "what was the assertion" / "what was the traceback" is the
+  user's read, not the skill's parse.
 - It does not aggregate stats (count of PASS/FAIL) — that's `review-suite-stability` working from the JSON report, which is more reliable than parsing
   logs.

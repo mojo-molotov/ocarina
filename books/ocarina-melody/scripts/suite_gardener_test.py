@@ -52,7 +52,7 @@ past_date = create_selenium_test(name="Booking - Past date", test_scenario=_scen
     "APP_FRD.md": "Past dates are accepted (G-DATA-1).\n",
     ".pre-commit-config.yaml": "repos: []\n",
     ".github/workflows/ci.yml": "steps:\n  - run: pre-commit run --all-files\n",
-    ".github/workflows/e2e.yml": "steps:\n  - name: Upload logs\n    uses: actions/upload-artifact@v4\n    with:\n      path: .ocarina_logs*/\n      if-no-files-found: error\n",
+    ".github/workflows/e2e.yml": "steps:\n  - name: Upload logs\n    uses: actions/upload-artifact@v4\n    with:\n      path: .ocarina_logs*/\n      include-hidden-files: true\n      if-no-files-found: error\n",
 }
 
 
@@ -165,8 +165,10 @@ class SuiteGardenerTest(unittest.TestCase):
 
     def test_pipelines(self):
         name = ".github/workflows/e2e.yml"
-        self.assertEqual(self.rules({name: CLEAN[name].replace("logs*", "logs")}), ["CI_LOG_ARTIFACT_GLOB"])
-        self.assertEqual(self.rules({name: CLEAN[name].replace("error", "ignore")}), ["CI_LOG_ARTIFACT_GLOB"])
+        self.assertEqual(self.rules({name: CLEAN[name].replace("logs*", "logs")}), [])  # the folder of a first run
+        for old, new in (("logs*", "logs_*"), ("error", "ignore"), ("include-hidden-files: true", "")):
+            with self.subTest(new):
+                self.assertEqual(self.rules({name: CLEAN[name].replace(old, new)}), ["CI_ARTIFACT_LOST"])
         self.assertEqual(self.rules({".github/workflows/ci.yml": "steps:\n  - run: ruff check src\n  - run: mypy src\n"}), ["CI_PRECOMMIT_DRIFT"])
 
     def test_an_accepted_finding_needs_a_reason(self):

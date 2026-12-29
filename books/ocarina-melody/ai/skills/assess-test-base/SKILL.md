@@ -55,7 +55,7 @@ ls src/constants/*.py
 # run history (latest only, by mtime)
 ls -t <project-root>/.reports/json/*.json 2>/dev/null | head -3
 ls -dt <project-root>/.reports/docx/*/ 2>/dev/null | head -3
-ls -dt <project-root>/.ocarina_logs_* 2>/dev/null | head -3
+ls -dt <project-root>/.ocarina_logs* 2>/dev/null | head -3
 ```
 
 For SUT artifacts: don't dump the GitHub source — note the repo URL and the `gh api` snippet. Don't open the live deployment in this skill; the
