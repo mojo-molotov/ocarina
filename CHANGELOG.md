@@ -4,7 +4,11 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+## 1.2.1 (2026-12-29)
+
 - **Dashboard on GitHub Pages**: the example workflow lost the previous runs as soon as a test failed. It keeps them now.
+- **README**: links to the dashboard demos, and to the page that gathers both books.
+- The code of the Python package is that of 1.2.0.
 
 ### Books
 

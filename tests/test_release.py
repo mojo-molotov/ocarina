@@ -148,6 +148,9 @@ def test_the_symphony_names_the_new_version_only(repo: Path) -> None:
     matrix = repo / release.SYMPHONY / "content.en/00-big-picture/02-stack-matrix.md"
     assert "PyPI, v**1.1.0**" in matrix.read_text("utf-8")
     assert f"npm, v**{release.dashboard_version(repo)}**" in matrix.read_text("utf-8")
+    # A version can also end a sentence.
+    answer = repo / release.SYMPHONY / "static/skills/answer/SKILL.md"
+    assert "Versioned to v1.1.0." in answer.read_text("utf-8")
     assert release.problems(repo) == []
 
     _edit(identity, "version 1.1.0", "version 1.0.0")

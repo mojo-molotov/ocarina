@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: mojo-molotov/ocarina
-          ref: 1.2.0 # the suite gardener
+          ref: 1.2.1 # the suite gardener
           path: .melody
           sparse-checkout: books/ocarina-melody/ai/skills/audit-ai-setup/scripts
 
