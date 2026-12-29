@@ -1,0 +1,36 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "Ocarina",
+    "identifier": "mojo-molotov.github.io",
+    "documentationUrl": "https://mojo-molotov.github.io/ocarina/llms.txt"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:mojo-molotov.github.io:ocarina-melody",
+      "displayName": "The Melody of Ocarina",
+      "type": "application/ai-catalog+json",
+      "url": "https://mojo-molotov.github.io/ocarina/melody/.well-known/ai-catalog.json",
+      "description": "How to use Ocarina, a browser-testing framework for Python, and the skills that write, run and review its test suites.",
+      "tags": ["ocarina", "book", "documentation"],
+      "representativeQueries": [
+        "How do I install Ocarina and write a first test?",
+        "How do I handle a flaky test with Ocarina?",
+        "Which skills help me review an Ocarina test suite?"
+      ]
+    },
+    {
+      "identifier": "urn:air:mojo-molotov.github.io:ocarina-symphony",
+      "displayName": "The Symphony of Ocarina",
+      "type": "application/ai-catalog+json",
+      "url": "https://mojo-molotov.github.io/ocarina/symphony/.well-known/ai-catalog.json",
+      "description": "How Ocarina and its ecosystem are built, and the reasons behind each decision.",
+      "tags": ["ocarina", "book", "design"],
+      "representativeQueries": [
+        "How is Ocarina built, and why?",
+        "Why does Ocarina refuse async/await?",
+        "How do the repositories of the Ocarina ecosystem fit together?"
+      ]
+    }
+  ]
+}

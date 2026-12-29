@@ -24,7 +24,7 @@ Each step says what happens when it works and when it doesn't. When one fails, t
 - **Tests in order.** A test belongs to a suite, a suite to a campaign, a campaign to a cycle. The smoke tests go first: when they fail, the rest doesn't start.
 - **Parallel runs**, with browsers that are reused.
 - **Retries you can see.** A test that needed a second attempt says so, with the error of the first one. A browser that crashed isn't a flaky test: the report tells them apart.
-- **Proof.** A Word document per test, with its screenshots. JSON for your own tools, and an optional [dashboard](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard).
+- **Proof.** A Word document per test, with its screenshots. JSON for your own tools, and an optional [dashboard](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard), with [live demos](https://mojo-molotov.github.io/ocarina/demos/).
 - **Its own runner.** Ocarina isn't a pytest plugin.
 
 ## Install
@@ -47,6 +47,8 @@ playwright install
 - [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/) teaches you to use it. Start here.
 - [The Symphony of Ocarina](https://mojo-molotov.github.io/ocarina/symphony/) explains how it is built, and why.
 - [Reference](https://github.com/mojo-molotov/ocarina/blob/main/REFERENCE.md): the command line, the reports, Playwright's particularities.
+
+Both books, the demos and the test report are on [one page](https://mojo-molotov.github.io/ocarina/).
 
 Three complete projects to copy from:
 

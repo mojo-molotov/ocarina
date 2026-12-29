@@ -118,7 +118,7 @@ A second file, `latest.json`, points to the last manifest written. A script does
 
 ## The dashboard
 
-`@ocarina/dashboard` is a Node.js tool. Ocarina itself stays in Python and doesn't need it: if the dashboard isn't installed, `generate_dashboard` logs a warning and the run goes on. Same thing if the dashboard crashes. A report never makes the tests fail.
+`@ocarina/dashboard` is a Node.js tool, and [three demos](https://mojo-molotov.github.io/ocarina/demos/) show what it makes of a run. Ocarina itself stays in Python and doesn't need it: if the dashboard isn't installed, `generate_dashboard` logs a warning and the run goes on. Same thing if the dashboard crashes. A report never makes the tests fail.
 
 You install it with `npm install --save-dev @ocarina/dashboard`, and it needs Node.js 24. `generate_dashboard` only runs the version installed in the project, in `node_modules`. It never goes looking for one on the Internet during a run.
 

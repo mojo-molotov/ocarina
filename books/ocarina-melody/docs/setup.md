@@ -570,7 +570,7 @@ The terminal shows how the latest run went. But the test that fails today, did i
 every run, and be able to compare them.
 
 Two plugins take care of that. The first one writes a _manifest_: a JSON file that describes the whole run. The second one hands the manifests to the
-dashboard, which turns them into a small website.
+dashboard, which turns them into a small website. [Three demos](https://mojo-molotov.github.io/ocarina/demos/) show what it looks like.
 
 The dashboard is a separate tool. It needs Node.js 24, and is installed in the project:
 
