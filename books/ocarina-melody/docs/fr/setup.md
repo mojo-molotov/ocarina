@@ -243,7 +243,7 @@ Ce sont des filtres par ID.
 #### Tags
 
 Comment lancer «&nbsp;tout ce qui touche à la connexion&nbsp;»&nbsp;? Avec des IDs, il faudrait tenir une liste à jour, et ne pas oublier d'y ajouter
-chaque nouveau test. Avec les tags, c'est le test lui-même qui dit de quoi il parle. L'_adapter_ les transmet&nbsp;:
+chaque nouveau test. Avec les tags, c'est le test lui-même qui dit de quoi il parle. L'_adapter_ se charge de les transmettre à Ocarina&nbsp;:
 
 ```python
 # cli_getters.py
@@ -278,20 +278,20 @@ Il ne reste qu'à poser un tag sur un test, puis à le demander&nbsp;:
 ```python
 test_login = create_selenium_test(
     name="Login",
-    tags=("auth",),  # la virgule compte : c'est un tuple
+    tags=("auth",),  # the comma matters: this is a tuple
     # * ...
 )
 ```
 
 ```bash
-python src/main.py --tag auth        # tous les tests "auth"
-python src/main.py --tag auth smoke  # tous les tests qui portent au moins un des deux
+python src/main.py --tag auth        # every "auth" test
+python src/main.py --tag auth smoke  # every test with at least one of the two
 ```
 
-Un tag posé sur une suite vaut pour tous ses tests. Il en va de même pour une campagne, à condition que son _adapter_ accepte lui aussi `tags`.
+Un tag posé sur une suite vaut pour tous ses tests. Pour une campagne, c'est pareil, à condition que son _adapter_ accepte lui aussi `tags`.
 
-Si aucun test ne porte le tag demandé, l'exécution s'arrête sur une erreur. Sans cela, une faute de frappe dans `--tag` donnerait une exécution sans
-aucun test, et rien ne le signalerait.
+Si aucun test ne porte le tag demandé, l'exécution s'arrête sur une erreur. Sans cela, une faute de frappe après `--tag` passerait inaperçue&nbsp;:
+aucun test ne serait lancé, donc aucun n'échouerait.
 
 ### 2.5 MatchPage
 
@@ -573,10 +573,10 @@ Le déroulement est le suivant&nbsp;:
 > `run_plugins` prend `results` en argument,  
 > ce qui indique sans ambiguïté par simple lecture de signature de fonction qu'ils s'exécutent en post-traitement, une fois les résultats disponibles.
 
-## 10. Regarder ses exécutions
+## 10. Comparer les exécutions dans un dashboard
 
-Le terminal raconte l'exécution qui vient de finir. Mais ce test échouait-il déjà hier&nbsp;? Pour le savoir, il faut garder les exécutions, et
-pouvoir les comparer.
+Le terminal raconte l'exécution qui vient de se terminer. Mais le test qui échoue aujourd'hui échouait-il déjà hier&nbsp;? Pour le savoir, il faut
+garder une trace de chaque exécution, et pouvoir les comparer.
 
 Deux plugins s'en chargent. Le premier écrit un _manifeste_&nbsp;: un fichier JSON qui décrit toute l'exécution. Le second confie les manifestes au
 dashboard, qui en fait un petit site web.
@@ -587,7 +587,8 @@ Le dashboard est un outil à part. Il demande Node.js 24, et s'installe dans le 
 npm install --save-dev @ocarina/dashboard
 ```
 
-On ajoute ensuite les deux plugins au bootstrap&nbsp;:
+Le dashboard lit le manifeste&nbsp;: il doit donc passer après lui. On réunit pour cela les deux plugins dans une seule fonction, que l'on ajoute au
+bootstrap&nbsp;:
 
 ```python
 def _describe_run(results: TestCycleResults) -> None:
@@ -614,22 +615,22 @@ def _describe_run(results: TestCycleResults) -> None:
 # * ...
 run_plugins(
     # * ...
-    lambda: _describe_run(results),  # <- [!] un seul plugin, car l'ordre compte
+    lambda: _describe_run(results),  # <- [!]
     # * ...
 )
 ```
 
-Après l'exécution, il suffit d'ouvrir `.reports/dashboard/index.html`, sans aucun serveur. Les exécutions suivantes s'ajouteront au même site, qui
-garde les vingt dernières par défaut.
+Une fois l'exécution terminée, il suffit d'ouvrir `.reports/dashboard/index.html` dans un navigateur&nbsp;: aucun serveur n'est nécessaire. Les
+exécutions suivantes s'ajouteront au même site, qui garde les vingt dernières par défaut.
 
 > ℹ️ Si le dashboard n'est pas installé, ou s'il échoue, les logs le signalent et l'exécution continue. Un rapport ne fait jamais échouer les tests.
 
-Pour y voir aussi les captures d'écran et ce qu'a dit chaque étape, il faut que le logger les note au passage. C'est le rôle d'`EventLogger`, déjà en
-place dans
+Pour y voir aussi les captures d'écran et ce qu'a dit chaque étape, il faut que le logger les enregistre au fil du test. C'est le rôle
+d'`EventLogger`, déjà en place dans
 [`ocarina-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/run.py).
 
-> ⚠️&nbsp;**Avant de publier ce site, on regarde ce qu'il contient.** On y trouve les logs complets et les captures d'écran, avec les mots de passe
-> qu'ils auraient laissé passer.
+> ⚠️&nbsp;**Avant de publier ce site, on regarde ce qu'il contient.** On y trouve les logs complets et les captures d'écran, y compris un mot de passe
+> qui s'y serait glissé.
 
 <llm-exclude>
 

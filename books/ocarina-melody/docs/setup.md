@@ -287,8 +287,8 @@ python src/main.py --tag auth smoke  # every test with at least one of the two
 
 A tag on a suite applies to all its tests. The same goes for a campaign, once its adapter takes `tags` too.
 
-If no test has the requested tag, the run stops with an error. Otherwise, a typo in `--tag` would give a run without a single test, and nothing would
-look wrong.
+If no test has the requested tag, the run stops with an error. Otherwise, a typo after `--tag` would go unnoticed: no test would run, so none would
+fail.
 
 ### 2.5 MatchPage
 
@@ -564,9 +564,10 @@ The flow is as follows:
 > `run_plugins` takes `results` as an argument,  
 > which makes it immediately clear from the function signature alone that they run as post-processing, once results are available.
 
-## 10. Looking at your runs
+## 10. Comparing runs in a dashboard
 
-The terminal shows how this run went. But did this test already fail yesterday? To find out, you need to keep the runs, and look at them side by side.
+The terminal shows how the latest run went. But the test that fails today, did it already fail yesterday? To find out, you need to keep a record of
+every run, and be able to compare them.
 
 Two plugins take care of that. The first one writes a _manifest_: a JSON file that describes the whole run. The second one hands the manifests to the
 dashboard, which turns them into a small website.
@@ -577,7 +578,7 @@ The dashboard is a separate tool. It needs Node.js 24, and is installed in the p
 npm install --save-dev @ocarina/dashboard
 ```
 
-Then add both plugins to the bootstrap:
+The dashboard reads the manifest, so it has to come second. That is why both plugins go into a single function, which is added to the bootstrap:
 
 ```python
 def _describe_run(results: TestCycleResults) -> None:
@@ -604,13 +605,13 @@ def _describe_run(results: TestCycleResults) -> None:
 # * ...
 run_plugins(
     # * ...
-    lambda: _describe_run(results),  # <- [!] one plugin, because the order matters
+    lambda: _describe_run(results),  # <- [!]
     # * ...
 )
 ```
 
-After the run, open `.reports/dashboard/index.html`. No server is needed. The next runs will be added to the same site, which keeps the last twenty by
-default.
+Once the run is over, open `.reports/dashboard/index.html` in a browser: no server is needed. The next runs will be added to the same site, which
+keeps the last twenty by default.
 
 > ℹ️ If the dashboard isn't installed, or if it fails, the logs say so and the run goes on. A report never makes the tests fail.
 
@@ -618,8 +619,8 @@ To see the screenshots and what each step said as well, the logger has to record
 already in place in
 [`ocarina-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/run.py).
 
-> ⚠️ **Before you publish this site, look at what is in it.** It contains the full logs and the screenshots, along with any password that was logged
-> or photographed.
+> ⚠️ **Before you publish this site, look at what is in it.** It contains the full logs and the screenshots, including any password that slipped into
+> them.
 
 <llm-exclude>
 

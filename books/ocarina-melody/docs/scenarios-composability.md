@@ -163,8 +163,8 @@ drive_page(
 NONE of these fantasies compile. Ocarina is anti _smart ass_.
 
 A lot of teams fight over _coding styles_.  
-Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**, with one exception,
-below.
+Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**. Only one mistake
+escapes the rule: that is the [blind spot](#blind-spot) described below.
 
 Ocarina enforces the same template for everyone, and these errors surface directly in the editor via _mypy_: instant feedback.
 
@@ -179,7 +179,7 @@ The goal is to shut down existential questions as early as possible. That is how
 
 #### Blind spot
 
-Let's put the same heterogeneous `act` calls directly in a `return`:
+We saw that _mypy_ rejects two different pages in the same `drive_page`. Yet it lets them through when the chain is written directly in a `return`:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -198,7 +198,7 @@ def scenario(driver: WebDriver, logger: ILogger):
 # No error. It should not compile.
 ```
 
-Let's name the chain before returning it:
+To get the error back, all it takes is naming the chain before returning it:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -219,11 +219,15 @@ def scenario(driver: WebDriver, logger: ILogger):
 # error: Cannot infer value of type parameter "TPOM" of "drive_page"
 ```
 
-_mypy_ settles for the `Any` expected by the `return`, and stops comparing the pages
-([python/mypy#21875](https://github.com/python/mypy/issues/21875), [ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).  
-Only this mistake slips through: the others are caught everywhere.
+Yet the code is the same. That is all we can observe: there is a hole in the type checking when a chain is returned directly. Two issues are open on
+the subject, one at _mypy_ ([python/mypy#21875](https://github.com/python/mypy/issues/21875)), the other at Ocarina
+([ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).
 
-**A chain is named, then returned.** The same goes wherever a type is already expected:
+The other mistakes seen above don't get through this hole: a connector meant for another page, or a `.failure()` and a `.success()` the wrong way
+round, are rejected even in a `return`.
+
+**So always name a chain before returning it.** The same hole exists in three other places: an annotated variable, a `Scenario`, and the `then` of a
+`when`.
 
 ```python
 chain: TestChain = [drive_page(...)]  # <- [!] Not checked
@@ -233,10 +237,12 @@ Scenario(test_chain=[drive_page(...)])  # <- [!] Not checked
 Scenario(test_chain=chain)  # OK
 
 when(..., then=[drive_page(...)])  # <- [!] Not checked
+click_confirm_cookies = drive_page(...)
 when(..., then=[click_confirm_cookies])  # OK
 ```
 
-With an annotated function, _mypy_ rejects a valid list as soon as it goes through several pages:
+There is also a case where the opposite happens: _mypy_ rejects a perfectly valid chain. It occurs when the function announces its return type, and
+the chain goes through several pages:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
@@ -251,7 +257,7 @@ def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
 # error: Incompatible return value type (got "list[object]", expected "Sequence[ChainRunner[Any]]")
 ```
 
-Parentheses are enough:
+All it takes is replacing the brackets with parentheses:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
@@ -264,7 +270,8 @@ def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
     return chain
 ```
 
-Same thing for a chain passed to `Scenario`. With a single `drive_page`, keep the trailing comma: `(drive_page(...),)`.
+The same goes for a chain that is named, then passed to `Scenario`. And if the chain holds a single `drive_page`, keep the trailing comma:
+`(drive_page(...),)`. Without it, this is no longer a tuple.
 
 ### match_page
 

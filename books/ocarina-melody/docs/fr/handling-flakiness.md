@@ -198,8 +198,8 @@ De là, il devient possible d'identifier les tests qui mériteraient d'être am�
 
 ## Les tests qui réussissent, mais pas du premier coup
 
-Tous ces rejeux ont un revers&nbsp;: un test qui réussit à la troisième tentative est affiché comme réussi, comme les autres. Le résumé de fin
-d'exécution vend donc la mèche&nbsp;:
+Tous ces rejeux ont un revers&nbsp;: un test qui réussit à la troisième tentative est affiché comme réussi, au même titre que les autres.
+Heureusement, le résumé de fin d'exécution vend la mèche&nbsp;:
 
 ```
   › Random error page render
@@ -214,14 +214,14 @@ Test results:
 1 RETRIED, 1 FLAKY
 ```
 
-Ce test d'`ocarina-example` est tombé deux fois sur une erreur 500 avant de réussir. Chaque tentative ratée est là, avec son erreur et, entre
-parenthèses, son origine&nbsp;:
+Ce test d'`ocarina-example` est tombé deux fois sur une erreur 500 avant de réussir. Chaque tentative ratée apparaît sous le test, avec son erreur et,
+entre parenthèses, l'origine du problème&nbsp;:
 
-- `app_or_test`&nbsp;: l'application ou le test a mal répondu. C'est là qu'il faut chercher en premier.
-- `infra_crash`&nbsp;: le navigateur ou son driver a planté. Le test lui-même n'y est pour rien.
+- `app_or_test`&nbsp;: l'application, ou le test lui-même. C'est là qu'il faut chercher en premier.
+- `infra_crash`&nbsp;: le navigateur ou son driver, qui a planté. Le test n'y est pour rien.
 
 `RETRIED` compte tous les tests rejoués. `FLAKY` ne compte que ceux dont le résultat a changé d'une tentative à l'autre, sans qu'un plantage du
-navigateur l'explique. Ce sont ceux à corriger en priorité.
+navigateur suffise à l'expliquer. Ce sont eux qu'il faut corriger en priorité.
 
 Le rapport JSON dit la même chose. Il y ajoute la durée de chaque test et la fin du log de chaque tentative ratée.
 
