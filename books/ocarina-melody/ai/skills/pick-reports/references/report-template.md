@@ -20,15 +20,16 @@ Output:
 
 ## JSON summary
 
-- counts: `{'success': 29, 'fail': 6}` (from the parse — see note in the test-strategy doc: totals are inflated by `--workers` clones; per-test status
+- counts: `{'success': 30, 'fail': 6}` (from the parse — see note in the test-strategy doc: totals are inflated by `--workers` clones; per-test status
   matters, not the total)
 - failures:
   - Appointment - Past date booking accepted
-  - Appointment - Server accepts empty date when client bypass applied
+
   - Appointments - Duplicate booking (same facility, date, program)
   - Appointments - Overlapping appointments (same date, different facilities)
   - Journey - History ordered most-recent date first
   - Logout - Back-button does not restore authenticated history view _(Chrome only; expected per the FRD's known-bugs section)_
+  - Logout - Session holds under back-forward stress (3 cycles) _(Chrome only; same)_
 ```
 
 Always include:

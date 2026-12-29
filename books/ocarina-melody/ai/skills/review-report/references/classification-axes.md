@@ -29,3 +29,12 @@ Two SKIPs with identical encoding in the JSON can have wildly different meaning;
 
 For every FAIL, check the log for retries. A test that died on its first life is a different signal from one that died after exhausting all lives —
 the second is closer to a chronic flake or a real defect (per `analyse-flakiness`).
+
+## Where a retry can be seen
+
+Neither the JSON nor the log files show it: Ocarina erases the log of an attempt before the next one. Only the terminal output has the line
+`Test died! Life: 1/5`, with the error just above. Ask for that output (in the CI, the log of the job). Without it, write "retries: not checked",
+never "no retry".
+
+A green after a retry is a finding when the first error is about a result, such as a wrong value: the page object raises an error that should not be
+in `transient_errors`.

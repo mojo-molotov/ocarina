@@ -16,8 +16,8 @@ audit does. It reads, reports and stops.
 python scripts/suite_gardener.py --root <suite> --format text
 ```
 
-It takes less than a second, runs no test and changes nothing. Each finding has a `Fix:`. The rules, and how to accept a finding with a reason, are in
-`references/suite-gardener.md`.
+It takes less than a second, runs no test and changes nothing. **Zero findings is not a proof** of a healthy suite. Each finding has a `Fix:`. The
+rules, and how to accept a finding with a reason, are in `references/suite-gardener.md`.
 
 ## Step 2 — Compare the skills and the context with the Holy Book
 

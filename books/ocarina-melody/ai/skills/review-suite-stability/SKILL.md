@@ -47,12 +47,12 @@ cd <project-root>
 mkdir -p .reports/stability/<run-id>
 for browser in firefox chrome; do
   for i in 1..N; do
-    ./.venv/bin/python -u -m src.main \
+    ./.venv/bin/python -u src/main.py \
       --driver-path <driver-for-browser> \
       --browser $browser \
       --workers 3 \
       --wait-timeout 15 \
-      --logger terminal+file
+      --logger terminal+file 2>&1 | tee .reports/stability/<run-id>/$browser-$i.txt
     # capture the JSON result before the next run overwrites
     cp .reports/json/<latest>.json .reports/stability/<run-id>/$browser-$i.json
   done
@@ -78,6 +78,15 @@ fixes) and then parse.
 
 For each `.reports/stability/<run-id>/$browser-$i.json`, walk the nested results and produce `{test_name: status}`. Status is one of `success` /
 `fail`. Strip the `[COPY N]` prefix when bucketing (a copy's outcome belongs to the underlying test).
+
+**A green may hide a retry.** The JSON does not say it, and Ocarina erases the first attempt from the log files. Only the terminal output keeps it:
+
+```bash
+grep -B4 'Test died! Life:' .reports/stability/<run-id>/*.txt
+```
+
+Write `P*` for a test that passed after a retry, with the error of its first attempt. A `P*` is never EXPECTED PASS: if the error is about a result (a
+wrong value, a page still open), it is a REGRESSION that the suite hides; otherwise it is a FLAKE.
 
 ### 5. Build the per-test matrix
 

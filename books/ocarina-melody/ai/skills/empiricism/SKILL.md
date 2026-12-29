@@ -31,15 +31,16 @@ A mature suite carries a small set of intentional reds — tests asserting behav
 in the gap inventory and (if user-facing) the FRD. As a worked instance, the gap table from <https://github.com/mojo-molotov/ocarina-with-ai-example>
 looks like this:
 
-| Test                                                                        | Why it's red                                | Reference                                     |
-| --------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
-| `Appointment - Past date booking accepted`                                  | SUT has no temporal validation              | FRD §9.7                                      |
-| `Appointment - Server accepts empty date when client bypass applied`        | SUT has no server-side date validation      | FRD §9.1                                      |
-| `Appointments - Duplicate booking (same facility, date, program)`           | SUT has no uniqueness constraint            | FRD §9.6                                      |
-| `Appointments - Overlapping appointments (same date, different facilities)` | SUT has no geographic-conflict detection    | FRD §9.6                                      |
-| `Journey - History ordered most-recent date first`                          | SUT renders history in submission order     | FRD §9.8 / §4.4                               |
-| `Logout - Back-button does not restore authenticated history view`          | Chrome BFcache restores the `no-store` page | FRD §9.11 / `IDENTIFIED_GAPS.md` §B-BROWSER-1 |
-| `Logout - Session holds under back-forward stress (3 cycles)`               | Same; held under back/forward churn         | FRD §9.11 / `IDENTIFIED_GAPS.md` §B-BROWSER-1 |
+| Test                                       | Why it's red                   | Reference |
+| ------------------------------------------ | ------------------------------ | --------- |
+| `Appointment - Past date booking accepted` | SUT has no temporal validation | FRD §9.7  |
+
+| `Appointments - Duplicate booking (same facility, date, program)` | SUT has no uniqueness constraint | FRD §9.6 | |
+`Appointments - Overlapping appointments (same date, different facilities)` | SUT has no geographic-conflict detection | FRD §9.6 | |
+`Journey - History ordered most-recent date first` | SUT renders history in submission order | FRD §9.8 / §4.4 | |
+`Logout - Back-button does not restore authenticated history view` | Chrome BFcache restores the `no-store` page | FRD §9.11 / `IDENTIFIED_GAPS.md`
+§B-BROWSER-1 | | `Logout - Session holds under back-forward stress (3 cycles)` | Same; held under back/forward churn | FRD §9.11 /
+`IDENTIFIED_GAPS.md` §B-BROWSER-1 |
 
 Your project will have its own; the schema is `Test name | Why it's red | Reference into gap inventory or FRD`.
 
@@ -80,7 +81,7 @@ Future readers should see: _"the rendered button literally says `Go to Homepage`
 
 Read `references/run-the-verifications-record-the-answer.md` before this step: it has the details.
 
-**Then doubt it.** Read `references/doubt-the-signal.md` and do its seven checks before Step 5: who created the element, which controls exist, two
+**Then doubt it.** Read `references/doubt-the-signal.md` and do its nine checks before Step 5: who created the element, which controls exist, two
 causes at least, and for a gap test the proof that it can be green, with its own `KnownGapError`.
 
 ### Step 5 — Write the test against the verified answer
@@ -106,7 +107,7 @@ See `references/when-to-run-this-skill.md`.
 - An **existing test fails** for a reason you don't yet understand. The empirical loop applies to _new_ tests, not to making old failures go away.
   Investigate the failure first (probe, log, screenshot) — only then decide whether to amend the test, file a bug, or update the docs.
 - A scenario you're **only refactoring** (renaming, moving, screenshot rule application, dispatcher introduction). Refactors preserve the contract;
-  the empirical loop is about _new_ contracts.
+  the empirical loop is about _new_ contracts. A change to how a check fails is not a refactor: see `CLAUDE.md` → "Prove that a check can still fail".
 
 ## What this skill does NOT do
 

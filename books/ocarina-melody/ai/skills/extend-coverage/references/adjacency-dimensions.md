@@ -37,9 +37,9 @@ only as setup, never as the subject of a test, are coverage gaps.
 
 Concrete examples from <https://github.com/mojo-molotov/ocarina-with-ai-example>:
 
-- For `HistoryPage`: `verify_has_appointments` exists. Covered by `view_history`? `verify_history_date_order` exists. Covered by `history_ordering`.
-  `verify_is_empty` covered by `empty_history`. Etc.
-- For `AppointmentPage`: `remove_visit_date_required` covered by `server_side_date_bypass`. `press_enter_on_visit_date` covered by
+- For `HistoryPage`: `verify_booking_in_history` exists. Covered by `book_and_verify_history`? `verify_date_order_in_history` exists. Covered by
+  `history_ordering`. `verify_is_empty` covered by `empty_history`. Etc.
+- For `AppointmentPage`: `verify_blocked_by_missing_date` covered by `missing_visit_date_validation`. `press_enter_on_visit_date` covered by
   `enter_on_visit_date_no_submit`. Etc.
 
 ### 4. Dispatcher path uncovered by any test
@@ -58,7 +58,7 @@ informational unless a specific path has reason to be deterministically exercise
 The FRD's known-bugs section (and the gap inventory) enumerate known SUT defects. Each one _should_ have an intentional-fail test pinning it.
 Cross-check entry by entry — illustrated against <https://github.com/mojo-molotov/ocarina-with-ai-example>:
 
-- Server-side date bypass: covered by `Appointment - Server accepts empty date when client bypass applied`. ✓
+- Missing server-side date check: no test, on purpose. A user cannot send an empty date, so the gap is documented from the source. ✓
 - Past-date booking: covered. ✓
 - Duplicate booking + same-day overlapping: covered. ✓
 - History sort order: covered. ✓

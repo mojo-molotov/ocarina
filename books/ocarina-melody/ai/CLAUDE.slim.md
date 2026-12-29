@@ -123,6 +123,10 @@ diagnosis.
 wrong (another clinic, a missing booking, a page still open after logout) → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`:
 a retry would turn an intermittent defect green. A driver timeout that means "the SUT did the wrong thing" is caught and raised as such.
 
+**Prove that a check can still fail.** After a change to error classes, `transient_errors`, waits or the `act` hook: compare each check before and
+after (error, retried or not), then make a page object read a wrong value once, on a throwaway copy. It must be red. The same reds as before and 0
+findings prove nothing here.
+
 ## Setup / teardown
 
 - **Action with both a URL-level entry point and a UI element:** tests where the action is incidental → use the URL (`driver.get(<action_url>)`).

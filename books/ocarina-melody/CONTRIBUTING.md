@@ -32,6 +32,9 @@ Start from what an agent really did, never from a score given by a model.
 4. **Replay the same request**, several times and in the same session for both versions: one run proves nothing, and two sessions may not send the
    same context. [Issue #6](https://github.com/mojo-molotov/ocarina-holy-book/issues/6) shows such an experiment, with its mistakes.
 
+5. **Try the correction itself before you publish it.** Agents apply a `Fix:` line or a rule to the letter, across a whole suite. Apply it to an
+   example suite, inject the defect it is about, and check that the suite still sees it.
+
 This is done by hand, on a maintainer's machine. No model runs in the CI.
 
 ## Writing a page

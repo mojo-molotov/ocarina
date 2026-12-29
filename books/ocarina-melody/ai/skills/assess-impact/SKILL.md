@@ -64,6 +64,7 @@ and the grep for a selector finds nothing.
 | **broken**                 | the selector / URL / path the node depends on no longer exists         | must update; cite the dead edge                             |
 | **stale behaviour-claim**  | a load-bearing "the SUT does X" is now suspect                         | re-verify → `empiricism` / `write-a-probe`                  |
 | **gap-test may flip**      | an intentional-fail's premise may no longer hold (SUT bug fixed?)      | `update-frd-and-tests` — reframe, never silently turn green |
+| **detection lost**         | a check that failed at once is now retried, or can no longer be red    | compare each check, then inject the fault once              |
 | **coverage gap opens**     | the change created a new case nothing covers                           | `extend-coverage`                                           |
 | **crosses the smoke gate** | a test moved in/out of smoke, or smoke now depends on the changed code | flag prominently — smoke gates the whole cycle              |
 | **reverify-only**          | wired downstream but probably fine                                     | run it; confirm green                                       |

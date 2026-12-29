@@ -29,6 +29,15 @@ there are findings.
 - `WRONG_VALUE_RETRIED` does not see a raw driver timeout, nor an error raised in an `except`. Read those by hand: does the timeout mean "the page is
   slow" or "the result is wrong"?
 
+## Zero findings is not a proof
+
+The checker knows some faults, not all, and a `Fix:` is advice. Its first advice for `BARE_ASSERTION_ERROR` was wrong: followed to the letter, it made
+wrong results retryable, and the checker then said that all was well. So, for each fix:
+
+- write what the check did before and does now: its error, and whether that error is retried;
+- when the way of failing changed, inject the fault once on a throwaway copy, and see the test go red;
+- if a `Fix:` makes the suite see less, do not apply it: report it.
+
 ## Accept one finding
 
 On the line itself, with a reason:

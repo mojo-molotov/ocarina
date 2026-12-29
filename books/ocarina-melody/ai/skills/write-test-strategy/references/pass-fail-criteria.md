@@ -11,7 +11,8 @@ Four buckets:
 
 The flake categorisation in bucket 4 hinges on the project's `transient_errors` constant (typically `src/constants/transient_errors.py`): exceptions
 listed there auto-retry, so a one-shot occurrence followed by a green retry is the expected shape. A failure that survives all retries with a known
-transient signature is the documented artifact, not a regression. Cite the file in §7 so reviewers know which exceptions are retried.
+transient signature is the documented artifact, not a regression. Cite the file in §7 so reviewers know which exceptions are retried. A wrong result
+(`UnexpectedResultError`) never belongs to bucket 4: a defect that comes and goes is a regression, not a flake.
 
 Add `Note on …` paragraphs for any flake category that needs explanation (cold-start, browser-runtime quirk, infrastructure-side contention, etc.).
 These are the dispatch lines a reviewer needs when they see a fail and want to know whether it's a known artifact or a regression.
