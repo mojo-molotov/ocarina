@@ -166,7 +166,7 @@ AUCUNE de ces fantaisies ne compile. Ocarina est anti _petit malin_.
 
 Beaucoup se battent avec des _coding styles_.  
 Ocarina est plus tranché&nbsp;:&nbsp;si le style n'est pas respecté, ce n'est pas une erreur de _lint_, ce n'est pas un avertissement. Ça ne
-**compile** pas. Une seule erreur échappe à la règle&nbsp;:&nbsp;c'est l'[angle mort](#angle-mort) décrit plus bas.
+**compile** pas. Une seule erreur échappe à la règle&nbsp;:&nbsp;c'est l'angle mort.
 
 Ocarina force le même gabarit pour tout le monde, et ces erreurs apparaissent directement dans l'éditeur via _mypy_&nbsp;:&nbsp;feedback instantané.
 
@@ -181,8 +181,8 @@ L'objectif est de clore les débats de _geeks_ au plus tôt. C'est ainsi qu'Ocar
 
 #### Angle mort
 
-On a vu que _mypy_ refuse deux pages différentes dans un même `drive_page`. Pourtant, il les laisse passer quand la chaîne est écrite directement dans
-un `return`&nbsp;:
+_mypy_ refuse deux pages différentes dans un même `drive_page`. Pourtant, il les laisse passer quand la chaîne est écrite directement dans un
+`return`&nbsp;:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -226,8 +226,8 @@ Le code est pourtant le même. C'est tout ce que l'on constate&nbsp;:&nbsp;il y 
 directement. Deux tickets sont ouverts à ce sujet, l'un chez _mypy_ ([python/mypy#21875](https://github.com/python/mypy/issues/21875)), l'autre chez
 Ocarina ([ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).
 
-Les autres erreurs vues plus haut ne passent pas par ce trou&nbsp;:&nbsp;un connector prévu pour une autre page, ou bien un `.failure()` et un
-`.success()` inversés, sont refusés même dans un `return`.
+Les autres erreurs ne passent pas par ce trou&nbsp;:&nbsp;un connector prévu pour une autre page, ou bien un `.failure()` et un `.success()` inversés,
+sont refusés même dans un `return`.
 
 **On nomme donc toujours une chaîne avant de la retourner.** Le même trou existe à trois autres endroits&nbsp;:&nbsp;une variable annotée, un
 `Scenario`, et le `then` d'un `when`.

@@ -51,3 +51,4 @@ way of introducing things.
 6. **Check every fact against its source.** An output is copied from a real run. An explanation read in an issue is only what its author thinks: write
    what you observed yourself, and link the issue.
 7. **Read it aloud, in both languages.** Each version is written for its readers, not translated word for word. Comments in the code stay in English.
+8. **Let the article unfold.** No signpost such as "described below", "seen above" or "as we saw": the reader is reading, and gets there.

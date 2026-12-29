@@ -164,7 +164,7 @@ NONE of these fantasies compile. Ocarina is anti _smart ass_.
 
 A lot of teams fight over _coding styles_.  
 Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**. Only one mistake
-escapes the rule: that is the [blind spot](#blind-spot) described below.
+escapes the rule: that is the blind spot.
 
 Ocarina enforces the same template for everyone, and these errors surface directly in the editor via _mypy_: instant feedback.
 
@@ -179,7 +179,7 @@ The goal is to shut down existential questions as early as possible. That is how
 
 #### Blind spot
 
-We saw that _mypy_ rejects two different pages in the same `drive_page`. Yet it lets them through when the chain is written directly in a `return`:
+_mypy_ rejects two different pages in the same `drive_page`. Yet it lets them through when the chain is written directly in a `return`:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -223,8 +223,8 @@ Yet the code is the same. That is all we can observe: there is a hole in the typ
 the subject, one at _mypy_ ([python/mypy#21875](https://github.com/python/mypy/issues/21875)), the other at Ocarina
 ([ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).
 
-The other mistakes seen above don't get through this hole: a connector meant for another page, or a `.failure()` and a `.success()` the wrong way
-round, are rejected even in a `return`.
+The other mistakes don't get through this hole: a connector meant for another page, or a `.failure()` and a `.success()` the wrong way round, are
+rejected even in a `return`.
 
 **So always name a chain before returning it.** The same hole exists in three other places: an annotated variable, a `Scenario`, and the `then` of a
 `when`.
