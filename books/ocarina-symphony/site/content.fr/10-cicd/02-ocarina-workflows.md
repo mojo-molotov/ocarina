@@ -125,7 +125,7 @@ Le paquet Python et les exemples partagent une version. Le dashboard a la sienne
 Le workflow s'en charge, mais **il ne part jamais tout seul**. On le lance à la main, sur `main`, jusqu'à trois fois&nbsp;:
 
 1. **`rehearse`** fabrique et vérifie tout, sans rien publier. C'est la répétition générale.
-2. **`release`, avec un numéro de version**, écrit ce numéro dans Ocarina et dans les exemples, puis pousse une branche. Une personne ouvre la pull request, écrit ce qui a changé et la fusionne.
+2. **`release`, avec un numéro de version**, écrit ce numéro dans Ocarina, dans les exemples et dans les pages de ce livre qui citent la version actuelle, puis pousse une branche. Une personne ouvre la pull request, écrit ce qui a changé et la fusionne.
 3. **`release`, sans numéro**, publie.
 
 Le dashboard ne part sur npm que si sa version n'y est pas encore. S'il a changé sans changer de version, rien n'est publié.

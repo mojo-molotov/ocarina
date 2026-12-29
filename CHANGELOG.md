@@ -4,6 +4,10 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+### Books
+
+- Symphony: the front page of the site, and what a release writes in this book.
+
 ## 1.2.1 (2026-12-29)
 
 - **Dashboard on GitHub Pages**: the example workflow lost the previous runs as soon as a test failed. It keeps them now.
