@@ -28,27 +28,12 @@
         box-sizing: border-box;
       }
       body {
-        margin: 0;
-        min-height: 100dvh;
-        display: grid;
-        align-content: center;
-        justify-content: center;
-        grid-template-columns: minmax(0, 34rem);
-        padding: 48px 24px;
+        max-width: calc(34rem + 48px);
+        margin: 0 auto;
+        padding: clamp(48px, 12vh, 120px) 24px 48px;
         background: var(--paper);
         color: var(--ink);
         font: 1.125rem/1.5 Charter, 'Bitstream Charter', Cambria, serif;
-      }
-      nav {
-        margin: 0 0 8px;
-        font: 0.875rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      }
-      nav a {
-        color: var(--soft);
-        text-underline-offset: 4px;
-      }
-      nav a:hover {
-        color: var(--ink);
       }
       h1 {
         margin: 0 0 32px;
@@ -63,7 +48,7 @@
       main li {
         border-top: 1px solid var(--rule);
       }
-      main li a {
+      main a {
         display: block;
         padding: 16px 0;
         color: inherit;
@@ -106,6 +91,9 @@
         color: inherit;
         text-underline-offset: 4px;
       }
+      footer > a {
+        margin-left: auto;
+      }
       footer a:hover {
         color: var(--ink);
       }
@@ -113,7 +101,6 @@
   </head>
   <body>
     <main>
-      <nav><a href="/">mojo-molotov</a></nav>
       <h1>Ocarina</h1>
       <ul>
         <li><a href="/ocarina/melody/"><strong>The Melody of Ocarina</strong><span>Learn it, and use it.</span></a></li>
@@ -128,6 +115,7 @@
         <li><a href="/ocarina/llms.txt">llms.txt</a></li>
         <li><a href="/ocarina/.well-known/ai-catalog.json">ai-catalog.json</a></li>
       </ul>
+      <a href="/">mojo-molotov</a>
     </footer>
   </body>
 </html>
