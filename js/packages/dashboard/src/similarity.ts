@@ -8,6 +8,9 @@
 import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 
+/** The miniature, then the digest. */
+export const FINGERPRINT_BYTES = 288;
+
 const paeth = (a: number, b: number, c: number): number => {
   const p = a + b - c;
   const pa = Math.abs(p - a);
@@ -121,7 +124,7 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
         ? stored
         : inColor(stored, palette, width, height, bitDepth);
 
-    const fp = new Uint8Array(288);
+    const fp = new Uint8Array(FINGERPRINT_BYTES);
     const size = `${String(width)}x${String(height)}x${String(bpp)}:`;
     fp.set(createHash('sha256').update(size).update(pixels).digest(), 256);
     for (let gy = 0; gy < 16; gy += 1) {

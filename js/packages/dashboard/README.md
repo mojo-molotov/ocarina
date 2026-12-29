@@ -44,5 +44,6 @@ Everything is optional. `title` is the name in the browser's tab, after the resu
 
 - `reports.json`: the list of the runs, with their figures.
 - `runs/<run_id>/data.json`: everything the page shows.
+- `fingerprints.json`: what the similarity of the screenshots is computed from. Each one is read once, when it arrives: you can compress the images of the site afterwards, under the same names, and the percentages stay those of the originals.
 
 In code: `import { buildDashboard } from '@ocarina/dashboard'`.

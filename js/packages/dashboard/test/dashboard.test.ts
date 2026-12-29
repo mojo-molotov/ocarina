@@ -538,6 +538,45 @@ describe('build', () => {
     );
   });
 
+  test('names the cause of a failure only when it is a crash of the browser', async () => {
+    const failed = { status: 'failed', error_type: 'E', error_message: 'no' };
+    const tests = [
+      aTest('a', { ...failed, cause: 'app_or_test', retries: [retry('app_or_test')] }),
+      aTest('b', { ...failed, cause: 'infra_crash' }),
+    ];
+    await buildDashboard({ inputs: [await save(aRun('r', tests))], output });
+    const page = await read('index.html');
+    assert.doesNotMatch(page, /Application or test/);
+    assert.match(page, /<span>Browser crash \(not an app bug\)<\/span>/);
+  });
+
+  test('compares the screenshots as they arrived, even if they were compressed since', async () => {
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const screenshots = ['../a.png', '../b.png'].map((path, i) => ({
+      path,
+      at: at(i),
+      attempt: 1,
+      step: 1,
+    }));
+    await buildDashboard({
+      inputs: [await save(aRun('r', [aTest('t', { screenshots })]))],
+      output,
+    });
+    const first = await read('index.html');
+    assert.ok(first.includes('99% similar'));
+    // A compression that loses the only pixel that changed.
+    for (const name of await readdir(join(output, 'screenshots'))) {
+      await writeFile(join(output, 'screenshots', name), aPng());
+    }
+    await buildDashboard({ inputs: [], output });
+    assert.equal(await read('index.html'), first);
+    // Without the file, or with a wrong one, it is computed again.
+    await writeFile(join(output, 'fingerprints.json'), '{"screenshots/x.png": "AAAA"');
+    await buildDashboard({ inputs: [], output });
+    assert.ok((await read('index.html')).includes('100% similar'));
+  });
+
   test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
     const a = pngFingerprint(aPng());
     const b = pngFingerprint(aPng(1));

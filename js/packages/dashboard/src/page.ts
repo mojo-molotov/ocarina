@@ -57,10 +57,9 @@ interface IndexedTest {
   test: TestCase;
 }
 
-const CAUSE: Record<Cause, string> = {
-  infra_crash: 'Browser crash (not an app bug)',
-  app_or_test: 'Application or test',
-};
+/** Only a crash of the browser is worth a label: the other cause means "anything else". */
+const causeLabel = (cause: Cause | null): string | null =>
+  cause === 'infra_crash' ? 'Browser crash (not an app bug)' : null;
 
 export const testAnchor = (campaign: string, suite: string, test: string): string =>
   `t-${createHash('sha256')
@@ -427,7 +426,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
     <h4 class="attempt-head">
       <span>Attempt ${attempt.index}</span>
       <span class="state is-${outcomeClass}">${outcomeText}</span>
-      ${attempt.cause === null ? null : html`<span class="muted">${CAUSE[attempt.cause]}</span>`}
+      ${causeLabel(attempt.cause) === null ? null : html`<span class="muted">${causeLabel(attempt.cause)}</span>`}
       ${attempt.took === null ? null : html`<span class="muted">${duration(attempt.took)}</span>`}
       ${last ? null : html`<span class="muted">retried</span>`}
     </h4>
@@ -762,10 +761,7 @@ function renderLoggedStory(
             </span>
           </div>
           <p class="attempt-sub muted">
-            ${[
-              attempt.cause ? CAUSE[attempt.cause] : null,
-              attempt.took !== null ? duration(attempt.took) : null,
-            ]
+            ${[causeLabel(attempt.cause), attempt.took !== null ? duration(attempt.took) : null]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -967,7 +963,7 @@ function testStory(
               </span>
               <span class="fail-meta">
                 ${test.error_type ? html`<code>${test.error_type}</code>` : null}
-                ${test.cause ? html`<span>${CAUSE[test.cause]}</span>` : null}
+                ${causeLabel(test.cause) === null ? null : html`<span>${causeLabel(test.cause)}</span>`}
               </span>
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
