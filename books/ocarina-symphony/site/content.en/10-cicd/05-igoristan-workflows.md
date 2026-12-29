@@ -13,10 +13,10 @@ series_order: 5
 
 ## Overview
 
-| Workflow     | Trigger             | OS                                                       | Effect                                                                             | Note       |
-| ------------ | ------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------- |
-| `ci-pr.yml`  | PR `**`, dispatch   | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm&nbsp;10 | 3 parallelized jobs: `wireit ci:format-check` + `wireit lint` + `wireit typecheck` | PR gate    |
-| `deploy.yml` | push main, dispatch | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm&nbsp;10 | `pnpm install --frozen-lockfile` + `pnpm build` + upload Pages                     | Production |
+| Workflow     | Trigger             | OS                                                       | Effect                                                         | Note       |
+| ------------ | ------------------- | -------------------------------------------------------- | -------------------------------------------------------------- | ---------- |
+| `ci-pr.yml`  | PR `**`, dispatch   | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm&nbsp;10 | 4 parallel jobs: format, lint, types and build                 | PR gate    |
+| `deploy.yml` | push main, dispatch | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm&nbsp;10 | `pnpm install --frozen-lockfile` + `pnpm build` + upload Pages | Production |
 
 ## `ci-pr.yml`
 
@@ -44,24 +44,34 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: .eslintcache
-          key: eslint-cache-${{ hashFiles('eslint.config.ts', 'src/**/*.*', 'package.json') }}
-      - name: Lint
-        run: pnpm lint
+          key: eslint-cache-${{ runner.os }}-${{ hashFiles('.eslintcache') }}
+          restore-keys: |
+            eslint-cache-${{ runner.os }}-
+      - name: Run ESLint
+        run: make lint
 
-  typecheck:
+  typecheck-project:
     env:
       WIREIT_CACHE: github
     steps:
       # ... same setup ...
       - name: Typecheck
-        run: pnpm typecheck
+        run: make typecheck
+
+  build:
+    if: github.event.pull_request.draft == false
+    steps:
+      # ... same ...
+      - name: Install & build project
+        run: make
 ```
 
-| Job            | Additional cache                        |
-| -------------- | --------------------------------------- |
-| `format-check` | wireit                                  |
-| `lint`         | wireit + `.eslintcache` (actions/cache) |
-| `typecheck`    | wireit + `tsbuildinfo` (via wireit)     |
+| Job                 | Additional cache                        |
+| ------------------- | --------------------------------------- |
+| `format-check`      | wireit                                  |
+| `lint`              | wireit + `.eslintcache` (actions/cache) |
+| `typecheck-project` | wireit + `tsbuildinfo` (via wireit)     |
+| `build`             | wireit. It doesn't run on a draft PR    |
 
 ## `WIREIT_CACHE: github`
 
@@ -116,7 +126,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with: { path: dist/client }
 
   deploy:
@@ -137,7 +147,7 @@ jobs:
 ## `dist/client/`
 
 ```yaml
-- uses: actions/upload-pages-artifact@v4
+- uses: actions/upload-pages-artifact@v5
   with:
     path: dist/client
 ```

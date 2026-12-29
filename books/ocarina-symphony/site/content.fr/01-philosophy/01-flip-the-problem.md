@@ -53,8 +53,8 @@ Conséquences observables dans le code&nbsp;:
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Pas de DSL textuel (pas de fichiers `.robot`, pas de `.feature`) | L'IA travaille mieux sur du Python typé que sur un méta-langage à grammaire propre. |
 | `ruff` ALL + `mypy` strict                                       | Plus le code est typé et linté, plus l'IA peut l'exploiter de façon fiable.         |
-| `CLAUDE.md`, `CLAUDE.slim.md` exposés                            | L'IA est un client de première classe de la documentation.                          |
-| 40+ `skills/` versionnés sur GitHub                              | Les procédures _LLM-friendly_ sont des artefacts comme les autres.                  |
+| Fichiers `CLAUDE*.md` exposés                                    | L'IA est un client de première classe de la documentation.                          |
+| 52 `skills/` versionnés sur GitHub                               | Les procédures _LLM-friendly_ sont des artefacts comme les autres.                  |
 | `llms.txt` /&nbsp;`llms-full.txt` générés au build VitePress     | Le site _publie_ activement vers les LLMs.                                          |
 
 L'incarnation pratique est le dépôt [`ocarina-with-ai-example`](../08-ai-example/README.md)&nbsp;: une suite e2e _réelle_, écrite **à 99% par Claude Code**, mais dont l'intelligence est partagée à hauteur de 50-50 entre l'auteur et l'IA.

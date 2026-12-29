@@ -157,7 +157,7 @@ class TestSuite(OriginalTestSuite[WebDriver]):
     ) -> None:
         if create_logger is None:
             def _create_logger():
-                return create_matching_logger(get_logger_mode())
+                return create_recording_logger(get_logger_mode())
             create_logger = _create_logger
 
         super().__init__(
@@ -186,6 +186,8 @@ class TestSuite(OriginalTestSuite[WebDriver]):
 | `transient_errors`               | `transient_errors` (project) | Includes `HttpErrorPageReachedError`, …  |
 | `copy_indicator`                 | `"+"` (not `"COPY"`)         | More compact logs (`[+1]` vs `[COPY 1]`) |
 | `put_space_after_copy_indicator` | `False`                      | `[+1]` (not `[+ 1]`)                     |
+
+The default logger comes from `create_recording_logger`, in `lib/ext/ocarina/adapters/agnostic/run.py`. It is the usual logger, which also records every line for the manifest (see [`../02-ocarina/11-opinionated/07-run-manifest-dashboard.md`](../02-ocarina/11-opinionated/07-run-manifest-dashboard.md)).
 
 After adaptation:
 
@@ -237,4 +239,4 @@ The Melody puts it (chapter "First steps"):
 
 > This is the most important adapter to understand. `TestSuite` natively exposes a large number of parameters. The goal of this adapter is to create a **facade** around it: some values are hardcoded once and for all, others are optionally exposed with sensible defaults. _Narrowing_.
 
-Ocarina exposes 14 parameters for `TestSuite`. The project uses the same values for 6–7 of them every time. Pin those in the adapter, expose only what varies. Smaller API surface, more opinionated defaults.
+`TestSuite` has 16 parameters. The adapter pins five of them, since the project always gives them the same value. It exposes eight, and leaves the other three at their default. Smaller API surface, more opinionated defaults.

@@ -11,12 +11,14 @@ For any question about the ecosystem, **start with `answer`** — it is the orch
 ## Related
 
 - [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/llms.txt): How to use Ocarina: installation, first scenarios, flaky tests, AI agents and their skills.
-- [`ocarina` on GitHub](https://github.com/mojo-molotov/ocarina): Python framework source (DSL, orchestration, infra) — ~4,060 SLOC (~8,700 raw lines in `src/`), one runtime dependency, MIT; auditable directly.
+- [`ocarina` on GitHub](https://github.com/mojo-molotov/ocarina): Python framework source (DSL, orchestration, infra) — ~5,050 SLOC (~10,170 raw lines in `src/`), one runtime dependency, MIT; auditable directly.
 - [`ocarina-example` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example): Canonical end-to-end suite against Igoristan.
 - [`ocarina-with-ai-example` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example): End-to-end suite against CURA, co-written with Claude Code.
+- [`ocarina-with-playwright-example` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example): The same approach with Playwright instead of Selenium.
+- [`@ocarina/dashboard` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard): The static site made from the run manifests.
 - [`igoristan` on GitHub](https://github.com/mojo-molotov/igoristan): Deliberately chaotic public SUT (GitHub Pages).
 - [`tests-workers` on GitHub](https://github.com/mojo-molotov/tests-workers): Vercel Edge backend (OTP, Corsicadex).
-- [`ocarina-melody` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody): Public documentation site source + 40+ LLM skills.
+- [`ocarina-melody` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody): Public documentation site source + 52 LLM skills.
 
 ## Optional
 

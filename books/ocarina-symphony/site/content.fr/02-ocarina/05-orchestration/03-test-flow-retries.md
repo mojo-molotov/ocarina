@@ -16,22 +16,25 @@ tags: ["ocarina"]
 
 ## Pourquoi un niveau intermédiaire entre `TestSuite` et `TestExecutor`
 
-| Niveau         | Ne sait pas                                          |
-| -------------- | ---------------------------------------------------- |
-| `TestExecutor` | Le rejeu, la pool de drivers                         |
-| **`TestFlow`** | La concurrence inter-tests, l'agrégation suite-level |
-| `TestSuite`    | L'exécution d'une tentative, le rejeu                |
+| Niveau         | Ne sait pas                                                        |
+| -------------- | ------------------------------------------------------------------ |
+| `TestExecutor` | Le rejeu, la pool de drivers                                       |
+| **`TestFlow`** | La concurrence entre les tests, l'agrégation au niveau de la suite |
+| `TestSuite`    | L'exécution d'une tentative, le rejeu                              |
 
-C'est une séparation _vraiment stricte_. `TestFlow` est le seul à connaître à la fois la pool et la politique de rejeu&nbsp;: son job est de _combiner_ les deux.
+La séparation est _vraiment stricte_. `TestFlow` est le seul à connaître à la fois la pool et la politique de rejeu, et tout son travail consiste à _combiner_ les deux.
 
 ## Code
 
+Seul l'essentiel est montré ici&nbsp;: les arguments répétés et les messages de log sont abrégés.
+
 ```python
-def run(self, test: Test[Driver]) -> TestSuiteResult:
+def run(self, test: Test[Driver], *, tags: Tags = frozenset()) -> RecordedResult:
     max_attempts = 1 + self._max_retries
     setup_failures = 0
     last_steps_count = -1
     last_result = None
+    attempts: list[Attempt] = []
 
     taxonomy = (self._cycle_name, self._campaign_name, self._suite_name, test.name)
     logger_with_taxonomy = self._create_logger().set_domain_taxonomy(taxonomy)
@@ -39,20 +42,19 @@ def run(self, test: Test[Driver]) -> TestSuiteResult:
 
     for attempt in range(1, max_attempts + 1):
         self._act_counter.reset()
+        # ... on dit aux loggers de quel test et de quelle tentative il s'agit ...
 
-        with self._drivers_pool.acquire() as driver:
-            outcome = self._executor.execute(
-                test,
-                driver=driver,
-                taxonomy=taxonomy,
-                logger_with_taxonomy=logger_with_taxonomy,
-                logger_without_taxonomy=logger_without_taxonomy,
-                attempt=attempt,
-                max_attempts=max_attempts,
-            )
+        try:
+            with self._drivers_pool.acquire() as driver:
+                outcome = self._executor.execute(test, driver=driver, ...)
+        except DriverDiedError as exc:
+            ...  # le driver n'a pas démarré, cf. plus bas
 
         if outcome.skipped:
-            return None, -1, test.test_id
+            return RecordedResult(None, -1, test.test_id, tags=tags, copy=test.copy)
+
+        will_retry = outcome.should_retry and attempt < max_attempts
+        attempts.append(self._record(attempt, error=outcome.error, retried=will_retry, ...))
 
         if outcome.setup_failed:
             setup_failures += 1
@@ -60,7 +62,7 @@ def run(self, test: Test[Driver]) -> TestSuiteResult:
         last_result = outcome.result
         last_steps_count = outcome.steps_count
 
-        if outcome.should_retry and attempt <= max_attempts:
+        if will_retry:
             logger_with_taxonomy.cleanup()
             time.sleep(attempt)
             continue
@@ -68,15 +70,13 @@ def run(self, test: Test[Driver]) -> TestSuiteResult:
         break
 
     if setup_failures >= max_attempts:
-        msg = (
-            f"{test.name} — Skipped: setup failed on all"
-            f" {max_attempts} attempts. Fix the setup before retrying."
-        )
-        logger_with_taxonomy.warning(msg)
-        return None, -1, test.test_id
+        ...  # le setup n'a jamais marché, cf. plus bas
 
     self._act_counter.reset()
-    return last_result, last_steps_count, test.test_id
+    return RecordedResult(
+        last_result, last_steps_count, test.test_id,
+        attempts=attempts, tags=tags, copy=test.copy,
+    )
 ```
 
 ## Anatomie ligne par ligne
@@ -87,7 +87,7 @@ def run(self, test: Test[Driver]) -> TestSuiteResult:
 max_attempts = 1 + self._max_retries
 ```
 
-`_max_retries` est passé au constructeur (default 8). Donc `max_attempts = 9` par défaut. La Mélodie y fait référence&nbsp;: «&nbsp;_9 vies, comme un chat_ 🐱&nbsp;» dans le chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;».
+`_max_retries` est passé au constructeur et vaut 8 par défaut. Un test a donc droit à 9 tentatives. La Mélodie y fait référence&nbsp;: «&nbsp;_9 vies, comme un chat_ 🐱&nbsp;» dans le chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;».
 
 ### Construction des deux loggers _une seule fois_
 
@@ -97,7 +97,7 @@ logger_with_taxonomy = self._create_logger().set_domain_taxonomy(taxonomy)
 logger_without_taxonomy = self._create_logger()
 ```
 
-Deux loggers, **construits une seule fois** pour toutes les tentatives. C'est le `FileLogger` qui se charge de _réinitialiser_ son fichier à la prochaine tentative (`logger.cleanup()`, voir plus bas).
+Les deux loggers sont **construits une seule fois** pour toutes les tentatives. Entre deux tentatives, c'est `logger.cleanup()` qui remet le fichier à zéro (voir plus bas).
 
 ### Boucle principale
 
@@ -108,15 +108,36 @@ for attempt in range(1, max_attempts + 1):
         outcome = self._executor.execute(...)
 ```
 
-- **`act_counter.reset()`** avant chaque tentative pour ne pas compter les pas de test de l'exécution précédente du test.
-- **`with pool.acquire() as driver`**&nbsp;: un driver _frais_ par tentative. Le `with` garantit le dispose à la sortie, même en cas d'exception.
-- **`executor.execute(...)`** délègue tout le reste.
+- **`act_counter.reset()`** avant chaque tentative, pour ne pas compter les pas de test de la précédente.
+- **`with pool.acquire() as driver`**&nbsp;: un driver _frais_ par tentative. Le `with` garantit qu'il est fermé à la sortie, même en cas d'exception.
+- **`executor.execute(...)`** s'occupe de tout le reste.
 
-### Trois branchements après chaque tentative
+### Et si le driver ne démarre pas&nbsp;?
+
+Le navigateur peut mourir avant même que le test ait commencé. Dans ce cas, c'est `acquire()` qui lève un `DriverDiedError`&nbsp;:
+
+```python
+except DriverDiedError as exc:
+    will_retry = attempt < max_attempts
+    # ... un avertissement dans le log, puis attempts.append(...) ...
+    if will_retry:
+        logger_with_taxonomy.cleanup()
+        time.sleep(attempt)
+        continue
+    # ... un dernier avertissement ...
+    return RecordedResult(None, -1, test.test_id, attempts=attempts, tags=tags, copy=test.copy)
+```
+
+Un driver n'est jamais réutilisé, donc le suivant a toutes ses chances&nbsp;: on rejoue. Si aucune tentative n'obtient de driver, le test est **SKIPPED**, et pas FAILED, puisqu'il n'a jamais pu tourner.
+
+### Que faire après une tentative&nbsp;?
 
 ```python
 if outcome.skipped:
-    return None, -1, test.test_id
+    return RecordedResult(None, -1, test.test_id, tags=tags, copy=test.copy)
+
+will_retry = outcome.should_retry and attempt < max_attempts
+attempts.append(self._record(...))
 
 if outcome.setup_failed:
     setup_failures += 1
@@ -124,7 +145,7 @@ if outcome.setup_failed:
 last_result = outcome.result
 last_steps_count = outcome.steps_count
 
-if outcome.should_retry and attempt < max_attempts:
+if will_retry:
     logger_with_taxonomy.cleanup()
     time.sleep(attempt)
     continue
@@ -132,32 +153,33 @@ if outcome.should_retry and attempt < max_attempts:
 break
 ```
 
-| Cas                                                  | Comportement                                                                                                                  |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `outcome.skipped` (par exemple `Test(skipped=True)`) | Retourne immédiatement `(None, -1, test_id)`. Pas de retry, pas de comptage.                                                  |
-| `outcome.setup_failed`                               | Incrémente `setup_failures`&nbsp;; le reste de la logique s'applique (peut quand même retry si `should_retry=True`).          |
-| `outcome.should_retry and attempt < max_attempts`    | `logger.cleanup()` (recycle le fichier de log), `time.sleep(attempt)` (backoff linéaire 1s, 2s, 3s, …), `continue` la boucle. |
-| sinon                                                | `break`&nbsp;—&nbsp;on a un verdict définitif (Pass ou Fail).                                                                 |
+| Cas                                                  | Comportement                                                                                                   |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `outcome.skipped` (par exemple `Test(skipped=True)`) | On s'arrête là et on retourne `(None, -1, test_id)`, sans rejeu.                                               |
+| `outcome.setup_failed`                               | On incrémente `setup_failures`. Un `setup` qui échoue demande toujours un rejeu, donc on passe au cas suivant. |
+| `will_retry`                                         | On vide le log (`logger.cleanup()`), on attend (`time.sleep(attempt)`), puis on recommence avec `continue`.    |
+| sinon                                                | `break`&nbsp;: le test a réussi, ou bien il a échoué pour de bon.                                              |
+
+Dans tous les cas sauf le premier, la tentative est notée dans `attempts` avant que son log soit effacé. Ce qu'on y note est expliqué dans [`09-attempts-and-failure-causes.md`](09-attempts-and-failure-causes.md).
 
 ### Backoff linéaire `time.sleep(attempt)`
 
-| Attempt | Sleep avant retry |
-| ------- | ----------------- |
-| 1       | 1s                |
-| 2       | 2s                |
-| 3       | 3s                |
-| 4       | 4s                |
-| 5       | 5s                |
-| 6       | 6s                |
-| 7       | 7s                |
-| 8       | 8s                |
-| 9       | 9s                |
+| Tentative ratée | Attente avant la suivante |
+| --------------- | ------------------------- |
+| 1               | 1s                        |
+| 2               | 2s                        |
+| 3               | 3s                        |
+| 4               | 4s                        |
+| 5               | 5s                        |
+| 6               | 6s                        |
+| 7               | 7s                        |
+| 8               | 8s                        |
 
-Total dans le pire des cas&nbsp;: `1+2+3+4+5+6+7+8+9 = 45s` de sleep cumulé, hors temps réel d'exécution.
+Il n'y a que huit attentes pour neuf tentatives, puisque rien ne suit la dernière. Au total, dans le pire des cas&nbsp;: `1+2+3+4+5+6+7+8 = 36s`, sans compter le temps d'exécution des tests eux-mêmes.
 
-Pourquoi **linéaire** plutôt qu'**exponentiel** (`2^attempt`)&nbsp;? Parce que le pire des cas exponentiel ferait `2+4+8+16+32+64+128+256+512 = 1022s` ≈ 17 min de sleep cumulé.
+Pourquoi **linéaire** plutôt qu'**exponentiel** (`2^attempt`)&nbsp;? Parce que dans le pire des cas, on attendrait `2+4+8+16+32+64+128+256 = 510s`, soit plus de huit minutes, pour un seul test.
 
-### Cas «&nbsp;_toutes les tentatives de setup ont échoué_&nbsp;»
+### Quand le `setup` échoue à chaque fois
 
 ```python
 if setup_failures >= max_attempts:
@@ -166,30 +188,51 @@ if setup_failures >= max_attempts:
         f" {max_attempts} attempts. Fix the setup before retrying."
     )
     logger_with_taxonomy.warning(msg)
-    return None, -1, test.test_id
+    return RecordedResult(None, -1, test.test_id, attempts=attempts, tags=tags, copy=test.copy)
 ```
 
-Si `setup()` a échoué à **chaque** tentative, le test est **SKIPPED**, pas FAILED. Si le setup ne marche jamais, on ne peut pas conclure que la chaîne est cassée, on conclut juste que **le test n'a pas pu être exécuté**. Un message explicite invite à _corriger le setup_ (action concrète).
+Si `setup()` a échoué à **chaque** tentative, le test est **SKIPPED**, pas FAILED. On ne peut pas en conclure que l'application est cassée, seulement que **le test n'a pas pu être exécuté**. Le message dit donc quoi faire&nbsp;: _corriger le setup_.
 
-C'est un détail qui sépare une _défaillance d'infrastructure_ d'une _défaillance fonctionnelle_.
+C'est un détail, mais il évite de confondre un problème d'_infrastructure_ avec une vraie régression.
 
-## `TestSuiteResult`
+## Le résultat, et ce qu'il transporte
+
+`TestFlow` remonte à `TestSuite` un triplet&nbsp;:
 
 ```python
 type TestSuiteResult = tuple[TestResult, _TestStepsCount, TestId]
 ```
 
-- `TestResult`&nbsp;: `Ok`, `Fail`, ou `None` (skip).
-- `_TestStepsCount`&nbsp;: `int`, `-1` si skip /&nbsp;setup_failed-all.
+- `TestResult`&nbsp;: `Ok`, `Fail`, ou `None` si le test a été _skippé_.
+- `_TestStepsCount`&nbsp;: `int`, qui vaut `-1` si le test a été _skippé_.
 - `TestId`&nbsp;: `str`.
 
-C'est le tuple qui remonte à `TestSuite`, qui l'agrège dans son `dict[str, TestSuiteResult]`.
+Mais il fallait aussi transmettre les tentatives et les tags. Ajouter un élément au triplet aurait cassé tout le code qui écrit `outcome, _, _ = result`. Depuis la version qui suit la `1.1.14`, `TestFlow` retourne donc un `RecordedResult`&nbsp;: c'est toujours un triplet, avec trois attributs en plus.
 
-## Pourquoi `logger.cleanup()` avant le retry
+```python
+class RecordedResult(tuple["TestResult", int, "TestId"]):
+    attempts: tuple[Attempt, ...]
+    tags: Tags
+    copy: TestCopy | None
+```
 
-On s'en fout d'avoir des artefacts (fichier de log dédié, ou bruit dans le DOCX) pour de la flakiness&nbsp;: inspecter le terminal pour constater la flakiness suffit. `cleanup` recycle donc le fichier de log courant à chaque retry, plutôt que d'en empiler un de plus pour chaque tentative.
+On le déballe comme avant. Pour lire le reste, on passe par trois petites fonctions, qui acceptent aussi un triplet ordinaire&nbsp;:
 
-Pour le `PrintLogger`&nbsp;: `cleanup` est un no-op.
+```python
+outcome, steps_count, test_id = result   # exactement comme avant
+
+attempts_of(result)                      # () pour un triplet ordinaire
+tags_of(result)
+copy_of(result)
+```
+
+## Pourquoi `logger.cleanup()` avant le rejeu
+
+On s'en fout d'avoir neuf fichiers de log pour un seul test. `cleanup` vide donc le fichier courant à chaque rejeu, plutôt que d'en empiler un de plus, et le rapport DOCX ne contient que le log de la dernière tentative.
+
+Jusqu'à la `1.1.14`, le log d'une tentative ratée disparaissait avec ce ménage, et il ne restait que le terminal pour constater la flakiness. Maintenant, `TestFlow` en garde une copie dans l'`Attempt` juste avant d'appeler `cleanup`. Le fichier est vidé, mais son contenu se retrouve dans les rapports.
+
+Pour le `PrintLogger`, `cleanup` ne fait rien.
 
 ## Tableau récapitulatif des paramètres `__init__`
 
@@ -205,14 +248,16 @@ def __init__(
     campaign_name: str,
     suite_name: str,
     max_retries: int = _DEFAULT_MAX_RETRIES,   # 8
+    is_infra_crash: IsInfraCrash | None = None,
 ) -> None: ...
 ```
 
-| Paramètre                                   | Source                                                                                                                                                 | Pourquoi                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `executor`                                  | `TestSuite._build_flow()` instancie&nbsp;; lui-même reçoit `create_logger`, `take_screenshot`, `act_counter`, `transient_errors`, `autoscreen_on_fail` | Délégation de l'exécution d'une tentative.   |
-| `drivers_pool`                              | Construit côté projet (`create_selenium_drivers_pool`)                                                                                                 | Acquisition de drivers frais.                |
-| `create_logger`                             | _Thunk_ qui retourne un nouveau logger                                                                                                                 | Construire deux loggers _une seule fois_.    |
-| `act_counter`                               | `ThreadsBasedActCounter()` thread-local                                                                                                                | Compter les `act` exécutés.                  |
-| `cycle_name`, `campaign_name`, `suite_name` | Injectés en cascade depuis `TestSuite`                                                                                                                 | Construire la taxonomy pour le `FileLogger`. |
-| `max_retries`                               | Défini par projet via `TestSuite(max_retries_per_test=...)`                                                                                            | 8 par défaut&nbsp;; 9 vies.                  |
+| Paramètre                                   | D'où il vient                                                                                                                               | À quoi il sert                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `executor`                                  | Construit par `TestSuite._build_flow()`, avec `create_logger`, `take_screenshot`, `act_counter`, `transient_errors` et `autoscreen_on_fail` | Exécuter une tentative.                                                            |
+| `drivers_pool`                              | Construit côté projet (`create_selenium_drivers_pool`)                                                                                      | Obtenir des drivers frais.                                                         |
+| `create_logger`                             | _Thunk_ qui retourne un nouveau logger                                                                                                      | Construire les deux loggers, _une seule fois_.                                     |
+| `act_counter`                               | `ThreadsBasedActCounter()`, propre à chaque thread                                                                                          | Compter les `act` exécutés.                                                        |
+| `cycle_name`, `campaign_name`, `suite_name` | Transmis par `TestSuite`                                                                                                                    | Construire la taxonomie pour le `FileLogger`.                                      |
+| `max_retries`                               | Réglé par projet avec `TestSuite(max_retries_per_test=...)`                                                                                 | 8 par défaut, donc 9 vies.                                                         |
+| `is_infra_crash`                            | Fourni par la pool, donc par l'adapter Selenium ou Playwright                                                                               | Reconnaître un navigateur mort, pour classer l'échec. Ne décide jamais d'un rejeu. |

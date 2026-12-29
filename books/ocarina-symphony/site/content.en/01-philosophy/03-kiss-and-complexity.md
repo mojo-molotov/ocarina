@@ -37,17 +37,17 @@ A first test scenario should look obvious to whoever reads it. If it needs expla
 
 So complexity has to earn its place: it's accepted inside the framework when it removes some from the scenarios, and refused when it only shows off technique.
 
-## A documented failure is worth more than a forced green
+## A documented failure is worth more than a forced pass
 
-The same reasoning applies to test results. A suite that is always green says little if the known defects have been hidden to keep it that way.
+The same reasoning applies to test results. A suite that always passes says little if the known defects have been hidden to keep it that way.
 
-`ocarina-with-ai-example` keeps its tests red on CURA's gaps (see [`../08-ai-example/05-security-gaps.md`](../08-ai-example/05-security-gaps.md)). From `CURA_TEST_STRATEGY.md`:
+`ocarina-with-ai-example` keeps its tests failing on CURA's gaps (see [`../08-ai-example/05-security-gaps.md`](../08-ai-example/05-security-gaps.md)). `CURA_TEST_STRATEGY.md` gives the table of the expected failures, then says:
 
-> Any failure outside the intentional gap fails and the expected chrome BFcache reds listed above (plus the `--workers 3` contention flake) is either a regression or a transient network error. Transient errors are auto-retried; persistent failures require investigation.
+> A red outside this table is a regression, or a network error that survived its retries. A green inside it means that CURA, or the browser, changed: find out which before touching the test.
 
 And the rule is engraved in the AI project's `CLAUDE.md`:
 
-> Spec changes: `update-frd-and-tests` (FRD first, tests follow). **Gap tests are reframed, not flipped.**
+> **Never turn an intentional-fail gap test green.** It stays red until the SUT changes (`empiricism`, `update-frd-and-tests`).
 
 ## Practicality as the goal
 

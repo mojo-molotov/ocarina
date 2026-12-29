@@ -19,7 +19,7 @@ sidebar:
 | 01  | [`01-strategy.md`](01-strategy.md)                           | Stratégie «&nbsp;_dehors comme un utilisateur_&nbsp;» + le `conftest.py` (FakeDriver, RecordingPOM, builders). |
 | 02  | [`02-cram-prysk.md`](02-cram-prysk.md)                       | Cram tests (`prysk`)&nbsp;: fichiers `.t`                                                                      |
 | 03  | [`03-pytest-scenarios.md`](03-pytest-scenarios.md)           | Scénarios de test appliqués au framework (pytest + allure + hypothesis).                                       |
-| 04  | [`04-mypy-plugins-types.md`](04-mypy-plugins-types.md)       | Tests sur le **typage statiques** via `pytest-mypy-plugins` (`*.yml`).                                         |
+| 04  | [`04-mypy-plugins-types.md`](04-mypy-plugins-types.md)       | Tests du **typage statique** via `pytest-mypy-plugins` (`*.yml`).                                              |
 | 05  | [`05-syrupy-snapshots.md`](05-syrupy-snapshots.md)           | Snapshot tests (`syrupy`) pour `pretty_print_results` et `results_to_json`.                                    |
 | 06  | [`06-hypothesis-properties.md`](06-hypothesis-properties.md) | Property-based testing pour les invariants.                                                                    |
 | 07  | [`07-coverage-policy.md`](07-coverage-policy.md)             | Politique de couverture&nbsp;: ce qui est testé, ce qui ne l'est PAS, pourquoi.                                |
@@ -27,13 +27,15 @@ sidebar:
 
 ## Tableau récapitulatif
 
-| Famille         | Outil                      | Quantité                                    | Sujet                                                           | Cible                               |
-| --------------- | -------------------------- | ------------------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
-| Scénarios       | `pytest` + `allure-pytest` | ~15 fichiers `test_*.py`                    | DSL, orchestration, acteur Playwright                           | Couvre le _comportement_            |
-| Cram            | `prysk`                    | 15 fichiers `.t`                            | CLI Selenium + Playwright&nbsp;: parsing, validations, defaults | Couvre la _surface utilisateur CLI_ |
-| Types statiques | `pytest-mypy-plugins`      | ~5 fichiers `*test_types.yml`               | Inférences de type, narrowing, erreurs attendues                | Couvre le _typage_                  |
-| Snapshots       | `syrupy`                   | 2 fichiers `.ambr`                          | Sortie de `pretty_print_results`, `results_to_json`             | Couvre le _format de sortie_        |
-| Property-based  | `hypothesis`               | 1 fichier (`test_invariants_properties.py`) | Comportement sur valeurs aléatoires                             | Couvre la _robustesse aux inputs_   |
+| Famille         | Outil                      | Quantité                                    | Sujet                                                             | Cible                               |
+| --------------- | -------------------------- | ------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------- |
+| Scénarios       | `pytest` + `allure-pytest` | 21 fichiers `test_*.py`                     | DSL, orchestration, tentatives, tags, rapports, acteur Playwright | Couvre le _comportement_            |
+| Cram            | `prysk`                    | 17 fichiers `.t`                            | CLI Selenium + Playwright&nbsp;: parsing, validations, defaults   | Couvre la _surface utilisateur CLI_ |
+| Types statiques | `pytest-mypy-plugins`      | 4 fichiers `test_types.yml`                 | Inférences de type, narrowing, erreurs attendues                  | Couvre le _typage_                  |
+| Snapshots       | `syrupy`                   | 2 fichiers `.ambr`                          | Sortie de `pretty_print_results`, `results_to_json`               | Couvre le _format de sortie_        |
+| Property-based  | `hypothesis`               | 1 fichier (`test_invariants_properties.py`) | Comportement sur valeurs aléatoires                               | Couvre la _robustesse aux inputs_   |
+
+Deux outils du dépôt ont aussi leurs tests, dans `tests/test_release.py` et `tests/test_check_llms.py`&nbsp;: celui qui prépare les versions, et celui qui vérifie les `llms.txt` des livres. Le dashboard a les siens, dans `js/`.
 
 ## Approche
 

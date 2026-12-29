@@ -26,8 +26,8 @@ Et la finalité&nbsp;:
 
 Deux bénéfices distincts&nbsp;:
 
-1. **Détection des _heisenbugs_ de concurrence**. Si un test a une race condition, il a plus de chances de se manifester quand il tourne N fois en parallèle.
-2. **Anti-hasard**. Si un test passe N fois en parallèle, il ne passe pas _par chance_.
+1. **Détection des _heisenbugs_ de concurrence**. Une _race condition_ a plus de chances de se manifester quand le même test tourne N fois en même temps.
+2. **Anti-hasard**. Un test qui réussit N fois en même temps ne réussit pas _par chance_.
 
 ## Code
 
@@ -50,37 +50,54 @@ def _prepare_tests_for_saturated_threading(
 
         cloned = copy.copy(original)
         space = " " if self._put_space_after_copy_indicator else ""
-        cloned.name = (
-            f"[{self._copy_indicator}{space}{copy_counters[original.name]}]"
-            f" {original.name}"
-        )
+        number = copy_counters[original.name]
+        indicator = f"[{self._copy_indicator}{space}{number}]"
+        cloned.name = f"{indicator} {original.name}"
+        cloned.copy = TestCopy(number=number, indicator=indicator)
         extra_tests.append(cloned)
 
     return base_tests + extra_tests
 ```
 
 1. **Liste de base**&nbsp;: conversion en `list` (mutation).
-2. **Court-circuit si vide**&nbsp;: possible avec `--only` ou `--exclude` qui auraient vidé la suite, d'où ce check.
+2. **Rien à cloner si la suite est vide**&nbsp;: `--only`, `--exclude` ou `--tag` ont pu écarter tous ses tests.
 3. **Boucle** `max_workers - len(base_tests)`&nbsp;:
    - **`random.choice(base_tests)`**&nbsp;: sélection aléatoire (un même test peut être cloné plusieurs fois).
-   - **`copy.copy(original)`**&nbsp;: copie shallow. Le scénario factory est partagé (référence), mais le `name` peut être modifié. C'est permis grâce à l'IoC + le fait que les scénarios doivent être **idempotents by-design**.
-   - **Renommage**&nbsp;: `[COPY 1] <name>`, `[COPY 2] <name>`. Le compteur est par-test.
+   - **`copy.copy(original)`**&nbsp;: une copie superficielle. La copie et l'original partagent la même factory de scénario, mais chacun a son `name`. On peut se le permettre grâce à l'IoC, et parce que les scénarios sont conçus pour être **idempotents**.
+   - **Renommage**&nbsp;: `[COPY 1] <name>`, `[COPY 2] <name>`. Chaque test a son propre compteur.
+   - **Étiquetage**&nbsp;: `cloned.copy` retient le numéro de la copie.
 4. **Retour**&nbsp;: `base + extras`.
+
+### Reconnaître une copie
+
+Comment un rapport sait-il que `[COPY 1] Login` est une copie, et non un test qui s'appelle vraiment comme ça&nbsp;? Il pourrait lire le nom, mais le préfixe est réglable, et rien n'interdit d'écrire un test dont le nom commence par un crochet.
+
+La suite le dit donc clairement, avec un `TestCopy`&nbsp;:
+
+```python
+@final
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TestCopy:
+    number: int       # 1 pour la première copie
+    indicator: str    # "[COPY 1]", tel qu'il apparaît dans le nom
+```
+
+On le retrouve sur le résultat, avec `copy_of(result)`. La fonction retourne `None` pour l'original.
 
 Notes&nbsp;:
 
-- **`# noqa: S311`**&nbsp;: ruff alerte sur `random.choice` (non cryptographique). C'est volontaire&nbsp;: on n'a pas besoin de hasard crypto, juste de variation.
-- **`copy.copy(original)`** suffit. `copy.deepcopy` serait excessif&nbsp;: on veut juste un nouveau wrapper avec un autre `name`, pas dupliquer la factory de scénario. C'est suffisamment bien fait pour marcher en étant très léger.
+- **`# noqa: S311`**&nbsp;: ruff alerte sur `random.choice` (non cryptographique). C'est volontaire&nbsp;: on n'a pas besoin d'un hasard digne de la cryptographie, juste de varier un peu.
+- **`copy.copy(original)`** suffit. `copy.deepcopy` serait excessif&nbsp;: on veut juste un nouveau wrapper avec un autre `name`, pas dupliquer la factory de scénario. C'est très léger, et ça marche.
 
 ## `saturate_workers`
 
 Le paramètre `saturate_workers` peut être réglé à **trois endroits** différents&nbsp;:
 
-| Niveau         | Source                               | Effet                    |
-| -------------- | ------------------------------------ | ------------------------ |
-| `bootstrap`    | `bootstrap(saturate_workers=...)`    | Default global           |
-| `TestCampaign` | `TestCampaign(saturate_workers=...)` | Surcharge le `bootstrap` |
-| `TestSuite`    | `TestSuite(saturate_workers=...)`    | Surcharge la campagne    |
+| Niveau         | Source                               | Effet                                 |
+| -------------- | ------------------------------------ | ------------------------------------- |
+| `bootstrap`    | `bootstrap(saturate_workers=...)`    | Valeur par défaut, pour tout le cycle |
+| `TestCampaign` | `TestCampaign(saturate_workers=...)` | Surcharge le `bootstrap`              |
+| `TestSuite`    | `TestSuite(saturate_workers=...)`    | Surcharge la campagne                 |
 
 Règle&nbsp;: **le plus profond gagne**. Tiré de la Mélodie&nbsp;:
 
@@ -112,7 +129,7 @@ extras = [
 tests = [test_login, [COPY 1] test_login, [COPY 2] test_login]
 ```
 
-Tous les 3 sont dispatch sur 3 drivers _parallélisés_. Si `test_login` a une race condition (par exemple un cache local non-thread-safe), elle se révèle.
+Les trois tests sont répartis sur trois drivers _parallélisés_. Si `test_login` a une _race condition_ (par exemple un cache local qui n'est pas _thread-safe_), elle finit par se montrer.
 
 ## Cas d'usage&nbsp;: maximiser le ciblage
 

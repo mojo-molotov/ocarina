@@ -33,7 +33,7 @@ sidebar:
 | Code écrit   | 99%         | 1%     |
 | Intelligence | 50%         | 50%    |
 
-> Almost every line was machine-written. The judgement behind it&nbsp;—&nbsp;what to test, what to distrust, when to dig and when to stop&nbsp;—&nbsp;was shared.
+> The code was the easy part. What to test, what to doubt and when to stop was decided together.
 
 C'est l'incarnation de [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md)&nbsp;:
 
@@ -58,7 +58,7 @@ L'humain garde le contrôle. L'IA produit la mécanique.
 2. **Tests de vulnérabilités de logique métier**&nbsp;: past-date booking, doublons, créneaux géographiquement impossibles.
 3. **Divergence cross-browser traitée comme un finding**&nbsp;: BFCache Chrome qui restaure une `no-store` page après logout.
 
-Chaque gap est documenté avec _file:line_ et _PHP evidence_, et matérialisé en _test intentionnellement rouge_ qui restera rouge tant que CURA n'est pas corrigé.
+Chaque gap est documenté avec _file:line_ et _PHP evidence_, et porté par un _test qui échoue exprès_, et qui échouera tant que CURA n'est pas corrigé.
 
 ## Lectures connexes
 

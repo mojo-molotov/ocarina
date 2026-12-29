@@ -32,18 +32,18 @@ const __ROUTES = {
 const ROUTES = createRoutes(__ROUTES, __ROOT);
 ```
 
-| Route                     | URL                                        | Rôle                                                            | Chaos volontaire                                           |
-| ------------------------- | ------------------------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| `HOME`                    | `/igoristan/`                              | Page d'accueil avec liens vers les autres pages, autoplay audio | &nbsp;—&nbsp;                                              |
-| `RANDOM_LOADERS`          | `/igoristan/random-loaders`                | Loaders pseudo-aléatoires                                       | Loaders qui restent affichés un temps variable             |
-| `SACRED_UPLOAD`           | `/igoristan/sacred-upload`                 | Formulaire d'upload `react-dropzone`                            | &nbsp;—&nbsp;                                              |
-| `DASHBOARD`               | `/igoristan/dashboard`                     | Login (mot de passe `figatellu`), MFA OTP optionnel             | `useAuth` peut échouer 10% du temps même avec le bon mdp   |
-| `DASHBOARD_NESTED`        | `/igoristan/dashboard/nested`              | Page protégée, requiert MFA                                     | &nbsp;—&nbsp;                                              |
-| `CORSICAMON`              | `/igoristan/corsicamon`                    | «&nbsp;_Pokédex corse_&nbsp;», 3 picks aléatoires via API key   | 1/5 chance de lever `Error('lol')` artificiellement        |
-| `RANDOM_ERROR`            | `/igoristan/random-error`                  | Page d'erreur factice                                           | Titre matché par `ERROR_PAGE_REGEX` côté tests             |
-| `CHAOTIC_FORM`            | `/igoristan/chaotic-form`                  | Formulaire instable                                             | Éléments `.catch-me-if-you-can` apparaissent aléatoirement |
-| `MADNESS`                 | `/igoristan/madness`                       | Histoires alternées (Cors, ThisIsBastia)                        | Rend l'une OU l'autre au hasard                            |
-| `DONKEY_SAUSAGE_DETECTOR` | `/igoristan/donkey-sausage-eater-detector` | Détecteur de sales siciliens de merde                           | 30% d'échec aléatoire (BSOD-style)                         |
+| Route                     | URL                                        | Rôle                                                             | Chaos volontaire                                           |
+| ------------------------- | ------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| `HOME`                    | `/igoristan/`                              | Page d'accueil avec liens vers les autres pages, autoplay audio  | &nbsp;—&nbsp;                                              |
+| `RANDOM_LOADERS`          | `/igoristan/random-loaders`                | Loaders pseudo-aléatoires                                        | Loaders qui restent affichés un temps variable             |
+| `SACRED_UPLOAD`           | `/igoristan/sacred-upload`                 | Formulaire d'upload `react-dropzone`                             | &nbsp;—&nbsp;                                              |
+| `DASHBOARD`               | `/igoristan/dashboard`                     | Login (mot de passe `figatellu`), MFA OTP optionnel              | `useAuth` peut échouer 10% du temps même avec le bon mdp   |
+| `DASHBOARD_NESTED`        | `/igoristan/dashboard/nested`              | Page protégée, requiert MFA                                      | &nbsp;—&nbsp;                                              |
+| `CORSICAMON`              | `/igoristan/corsicamon`                    | «&nbsp;_Pokédex corse_&nbsp;», 3 picks aléatoires via API key    | 1/5 chance de lever `Error('lol')` artificiellement        |
+| `RANDOM_ERROR`            | `/igoristan/random-error`                  | Aucune page ici, exprès&nbsp;: c'est la page d'erreur qui répond | Affiche une 404, ou une 500 dans 30% des cas               |
+| `CHAOTIC_FORM`            | `/igoristan/chaotic-form`                  | Formulaire instable                                              | Éléments `.catch-me-if-you-can` apparaissent aléatoirement |
+| `MADNESS`                 | `/igoristan/madness`                       | Histoires alternées (Cors, ThisIsBastia)                         | Rend l'une OU l'autre au hasard                            |
+| `DONKEY_SAUSAGE_DETECTOR` | `/igoristan/donkey-sausage-eater-detector` | Détecteur de sales siciliens de merde                            | 30% d'échec aléatoire (BSOD-style)                         |
 
 ## Page par page
 
@@ -121,8 +121,7 @@ export default function PokemonPicker() {
 
 Côté tests&nbsp;:
 
-- `corsicamon_enter_api_key.py`&nbsp;: entre l'API key dans l'UI.
-- `corsicamon_main.py`&nbsp;: draw, gestion des erreurs («&nbsp;_lol_&nbsp;»), retries.
+Les scénarios sont dans `tests/scenarios/corsicamon/`&nbsp;: `enter_api_key.py` saisit la clé d'API, `new_draw.py` tire de nouvelles cartes, `add_corsicamon.py` en ajoute une à la collection.
 
 ### `donkey-sausage-eater-detector`
 
@@ -160,7 +159,7 @@ Cas particulier&nbsp;: voir [`03-use-auth.md`](03-use-auth.md) pour le détail d
 ### Autres pages
 
 - **`random-loaders`**&nbsp;: loaders qui mettent plus ou moins de temps à afficher un résultat.
-- **`random-error`**&nbsp;: page d'erreur volontaire avec composants `ErrorCode`, `InternalErrorMsg`.
+- **`random-error`**&nbsp;: cette adresse n'a pas de page. `src/pages/_error/+Page.tsx` répond à sa place, avec une 404, ou une 500 dans 30% des cas.
 - **`madness`**&nbsp;: `Cors` et `ThisIsBastia` rendus alternativement.
 - **`sacred-upload`**&nbsp;: Dropzone + preview, log files uploads.
 

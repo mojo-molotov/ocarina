@@ -11,6 +11,8 @@ series_order: 3
 
 > Voir aussi [`../07-ocarina-example/11-ci.md`](../07-ocarina-example/11-ci.md)
 
+Ces workflows sont livrés avec l'exemple, dans [`ocarina/examples/`](https://github.com/mojo-molotov/ocarina/tree/main/examples). Ils tournent quand on en fait son propre dépôt. Dans `ocarina`, c'est `examples.yml` qui vérifie l'exemple (cf. [`02-ocarina-workflows.md`](02-ocarina-workflows.md)).
+
 ## Vue d'ensemble
 
 | Workflow      | Trigger                        | OS                                                                             | Effet                                                                         | Note              |
@@ -21,15 +23,15 @@ series_order: 3
 
 ## vs `ocarina/main_ci.yml`
 
-| Aspect                  | `ocarina/main_ci.yml`         | `ocarina-example/main_ci.yml` |
-| ----------------------- | ----------------------------- | ----------------------------- |
-| **Tests unitaires**     | Oui (pytest + cram)           | **Non**                       |
-| **Allure history**      | Oui                           | Non                           |
-| **GitHub Pages deploy** | Oui (Allure report)           | Non                           |
-| **Matrice OS**          | Oui (ubuntu + windows)        | Oui (idem)                    |
-| **Matrice Python**      | Optionnel (3.14 ou 3.14+3.15) | Non (3.14 seul)               |
+| Aspect                  | `ocarina/main_ci.yml`                | `ocarina-example/main_ci.yml`                      |
+| ----------------------- | ------------------------------------ | -------------------------------------------------- |
+| **Tests unitaires**     | Oui (pytest + cram)                  | **Non**                                            |
+| **Allure history**      | Oui                                  | Non                                                |
+| **GitHub Pages deploy** | Oui (Allure report)                  | Non                                                |
+| **Matrice OS**          | Oui (ubuntu + windows)               | Oui (idem)                                         |
+| **Matrice Python**      | 3.14 et 3.15, plus 3.16 à la demande | 3.14, plus une version en préparation à la demande |
 
-→ `ocarina` _se teste_ (tests unitaires) en CI. `ocarina-example` n'est soumis qu'à des tests _statiques_ en CI&nbsp;;&nbsp;ses tests dynamiques (e2e) sont déclenchés _à la demande_ via `e2e.yml`.
+La CI d'`ocarina` lance ses propres tests. Celle d'`ocarina-example` se contente de relire le code, sans l'exécuter. Ses tests e2e se lancent _à la demande_, avec `e2e.yml`.
 
 ## Le service Redis sidecar
 
@@ -45,7 +47,7 @@ services:
       --health-retries 5
 ```
 
-GitHub Actions "spins" un container Redis _en parallèle_ du job. Accessible sur `localhost:6379`. Healthcheck `redis-cli ping`.
+GitHub Actions démarre un conteneur Redis _à côté_ du job. Accessible sur `localhost:6379`. Healthcheck `redis-cli ping`.
 
 Les tests peuvent donc utiliser Redis pour les locks distribués (`OTP_SEND_LOCK_KEY`) sans avoir à provisionner un Redis externe.
 
@@ -57,32 +59,31 @@ e2e:
   environment: OC
 ```
 
-- Contient les `secrets`&nbsp;: `IGOR_API_KEY`, `DASH_USERNAME`, `DASH_PASSWORD`.
+- Il contient un secret, `IGOR_API_KEY`. L'identifiant et le mot de passe du dashboard, eux, sont écrits en clair dans le workflow&nbsp;: l'Igoristan est un site de démonstration, et tout le monde les connaît.
 - Peut requérir une approbation manuelle avant de lancer (utile si on consomme du quota).
 
-L'utilisateur qui dispatch le workflow doit avoir accès à l'environment OC.
+La personne qui lance le workflow doit avoir accès à cet environnement.
 
 ## Artefacts
 
 ```yaml
-- name: Upload artifacts
+- name: Upload screenshots
   if: always()
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
-    name: e2e-traces
-    path: |
-      .screenshots/
-      .ocarina_logs/
-      .reports/
+    name: screenshots # ... logs, reports
+    path: ${{ github.workspace }}/.screenshots/
+    retention-days: 30
+    include-hidden-files: true
 ```
 
-`if: always()`&nbsp;: upload même si le run fail. Pour pouvoir inspecter _pourquoi_ ça a fail.
+`if: always()` garde ces fichiers même quand le run échoue, et c'est justement là qu'on en a besoin. Il y a trois archives, conservées 30 jours&nbsp;:
 
 1. `.screenshots/`&nbsp;: toutes les captures d'écran.
-2. `.ocarina_logs/`&nbsp;: arbre de logs `cycle/campaign/suite/test.log`.
+2. `.ocarina_logs/`&nbsp;: les logs, rangés en `cycle/campaign/suite/test.log`.
 3. `.reports/`&nbsp;: sorties des plugins (DOCX + JSON).
 
-## cache venv hashé sur pyproject
+## Un cache qui suit `pyproject.toml`
 
 ```yaml
 - uses: actions/cache@v5
@@ -91,7 +92,7 @@ L'utilisateur qui dispatch le workflow doit avoir accès à l'environment OC.
     key: venv-${{ runner.os }}-py-${{ hashFiles('pyproject.toml') }}
 ```
 
-`hashFiles('pyproject.toml')`&nbsp;: si `pyproject.toml` change (nouvelle dep, version bumpée), la cache key change&nbsp;→&nbsp;cache miss →&nbsp;réinstall propre.
+`hashFiles('pyproject.toml')`&nbsp;: quand `pyproject.toml` change, pour une nouvelle dépendance par exemple, la clé du cache change aussi. L'ancien cache n'est plus utilisé, et tout est réinstallé proprement.
 
 ## `Setup Firefox`
 
@@ -100,6 +101,6 @@ L'utilisateur qui dispatch le workflow doit avoir accès à l'environment OC.
   uses: browser-actions/setup-firefox@<commit-sha>
 ```
 
-Action publique qui installe Firefox version matching le `geckodriver` téléchargé.
+Cette action publique installe Firefox, que pilotera le `geckodriver` téléchargé juste avant.
 
-Le _version pinning_ par SHA est utilisé partout pour toutes actions non-officielles (non préfixées par `actions/`) pour mitiger les risques de _Supply Chain Attack_.
+Toutes les actions qui ne viennent pas de GitHub (sans le préfixe `actions/`) sont épinglées par SHA, pour limiter le risque de _Supply Chain Attack_.

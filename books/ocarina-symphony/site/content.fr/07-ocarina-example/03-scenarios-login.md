@@ -139,7 +139,7 @@ Test simple&nbsp;: sur la dashboard login page, cliquer sur «&nbsp;_Back to Igo
 - Accès à `/dashboard/nested` _sans_ login&nbsp;→&nbsp;redirection.
 - Accès à `/dashboard/nested` _avec_ login _sans_ OTP&nbsp;→&nbsp;message «&nbsp;_Access requires OTP_&nbsp;».
 
-Le 3e cas utilise `pre_test_scenarios_fragments=[login_without_otp_happy_path]`&nbsp;:
+Le 3e cas utilise `pre_test_scenarios_fragments=[dashboard_login_without_otp_happy_path]`&nbsp;:
 
 ```python
 test_cant_access_the_protected_page_without_otp_using_the_ui = create_selenium_test(
@@ -147,11 +147,11 @@ test_cant_access_the_protected_page_without_otp_using_the_ui = create_selenium_t
     test_scenario=lambda driver, logger: Scenario(
         test_chain=dashboard_access_to_protected_page_without_otp_using_the_ui(driver, logger)
     ),
-    pre_test_scenarios_fragments=[login_without_otp_happy_path],
+    pre_test_scenarios_fragments=[dashboard_login_without_otp_happy_path],
 )
 ```
 
-→ Le **fragment** `login_without_otp_happy_path` est exécuté avant le test. Le test commence donc en étant déjà loggé sans OTP.
+→ Le **fragment** `dashboard_login_without_otp_happy_path` est exécuté avant le test. Le test commence donc en étant déjà loggé sans OTP.
 
 ## Data-driven multi-login
 

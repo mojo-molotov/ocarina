@@ -81,6 +81,12 @@ class TestCycle[Driver]:
     def run_all(self, *, saturate_workers: bool = True) -> TestCycleResults:
         self._results.clear()
 
+        # suites = every suite, smoke and main
+        if any(suite.has_tag_filter for suite in suites) and not any(
+            suite.test_names_and_ids for suite in suites
+        ):
+            raise NoTestSelectedError(f"{self.name}: no test has any of the requested tags.")
+
         def _run_smoke(*, fail_fast: bool) -> bool:
             failed = False
             for campaign in self._smoke_campaigns:
@@ -139,6 +145,18 @@ Since `1.1.10`, name uniqueness at all three levels is case-insensitive (NFC + c
 
 Raised _at construction_.  
 Name clash or invalid name → the user hears about it immediately.
+
+## A tag that no test has
+
+You launch the CI with `--tag smok`. A letter is missing, so no test matches. What should happen?
+
+A run without any test has no failure. If it went through, the CI would report a pass although nothing had been checked, and the typo could stay there for months. So `run_all` starts by counting the tests that are left. If there isn't a single one in the whole cycle, it raises a `NoTestSelectedError`:
+
+```
+NoTestSelectedError: e2e: no test has any of the requested tags.
+```
+
+One empty suite is fine as long as other suites still have tests. That's what happens nearly every time you filter.
 
 ## Mode selection via dispatch table
 
@@ -217,7 +235,7 @@ def _post_exec(results: TestCycleResults) -> None:
 
 ## Why `mode` is optional
 
-The default `"fail-fast-..."` covers 80% of cases.
+The default, `"fail-fast-..."`, fits most cases.
 
 `ocarina-example` flips to `wait-for-all-smoke-tests`&nbsp;—&nbsp;it has two _independent_ smoke campaigns (`global_smoke_tests` + `corsicamon_smoke`), and we want to see both fail if both fail.
 

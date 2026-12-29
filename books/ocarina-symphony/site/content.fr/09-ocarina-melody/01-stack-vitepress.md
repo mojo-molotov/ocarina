@@ -14,24 +14,19 @@ series_order: 1
 ```json
 {
   "dependencies": {
-    "@sugarat/theme": "0.5.34"
+    "@sugarat/theme": "0.5.34",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "21.3.0",
-    "@commitlint/cz-commitlint": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
-    "commitizen": "4.3.2",
+    "@types/three": "0.188.0",
     "editorconfig": "4.0.3",
     "eslint": "10.17.0",
     "eslint-plugin-import-x": "4.20.4",
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-unused-imports": "4.4.1",
     "globals": "17.15.1",
-    "husky": "9.1.7",
-    "inquirer": "12.9.6",
-    "is-ci": "4.1.0",
-    "lint-staged": "17.7.1",
     "pagefind": "1.6.0",
     "prettier": "3.10.3",
     "sass-embedded": "1.99.0",
@@ -48,15 +43,15 @@ series_order: 1
 }
 ```
 
-| Lib                                        | Rôle                                                      |
-| ------------------------------------------ | --------------------------------------------------------- |
-| `vitepress 2.0.0-alpha.21`                 | SSG framework, basé sur Vite                              |
-| `@sugarat/theme`                           | Theme blog tier-1 (templates, sidebar auto, cover images) |
-| `vue 3.5.48`                               | Requis par VitePress                                      |
-| `vitepress-plugin-image-optimize`          | Optimisation des images au build                          |
-| `pagefind 1.6.0`                           | Moteur de recherche statique (full-text, side-CDN)        |
-| `sass-embedded`                            | Compile SCSS (utilisé par `@sugarat/theme`)               |
-| Husky /&nbsp;lint-staged /&nbsp;commitlint | Mêmes outils que les autres dépôts (Conventional Commits) |
+| Lib                               | Rôle                                                      |
+| --------------------------------- | --------------------------------------------------------- |
+| `vitepress 2.0.0-alpha.21`        | SSG framework, basé sur Vite                              |
+| `@sugarat/theme`                  | Theme blog tier-1 (templates, sidebar auto, cover images) |
+| `vue 3.5.48`                      | Requis par VitePress                                      |
+| `vitepress-plugin-image-optimize` | Optimisation des images au build                          |
+| `pagefind 1.6.0`                  | Moteur de recherche statique (full-text, side-CDN)        |
+| `sass-embedded`                   | Compile SCSS (utilisé par `@sugarat/theme`)               |
+| `three`                           | Dessine les pages qui se tournent                         |
 
 ## `docs/.vitepress/config.mts`
 
@@ -79,14 +74,14 @@ export default defineConfig({
   locales: {
     root: {
       themeConfig: {
-        outline: { label: 'Table of content' },
+        outline: { label: 'Table of contents' },
         lastUpdated: { text: 'Last update', formatOptions: { ... } },
         skipToContentLabel: 'Skip to content',
-        sidebarMenuLabel: 'Related articles',
+        sidebarMenuLabel: 'Chapters',
         returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
-      title: "La Mélodie d'Ocarina",
+      title: 'The Melody of Ocarina',
       label: 'English',
       lang: 'en'
     },
@@ -96,7 +91,7 @@ export default defineConfig({
         returnToTopLabel: 'Retour en haut de page',
         lastUpdated: { text: 'Dernière mise à jour ', formatOptions: { ... } },
         skipToContentLabel: 'Passer au contenu',
-        sidebarMenuLabel: 'Voir aussi'
+        sidebarMenuLabel: 'Chapitres'
       },
       description: "Ocarina est le framework de test de navigateur web automatisé d'Igor.",
       title: "La Mélodie d'Ocarina",
@@ -114,8 +109,7 @@ export default defineConfig({
 ### 1. `base`
 
 ```typescript
-const base =
-  process.env.GITHUB_ACTIONS === "true" ? "/ocarina/melody/" : "/";
+const base = process.env.GITHUB_ACTIONS === "true" ? "/ocarina/melody/" : "/";
 ```
 
 → En CI (GitHub Actions)&nbsp;: base = `/ocarina/melody/` (préfixe GitHub Pages).  
@@ -155,8 +149,8 @@ import webpConfig from "./plugins/webp.ts";
 | Plugin          | Rôle                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------- |
 | `skills.ts`     | Publie `ai/skills/*/SKILL.md` et les fichiers `CLAUDE*.md`, et les répertorie dans `llms.txt` |
-| `llm.ts`        | Génère `llms.txt`, `llms-full.txt` et la version Markdown de chaque page        |
-| `manual.ts`     | Ajoute à la fin de `llms.txt` et de `llms-full.txt` les liens vers les projets voisins                   |
+| `llm.ts`        | Génère `llms.txt`, `llms-full.txt` et la version Markdown de chaque page                      |
+| `manual.ts`     | Ajoute à la fin de `llms.txt` et de `llms-full.txt` les liens vers les projets voisins        |
 | `well-known.ts` | Génère les catalogues destinés aux agents dans `.well-known/`                                 |
 | `pub.ts`        | Sert les PDFs depuis `pub/`                                                                   |
 | `webp.ts`       | Convertit les images en WebP au build                                                         |

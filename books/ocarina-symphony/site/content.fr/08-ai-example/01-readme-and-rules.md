@@ -12,16 +12,14 @@ tags: ["watcher"]
 
 ## README
 
-> ## A note to the reader
+> A test suite for CURA, the demo site of a medical clinic. An AI wrote almost all of it:
 >
-> This project is an experiment in AI-driven test engineering. In the interest of honesty about how it was built:
+> |              | Claude Code | Human |
+> | ------------ | ----------- | ----- |
+> | Code         | 99%         | 1%    |
+> | Intelligence | 50%         | 50%   |
 >
-> |                  | Claude Code | Human |
-> | ---------------- | ----------- | ----- |
-> | **Code written** | 99%         | 1%    |
-> | **Intelligence** | 50%         | 50%   |
->
-> Almost every line was machine-written. The judgement behind it&nbsp;—&nbsp;what to test, what to distrust, when to dig and when to stop&nbsp;—&nbsp;was shared.
+> The code was the easy part. What to test, what to doubt and when to stop was decided together.
 
 ## `CLAUDE.md`
 
@@ -118,9 +116,9 @@ Citation&nbsp;:
 
 > **Les tests gap sont reformulés, pas basculés au vert.** Inverser l'assertion, renommer, déplacer la ligne dans le doc de stratégie, consigner la date dans `IDENTIFIED_GAPS.md`. Le tout via `update-frd-and-tests`.
 
-Si un gap test était rouge (CURA ne valide pas la date) et qu'un jour CURA est patché (la date est maintenant validée), alors&nbsp;:
+Si un gap test échouait (CURA ne valide pas la date) et qu'un jour CURA est patché (la date est maintenant validée), alors&nbsp;:
 
-- ❌ Mauvaise approche&nbsp;: supprimer le test, le mettre en vert, retirer l'assertion.
+- ❌ Mauvaise approche&nbsp;: supprimer le test, le forcer à réussir, retirer l'assertion.
 - ✅ Bonne approche&nbsp;: **garder le test**, **inverser l'assertion** («&nbsp;_on s'attend à ce que la validation marche_&nbsp;»), renommer («&nbsp;_Date validation works_&nbsp;» au lieu de «&nbsp;_Date validation gap_&nbsp;»), mettre à jour `IDENTIFIED_GAPS.md` avec date de fix.
 
 → L'historique des gaps est **préservé**. Aucune amnésie.
@@ -156,7 +154,7 @@ Les règles ci-dessus sont des **contre-poids cognitifs** pour la machine.
 Sans elles, l'IA serait tentée&nbsp;:
 
 1. D'inventer un test au lieu de vérifier le SUT.
-2. De masquer une régression en mettant le test au vert.
+2. De masquer une régression en forçant le test à réussir.
 3. De suggérer un watcher positif («&nbsp;_login réussi_&nbsp;») pour avoir l'air rassurant.
 4. D'utiliser un cache local pour un quota distribué.
 5. De consommer énormément de tokens en navigant péniblement dans les screenshots, logs et rapports.

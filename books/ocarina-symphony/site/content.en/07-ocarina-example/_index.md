@@ -61,6 +61,7 @@ if __name__ == "__main__":
             run_plugins=lambda results: run_plugins(
                 lambda: generate_docx_proof(...),
                 lambda: generate_json_results(results=results, ...),
+                lambda: _describe_run(results),       # manifest, then dashboard
                 exceptions_logger=...,
             ),
         )

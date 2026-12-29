@@ -83,21 +83,21 @@ omit = [
 
 These files are **covered** by:
 
-- **`ocarina-example/e2e.yml`** (manual CI, Firefox + Redis).
-- **`ocarina-with-ai-example/ai_proof_e2e.yml`** (manual CI, Chrome + Firefox).
+- **`examples.yml`**, which you run by hand with the `browsers` box ticked. It runs the three examples in real browsers, with Selenium and with Playwright.
+- **`test_is_infra_crash.py`**, for telling a dead browser from a plain error. It needs no browser.
 
-**External e2e suites** prove the adapters work&nbsp;—&nbsp;not the framework's pytest coverage.
+The **examples** prove that these adapters work, not the coverage percentage.
 
 > Nuance for the Playwright actor: `infra/playwright/*` is **off the coverage metric**, yet its marshalling logic _is_ exercised by `test_playwright_driver_actor.py`, which patches `sync_playwright` with a mock and runs in CI **without a browser**. Omitted from the _score_ ≠ untested.
 
-### 4. Opinionated loggers (except FileLogger)
+### 4. The simplest loggers
 
-| Path                                                                                                     | Justification                                                                                              |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `print_logger.py`, `muted_logger.py`, `print_and_file_logger.py`, `create_matching_logger.py`, `utils/*` | Trivial variants (terminal only, muted, factory dispatch).                                                 |
-| `file_logger.py`                                                                                         | **Stays in scope**&nbsp;—&nbsp;it's the only one with real logic (taxonomy → file tree, cleanup, recycle). |
+| Path                                                                                                     | Justification                                                                                   |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `print_logger.py`, `muted_logger.py`, `print_and_file_logger.py`, `create_matching_logger.py`, `utils/*` | Trivial variants (terminal only, muted, factory dispatch).                                      |
+| `file_logger.py`                                                                                         | **Stays in scope**&nbsp;—&nbsp;it files the logs by taxonomy, reads them back and deletes them. |
 
-`FileLogger` is tested by `test_loggers_and_reports.py`. The others are trivial variations on `PrintLogger` that snapshots cover.
+`FileLogger` is tested by `test_loggers_and_reports.py`, with `PrintLogger` and `MutedLogger`. `EventLogger`, which writes down the events of a run, counts in the coverage as well. It is tested by `test_run_manifest.py`.
 
 ### 5. CLI traversed by cram
 
@@ -109,19 +109,20 @@ These files are **covered** by:
 
 ## Retained perimeter
 
-| Module                                                                                         | Why                                                                                                 |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/ocarina/railway/*`                                                                        | ROP core                                                                                            |
-| `src/ocarina/dsl/invariants/*`                                                                 | Invariants DSL&nbsp;—&nbsp;tested by pytest + mypy plugins + hypothesis                             |
-| `src/ocarina/dsl/testing/*` (except `selenium/`)                                               | Orchestration&nbsp;—&nbsp;tested in the "scenarios" folder of unit tests                            |
-| `src/ocarina/dsl/testing_with_railway/*`                                                       | ROP DSL&nbsp;—&nbsp;tested by scenarios + mypy plugins                                              |
-| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py`, `act_counter.py` | Agnostic infra&nbsp;—&nbsp;tested with `FakeDriver`                                                 |
-| `src/ocarina/aggregates/*`                                                                     | TypeGuard helpers                                                                                   |
-| `src/ocarina/custom_invariants/*`                                                              | Pre-built invariants&nbsp;—&nbsp;tested by "scenarios" and traversed by the classes that use them   |
-| `src/ocarina/opinionated/dsl/drive_page.py`                                                    | Trivial alias                                                                                       |
-| `src/ocarina/opinionated/infra/act_counter.py`                                                 | Thread-local counter                                                                                |
-| `src/ocarina/opinionated/launcher/bootstrap.py`                                                | Bootstrap&nbsp;—&nbsp;tested by `test_test_cycle_and_bootstrap.py`                                  |
-| `src/ocarina/opinionated/plugins/reports/*`                                                    | Plugins&nbsp;—&nbsp;tested by `test_loggers_and_reports.py`, `test_docx_tests_proofs.py`, snapshots |
+| Module                                                                       | Why                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/ocarina/railway/*`                                                      | ROP core                                                                                          |
+| `src/ocarina/dsl/invariants/*`                                               | Invariants DSL&nbsp;—&nbsp;tested by pytest + mypy plugins + hypothesis                           |
+| `src/ocarina/dsl/testing/*` (except `selenium/` and `playwright/`)           | Orchestration&nbsp;—&nbsp;tested in the "scenarios" folder of unit tests                          |
+| `src/ocarina/dsl/testing_with_railway/*`                                     | ROP DSL&nbsp;—&nbsp;tested by scenarios + mypy plugins                                            |
+| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py` | Agnostic infra&nbsp;—&nbsp;tested with `FakeDriver`                                               |
+| `src/ocarina/aggregates/*`                                                   | TypeGuard helpers                                                                                 |
+| `src/ocarina/custom_invariants/*`                                            | Pre-built invariants&nbsp;—&nbsp;tested by "scenarios" and traversed by the classes that use them |
+| `src/ocarina/opinionated/dsl/drive_page.py`                                  | Trivial alias                                                                                     |
+| `src/ocarina/opinionated/infra/act_counter.py`                               | The step counter, one per thread                                                                  |
+| `src/ocarina/opinionated/infra/env.py`, `run_id.py`                          | Reading the environment variables, and the run's identifier                                       |
+| `src/ocarina/opinionated/launcher/bootstrap.py`                              | Bootstrap&nbsp;—&nbsp;tested by `test_test_cycle_and_bootstrap.py`                                |
+| `src/ocarina/opinionated/plugins/reports/*`                                  | The reports, the manifest and the call to the dashboard, each with its tests                      |
 
 ## Metrics
 

@@ -36,6 +36,7 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
     default_burst_delay: float = 0.5
     max_filename_retries: int = 500
     uuid_length: int = 8
+    run_id: str | None = None
 ```
 
 | Field                  | Type                                      | Role                                                              | Default       |
@@ -47,8 +48,24 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
 | `default_burst_delay`  | `float`                                   | Delay between 2 shots in burst mode                               | `0.5`s        |
 | `max_filename_retries` | `int`                                     | Max attempts to generate a unique name                            | `500`         |
 | `uuid_length`          | `int`                                     | UUID suffix length in the name                                    | `8`           |
+| `run_id`               | `str \| None`                             | Saves the images into `output_dir / run_id`                       | `None`        |
 
 Immutable. Configure once, ship.
+
+### One folder per run
+
+By default, the screenshots of every run pile up in the same folder. By the third run of the day, there is no telling which ones come from the last.
+
+In versions after `1.1.14`, you can pass a `run_id`, and each run gets its own folder:
+
+```python
+RUN_ID = create_run_id()   # 20260131T100000Z-1a2b3c4d
+
+def take_screenshot(driver: WebDriver, logger: ILogger, category: str) -> None:
+    create_selenium_screenshotter(driver, logger, run_id=RUN_ID).take_screenshot(prefix=category)
+```
+
+`create_run_id` starts with the date, so the folders sort themselves in order. Call it **only once** for the whole run, not for every screenshot, or each image would get its own folder.
 
 ## `Screenshotter[TDriver]`
 
@@ -58,7 +75,11 @@ class Screenshotter[TDriver: ScreenshotDriver]:
         self._driver = driver
         self._logger = logger
         self._config = config
-        self._output_dir = config.output_dir
+        self._output_dir = (
+            config.output_dir
+            if config.run_id is None
+            else config.output_dir / config.run_id
+        )
         self._output_dir.mkdir(parents=True, exist_ok=True)
 ```
 

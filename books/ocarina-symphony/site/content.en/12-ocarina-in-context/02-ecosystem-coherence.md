@@ -1,6 +1,6 @@
 ---
 title: "12.02 — Ecosystem coherence"
-description: "How six projects heterogeneous in languages, licenses and platforms serve rigorously the same bet: the coherence of the Ocarina ecosystem."
+description: "How projects heterogeneous in languages, licenses and platforms serve rigorously the same bet: the coherence of the Ocarina ecosystem."
 weight: 2
 date: 2026-05-20
 series: ["context"]
@@ -9,9 +9,9 @@ series_order: 2
 
 # 12.02&nbsp;—&nbsp;Ecosystem coherence
 
-> Six projects, several languages, several technologies, several licenses, several deployment platforms. At first glance, heterogeneous. On a second read, **rigorously coherent**: every piece serves _exactly the same_ bet.
+> Several projects, several languages, several technologies, several licenses, several deployment platforms. At first glance, heterogeneous. On a second read, **rigorously coherent**: every piece serves _exactly the same_ bet.
 
-## 1. Overview: six projects, one ethic
+## 1. Overview: several projects, one ethic
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -35,6 +35,11 @@ series_order: 2
   └─────────────┬───────────┘ — PROVES AI + Ocarina can do real senior-tester
                 │               work.
                 ▼
+  ┌─────────────────────────────────┐ The same suite, with Playwright. Only the layer
+  │ ocarina-with-playwright-example │ that touches the browser changes.
+  └─────────────┬───────────────────┘ — PROVES the grammar doesn't depend
+                │                       on the tool.
+                ▼
        ┌──────────────┐ The deliberately chaotic SUT. The playground.
        │  igoristan   │ — PROVES you can test a pathological app without
        └────────┬─────┘   cheating.
@@ -48,54 +53,70 @@ series_order: 2
                 ▼
        ┌───────────────────┐ The public documentation. VitePress + FR/EN
        │ ocarina-melody    │ + LLM-first (llms.txt, CLAUDE.md, skills).
-       └───────────────────┘ — PROVES you can write docs that serve human AND
-                               AI, without a third-party platform.
+       └────────┬──────────┘ — PROVES you can write docs that serve human AND
+                │              AI, without a third-party platform.
+                │
+                ▼
+       ┌───────────────────┐ This book. Hugo + FR/EN. It tells the code
+       │ ocarina-symphony  │ and the reasons behind each refusal.
+       └────────┬──────────┘ — PROVES that every choice can be explained.
+                │
+                ▼
+       ┌───────────────────┐ The static site of the runs. Attempts, logs,
+       │ dashboard         │ screenshots. No server.
+       └───────────────────┘ — PROVES you don't need a SaaS
+                               for your reports.
 ```
 
 ## 2. One repo = one type of challenge
 
-| Repo                      | Type of challenge                           | Bet proven                                                                  |
-| ------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| `ocarina`                 | Build a small and deep framework            | "_Rigor isn't a gas factory_"                                               |
-| `ocarina-example`         | Demonstrate canonical usage                 | "_You can_ actually _write rigorous tests like this_"                       |
-| `ocarina-with-ai-example` | Make a human and an AI collaborate          | "_AI is the bridge, not the DSL_"                                           |
-| `igoristan`               | Build a _chaotic_ SUT                       | "_Not a demo on a twenty-HTML-line site&nbsp;—&nbsp;a demo on a real mess_" |
-| `tests-workers`           | Be the substrate testers coordinate through | "You can be _stateless_ on the code side"                                   |
-| `ocarina-melody`       | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
+| Repo                              | Type of challenge                           | Bet proven                                                                  |
+| --------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| `ocarina`                         | Build a small and deep framework            | "_Rigor isn't a gas factory_"                                               |
+| `ocarina-example`                 | Demonstrate canonical usage                 | "_You can_ actually _write rigorous tests like this_"                       |
+| `ocarina-with-ai-example`         | Make a human and an AI collaborate          | "_AI is the bridge, not the DSL_"                                           |
+| `ocarina-with-playwright-example` | Change the browser tool, keep the grammar   | "The DSL doesn't depend on Selenium"                                        |
+| `igoristan`                       | Build a _chaotic_ SUT                       | "_Not a demo on a twenty-HTML-line site&nbsp;—&nbsp;a demo on a real mess_" |
+| `tests-workers`                   | Be the substrate testers coordinate through | "You can be _stateless_ on the code side"                                   |
+| `ocarina-melody`                  | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
+| `ocarina-symphony`                | Explain a framework, choice by choice       | "A technical choice can be explained, or argued with"                       |
+| `@ocarina/dashboard`              | Show the results without a server           | "Files are enough"                                                          |
 
-Remove one of these repos and the ecosystem **loses an argument**. The six are **solidary**.
+Remove one of these repos and the ecosystem **loses an argument**. They are all **solidary**.
 
 ## 3. Cross-cutting invariants
 
 ### License
 
-| Repo                      | License                       |
-| ------------------------- | ----------------------------- |
-| `ocarina`                 | MIT                           |
-| `ocarina-example`         | MIT                           |
-| `ocarina-with-ai-example` | MIT                           |
-| `ocarina-melody`       | MIT                           |
-| `igoristan`               | _none_ (public demo)          |
-| `tests-workers`           | ISC (Vercel scaffold default) |
+| Repo                              | License                       |
+| --------------------------------- | ----------------------------- |
+| `ocarina`                         | MIT                           |
+| `ocarina-example`                 | MIT                           |
+| `ocarina-with-ai-example`         | MIT                           |
+| `ocarina-with-playwright-example` | MIT                           |
+| `ocarina-symphony`                | MIT                           |
+| `ocarina-melody`                  | MIT                           |
+| `igoristan`                       | _none_ (public demo)          |
+| `tests-workers`                   | ISC (Vercel scaffold default) |
 
 MIT everywhere except special cases. **The license is permissive to the maximum in every case**.
 
 ### Signature
 
-Each README ends with:
+The READMEs of the examples, the two books, Igoristan and `tests-workers` are signed:
 
 ```
 Built by [@mojo-molotov](https://github.com/mojo-molotov)
 Fueled by figatellu and Квас.
 ```
 
-**Offbeat and uniform signature**&nbsp;—&nbsp;the same in every repo.
+**Offbeat and uniform signature**.
 
 ### Three Git conventions
 
 | Convention               | Manifestation                                                  |
 | ------------------------ | -------------------------------------------------------------- |
-| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Melody, ai-example) |
+| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan)                        |
 | **Pre-commit hooks**     | Husky (JS) or pre-commit Python (`ocarina`, `ocarina-example`) |
 | **No `.no-verify`**      | No hook bypass. If it breaks, fix it.                          |
 
@@ -123,7 +144,7 @@ Fueled by figatellu and Квас.
 | Demo site           | React 19&nbsp;+&nbsp;Vike&nbsp;+&nbsp;Tailwind | _Reference_ 2026 frontend stack; no useless debt                           |
 | Lightweight backend | Vercel Edge&nbsp;+&nbsp;Upstash Redis          | Stateless, low-cost, low-tech, deployable in 30 seconds                    |
 | Documentation       | VitePress (not Docusaurus, MkDocs, Sphinx)     | Vite-based, aligned with the SUT frontend, hand-built LLM-friendly aspects |
-| PDF generation      | Reportlab&nbsp;+&nbsp;AI to orchestrate        | Agentic workflow                                                           |
+| PDF generation      | Reportlab, in a Python script                  | A second script checks the PDF before it is published                      |
 
 ## 5. Coherence of _tone_
 
@@ -136,7 +157,7 @@ The _tone_ is uniform&nbsp;—&nbsp;different per medium but aligned:
 | `ocarina-with-ai-example` README | Honest and demonstrative ("_99% Claude / 50% intelligence_") |
 | `igoristan` README               | Minimalist ("_Welcome to the Empire_")                       |
 | `tests-workers` README           | Direct API documentation                                     |
-| Melody                        | Outspoken, strong identity                                   |
+| Melody                           | Outspoken, strong identity                                   |
 | `CLAUDE.md`                      | Strict rules, past examples, firm vocabulary                 |
 
 The _Melody_ is the hottest point. READMEs are cold.
@@ -183,7 +204,7 @@ Not three secrets, not a permissions matrix. **One.** The bare minimum.
 | `ocarina-with-ai-example` | Active security tests, hacks, JS-clicks to bypass, gross workarounds       |
 | `igoristan`               | Unit tests (everything is external e2e)                                    |
 | `tests-workers`           | GitHub CI (Vercel suffices), server-side framework (direct `.ts` handlers) |
-| `ocarina-melody`       | Algolia (static Pagefind)                                                  |
+| `ocarina-melody`          | Algolia (static Pagefind)                                                  |
 
 ## 9. Coherence with the political stance
 

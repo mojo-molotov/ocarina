@@ -22,9 +22,7 @@ tags: ["ocarina-melody"]
 
 ## «&nbsp;_mtime_&nbsp;»
 
-Citation de la Mélodie&nbsp;:
-
-> **Mtime, pas nom de fichier.** Les suffixes UUID sont aléatoires&nbsp;; `pick-*` trie par mtime.
+**Mtime, pas nom de fichier.** Les suffixes UUID sont aléatoires&nbsp;; `pick-*` trie par mtime.
 
 Tous les artefacts d'Ocarina sont nommés avec un UUID&nbsp;:
 

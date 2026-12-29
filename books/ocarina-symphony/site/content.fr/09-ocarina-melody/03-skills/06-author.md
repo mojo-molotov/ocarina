@@ -25,6 +25,8 @@ tags: ["ocarina-melody"]
 | `manage-backlog`            | `BACKLOG.md`                                                                                                                                   |
 | `pr-report`                 | Rapport de PR adapté                                                                                                                           |
 | `plan-test-effort`          | Chiffrage de l'effort de test, première passe : exigences graduées, registre de risques allégé, poids relatifs (S / M / L), questions ouvertes |
+| `assess-product-risks`      | Construit la matrice des risques avec l'équipe, avec la méthode PRISMA                                                                         |
+| `design-pairwise-datasets`  | Réduit le nombre de combinaisons quand un formulaire a trop de paramètres                                                                      |
 
 ## `empiricism`
 
@@ -41,7 +43,7 @@ output : avant d'encoder X :
             4. si X est ambigu → demander à l'humain
 ```
 
-> «&nbsp;_Juste remarque, je suppose. Je vérifie empiriquement._&nbsp;»
+Le réflexe à prendre tient en une phrase&nbsp;: «&nbsp;_je suppose, donc je vérifie_&nbsp;».
 
 ## `write-a-probe`
 
@@ -59,7 +61,7 @@ output : script Python jetable qui :
 
 `CLAUDE.md`&nbsp;:
 
-> A **probe** is a one-off script that drives the browser (or raw HTTP) through a suspect flow and prints concrete runtime state. It **bypasses the Ocarina workflow entirely**&nbsp;—&nbsp;no `create_selenium_test`, no suites, no campaigns, no assertions. Probes live in a gitignored directory, are **never committed or pushed**, and are deleted once the answer lands in a durable artifact.
+> A **probe** is a one-off script that drives the browser (or raw HTTP) through a suspect flow and prints concrete runtime state (URL, page title, form HTML, hidden inputs, cookies, inter-request timings, network events). It **bypasses the Ocarina workflow entirely**&nbsp;—&nbsp;no `create_*_test`, no suites, no campaigns, no assertions. Probes live in a gitignored directory, are **never committed or pushed**, and are deleted once the answer lands in a durable artifact.
 
 Et&nbsp;:
 
@@ -105,7 +107,7 @@ output : diff atomique :
 
 C'est le _seul_ skill qui modifie la spec qu'on lui fournit comme référence.
 
-> **Ne réécris pas la spec&nbsp;; seul `update-frd-and-tests` le fait, avec une ligne de révision.**
+**Ne réécris pas la spec&nbsp;; seul `update-frd-and-tests` le fait, avec une ligne de révision.**
 
 ## `manual-reproduction-guide`
 

@@ -34,11 +34,11 @@ series_order: 8
    └───────────────┬───────────────────┘
                    ▼
    ┌───────────────────────────────────┐
-   │ job : deploy                      │
-   │  - download allure-report         │
-   │  - prepare pages-root/            │
-   │  - actions/upload-pages-artifact  │
-   │  - actions/deploy-pages           │
+   │ workflow: pages.yml (main)        │
+   │   - builds the two books          │
+   │   - gets allure-report            │
+   │   - actions/upload-pages-artifact │
+   │   - actions/deploy-pages          │
    └───────────────────────────────────┘
 ```
 
@@ -122,48 +122,22 @@ allure-history:
 Prevents **two concurrent runs** from pushing to `allure-history` simultaneously.  
 The second waits. `cancel-in-progress: false` → we _don't_ cancel a running job, we wait.
 
-## GH Pages deploy
+## Putting it online
+
+GitHub replaces the whole site each time it is published. So the report is published with the books, by `pages.yml` (see [`../10-cicd/06-ocarina-melody-workflow.md`](../10-cicd/06-ocarina-melody-workflow.md)):
 
 ```yaml
-deploy:
-  name: Deploy Allure report to GitHub Pages
+pages:
+  name: Site
   needs: allure-history
-  if: always() && github.repository_visibility != 'private' && github.event_name != 'pull_request'
-  runs-on: ubuntu-latest
-
-  permissions:
-    pages: write
-    id-token: write
-
-  environment:
-    name: github-pages
-    url: ${{ steps.deployment.outputs.page_url }}
-
-  steps:
-    - name: Download report
-      uses: actions/download-artifact@v8
-      with:
-        name: allure-report
-        path: allure-report/
-
-    - name: Prepare Pages structure
-      run: |
-        mkdir -p pages-root
-        mv allure-report pages-root/allure-report
-
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v4
-      with:
-        path: pages-root/
-
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
+  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+  uses: ./.github/workflows/pages.yml
 ```
 
-- `always()`: even if `test` failed, deploy the report (which will show the failure).
-- `github.repository_visibility != 'private'`: public repo only.
-- `github.event_name != 'pull_request'`: not for PRs (PRs don't deploy).
+- The report is published **even if tests failed**. That is precisely the day you want to read it.
+- It is published only from `main`, and never from a pull request.
+
+The report stays available for 90 days on GitHub, so `pages.yml` can put a corrected book online without running the tests again.
 
 ## `allurerc.mjs`
 
@@ -205,7 +179,7 @@ A plain object is exported on purpose, rather than `defineConfig` from the `allu
 ```makefile
 .PHONY: test
 test: cram-test
-	-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 ```
 
 The `make test` target no longer copies `categories.json` into the results — the categories ship in `allurerc.mjs`. Allure uses them to bucket failures into matching categories in the HTML report.
@@ -216,7 +190,7 @@ The `make test` target no longer copies `categories.json` into the results — t
 | --------- | ------------------------------------------------------------------------------------------------ |
 | `passed`  | The test passed.                                                                                 |
 | `failed`  | The test failed (assertion / invariant). Category: "Invariant violations" or "Assertion errors". |
-| `broken`  | The test failed. Category: "Test defects".                                                       |
+| `broken`  | The test crashed before it could check anything. Category: "Test defects".                       |
 | `skipped` | The test didn't run. Category: "Skipped".                                                        |
 
 ## Navigation
@@ -224,13 +198,13 @@ The `make test` target no longer copies `categories.json` into the results — t
 ```
 https://mojo-molotov.github.io/ocarina/allure-report/
 
-  ├─ Overview          (global graphs, trends history)
-  ├─ Categories        (Test defects, Invariant violations, Assertion errors, Skipped)
-  ├─ Suites            (by epic → feature → test)
-  ├─ Behaviors         (by tag)
-  ├─ Packages          (by Python module — useful for the maintainer)
-  └─ Timeline          (by worker thread, in temporal order)
+  ├─ Results             (all the tests, sorted by file)
+  ├─ Categories          (Test defects, Invariant violations, Assertion errors, Skipped)
+  ├─ Quality Gates       (empty: no threshold is set)
+  ├─ Global Attachments  (empty)
+  └─ Global Errors       (empty)
 ```
 
-The **trend** on the timeline is what the archiving makes possible.  
-You can see passing/failing/skipped evolve across the last N runs.
+In "_Results_", filters keep the tests of a tag, the flaky ones, or those whose result has just changed. That last filter needs the history: without it, Allure has nothing to compare.
+
+Beware of the "_Retried_" counter: each test runs on two systems and two versions of Python, and Allure counts these extra runs as retries.

@@ -22,9 +22,7 @@ tags: ["ocarina-melody"]
 
 ## "_mtime_"
 
-Melody quote:
-
-> **Mtime, not filename.** UUID suffixes are random; `pick-*` sorts by mtime.
+**Mtime, not filename.** UUID suffixes are random; `pick-*` sorts by mtime.
 
 All Ocarina artifacts are named with a UUID:
 

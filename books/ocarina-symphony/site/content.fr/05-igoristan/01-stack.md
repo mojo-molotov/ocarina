@@ -13,23 +13,23 @@ series_order: 1
 
 ```json
 {
-  "react": "^19.2.3",
-  "react-dom": "^19.2.3",
-  "vike": "^0.4.258",
-  "vike-react": "^0.6.21",
-  "valibot": "^1.2.0",
-  "react-hook-form": "^7.71.1",
-  "@hookform/resolvers": "^5.2.2",
-  "react-dropzone": "^14.3.8",
+  "react": "^19.2.8",
+  "react-dom": "^19.2.8",
+  "vike": "^0.4.260",
+  "vike-react": "^0.6.25",
+  "valibot": "^1.4.2",
+  "react-hook-form": "^7.84.0",
+  "@hookform/resolvers": "^5.7.1",
+  "react-dropzone": "^14.4.1",
   "lucide-react": "^0.562.0",
   "usehooks-ts": "^3.1.1",
   "throttleit": "^2.1.0",
-  "uuid": "^13.0.0",
+  "uuid": "^13.0.2",
   "clsx": "^2.1.1",
   "class-variance-authority": "^0.7.1",
-  "tailwind-merge": "^3.0.2",
+  "tailwind-merge": "^3.6.0",
   "tailwindcss-animate": "^1.0.7",
-  "@radix-ui/react-slot": "^1.2.4"
+  "@radix-ui/react-slot": "^1.3.3"
 }
 ```
 
@@ -37,7 +37,7 @@ series_order: 1
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | **React 19.2**                                       | UI, hooks                                                                                 |
 | **Vike 0.4** + `vike-react`                          | SSG /&nbsp;SSR framework au-dessus de Vite (anciennement «&nbsp;_vite-plugin-ssr_&nbsp;») |
-| **Valibot 1.2**                                      | Validation de schémas TS (alternative légère à Zod)                                       |
+| **Valibot 1.4**                                      | Validation de schémas TS (alternative légère à Zod)                                       |
 | **react-hook-form**                                  | Gestion de formulaires                                                                    |
 | **react-dropzone**                                   | Composant drag-and-drop pour upload                                                       |
 | **lucide-react**                                     | Icones                                                                                    |
@@ -50,40 +50,40 @@ series_order: 1
 
 ```json
 {
-  "vite": "^7.3.1",
-  "@vitejs/plugin-react": "^5.1.2",
-  "@tailwindcss/vite": "^4.1.3",
-  "@tailwindcss/postcss": "^4.0.17",
-  "tailwindcss": "^4.1.1",
-  "terser": "^5.39.0",
+  "vite": "^7.3.6",
+  "@vitejs/plugin-react": "^5.2.0",
+  "@tailwindcss/vite": "^4.3.3",
+  "@tailwindcss/postcss": "^4.3.3",
+  "tailwindcss": "^4.3.3",
+  "terser": "^5.49.2",
   "vite-plugin-compression": "^0.5.1",
   "rollup-plugin-visualizer": "^5.14.0",
   "@qalisa/vike-plugin-sitemap": "^1.7.0",
 
   "typescript": "^6.0.3",
-  "typescript-eslint": "^8.59.0",
-  "eslint": "^9.18.0",
-  "@eslint/js": "^9.39.2",
-  "eslint-plugin-import-x": "^4.6.1",
+  "typescript-eslint": "^8.66.0",
+  "eslint": "^9.39.5",
+  "@eslint/js": "^9.39.5",
+  "eslint-plugin-import-x": "^4.17.1",
   "eslint-plugin-perfectionist": "^4.6.0",
   "eslint-plugin-react": "^7.37.4",
   "eslint-plugin-react-hooks": "^5.2.0",
-  "eslint-plugin-unused-imports": "^4.2.1",
+  "eslint-plugin-unused-imports": "^4.4.1",
   "globals": "^15.15.0",
 
-  "prettier": "^3.5.3",
+  "prettier": "^3.9.6",
   "prettier-plugin-tailwindcss": "^0.6.11",
 
   "husky": "^9.1.7",
   "lint-staged": "^15.5.0",
-  "commitizen": "^4.3.1",
+  "commitizen": "^4.3.2",
   "@commitlint/config-conventional": "^19.8.0",
   "@commitlint/cz-commitlint": "^19.8.0",
   "is-ci": "^4.1.0",
   "editorconfig": "^2.0.1",
-  "minimatch": "^10.1.1",
-  "rimraf": "^6.0.1",
-  "wireit": "^0.14.11"
+  "minimatch": "^10.2.6",
+  "rimraf": "^6.1.3",
+  "wireit": "^0.14.13"
 }
 ```
 

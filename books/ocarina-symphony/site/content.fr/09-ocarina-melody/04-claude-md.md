@@ -11,37 +11,41 @@ series_order: 4
 
 > La Mélodie **publie activement** les fichiers `CLAUDE.md`. Cela permet à un LLM de récupérer la doc projet sans passer par le repo.
 
-## Les deux fichiers
+## Les quatre fichiers
 
 ```
 ai/
-├── CLAUDE.md       # version complète (règles + organisation projet)
-└── CLAUDE.slim.md  # version courte (règles uniquement)
+├── CLAUDE.md             # version complète (règles + organisation projet)
+├── CLAUDE.slim.md        # version courte (règles uniquement)
+├── CLAUDE.selenium.md    # règles propres à Selenium
+└── CLAUDE.playwright.md  # règles propres à Playwright
 ```
+
+`CLAUDE.selenium.md` et `CLAUDE.playwright.md` contiennent ce qui dépend du driver&nbsp;: comment attendre un élément, écrire un sélecteur, envoyer un formulaire. `setup-environment` ajoute le bon à la suite des règles.
 
 ## URLs publiques
 
 ```
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
 ```
 
-Citation de la Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»)&nbsp;:
-
-> Slim quand le contexte est chargé&nbsp;; complet pour l'onboarding et les revues. En cas de divergence, le complet l'emporte.
+Le slim est celui que l'agent lit par défaut. Il ouvre le complet quand une règle courte ne lui suffit pas. Si les deux se contredisent, le complet l'emporte.
 
 ## Différences Slim/Full
 
-| Aspect                        | `CLAUDE.md`  | `CLAUDE.slim.md` |
-| ----------------------------- | ------------ | ---------------- |
-| Volume                        | ~600+ lignes | ~150-200 lignes  |
-| Règles                        | ✅ toutes    | ✅ toutes        |
-| Justifications détaillées     | ✅           | ❌               |
-| Exemples du passé (expertise) | ✅           | ❌               |
-| Organisation du projet        | ✅           | ❌               |
-| Hiérarchie technique          | ✅           | ❌               |
-| Conventions de PR             | ✅           | ❌               |
-| Forme attendue de la CI       | ✅           | ❌               |
+| Aspect                        | `CLAUDE.md`               | `CLAUDE.slim.md`    |
+| ----------------------------- | ------------------------- | ------------------- |
+| Volume                        | Près de 1&nbsp;000 lignes | Moins de 200 lignes |
+| Règles                        | ✅ toutes                 | ✅ toutes           |
+| Justifications détaillées     | ✅                        | ❌                  |
+| Exemples du passé (expertise) | ✅                        | ❌                  |
+| Organisation du projet        | ✅                        | ❌                  |
+| Hiérarchie technique          | ✅                        | ❌                  |
+| Conventions de PR             | ✅                        | ❌                  |
+| Forme attendue de la CI       | ✅                        | ❌                  |
 
 ## Le bon fichier au bon moment
 
@@ -54,48 +58,38 @@ Audit profond                                 →  CLAUDE.md (tout)
 
 ## `CLAUDE.md`
 
-Sections type (basées sur `ocarina-with-ai-example`)&nbsp;:
+Ses sections, dans les grandes lignes&nbsp;:
 
-1. **Project context**&nbsp;: repo, framework, SUT.
-2. **Project philosophy**&nbsp;: «&nbsp;_No tricks or hacks_&nbsp;», «&nbsp;_Teach the pattern, not the symptom_&nbsp;».
-3. **Layout**&nbsp;: arbre complet du repo.
-4. **Conventions**&nbsp;: 12+ règles concrètes.
-5. **Hard-won rules**&nbsp;: leçons tirées d'échecs passés.
-6. **Test strategy**&nbsp;: structure du cycle.
-7. **Running tests**&nbsp;: commandes CLI.
-8. **Reports and screenshots**&nbsp;: règles d'usage.
-9. **Scenario fragments**&nbsp;: critères d'extraction.
-10. **Data-driven tests**&nbsp;: conventions.
-11. **Conventions complémentaires**.
+1. **Driver adapter**&nbsp;: Selenium ou Playwright, et où trouver ce qui en dépend.
+2. **Project-shaped documents**&nbsp;: les documents attendus dans un projet (spec, stratégie de test, défauts connus).
+3. **Project philosophy**&nbsp;: «&nbsp;_No tricks or hacks_&nbsp;», «&nbsp;_Teach the pattern, not the symptom_&nbsp;».
+4. **Engagement profile**&nbsp;: ce que les règles autorisent par défaut, et comment les restreindre chez un client.
+5. **Ocarina hierarchy** et **Test strategy patterns**&nbsp;: comment ranger les tests.
+6. **Running tests**, **Reports and screenshots**&nbsp;: lancer les tests, retrouver ce qu'ils ont produit.
+7. **Scenario fragments**, **Data-driven tests**, **Conventions**&nbsp;: écrire les scénarios.
+8. **Hard-won rules**&nbsp;: les leçons tirées d'échecs passés.
+9. **Dev setup**, **CI workflows**, **PR descriptions**.
 
 ## `CLAUDE.slim.md`
 
 Juste les **règles** (sans justifications détaillées, sans exemples)&nbsp;:
 
 ```markdown
-# Slim rules — Ocarina with AI example
+# Ocarina Test Suite — Claude Context (slim)
 
-- No tricks or hacks. Polling fix > JS click bypass.
-- Teach the pattern, not the symptom.
-- Tests sécurité : fonctionnels et statiques, jamais actifs.
-- Utiliser des constantes : pas de magic numbers.
-- Datasets : décision humaine ; propose, pas exécute.
-- Vérifier empiriquement le SUT avant d'encoder.
-- Re-dériver à chaque exécution : pas d'héritage de diagnostic.
-- One scenario per file (data-driven exception).
-- Top docstring as arrows flow.
-- All create_selenium_test() at bottom of file.
-- POM selectors at top of class.
-- Always WebDriverWait, never raw find_element.
-- Implicit wait set by CLI, never patched in POM/test code.
-- Tests gap : reformulés, pas basculés au vert.
-- Watcher signals : negatifs uniquement.
-- Distribué quand ressource partagée.
-- Mtime pas nom de fichier.
-- ...
+## Philosophy
+
+- **No tricks or hacks.** [...]
+- **Teach the pattern, not the symptom.** [...]
+
+## Evidence and verification
+
+- **Verify SUT behaviour — don't theorise.** [...]
+- **Forbidden workarounds for hypothesised behaviour:** [...]
+- **Evidence is local — re-derive for every new question.** [...]
 ```
 
-→ Chaque ligne = une règle.
+Chaque règle tient en quelques lignes (coupées ici).
 
 ## Pourquoi exposer aux LLMs
 
@@ -107,11 +101,11 @@ Juste les **règles** (sans justifications détaillées, sans exemples)&nbsp;:
 
 ## La distinction _doc utilisateur_ vs _doc LLM_
 
-| Doc                                                 | Audience       | Format                                   |
-| --------------------------------------------------- | -------------- | ---------------------------------------- |
+| Doc                                               | Audience       | Format                                   |
+| ------------------------------------------------- | -------------- | ---------------------------------------- |
 | Mélodie (`/setup`, `/scenarios-composability`, …) | Humain         | Prose, exemples, illustrations           |
-| `CLAUDE.md`                                         | LLM (+ humain) | Règles sèches, justifications condensées |
-| `skills/*/SKILL.md`                                 | LLM            | Recettes opérationnelles                 |
+| `CLAUDE.md`                                       | LLM (+ humain) | Règles sèches, justifications condensées |
+| `skills/*/SKILL.md`                               | LLM            | Recettes opérationnelles                 |
 
 → Trois audiences, trois formats. La Mélodie sert les trois. C'est l'**incarnation pratique** de «&nbsp;_l'IA est le pont_&nbsp;».
 
@@ -136,5 +130,7 @@ Documentées dans la Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbs
 > - https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf

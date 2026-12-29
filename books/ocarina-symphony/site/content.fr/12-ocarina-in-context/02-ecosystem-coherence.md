@@ -1,6 +1,6 @@
 ---
 title: "12.02 — Cohérence de l'écosystème"
-description: "Comment six projets hétérogènes en langages, licences et plateformes servent rigoureusement le même pari : la cohérence de l'écosystème Ocarina."
+description: "Comment des projets hétérogènes en langages, licences et plateformes servent rigoureusement le même pari : la cohérence de l'écosystème Ocarina."
 weight: 2
 date: 2026-05-20
 series: ["contexte"]
@@ -9,9 +9,9 @@ series_order: 2
 
 # 12.02&nbsp;—&nbsp;Cohérence de l'écosystème
 
-> Six projets, plusieurs langages, plusieurs technologies, plusieurs licences, plusieurs plateformes de déploiement. À première vue, hétérogène. À deuxième lecture, **rigoureusement cohérent**&nbsp;:&nbsp;chaque pièce sert _exactement le même_ pari.
+> Plusieurs projets, plusieurs langages, plusieurs technologies, plusieurs licences, plusieurs plateformes de déploiement. À première vue, hétérogène. À deuxième lecture, **rigoureusement cohérent**&nbsp;:&nbsp;chaque pièce sert _exactement le même_ pari.
 
-## 1. Vue d'ensemble&nbsp;:&nbsp;six projets, une éthique
+## 1. Vue d'ensemble&nbsp;:&nbsp;plusieurs projets, une éthique
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -31,9 +31,14 @@ series_order: 2
                 │
                 ▼
   ┌─────────────────────────┐ Le pari IA. Co-écrit par Claude 99%. CURA
-  │ ocarina-with-ai-example │ Healthcheck comme SUT. Findings sourcés jusqu'au PHP.
+  │ ocarina-with-ai-example │ Healthcare comme SUT. Findings sourcés jusqu'au PHP.
   └─────────────┬───────────┘ — PROUVE que l'IA + Ocarina peut faire un
                 │               vrai travail de testeur senior.
+                ▼
+  ┌─────────────────────────────────┐ La même suite, avec Playwright. Seule change
+  │ ocarina-with-playwright-example │ la couche qui touche au navigateur.
+  └─────────────┬───────────────────┘ — PROUVE que la grammaire ne dépend pas
+                │                       de l'outil.
                 ▼
        ┌──────────────┐ Le SUT volontairement chaotique. Le terrain.
        │  igoristan   │ — PROUVE qu'on peut tester une appli pathologique
@@ -48,55 +53,71 @@ series_order: 2
                 ▼
        ┌───────────────────┐ La documentation publique. VitePress + FR/EN
        │ ocarina-melody    │ + LLM-first (llms.txt, CLAUDE.md, skills).
-       └───────────────────┘ — PROUVE qu'on peut écrire de la doc qui sert
-                               humain ET IA, sans plateforme tierce.
+       └────────┬──────────┘ — PROUVE qu'on peut écrire de la doc qui sert
+                │              humain ET IA, sans plateforme tierce.
+                │
+                ▼
+       ┌───────────────────┐ Ce livre. Hugo + FR/EN. Il raconte le code
+       │ ocarina-symphony  │ et les raisons de chaque refus.
+       └────────┬──────────┘ — PROUVE que chaque choix peut être expliqué.
+                │
+                ▼
+       ┌───────────────────┐ Le site statique des exécutions. Tentatives,
+       │ dashboard         │ logs, captures d'écran. Aucun serveur.
+       └───────────────────┘ — PROUVE qu'on peut se passer d'un SaaS
+                               pour ses rapports.
 ```
 
 ## 2. Un dépôt&nbsp;=&nbsp;un type de défi
 
-| Dépôt                     | Type de défi                                         | Pari prouvé                                                                                       |
-| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `ocarina`                 | Construire un framework petit et profond             | «&nbsp;_La rigueur n'est pas une usine à gaz_&nbsp;»                                              |
-| `ocarina-example`         | Démontrer un usage canonique                         | «&nbsp;Tu peux _vraiment_ écrire des tests rigoureux comme ça&nbsp;»                              |
-| `ocarina-with-ai-example` | Faire collaborer un humain et une IA                 | «&nbsp;_L'IA est le pont, pas le DSL_&nbsp;»                                                      |
-| `igoristan`               | Bâtir un SUT _chaotique_                             | «&nbsp;_Pas de démo sur un site qui fait vingt lignes d'HTML, une démo sur un vrai bordel_&nbsp;» |
-| `tests-workers`           | Être le substrat par lequel les tests se coordonnent | «&nbsp;On peut être _stateless_ côté code&nbsp;»                                                  |
-| `ocarina-melody`       | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
+| Dépôt                             | Type de défi                                         | Pari prouvé                                                                                       |
+| --------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `ocarina`                         | Construire un framework petit et profond             | «&nbsp;_La rigueur n'est pas une usine à gaz_&nbsp;»                                              |
+| `ocarina-example`                 | Démontrer un usage canonique                         | «&nbsp;Tu peux _vraiment_ écrire des tests rigoureux comme ça&nbsp;»                              |
+| `ocarina-with-ai-example`         | Faire collaborer un humain et une IA                 | «&nbsp;_L'IA est le pont, pas le DSL_&nbsp;»                                                      |
+| `ocarina-with-playwright-example` | Changer d'outil sans changer de grammaire            | «&nbsp;Le DSL ne dépend pas de Selenium&nbsp;»                                                    |
+| `igoristan`                       | Bâtir un SUT _chaotique_                             | «&nbsp;_Pas de démo sur un site qui fait vingt lignes d'HTML, une démo sur un vrai bordel_&nbsp;» |
+| `tests-workers`                   | Être le substrat par lequel les tests se coordonnent | «&nbsp;On peut être _stateless_ côté code&nbsp;»                                                  |
+| `ocarina-melody`                  | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
+| `ocarina-symphony`                | Expliquer un framework, choix par choix              | «&nbsp;Un choix technique s'explique, ou se discute&nbsp;»                                        |
+| `@ocarina/dashboard`              | Montrer les résultats sans serveur                   | «&nbsp;Des fichiers suffisent&nbsp;»                                                              |
 
 Si on enlève l'un de ces dépôts, l'écosystème **perd un argument**.  
-Les six sont **solidaires**.
+Tous sont **solidaires**.
 
 ## 3. Les invariants transverses
 
 ### Licence
 
-| Dépôt                     | Licence                          |
-| ------------------------- | -------------------------------- |
-| `ocarina`                 | MIT                              |
-| `ocarina-example`         | MIT                              |
-| `ocarina-with-ai-example` | MIT                              |
-| `ocarina-melody`       | MIT                              |
-| `igoristan`               | _aucune_ (démo publique)         |
-| `tests-workers`           | ISC (par défaut Vercel scaffold) |
+| Dépôt                             | Licence                          |
+| --------------------------------- | -------------------------------- |
+| `ocarina`                         | MIT                              |
+| `ocarina-example`                 | MIT                              |
+| `ocarina-with-ai-example`         | MIT                              |
+| `ocarina-with-playwright-example` | MIT                              |
+| `ocarina-symphony`                | MIT                              |
+| `ocarina-melody`                  | MIT                              |
+| `igoristan`                       | _aucune_ (démo publique)         |
+| `tests-workers`                   | ISC (par défaut Vercel scaffold) |
 
 MIT partout sauf cas particuliers. **La licence est permissive au maximum dans tous les cas**.
 
 ### Signature
 
-Chaque README termine par&nbsp;:
+Les README des exemples, des deux livres, de l'Igoristan et de `tests-workers` sont signés`tests-workers` se terminent par&nbsp;:nbsp;:
 
 ```
 Built by [@mojo-molotov](https://github.com/mojo-molotov)
 Fueled by figatellu and Квас.
 ```
 
-**Signature décalée et uniforme**, la même dans chaque dépôt.
+**Signature décalée et uniforme**.
 
 ### Trois conventions Git
 
 | Convention               | Manifestation                                                  |
 | ------------------------ | -------------------------------------------------------------- |
-| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Mélodie, ai-example) |
+| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan)                        |
 | **Pre-commit hooks**     | Husky (JS) ou pre-commit Python (`ocarina`, `ocarina-example`) |
 | **Pas de `.no-verify`**  | Aucun bypass des hooks. Si ça plante, on fixe.                 |
 
@@ -124,7 +145,7 @@ Fueled by figatellu and Квас.
 | Site démo        | React 19&nbsp;+&nbsp;Vike&nbsp;+&nbsp;Tailwind | Stack frontend de _référence_ 2026&nbsp;;&nbsp;pas de dette inutile                       |
 | Backend léger    | Vercel Edge + Upstash Redis                    | Stateless, low-cost, low-tech, déployable en 30 secondes                                  |
 | Documentation    | VitePress (pas Docusaurus, MkDocs, Sphinx)     | Vite-based, alignement avec le frontend du SUT, aspects LLM-friendly construits à la main |
-| Génération PDF   | Reportlab&nbsp;+&nbsp;IA pour orchestrer       | Workflow agentique                                                                        |
+| Génération PDF   | Reportlab, dans un script Python               | Un second script vérifie le PDF avant sa publication                                      |
 
 ## 5. La cohérence du _ton_
 
@@ -137,7 +158,7 @@ Le _ton_ est uniforme, différent selon le médium mais aligné&nbsp;:
 | README `ocarina-with-ai-example` | Honnête et démonstratif («&nbsp;_99% Claude /&nbsp;50% intelligence_&nbsp;») |
 | README `igoristan`               | Minimaliste («&nbsp;_Welcome to the Empire_&nbsp;»)                          |
 | README `tests-workers`           | Documentation API directe                                                    |
-| Mélodie                        | Tranché, identité forte                                                      |
+| Mélodie                          | Tranché, identité forte                                                      |
 | `CLAUDE.md`                      | Règles strictes, exemples du passé, vocabulaire ferme                        |
 
 La _Mélodie_ est le point _le plus chaud_.  
@@ -186,7 +207,7 @@ C'est le minimum vital.
 | `ocarina-with-ai-example` | Tests sécurité actifs, hacks, JS-clicks pour bypass, solutions de contournement dégueulasses |
 | `igoristan`               | Tests unitaires (tout est en e2e externe)                                                    |
 | `tests-workers`           | CI GitHub (Vercel suffit), framework côté serveur (handlers `.ts` directs)                   |
-| `ocarina-melody`       | Algolia (Pagefind statique)                                                                  |
+| `ocarina-melody`          | Algolia (Pagefind statique)                                                                  |
 
 ## 9. La cohérence avec la posture politique
 

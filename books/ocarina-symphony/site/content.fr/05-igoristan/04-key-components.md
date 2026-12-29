@@ -98,9 +98,13 @@ setOtpResponse(parseResult.output);
 
 ## `ChaoticForm.tsx`
 
-- **Validation parasite** (un message d'erreur apparaît sur un input correct).
-- **Toasts éphémères** (apparaissent puis disparaissent).
-- **Formulaire refusé aléatoirement au submit** (message d'erreur incompréhensible et aléatoire).
+Ce formulaire a trois façons de mal se comporter&nbsp;:
+
+- toutes les cinq secondes, un bandeau d'erreur peut apparaître sans raison, puis disparaître&nbsp;;
+- quand on quitte un champ, il peut être refusé, même s'il est bien rempli&nbsp;;
+- à l'envoi, le formulaire entier peut être refusé, avec un message incompréhensible.
+
+Le bandeau et les erreurs de champ portent la classe `.catch-me-if-you-can`.
 
 Côté tests&nbsp;:
 
@@ -110,49 +114,43 @@ Côté tests&nbsp;:
 ## `Dropzone.tsx`
 
 ```tsx
-const onDrop = useCallback((acceptedFiles: File[]) => {
-  setFiles((prev) => [...prev, ...acceptedFiles]);
-}, []);
-
-const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
+const Dropzone: FunctionComponent<DropzoneProps> = ({ handleKeyDown, getInputProps, getRootProps, isHidden, required, isSingle, title, id }) => {
+  const inputProps = getInputProps({ multiple: isSingle ? false : true, required, name: id, id });
+  ...
+};
 ```
 
-- Drag-and-drop multi-fichiers.
-- Aperçu via `UploadPreview` par fichier.
-- Pas de vrai upload, c'est un faux upload (animation, pas de POST).
+Ce composant ne fait qu'afficher la zone. C'est `FakeUpload/ImagesDropzone.tsx` qui appelle `useDropzone`, garde les images choisies et les montre avec `UploadPreview`. Rien n'est envoyé&nbsp;: c'est un faux upload.
 
-`tests/scenarios/sacred_upload/upload_files.py`&nbsp;:
-
-- Ouverture de la page,
-- Drag d'un fichier fixture,
-- Vérification de l'aperçu.
+Côté tests, `tests/scenarios/sacred_upload/upload_files.py` ajoute des images, en supprime, puis clique sur le bouton «&nbsp;_Amen_&nbsp;».
 
 ## `RandomLoader.tsx`
 
 ```tsx
-const LOADERS = [SpinnerStyle1, SpinnerStyle2, SpinnerStyle3, ...] as const;
+useEffect(() => {
+  const randomDelay = randint(1000, 5000);
 
-const RandomLoader = () => {
-  const [Loader] = useState(() => pickRandom(LOADERS));
-  return <Loader />;
-};
+  const timer = setTimeout(() => {
+    setIsLoaded(true);
+  }, randomDelay);
+
+  return () => clearTimeout(timer);
+}, []);
 ```
 
-→ Choisit un loader aléatoire **à la création**. Persiste pendant la durée de vie du composant.
-
-Côté tests&nbsp;: la page `RANDOM_LOADERS` affiche plusieurs `RandomLoader`&nbsp;;&nbsp;le test vérifie juste que _quelque chose_ apparaît. Aucun loader spécifique n'est attendu.
+Il tourne pendant une à cinq secondes, puis affiche un mot doux. La page `RANDOM_LOADERS` en montre 64, et chacun a son propre délai.
 
 ## `Loading.tsx` vs `RandomLoader.tsx`
 
-| `Loading`                                     | `RandomLoader`                |
-| --------------------------------------------- | ----------------------------- |
-| Spinner fixe (ne change pas)                  | Choisi aléatoirement          |
-| Utilisé par `Dashboard` (waiting `isLoading`) | Utilisé par `RANDOM_LOADERS`  |
-| Comportement déterministe                     | Comportement non déterministe |
+| `Loading`                                     | `RandomLoader`               |
+| --------------------------------------------- | ---------------------------- |
+| N'affiche rien d'autre qu'une attente         | Laisse la place à un texte   |
+| Utilisé par `Dashboard` (waiting `isLoading`) | Utilisé par `RANDOM_LOADERS` |
+| Dépend de la page                             | Durée tirée au hasard        |
 
 ## `ErrorCode.tsx` + `InternalErrorMsg.tsx`
 
-Composants visuels d'erreur. Affichent typiquement «&nbsp;_500 Internal Server Error_&nbsp;». La page `RANDOM_ERROR` utilise ces composants pour _simuler_ une page d'erreur, et le titre est matché par `ERROR_PAGE_REGEX` côté tests.
+Ils composent la page d'erreur du site&nbsp;: un grand code (`-404-` ou `500`) et un message. C'est elle que montre l'adresse `random-error`. Côté tests, `ERROR_PAGE_REGEX` la reconnaît à son titre.
 
 ## `RandomBibleVerse.tsx`
 

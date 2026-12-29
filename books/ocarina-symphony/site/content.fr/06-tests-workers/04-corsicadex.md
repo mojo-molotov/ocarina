@@ -90,12 +90,12 @@ Le fichier contient un array statique `corsicaDexData` avec 8 _Corsicamons_ (l'Ã
 
 ```typescript
 export const corsicaDexData = [
+  ...
   {
     id: 4,
     name: "donkey-sausage",
-    type: "siciliacchia di merda",
-    sprite: "...",
-    description: "...",
+    types: [{ type: { name: "siciliacchia di merda" } }],
+    ...
   },
   ...
 ];
@@ -118,14 +118,17 @@ Pas besoin de DB.
 
 ```typescript
 // igoristan/src/schemas/Pokemon.ts
-import { object, number, string, ... } from 'valibot';
+import { optional, number, object, string, array } from 'valibot';
+...
 
 export const PokemonSchema = object({
-  id: number(),
+  cries: optional(PokemonCriesSchema),
+  types: array(PokemonTypeSchema),
+  sprites: PokemonSpritesSchema,
+  height: number(),
+  weight: number(),
   name: string(),
-  type: string(),
-  sprite: string(),
-  description: string(),
+  id: number()
 });
 
 export type Pokemon = InferOutput<typeof PokemonSchema>;
@@ -137,11 +140,12 @@ export type Pokemon = InferOutput<typeof PokemonSchema>;
 const res = await fetch(`${CORSICADEX_API}?id=${id}`, {
   headers: { "x-api-key": apiKey },
 });
+if (!res.ok) throw new Error("Failed to fetch corsicamon");
+
 const data = await res.json();
 const parseResult = safeParse(PokemonSchema, data);
 if (!parseResult.success) {
-  setErrorMessage("Invalid Pokemon data");
-  return null;
+  throw new Error("Invalid Corsicamon data format");
 }
 return parseResult.output;
 ```

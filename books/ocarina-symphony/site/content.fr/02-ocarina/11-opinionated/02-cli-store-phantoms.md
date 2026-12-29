@@ -85,7 +85,7 @@ class CliStore[TKeys: str]:
 ```python
 type SeleniumCliStoreKeys = Literal[
     "driver_path", "profile_path", "browser", "headless", "workers",
-    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude",
+    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude", "tag",
 ]
 
 store = CliStore[SeleniumCliStoreKeys](fields={...})
@@ -139,6 +139,7 @@ Parce que **`field()` exige un `validate=` non-optionnel**, mais certains champs
 "logger": field(validate=phantom_validate),
 "only": field(validate=phantom_validate),
 "exclude": field(validate=phantom_validate),
+"tag": field(validate=phantom_validate),
 "force_delete_tmp_dirs": field(validate=phantom_validate),
 ```
 

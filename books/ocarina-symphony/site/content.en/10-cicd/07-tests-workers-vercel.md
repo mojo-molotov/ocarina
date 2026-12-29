@@ -99,7 +99,7 @@ See [`../06-tests-workers/`](../06-tests-workers/README.md)
 | Repo                        | Hosting      | Deploy trigger               | CI YAML                          |
 | --------------------------- | ------------ | ---------------------------- | -------------------------------- |
 | `igoristan`                 | GitHub Pages | push main                    | `deploy.yml`                     |
-| `ocarina-melody`         | GitHub Pages | push main                    | `books.yml`, `pages.yml`                     |
+| `ocarina-melody`            | GitHub Pages | push main                    | `books.yml`, `pages.yml`         |
 | `tests-workers`             | Vercel       | push main (auto Vercel)      | _none_                           |
 | `ocarina` (Allure artifact) | GitHub Pages | push main + composite action | `main_ci.yml` + composite action |
 

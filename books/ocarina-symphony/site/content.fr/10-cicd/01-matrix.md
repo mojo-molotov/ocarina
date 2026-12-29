@@ -13,20 +13,24 @@ series_order: 1
 
 ## Récap.
 
-| Dépôt                     | Workflow                         | Trigger                                     | OS                                                                                                  | Stack                                                          | Effet                                                                                    | Détail                                                     |
-| ------------------------- | -------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `ocarina`                 | `main_ci.yml`                    | push/PR main, dispatch                      | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14 (option 3.15-dev)                               | venv cache, make install-on-ci                                 | make check-coding-style +&nbsp;make test +&nbsp;Allure history +&nbsp;Pages deploy       | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)       |
-| `ocarina`                 | `dev_ci.yml`                     | push dev/feature/fix, PR&nbsp;dev, dispatch | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv cache                                                     | check-coding-style + test + récap couverture (non bloquant)                              | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)       |
-| `ocarina`                 | `unstable_python_full_build.yml` | cron&nbsp;(mensuel), dispatch               | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;**3.15-dev**                                         | `PIP_ONLY_BINARY=":all:"`                                      | full build sur Python pré-release                                                        | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)       |
-| `ocarina-example`         | `main_ci.yml`                    | push/PR main, dispatch                      | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14                                                 | venv cache                                                     | check-coding-style                                                                       | [`03-example-workflows.md`](03-example-workflows.md)       |
-| `ocarina-example`         | `dev_ci.yml`                     | push dev, dispatch                          | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv cache                                                     | check-coding-style                                                                       | [`03-example-workflows.md`](03-example-workflows.md)       |
-| `ocarina-example`         | `e2e.yml`                        | dispatch (env&nbsp;`OC`)                    | ubuntu&nbsp;+&nbsp;service&nbsp;`redis:8.x`&nbsp;+&nbsp;Firefox&nbsp;+&nbsp;geckodriver&nbsp;0.35.0 | venv cache                                                     | run complet, upload traces                                                               | [`03-example-workflows.md`](03-example-workflows.md)       |
-| `ocarina-with-ai-example` | `ai_proof_ci.yml`                | push main, PR, dispatch                     | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv cache                                                     | ruff&nbsp;format&nbsp;check +&nbsp;ruff&nbsp;check +&nbsp;mypy                           | [`04-ai-workflows.md`](04-ai-workflows.md)                 |
-| `ocarina-with-ai-example` | `ai_proof_e2e.yml`               | dispatch                                    | ubuntu&nbsp;×&nbsp;**matrice&nbsp;firefox+chrome**                                                  | venv cache, geckodriver 0.36.0 /&nbsp;chromedriver auto-matché | warm-up Heroku&nbsp;dyno, run, filtrage sed des stacktraces ChromeDriver, upload         | [`04-ai-workflows.md`](04-ai-workflows.md)                 |
-| `igoristan`               | `ci-pr.yml`                      | PR `**`, dispatch                           | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | wireit                                                         | format&nbsp;check&nbsp;+&nbsp;lint&nbsp;+&nbsp;typecheck&nbsp;(parallélisés)             | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   |
-| `igoristan`               | `deploy.yml`                     | push main, dispatch                         | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | concurrency group `pages`                                      | `pnpm install --frozen-lockfile` +&nbsp;`pnpm build` +&nbsp;upload&nbsp;Pages            | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   |
-| `ocarina-melody`       | `books.yml`, `pages.yml`                     | push main, PR, dispatch                     | ubuntu&nbsp;×&nbsp;node&nbsp;26&nbsp;+&nbsp;pnpm 11                                                 | `TZ=Europe/Paris`, concurrency group `pages`                   | `pnpm install` + format check + lint + typecheck + `pnpm build` +&nbsp;upload&nbsp;Pages | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     |
-| `tests-workers`           | _aucun_                          | &nbsp;—&nbsp;                               | &nbsp;—&nbsp;                                                                                       | Vercel                                                         | `vercel deploy`                                                                          | [`07-tests-workers-vercel.md`](07-tests-workers-vercel.md) |
+| Dépôt                     | Workflow                         | Trigger                                      | OS                                                                                                  | Stack                                                          | Effet                                                                            | Détail                                                           |
+| ------------------------- | -------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `ocarina`                 | `main_ci.yml`                    | push/PR main, dispatch                       | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14&nbsp;+&nbsp;3.15 (option 3.16-dev)              | venv en cache                                                  | style + tests + historique Allure + site                                         | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina`                 | `dev_ci.yml`                     | push dev/feature/fix, PR&nbsp;dev, dispatch  | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv en cache                                                  | style + tests + couverture (non bloquante)                                       | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina`                 | `js_ci.yml`                      | push/PR sur `js/`, dispatch                  | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;node&nbsp;24                                                 | `npm ci --ignore-scripts`                                      | format + tests du dashboard                                                      | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina`                 | `examples.yml`                   | push/PR sur les exemples ou `src/`, dispatch | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;3&nbsp;exemples                                              | `tooling/check-example.sh`                                     | installe et vérifie chaque exemple&nbsp;; vrais navigateurs à la demande         | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina`                 | `books.yml`                      | push/PR sur `books/`, dispatch, appelé       | ubuntu                                                                                              | node&nbsp;26&nbsp;+&nbsp;pnpm&nbsp;11, Hugo                    | vérifie et construit les deux livres                                             | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md) |
+| `ocarina`                 | `pages.yml`                      | dispatch, appelé                             | ubuntu                                                                                              | concurrency group `pages`                                      | publie les livres, les démos et le rapport de tests                              | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md) |
+| `ocarina`                 | `release.yml`                    | dispatch seulement                           | ubuntu&nbsp;+&nbsp;windows                                                                          | identité prouvée à PyPI et npm, sans clé                       | prépare une version, puis la publie                                              | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina`                 | `unstable_python_full_build.yml` | cron&nbsp;(mensuel), dispatch                | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;**3.16-dev**                                         | `make install-on-ci`                                           | tests sur la prochaine version de Python                                         | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             |
+| `ocarina-example`         | `main_ci.yml`                    | push/PR main, dispatch                       | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14                                                 | venv cache                                                     | check-coding-style                                                               | [`03-example-workflows.md`](03-example-workflows.md)             |
+| `ocarina-example`         | `dev_ci.yml`                     | push dev, dispatch                           | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv cache                                                     | check-coding-style                                                               | [`03-example-workflows.md`](03-example-workflows.md)             |
+| `ocarina-example`         | `e2e.yml`                        | dispatch (env&nbsp;`OC`)                     | ubuntu&nbsp;+&nbsp;service&nbsp;`redis:8.x`&nbsp;+&nbsp;Firefox&nbsp;+&nbsp;geckodriver&nbsp;0.35.0 | venv cache                                                     | run complet, upload traces                                                       | [`03-example-workflows.md`](03-example-workflows.md)             |
+| `ocarina-with-ai-example` | `ai_proof_ci.yml`                | push main, PR, dispatch                      | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                                     | venv cache                                                     | ruff&nbsp;format&nbsp;check +&nbsp;ruff&nbsp;check +&nbsp;mypy                   | [`04-ai-workflows.md`](04-ai-workflows.md)                       |
+| `ocarina-with-ai-example` | `ai_proof_e2e.yml`               | dispatch                                     | ubuntu&nbsp;×&nbsp;**matrice&nbsp;firefox+chrome**                                                  | venv cache, geckodriver 0.36.0 /&nbsp;chromedriver auto-matché | warm-up Heroku&nbsp;dyno, run, filtrage sed des stacktraces ChromeDriver, upload | [`04-ai-workflows.md`](04-ai-workflows.md)                       |
+| `igoristan`               | `ci-pr.yml`                      | PR `**`, dispatch                            | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | wireit                                                         | format&nbsp;check&nbsp;+&nbsp;lint&nbsp;+&nbsp;typecheck&nbsp;(parallélisés)     | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)         |
+| `igoristan`               | `deploy.yml`                     | push main, dispatch                          | ubuntu&nbsp;×&nbsp;node&nbsp;24&nbsp;+&nbsp;pnpm 11                                                 | concurrency group `pages`                                      | `pnpm install --frozen-lockfile` +&nbsp;`pnpm build` +&nbsp;upload&nbsp;Pages    | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)         |
+| `tests-workers`           | _aucun_                          | &nbsp;—&nbsp;                                | &nbsp;—&nbsp;                                                                                       | Vercel                                                         | `vercel deploy`                                                                  | [`07-tests-workers-vercel.md`](07-tests-workers-vercel.md)       |
 
 ## Action composite
 
@@ -39,8 +43,11 @@ series_order: 1
 ### Workflows PR (légers, auto)
 
 ```
-ocarina/main_ci.yml                                       # python 3.14
+ocarina/main_ci.yml                                       # python 3.14 + 3.15
 ocarina/dev_ci.yml
+ocarina/js_ci.yml
+ocarina/examples.yml
+ocarina/books.yml
 ocarina-example/main_ci.yml
 ocarina-example/dev_ci.yml
 ocarina-with-ai-example/ai_proof_ci.yml
@@ -56,13 +63,15 @@ ocarina-example/e2e.yml                                   # Redis + Firefox
 ocarina-with-ai-example/ai_proof_e2e.yml                  # Firefox + Chrome (matrice)
 ```
 
-Manuels (`workflow_dispatch`). Démarrent service Redis ou warm-up Heroku. Téléchargent les drivers. Lancent les navigateurs web. Uploadent traces.
+On les lance à la main (`workflow_dispatch`). Ils démarrent Redis ou réveillent le serveur Heroku, installent les drivers, ouvrent les navigateurs, puis gardent les captures, les logs et les rapports.
+
+Dans le dépôt `ocarina`, `examples.yml` fait la même chose pour les trois exemples quand on coche la case `browsers`.
 
 ### Workflows _deploy_ (production)
 
 ```
 igoristan/deploy.yml                                      # Pages
-books.yml, pages.yml                              # Pages
+ocarina/pages.yml                                         # Pages
 ```
 
 Sur push main&nbsp;→&nbsp;GitHub Pages.
@@ -73,16 +82,14 @@ Sur push main&nbsp;→&nbsp;GitHub Pages.
 ocarina/unstable_python_full_build.yml                    # 1er du mois, 03:00 UTC
 ```
 
-Cron mensuel sur Python&nbsp;3.15-dev. Garde Ocarina prêt pour la prochaine release Python.
+Une fois par mois, sur Python&nbsp;3.16, encore en préparation. Ocarina est ainsi prêt avant sa sortie.
 
-## Release process manuel
+## Publier une version
 
-Aucun workflow ne fait `twine upload` (PyPI) automatiquement.  
-`ocarina/pyproject.toml#dependency-groups.dev` contient `twine>=6.2.0` mais le _release process_ est encore manuel et fait par l'auteur.
+[`release.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/release.yml) publie Ocarina sur PyPI et npm, pose le tag, puis met les livres en ligne. Mais il ne part jamais tout seul&nbsp;: une personne le lance à la main, et une pull request sépare toujours la préparation de la publication (cf. [`02-ocarina-workflows.md`](02-ocarina-workflows.md)).
 
-| Publishing auto                                   | Publishing manuel |
-| ------------------------------------------------- | ----------------- |
-| Risque de release accidentel                      | Contrôle          |
-| Risque de release de breaking changes sans review | Review possible   |
-| Quota PyPI                                        | Plus paisible     |
-| Surveiller ses tokens (risque de vol de token)    | Tokens éphémères  |
+| Tout à la main                                          | Tout automatique                                     | Ce que fait Ocarina                                    |
+| ------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
+| Une étape oubliée                                       | Une version publiée par accident                     | Une personne décide, le workflow exécute               |
+| Un paquet fabriqué sur une machine qu'on ne connaît pas | Un changement publié sans que personne ne l'ait relu | Les fichiers vérifiés en CI sont ceux qui sont publiés |
+| Une clé de publication sur son disque                   | Une clé de publication dans GitHub                   | Aucune clé&nbsp;: un jeton qui ne vaut que pour ce run |

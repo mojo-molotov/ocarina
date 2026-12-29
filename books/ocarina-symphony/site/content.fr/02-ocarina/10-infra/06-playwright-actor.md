@@ -208,6 +208,7 @@ drivers_pool = WebDriversPool(
     create_driver=lambda: create_playwright_driver(browser=..., headless=..., ...),
     max_size=max_size,
     warmup_timeout=warmup_timeout,
+    is_infra_crash=is_playwright_infra_crash,
 )
 atexit.register(drivers_pool.shutdown)
 ```
@@ -216,14 +217,16 @@ atexit.register(drivers_pool.shutdown)
 
 Le thread qui _crée_ le driver n'est jamais le thread qui _exécute_ Playwright. Le warmup peut donc pré-construire à l'avance, les workers piochent dans la Queue, et personne ne déclenche de `greenlet.error`.
 
+`is_playwright_infra_crash` reconnaît un navigateur mort. Playwright n'a pas de classe publique pour un crash, donc il ne reste que le texte de l'erreur&nbsp;: `target crashed`, `page crashed`, `browser has been closed`… Seule la **première ligne** est lue. Les suivantes racontent les appels de Playwright et peuvent citer la page&nbsp;: une application qui affiche «&nbsp;_page crashed_&nbsp;» ne doit pas passer pour un navigateur mort.
+
 ## Le Watcher&nbsp;: observer, pas muter
 
-Un `Watcher` poll dans son propre daemon thread. Un watcher Playwright **PEUT** lire la page depuis son callback, via `watcher.driver.submit(...)`, marshallisé comme le reste, donc sûr entre threads. Mais c'est gouverné par une convention, pas par une interdiction&nbsp;:
+Un `Watcher` surveille à intervalles réguliers, dans son propre _daemon thread_. Un watcher Playwright **PEUT** lire la page depuis son callback, via `watcher.driver.submit(...)`, marshallisé comme le reste, donc sûr entre threads. Mais c'est gouverné par une convention, pas par une interdiction&nbsp;:
 
-- **OBSERVER, pas MUTER.** Le watcher tourne en parallèle de la chaîne de test&nbsp;; muter la page (click/fill) depuis un watcher corromprait l'état du test. Le _read-only_ est la responsabilité de l'utilisateur.
+- **OBSERVER, pas MUTER.** Le watcher tourne en même temps que la chaîne de test. S'il cliquait ou remplissait un champ, il fausserait l'état du test. C'est à l'utilisateur de se limiter à la lecture.
 - **Toujours passer par `submit`**, jamais toucher `page` directement.
-- **Renvoyer du plat** depuis la lambda (`str`/`bool`/`bytes`), jamais un `Locator` ou un `ElementHandle` vivants.
-- **Caveat de performance**&nbsp;: chaque lecture du watcher se sérialise sur le thread propriétaire, à côté des `submit` de la chaîne de test. La contention croît avec la fréquence de poll (`poll_interval`). Les watchers Selenium, qui partagent le driver directement, sont plus libres ici.
+- **Renvoyer des données simples** depuis la lambda (`str`/`bool`/`bytes`), jamais un `Locator` ou un `ElementHandle` vivants.
+- **Attention aux performances**&nbsp;: les lectures du watcher font la queue sur le thread propriétaire, avec les `submit` de la chaîne de test. Plus il lit souvent (`poll_interval`), plus le test attend. Les watchers Selenium partagent directement le driver, et n'ont pas ce problème.
 
 ```python
 def watch_banner(watcher: PlaywrightWatcher) -> None:

@@ -58,14 +58,16 @@ src/
 │   │   └── ids_bypassed.py
 │   ├── custom_errors/
 │   │   ├── http.py                                             # HttpErrorPageReachedError
-│   │   └── transient_error.py                                  # TransientError
+│   │   ├── transient_error.py                                  # TransientError
+│   │   └── unexpected_result.py                                # UnexpectedResultError
 │   └── ext/                                                    # extensions / adapters
 │       ├── ocarina/
 │       │   ├── adapters/
 │       │   │   ├── agnostic/
 │       │   │   │   ├── act.py                                  # ⭐ adapter act (hook on_failure)
 │       │   │   │   ├── env_getters.py                          # ⭐ adapter EnvGetters typé
-│       │   │   │   └── match_page.py                           # ⭐ adapter match_page
+│       │   │   │   ├── match_page.py                           # ⭐ adapter match_page
+│       │   │   │   └── run.py                                  # identifiant et événements du run
 │       │   │   └── selenium/
 │       │   │       ├── test_suite.py                           # ⭐ adapter TestSuite
 │       │   │       ├── test_campaign.py                        # ⭐ adapter TestCampaign
@@ -79,7 +81,7 @@ src/
 │           ├── humanize/                                       # ⭐ HumanizedDriver + keyboard
 │           │   ├── proxy.py
 │           │   └── keyboard.py
-│           ├── pages/verify_elements_presence.py
+│           ├── pages/{verify_elements_presence,expected_result}.py
 │           └── watchers/catch_me_if_you_can_watcher.py         # ⭐ Watcher callback
 │
 ├── pages/                                                      # POMs (Selenium + SeleniumTitleMixin)
@@ -99,10 +101,13 @@ src/
 │   │   └── main.py
 │   ├── madness/
 │   │   ├── base.py
-│   │   ├── matchers.py                                         # has_cors, has_this_is_bastia
+│   │   ├── matchers.py                                         # is_cors_page, is_bastia_page
 │   │   ├── cors.py
 │   │   └── this_is_bastia.py
 │   └── donkey_sausage_detector/
+│       ├── base.py
+│       ├── matchers.py                                         # is_bsod_page, is_ids_bypassed_page
+│       ├── bsod.py
 │       └── ids_bypassed.py
 │
 └── tests/

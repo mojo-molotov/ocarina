@@ -26,6 +26,7 @@ Valid args produce a deterministic parsed config
   logger=terminal
   only=()
   exclude=()
+  tag=()
 ```
 
 - First line: title (comment for the human).
@@ -39,22 +40,25 @@ Actual output differs → test fails.
 
 ```python
 # tests/cram/_demo_cli.py
-"""Tiny CLI that pushes a SeleniumCliStoreSingleton and prints its content."""
-
 from ocarina.opinionated.cli.selenium.cli_store_singleton import (
     SeleniumCliStoreSingleton as CliStoreSingleton,
 )
 from ocarina.opinionated.cli.selenium.create_cli_store import (
-    create_selenium_auto_cli_store,
+    create_selenium_linux_cli_store,
 )
 
-if __name__ == "__main__":
-    CliStoreSingleton().push(create_selenium_auto_cli_store())
-    for key in ("browser", "driver_path", "headless", "workers", "wait_timeout", "logger", "only", "exclude"):
-        print(f"{key}={CliStoreSingleton().get(key)}")
+
+def main() -> None:
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", newline="\n")
+
+    CliStoreSingleton().push(create_selenium_linux_cli_store())
+    store = CliStoreSingleton()
+    print(f"browser={store.get('browser')}")
+    print(f"driver_path={store.get('driver_path')}")
+    # ... headless, workers, wait_timeout, logger, only, exclude, tag
 ```
 
-→ Prints the store contents _deterministically_. Cram diffs the output line by line.
+This tiny program prints the contents of the store, always in the same order. Cram only has to compare, line by line. The Linux version of the CLI is forced: the browsers on offer change from one system to another, and the tests would change with them.
 
 ## `.t` files
 
@@ -70,6 +74,7 @@ if __name__ == "__main__":
 | `cli_only_flag.t`            | `--only id1 id2` parses a list                                    |
 | `cli_exclude_flag.t`         | `--exclude id1 id2` parses a list                                 |
 | `cli_only_exclude_mutex.t`   | `--only` and `--exclude` together raises                          |
+| `cli_tag_flag.t`             | `--tag` takes several tags, and combines with `--only`            |
 
 ## `cli_help.t`
 
@@ -79,7 +84,7 @@ CLI --help lists every declared flag
 Pipe through grep to stay resilient to unrelated wording changes in argparse's
 help output. Sorted unique output → alphabetical by first-differing character.
 
-  $ "$PYTHON" "$TESTDIR/_demo_cli.py" --help 2>&1 | grep -o -- '--\(driver-path\|profile-path\|browser\|not-headless\|workers\|logger\|wait-timeout\|dont-force-delete-tmp-dirs\|only\|exclude\)' | sort -u
+  $ "$PYTHON" "$TESTDIR/_demo_cli.py" --help 2>&1 | grep -o -- '--\(driver-path\|profile-path\|browser\|not-headless\|workers\|logger\|wait-timeout\|dont-force-delete-tmp-dirs\|only\|exclude\|tag\)' | sort -u
   --browser
   --dont-force-delete-tmp-dirs
   --driver-path
@@ -88,6 +93,7 @@ help output. Sorted unique output → alphabetical by first-differing character.
   --not-headless
   --only
   --profile-path
+  --tag
   --wait-timeout
   --workers
 ```
@@ -110,11 +116,11 @@ from ocarina.opinionated.cli.playwright.create_cli_store import create_playwrigh
 CliStoreSingleton().push(create_playwright_cli_store())
 store = CliStoreSingleton()
 for key in ("browser", "profile_path", "headless", "workers", "wait_timeout",
-            "logger", "video_dir", "trace_dir", "only", "exclude"):
+            "logger", "video_dir", "trace_dir", "only", "exclude", "tag"):
     print(f"{key}={store.get(key)}")
 ```
 
-Five dedicated `.t` files, mirroring the Selenium surface by **dropping** `--driver-path` (Playwright ships its own browsers directly) and **adding** `--video-dir` /&nbsp;`--trace-dir`:
+Six dedicated `.t` files, mirroring the Selenium surface by **dropping** `--driver-path` (Playwright ships its own browsers directly) and **adding** `--video-dir` /&nbsp;`--trace-dir`:
 
 | File                            | Checks                                                                                   |
 | ------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -123,6 +129,7 @@ Five dedicated `.t` files, mirroring the Selenium surface by **dropping** `--dri
 | `pw_cli_invalid_browser.t`      | `--browser=banana` raises (only `chromium`/`firefox`/`webkit` are valid)                 |
 | `pw_cli_invalid_wait_timeout.t` | `--wait-timeout=0` raises                                                                |
 | `pw_cli_only_exclude_mutex.t`   | `--only` and `--exclude` together raises                                                 |
+| `pw_cli_tag_flag.t`             | `--tag` takes several tags                                                               |
 
 Same philosophy as the Selenium side: `grep` the flags, `sort -u`, never test argparse's full output. The CLI is a user surface, so cram is the natural tool, whatever the backend.
 
@@ -161,7 +168,7 @@ The CLI is a _user interface_, not Python code. Cram is the natural tool&nbsp;�
 .PHONY: test
 test: cram-test
 	@echo "Running tests..."
-	-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 ```
 
 → `make test` chains:
@@ -169,4 +176,6 @@ test: cram-test
 1. `cram-test` (the `.t`s).
 2. `pytest` with Allure output + `--hypothesis-show-statistics`.
 
-If `cram-test` fails, `pytest` doesn't run (Makefile target dependency). The `-` before `pytest` lets execution continue even if pytest fails (so we still get the Allure report).
+If the cram tests fail, `pytest` doesn't run. And if `pytest` fails, `make test` fails too, and so does CI.
+
+That last sentence sounds obvious, yet it was false for a long time. The command read `-pytest`, and that little dash tells Make to ignore errors. So CI reported a success whatever `pytest` said, and a test failed on Windows without anybody noticing. Hence a habit worth taking: once you have written a check, break something on purpose to make sure that it can fail.

@@ -170,6 +170,7 @@ return CliBuilder(
         CliArg("--dont-force-delete-tmp-dirs", action="store_true", help="..."),
         CliArg("--only", nargs="+", default=[], metavar="ID", help="..."),
         CliArg("--exclude", nargs="+", default=[], metavar="ID", help="..."),
+        CliArg("--tag", nargs="+", default=[], metavar="TAG", help="..."),
     ],
     effects_factory=lambda ns: (
         lambda: store.set("driver_path", ns.driver_path),

@@ -1,6 +1,6 @@
 ---
-title: "00.04 — Relations entre les six projets"
-description: "Les relations bilatérales entre les six projets : qui importe quoi, quels artefacts circulent, quels secrets et contrats sont partagés."
+title: "00.04 — Relations entre les projets"
+description: "Les relations entre les projets, deux par deux : qui importe quoi, quels artefacts circulent, quels secrets et contrats sont partagés."
 weight: 4
 date: 2026-05-20
 series: ["big-picture"]
@@ -8,16 +8,16 @@ series_order: 4
 tags: ["otp"]
 ---
 
-# 00.04&nbsp;—&nbsp;Relations entre les six projets
+# 00.04&nbsp;—&nbsp;Relations entre les projets
 
-Chaque arête du graphe est un _contrat_&nbsp;: un secret, une URL, un type de payload, ou une version. On les détaille ici, par paire.
+Quand deux projets se parlent, il y a un _contrat_ entre eux&nbsp;: un secret, une URL, un format de données ou une version. Les voici, deux par deux.
 
 ## `ocarina` ↔ `ocarina-example`
 
-| Direction                               | Mécanisme                         |
-| --------------------------------------- | --------------------------------- |
-| `ocarina`&nbsp;→&nbsp;`ocarina-example` | `pip install ocarina` depuis PyPI |
-| `ocarina-example`&nbsp;→&nbsp;`ocarina` | Aucune (l'exemple ne pousse rien) |
+| Direction                               | Mécanisme                                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `ocarina`&nbsp;→&nbsp;`ocarina-example` | `pip install ocarina`, depuis PyPI. En CI, l'exemple est testé avec l'Ocarina du même commit |
+| `ocarina-example`&nbsp;→&nbsp;`ocarina` | Aucune (l'exemple ne pousse rien)                                                            |
 
 L'exemple **écrit ses propres adapters** au-dessus du framework&nbsp;:
 
@@ -27,9 +27,11 @@ L'exemple **écrit ses propres adapters** au-dessus du framework&nbsp;:
 - `lib/ext/ocarina/adapters/selenium/test_suite.py`&nbsp;→&nbsp;fige `max_retries_per_test=8`, `transient_errors=...`, `autoscreen_on_fail=True`, propage `--only`/`--exclude`.
 - `lib/ext/ocarina/adapters/selenium/test_campaign.py`&nbsp;→&nbsp;fige `max_workers=get_max_workers()`.
 
+`ocarina-with-playwright-example` suit le même plan, avec des adapters Playwright.
+
 ## `ocarina` ↔ `ocarina-with-ai-example`
 
-- `pip install . ruff mypy mypy-extensions typing-extensions pre-commit` car l'exemple IA a la dépendance fixée dans son `pyproject.toml`&nbsp;: `ocarina>=1.0.3`.
+- L'exemple déclare la version d'Ocarina dont il a besoin dans son `pyproject.toml`&nbsp;: `ocarina>=1.1.0`. `pip install .` l'installe avec le reste.
 - L'adapter `act` est **minimaliste** ici&nbsp;: pas de `on_failure` (CURA n'a pas de page d'erreur volontairement aléatoire à intercepter). Voir [`../08-ai-example/`](../08-ai-example/README.md)
 - L'adapter `create_drivers_pool` est **surchargé** pour bâtir un Chrome _clean_ (password manager off, leak detection off). Voir [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)
 
@@ -85,11 +87,11 @@ CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, ope
 
 ## `ocarina-melody` ↔ tous les autres
 
-| Direction                  | Mécanisme                                                                             | Détail                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Direction                | Mécanisme                                                                             | Détail                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Mélodie&nbsp;→&nbsp;tout | Liens internes Markdown vers les autres dépôts (`mojo-molotov/ocarina`, etc.)         | Les chapitres «&nbsp;_Premiers pas_&nbsp;», «&nbsp;_Premiers obstacles du monde réel_&nbsp;», etc. citent en lien GitHub. |
-| Tout&nbsp;→&nbsp;Mélodie | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers la Mélodie            | `Documentation = "https://mojo-molotov.github.io/ocarina/melody"`                                                      |
-| LLMs&nbsp;→&nbsp;Mélodie | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `CLAUDE.slim.md` exposés en URLs canoniques | Voir [`../09-ocarina-melody/06-public-resources.md`](../09-ocarina-melody/06-public-resources.md)                                   |
+| Tout&nbsp;→&nbsp;Mélodie | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers la Mélodie              | `Documentation = "https://mojo-molotov.github.io/ocarina/melody"`                                                         |
+| LLMs&nbsp;→&nbsp;Mélodie | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `CLAUDE.slim.md` exposés en URLs canoniques | Voir [`../09-ocarina-melody/06-public-resources.md`](../09-ocarina-melody/06-public-resources.md)                         |
 
 ## Secrets /&nbsp;variables d'environnement
 
@@ -103,7 +105,7 @@ CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, ope
 | `REDIS_URL`                            | utilisateur (`.env`)                                              | `ocarina-example` (`lib/ext/redis/client.py`)                        | URL Redis local utilisé pour les **verrous distribués** (différent d'Upstash)   |
 | `WAIT_TIMEOUT`                         | CI                                                                | `ocarina-with-ai-example` (`ai_proof_e2e.yml`)                       | `--wait-timeout 15`                                                             |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`   | CI                                                                | `actions/*`                                                          | force Node 24 sur les actions JS                                                |
-| `TZ`                                   | CI                                                                | `books.yml, pages.yml` (`Europe/Paris`)                      | rendu des dates dans la doc /&nbsp;PDF                                          |
+| `TZ`                                   | CI                                                                | `books.yml, pages.yml` (`Europe/Paris`)                              | rendu des dates dans la doc /&nbsp;PDF                                          |
 
 ## Diagramme des secrets
 

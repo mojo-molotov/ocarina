@@ -15,10 +15,10 @@ series_order: 3
 
 | Refusal                   | Reason                                                                                        | Reference                                                           |
 | ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Melody                                                           |
+| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Melody                                                              |
 | pytest plugin             | Independence, ISTQB fidelity                                                                  | Ocarina `README`                                                    |
-| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Melody                                                           |
-| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Melody                                                           |
+| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Melody                                                              |
+| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Melody                                                              |
 | Tricks and hacks          | "_Teach the pattern, not the symptom_"                                                        | `CLAUDE.md` ai-example                                              |
 | "_Stylish_" contributions | One direction, one maintainer                                                                 | [`04-political-stance.md`](../01-philosophy/04-political-stance.md) |
 | Active security tests     | Functional and static only, never attacks                                                     | `CLAUDE.md` ai-example                                              |
@@ -41,7 +41,7 @@ The Melody (chapter "First jutsus"):
 
 Ocarina's `README`:
 
-> Ships its own test runner: Ocarina is NOT a pytest plugin.
+> **Its own runner.** Ocarina isn't a pytest plugin.
 
 | With pytest plugin                                 | Standalone runner                               |
 | -------------------------------------------------- | ----------------------------------------------- |
@@ -90,7 +90,7 @@ Answer: in-memory cache + reserved keys (see [`../07-ocarina-example/08-caches-l
 
 `CLAUDE.md` `ocarina-with-ai-example`:
 
-> **No tricks or hacks.** JS-clicks to skip hit-testing, `# noqa` to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern. The JS-click-for-logout incident is the canonical anti-example: `ElementClickInterceptedException` had a clean polling fix; the JS click hid the problem.
+> **No tricks or hacks.** JS-clicks to skip hit-testing, lint suppressions to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern.
 
 | Hack                                                        | Why it's NO                                                |
 | ----------------------------------------------------------- | ---------------------------------------------------------- |
@@ -112,16 +112,9 @@ Contribution acceptance criterion: **alignment** with the direction. Not "_does 
 
 `CLAUDE.md` `ocarina-with-ai-example`:
 
-> This is a **functional** test suite. (...) Inside that scope:
->
-> - Static analysis is welcome and encouraged.
-> - Functional tests that exercise security-relevant behaviour through the **normal UI/HTTP path** (...) are fine.
->
-> **Forbidden, no exceptions:**
->
-> - Crafted attack payloads of any kind: SQL injection strings, XSS / HTML / JS payloads, command injection, header/parameter pollution, path traversal, deserialisation payloads.
-> - Token tampering, signature stripping, cookie forgery, session-fixation attempts, forced-browsing fuzzers.
-> - Cross-origin POSTs constructed outside the suite, scripted directory enumeration, DOS, rate-floods&nbsp;—&nbsp;anything that escalates from "use the app like a user" to "attack the app like an adversary".
+> - Static analysis of the SUT source for spec/security gaps: **encouraged.**
+> - Functional tests through the normal UI/HTTP path that exercise security-relevant behaviour: **fine.**
+> - **Forbidden, no exceptions:** crafted attack payloads (SQLi, XSS, command injection, path traversal, deserialisation), token tampering, signature stripping, cookie forgery, session-fixation, cross-origin POSTs constructed outside the suite, directory enumeration, DOS, rate-floods. Anything that escalates from "use the app like a user" to "attack the app like an adversary" belongs in Burp / ZAP / sqlmap, not this suite.
 
 **Strict** limit: use the app like a user, don't attack it like an adversary.
 

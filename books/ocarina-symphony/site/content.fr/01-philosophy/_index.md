@@ -18,7 +18,7 @@ sidebar:
 | :-: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 01  | [`01-flip-the-problem.md`](01-flip-the-problem.md)       | Le pari opposé à Robot Framework /&nbsp;Cucumber&nbsp;: la barrière techniques /&nbsp;non-techniques disparaît, l'IA fait le pont, pas un DSL.                               |
 | 02  | [`02-istqb-vs-pytest.md`](02-istqb-vs-pytest.md)         | La méthodologie ISTQB est la grille de lecture&nbsp;; pytest /&nbsp;Jest /&nbsp;Mocha sont hybrides. Conséquence&nbsp;: `Test → TestSuite → TestCampaign → TestCycle`.       |
-| 03  | [`03-kiss-and-complexity.md`](03-kiss-and-complexity.md) | KISS bien compris&nbsp;: la simplicité est le fruit d'un travail de conception. Ce qu'Ocarina laisse de côté, et pourquoi un échec documenté vaut mieux qu'un vert forcé.    |
+| 03  | [`03-kiss-and-complexity.md`](03-kiss-and-complexity.md) | KISS bien compris&nbsp;: la simplicité est le fruit d'un travail de conception. Ce qu'Ocarina laisse de côté, et pourquoi un échec documenté vaut mieux qu'un succès forcé.  |
 | 04  | [`04-political-stance.md`](04-political-stance.md)       | La conduite du dépôt&nbsp;: une direction assumée, anti-hype, la pratique avant la théorie, anti-No-Code, _Code is Law_, refus d'`async`/`await`, pas d'entreprise derrière. |
 
 ## Lectures connexes

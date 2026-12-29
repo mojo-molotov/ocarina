@@ -1,6 +1,6 @@
 ---
 title: "02.02 — The ocarina module tree"
-description: "The ocarina Python module tree: 134 files across four conceptual layers, from the railway core to the opinionated components."
+description: "The ocarina Python module tree: 148 files across six layers, from the railway core to the opinionated components."
 weight: 2
 date: 2026-05-20
 series: ["ocarina"]
@@ -9,7 +9,7 @@ series_order: 2
 
 # 02.02&nbsp;—&nbsp;The `ocarina` module tree
 
-The Python source module ships **134 `.py` files** across four conceptual layers.
+The Python source module ships **148 `.py` files** across six layers.
 
 ```
 src/ocarina/
@@ -32,6 +32,7 @@ src/ocarina/
 │   ├── test_runner.py                       # TestRunner[Driver]
 │   ├── oc_test.py                           # TestName / TestScenario / TestScenarioFragment
 │   ├── oc_test_layers.py                    # TestResult / TestSuiteResult / TestCampaignResults / TestCycleResults
+│   ├── failure_cause.py                     # FailureCause / IsInfraCrash
 │   ├── selenium/
 │   │   ├── built_web_driver.py              # BuiltSeleniumWebDriver
 │   │   ├── oc_test_scenario.py
@@ -50,6 +51,7 @@ src/ocarina/
 │       ├── no_matching_branch.py            # NoMatchingBranchError
 │       ├── pages.py                         # PageVerificationError
 │       ├── driver_died.py                   # DriverDiedError
+│       ├── no_test_selected.py              # NoTestSelectedError
 │       └── campaigns.py
 │
 ├── custom_invariants/                       # Layer 2: ready-to-use invariants
@@ -66,7 +68,9 @@ src/ocarina/
 ├── ports/                                   # Layer 3: ports (interfaces)
 │   ├── __init__.py
 │   ├── ilogger.py                           # ILogger (ABC)
-│   └── itake_screenshot.py                  # ITakeScreenshot[Driver] (Protocol)
+│   ├── ireadable_log.py                     # IReadableLog (Protocol, optional)
+│   ├── iscoped_logger.py                    # IScopedLogger (Protocol, optional) + LogScope
+│   └── itake_screenshot.py                  # ITakeScreenshot[Driver] (type alias)
 │
 ├── pom/                                     # Layer 3: Page Object Model
 │   ├── __init__.py
@@ -98,7 +102,11 @@ src/ocarina/
 │   │   ├── oc_test_suite.py                 # class TestSuite[Driver]
 │   │   ├── oc_test_campaign.py              # class TestCampaign[Driver] + campaign_has_failed
 │   │   ├── oc_test_cycle.py                 # class TestCycle[Driver] + type Mode + has_test_cycle_failed
+│   │   ├── attempts.py                      # Attempt / RecordedResult / attempts_of / tags_of / copy_of / is_retried / is_flaky
+│   │   ├── classify_failure.py              # classify_failure: dead browser, or application and test
 │   │   ├── filter_tests_by_ids.py
+│   │   ├── tags.py                          # type Tags + as_tags
+│   │   ├── test_copy.py                     # TestCopy (number and prefix of a copy)
 │   │   ├── watcher.py                       # class Watcher[Driver]
 │   │   ├── internals/
 │   │   │   ├── __init__.py
@@ -136,6 +144,7 @@ src/ocarina/
 │   │   ├── create_drivers_pool.py           # create_selenium_drivers_pool
 │   │   ├── create_screenshotter.py          # create_selenium_screenshotter
 │   │   ├── driver_healthcheck.py            # driver_healthcheck (pings driver.title)
+│   │   ├── is_infra_crash.py                # is_selenium_infra_crash
 │   │   └── mixins.py                        # SeleniumTitleMixin (typing keyway)
 │   └── playwright/
 │       ├── __init__.py
@@ -144,17 +153,21 @@ src/ocarina/
 │       ├── create_screenshotter.py          # create_playwright_screenshotter + _playwright_save_full_page
 │       ├── driver.py                        # class PlaywrightDriver (sync wrapper)
 │       ├── driver_healthcheck.py            # playwright_driver_healthcheck (pings driver.title)
+│       ├── is_infra_crash.py                # is_playwright_infra_crash
 │       └── mixins.py                        # PlaywrightTitleMixin (typing keyway)
 │
 └── opinionated/                             # Layer 6: opt-in, everything that is "nice but replaceable"
     ├── __init__.py
-    ├── consts/loggers_choices.py            # LOGGERS_CHOICES = ("terminal", "file", "terminal+file", "muted")
+    ├── consts/loggers_choices.py            # LOGGERS_CHOICES = ["mute", "terminal", "file", "terminal+file"]
     ├── infra/
     │   ├── __init__.py
+    │   ├── env.py                           # EnvGetters (typed environment variables)
+    │   ├── run_id.py                        # create_run_id
     │   └── act_counter.py                   # ThreadsBasedActCounter (thread-local counter)
     ├── cli/
     │   ├── __init__.py
     │   ├── builder.py                       # CliBuilder + CliArg + _SilentArgumentParser
+    │   ├── cli_store_singleton.py           # CliStoreSingleton (the first push wins)
     │   ├── store.py                         # CliStore[TKeys] + _CliField[T] + field(...)
     │   ├── phantoms.py                      # phantom_validate (no-op predicate)
     │   ├── selenium/
@@ -178,6 +191,7 @@ src/ocarina/
     │   ├── file_logger.py                   # FileLogger (taxonomy -> file tree)
     │   ├── print_and_file_logger.py
     │   ├── muted_logger.py
+    │   ├── event_logger.py                  # EventLogger + EventsLog (JSONL events)
     │   ├── custom_types/supported_loggers.py
     │   └── utils/
     │       ├── __init__.py
@@ -189,6 +203,8 @@ src/ocarina/
             ├── pretty_print_results.py      # hierarchical ANSI report
             ├── results_to_json.py           # JSON generator
             ├── docx_tests_proofs.py         # DOCX generator (consumes the log tree)
+            ├── run_manifest.py              # generate_run_manifest + RunMetadata
+            ├── dashboard.py                 # generate_dashboard
             └── timing.py                    # context manager `with timing(prefix="Duration:")`
 ```
 
@@ -243,9 +259,10 @@ This **strict stratification** rules out _import cycles_ and lets you swap any u
 
 ## Import relationships
 
-| Isolation-breaking import                          | Verdict                                                                                                                                                                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `railway/result.py` imports something from Ocarina | **No**. No internal dependency.                                                                                                                                                                                            |
-| `custom_types/` imports `dsl/`                     | **No**. All arrows point the other way.                                                                                                                                                                                    |
-| `dsl/` imports `infra/`                            | **Almost not**: only the orchestration calls the `ActCounter` (default instance) from `opinionated/infra/`, and `WebDriversPool` from `infra/`. The pure DSL (`testing_with_railway/`, `invariants/`) never touches infra. |
-| `ports/` imports `infra/`                          | **No**. Ports sit above infra.                                                                                                                                                                                             |
+| Question                                           | Verdict                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Does `railway/` import anything else from Ocarina? | **No**. No internal dependency.                                                                        |
+| Does `custom_types/` import `dsl/` or `infra/`?    | **A little**, only to name types: `ChainRunner`, `Watcher`, `WebDriversPool` and `PlaywrightDriver`.   |
+| Does `dsl/` import `infra/`?                       | **The orchestration does**: it needs the driver pool. `testing_with_railway/` and `invariants/` don't. |
+| Does `dsl/` import `opinionated/`?                 | **Two default values**: the `ActCounter` that counts the steps, and the `MutedLogger` of `match_page`. |
+| Does `ports/` import `infra/`?                     | **No**. Ports say what is needed, without knowing who does it.                                         |

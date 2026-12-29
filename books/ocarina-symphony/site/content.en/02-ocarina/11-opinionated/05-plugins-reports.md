@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Source folder: [`src/ocarina/opinionated/plugins/reports/`](https://github.com/mojo-molotov/ocarina/tree/main/src/ocarina/opinionated/plugins/reports)
 >
-> `pretty_print_results`, `results_to_json`, `generate_docx_proof`, `timing`. All opt-in. Run sequentially or in parallel via `run_plugins`.
+> `pretty_print_results`, `results_to_json`, `generate_docx_proof` and `timing`. Take the ones you want, and `run_plugins` runs them all at once. The run manifest and the dashboard have their own page: [`07-run-manifest-dashboard.md`](07-run-manifest-dashboard.md).
 
 ## `pretty_print_results`
 
@@ -25,25 +25,28 @@ def pretty_print_results(results: TestCycleResults, *, with_colors: bool = False
 ```
 Campaign
 • Suite
-  > Test case 1
+  › Test case 1
     » PASSED
-  > Test case 2
+      ↻ Attempt 1: HttpErrorPageReachedError (app_or_test)
+  › Test case 2
     » FAILED
       → Error message
         ⫸ At step 3
-  > Test case 3
+  › Test case 3
     » SKIPPED
 
 Test results:
 1 FAILED | 1 PASSED | 1 SKIPPED
+1 RETRIED, 1 FLAKY
 ```
 
-| Aspect        | Detail                                                |
-| ------------- | ----------------------------------------------------- |
-| **Hierarchy** | 3 levels: campaign `•`, suite `>`, case `»`           |
-| **Levels**    | `PASSED` (green), `FAILED` (red), `SKIPPED` (gray)    |
-| **Error**     | Message + step number where it failed ("_At step 3_") |
-| **Summary**   | Aggregated count at the bottom                        |
+| Aspect        | Detail                                                                                        |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| **Hierarchy** | The campaign, then the suite `•`, the test `›` and its result `»`                             |
+| **Levels**    | `PASSED` in green, `FAILED` in red, `SKIPPED` without a color, with `with_colors=True`        |
+| **Error**     | Message + step number where it failed ("_At step 3_")                                         |
+| **Attempts**  | One `↻` line per attempt that failed and was retried, with its error and its cause            |
+| **Summary**   | The totals, at the bottom. The `RETRIED, FLAKY` line only shows up when something was retried |
 
 ## `results_to_json`
 
@@ -67,9 +70,9 @@ def generate_json_results(*, results: TestCycleResults, output_dir: Path, logger
   "Campaign": {
     "Suite": {
       "test_case": [
-        {"status": "success" | "fail", "error": "..."},
-        counter,
-        metadata
+        {"status": "success" | "fail", "error": "...", ...timeline},
+        steps_count,
+        test_id
       ]
     }
   }
@@ -85,6 +88,33 @@ def _result_to_serializable(v: Any) -> dict[str, str]:
     raise TypeError(f"Expected Ok or Fail instances, but got: {type(v)}")
 ```
 
+A skipped test is written `[null, -1, test_id]`. For all the others, versions after `1.1.14` add how the test went. This one comes from a real run, where the test passed on the third attempt:
+
+```json
+{
+  "status": "success",
+  "started_at": "2026-12-29T10:16:06.914248+00:00",
+  "finished_at": "2026-12-29T10:16:44.832744+00:00",
+  "duration_s": 37.918,
+  "retried": true,
+  "flaky": true,
+  "retries": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-29T10:16:06.914248+00:00",
+      "finished_at": "2026-12-29T10:16:22.630386+00:00",
+      "cause": "app_or_test",
+      "error_type": "HttpErrorPageReachedError",
+      "error_message": "HTTP error page: 500 | Igoristan",
+      "log_excerpt": "..."
+    },
+    ...
+  ]
+}
+```
+
+These fields come on top of the old ones, and nothing moves: a script that read `status` and `error` still works. `retried` says it took several attempts, and `flaky` that the application or the test is to blame, not just a browser that crashed (see [`../05-orchestration/09-attempts-and-failure-causes.md`](../05-orchestration/09-attempts-and-failure-causes.md)).
+
 Filename is an 8-char hex UUID → 16⁸ ≈ 4 billion options. No collisions in practice. 500 safety retries.
 
 ## `generate_docx_proof`
@@ -95,8 +125,11 @@ def generate_docx_proof(
     logs_root: Path,
     output_root: Path,
     logger: ILogger,
-    max_workers: int = 1,
+    screenshot_needle: str = _DEFAULT_SCREENSHOT_NEEDLE,
+    utc_date_regex: re.Pattern[str] = _DEFAULT_UTC_DATE_REGEX,
     format_date: Callable[[datetime], str] = _default_format_date,
+    auto_create_unique_directory: bool = True,
+    max_workers: int = 1,
 ) -> None:
     """Transform text log files from automated tests into formatted Word documents,
     including screenshots."""
@@ -131,8 +164,8 @@ count, log size and image weight. On `ocarina-with-playwright-example`'s e2e CI
 ```python
 _DEFAULT_UTC_DATE_REGEX = re.compile(r"\[UTC_DATE::([^]]+)]")
 
-def _default_format_date(dt: datetime) -> str:
-    return dt.strftime("[%m/%d/%Y | %Hh%M:%S.%f]")
+def _default_format_date(local_dt: datetime) -> str:
+    return local_dt.strftime("[%m/%d/%Y | %Hh%M:%S.%f]")
 
 def _replace_utc_date(line: str, *, utc_date_regex, format_date) -> str:
     def _repl(m: re.Match[str]) -> str:

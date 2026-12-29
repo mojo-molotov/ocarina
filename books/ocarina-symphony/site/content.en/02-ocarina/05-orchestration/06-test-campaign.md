@@ -25,6 +25,7 @@ class TestCampaign[Driver]:
         suites: Sequence[TestSuite[Driver]],
         max_workers: int,
         saturate_workers: bool | None = None,
+        tags: Iterable[str] = (),
     ) -> None:
         validate_test_suites_names(suites=suites, name="suites").execute().raise_if_invalid()
 
@@ -33,9 +34,11 @@ class TestCampaign[Driver]:
         self._results: TestCampaignResults = {}
         self._max_workers = max_workers
         self._saturate_workers = saturate_workers
+        self.tags = as_tags(tags)
 
         for suite in self._suites:
             suite._campaign_name = self.name
+            suite._campaign_tags = self.tags
 
     def run_all(
         self, *, skip_all: bool = False, saturate_workers: bool = True
@@ -50,10 +53,7 @@ class TestCampaign[Driver]:
 
         if skip_all:
             for suite in self._suites:
-                self._results[suite.name] = {
-                    name: (None, -1, test_id)
-                    for name, test_id in suite.test_names_and_ids
-                }
+                self._results[suite.name] = suite.skip_all()
             return self._results
 
         for suite in self._suites:
@@ -83,14 +83,15 @@ validate_test_suites_names(suites=suites, name="suites").execute().raise_if_inva
 
 → Suite names inside a campaign must be unique — case-insensitively since `1.1.10` (NFC + casefold). Raised _at construction_.
 
-### Inject the campaign name into the suites
+### The campaign gives its name and tags to the suites
 
 ```python
 for suite in self._suites:
     suite._campaign_name = self.name
+    suite._campaign_tags = self.tags
 ```
 
-We poke `suite._campaign_name` directly. Deliberate: _attach_ the campaign name to each suite so `TestFlow` can build the `(cycle, campaign, suite, test_name)` taxonomy later.
+We write straight into the suite, on purpose. The name lets `TestFlow` build the `(cycle, campaign, suite, test_name)` taxonomy later. The tags add up with those of each test: a campaign tagged `smoke` passes it on to all of its tests, so you don't have to repeat it everywhere.
 
 ### Sequentiality
 
@@ -112,13 +113,10 @@ One suite after the other. Parallelization lives _inside_ a suite, not between s
 ### `skip_all=True`
 
 ```python
-self._results[suite.name] = {
-    name: (None, -1, test_id)
-    for name, test_id in suite.test_names_and_ids
-}
+self._results[suite.name] = suite.skip_all()
 ```
 
-Every skipped test gets `(None, -1, test_id)`.
+No test is run, and each one gets the result `(None, -1, test_id)`, along with its tags.
 
 1. **`None`** because we **can't say** Ok or Fail. Logical third value for a skip.
 2. **`-1`** as step count&nbsp;—&nbsp;clear **sentinel** (standard programming idiom).

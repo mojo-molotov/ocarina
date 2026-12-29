@@ -77,13 +77,11 @@ In return, nobody can buy the project, change its terms to suit a business model
 
 `ocarina-with-ai-example`'s `CLAUDE.md` spells out the discipline:
 
-> **No tricks or hacks.** JS-clicks to skip hit-testing, `# noqa` to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern.
+> **No tricks or hacks.** JS-clicks to skip hit-testing, lint suppressions to silence a rule, `time.sleep` to mask a race, `driver.implicitly_wait` to patch a timing bug. If a hack is genuinely the only option, document why no clean fix exists and mark it so a reader doesn't copy the pattern.
 
 That's the **operational discipline** of the principles above, in a real suite.
 
-Counter-example cited:
-
-> The JS-click-for-logout incident is the canonical anti-example: `ElementClickInterceptedException` had a clean polling fix; the JS click hid the problem.
+A real example: a click on "_Logout_" raised `ElementClickInterceptedException`, and a JavaScript click made the test pass. It only hid the problem: the test had to wait until the link was truly clickable.
 
 ## Summary table
 

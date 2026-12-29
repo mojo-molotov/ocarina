@@ -32,9 +32,7 @@ output : a series of questions about state:
 
 `CLAUDE.md`:
 
-> **Don't propagate a previous run's diagnosis without re-deriving it.**
->
-> Logs, screenshots, and prior comments describe a _past_ failure. For a _current_ failure, treat them as hypotheses to test, not conclusions to inherit. Re-derive the cause from this run's evidence (current screenshot, current network response, current PHP) before reaching for the previously-tried fix. One extra check is cheap; stacking workarounds on a wrong diagnosis is what ends in a reboot.
+> **For diagnoses across runs&nbsp;—&nbsp;logs, screenshots, and prior comments describe a _past_ failure.** For a _current_ failure, treat them as hypotheses to test, not conclusions to inherit. Re-derive the cause from this run's evidence (current screenshot, current network response, current source) before reaching for the previously-tried fix. One extra check is cheap; stacking workarounds on a wrong diagnosis is what ends in a reboot.
 
 `question-state` is the **ritual** that forces this re-derivation. It can also be supplemented by environment knowledge:
 

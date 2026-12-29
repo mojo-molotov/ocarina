@@ -36,25 +36,24 @@ Pas de `usort`. Pas de tri. Aucune étape de tri n'existe nulle part.
 
 ### Symptôme
 
-Les RDV apparaissent dans leur ordre de confirmation par le système, indépendamment de `visit_date`. Une demande de RDV pour le 2026-12-31, envoyée aujourd'hui (2026-05-22), et une demande de RDV pour la semaine prochaine, envoyée trois jours plus tard (2026-05-25) finissent affichées avec le RDV pour décembre _au-dessus_ du rendez-vous pour la semaine prochaine.
+Les RDV apparaissent dans l'ordre où on les a pris, quelle que soit leur date. On réserve pour mai, puis pour septembre&nbsp;: mai s'affiche en premier, alors que le rendez-vous le plus lointain devrait être en haut.
 
 ### Test
 
 ```python
 # src/tests/scenarios/journey/history_ordering.py
-"""History ordered most-recent calendar date first (REQ-HIST-3 / §9.8 gap).
+"""Cross-feature journey — book two dates, check history order (§9.8 gap probe).
 
-Flow:
-  login → book #1 (visit_date = in 30 days) → book #2 (visit_date = tomorrow)
-  → open history → verify card order: #2 above #1 (most recent first)
-  (intentional FAIL — CURA renders in submission order, §9.8 gap)
-
-Pre-fragments: login_as_demo_user
-Post-fragments: (none)
+Per REQ-HIST-3, history should be sorted by visit date (most recent first). CURA
+renders in submission order instead (§9.8 gap, intentional FAIL).
+...
 """
+
+_EARLIER_DATE = in_days(130)
+_LATER_DATE = in_days(260)
 ```
 
-→ Test **intentionnellement en échec**. booking#1 (date lointaine) puis booking#2 (date proche) devrait rendre avec #2 affiché en premier dans le listing. CURA les affiche selon leur ordre d'insertion (donc, ici, #1 en haut). Échec documenté.
+Le test **échoue intentionnellement**. Il réserve `_EARLIER_DATE`, puis `_LATER_DATE`, et attend `_LATER_DATE` en haut de la liste. CURA garde l'ordre de réservation, donc c'est l'autre qui s'y trouve.
 
 ## G-SPEC-2&nbsp;—&nbsp;Page de profil = placeholder
 
@@ -74,20 +73,24 @@ Les users loggés voient «&nbsp;_Profile_&nbsp;» dans le menu, naviguent pour 
 
 ```python
 # src/tests/scenarios/profile/view_profile.py
-def scenario_view_profile(driver, logger):
+def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> TestChain:
     on_profile = ProfilePage(driver=driver)
-    return [
+    ...
+    chain = (
         drive_page(
             act(on_profile, open_profile_page)...,
-            act(on_profile, verify_profile_is_placeholder)...,    # PASS = documente le placeholder
+            act(on_profile, verify_profile_page)...,
+            act(on_profile, verify_profile_has_no_form_fields)...,
         ),
-    ]
+    )
+
+    return chain
 ```
 
 Ce test **PASSE**. Il _documente_ le comportement actuel.  
 Ce n'est pas un gap test au sens «&nbsp;_échec intentionnel_&nbsp;»&nbsp;; c'est une trace d'un _test exploratoire_.
 
-Si CURA un jour ajoute une vraie page de profil, `verify_profile_is_placeholder` casserait et on _réviserait_ le test pour vérifier la nouvelle page.
+Si CURA un jour ajoute une vraie page de profil, `verify_profile_has_no_form_fields` casserait et on _réviserait_ le test pour vérifier la nouvelle page.
 
 ## G-SPEC-3&nbsp;—&nbsp;Un accès non autorisé redirige vers `/`, pas vers la page de connexion
 
@@ -116,18 +119,19 @@ User non-authentifié clique sur un _deep-link_ qui le dirige vers `/appointment
 
 ```python
 # src/tests/scenarios/login/unauthenticated_appointment_access.py
-def scenario_unauthenticated_appointment_access(driver, logger):
-    on_appointment = AppointmentPage(driver=driver)
-    on_home = HomePage(driver=driver)
-    return [
+def _scenario_unauthenticated_appointment_access(
+    driver: WebDriver, logger: ILogger
+) -> TestChain:
+    on_appointment = AppointmentPage(driver=driver, url=APPOINTMENT_PHP_URL)
+    ...
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)...,
-            act(on_appointment, verify_redirected_to_home)...,    # PASS = documente le comportement
+            act(on_appointment, verify_appointment_inaccessible)...,
         ),
-        drive_page(
-            act(on_home, verify_home_page)...,
-        ),
-    ]
+    )
+
+    return chain
 ```
 
 `unauthenticated_appointment_access.py`, `unauthenticated_history_access.py`, `unauthenticated_profile_access.py`.

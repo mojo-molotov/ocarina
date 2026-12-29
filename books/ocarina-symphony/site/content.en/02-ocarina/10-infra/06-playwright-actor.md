@@ -208,6 +208,7 @@ drivers_pool = WebDriversPool(
     create_driver=lambda: create_playwright_driver(browser=..., headless=..., ...),
     max_size=max_size,
     warmup_timeout=warmup_timeout,
+    is_infra_crash=is_playwright_infra_crash,
 )
 atexit.register(drivers_pool.shutdown)
 ```
@@ -215,6 +216,8 @@ atexit.register(drivers_pool.shutdown)
 > Each driver owns a private thread, so warmup is safe: a driver created **in the warmup thread** can be consumed by **any worker** because all Playwright calls are marshalled onto the owner thread.
 
 The thread that _creates_ the driver is never the thread that _runs_ Playwright. Warmup can pre-build ahead of time, workers pull from the Queue, and nobody trips a `greenlet.error`.
+
+`is_playwright_infra_crash` recognizes a dead browser. Playwright has no public class for a crash, so all that's left is the text of the error: `target crashed`, `page crashed`, `browser has been closed`… Only the **first line** is read. The next ones are Playwright's call log and can quote the page: an application that displays "page crashed" must not be taken for a dead browser.
 
 ## The Watcher: observe, don't mutate
 

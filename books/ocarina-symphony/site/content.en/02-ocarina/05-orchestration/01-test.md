@@ -26,6 +26,7 @@ class Test[Driver]:
         pre_test_scenarios_fragments: Sequence[TestScenarioFragment[Driver]] | None = None,
         post_test_scenarios_fragments: Sequence[TestScenarioFragment[Driver]] | None = None,
         skipped: bool = False,
+        tags: Iterable[str] = (),
     ) -> None:
         if test_id is None:
             test_id = name
@@ -35,9 +36,11 @@ class Test[Driver]:
         self._pre_test_scenarios_fragments = pre_test_scenarios_fragments or []
         self._post_test_scenarios_fragments = post_test_scenarios_fragments or []
         self._skipped = skipped
+        self.tags = as_tags(tags)
+        self.copy: TestCopy | None = None
 ```
 
-Six parameters:
+Seven parameters:
 
 | Parameter                       | Type                                                                             | Role                                                                                                          |
 | ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -47,6 +50,7 @@ Six parameters:
 | `pre_test_scenarios_fragments`  | `Sequence[TestScenarioFragment[Driver]] \| None`                                 | `(driver, logger) -> TestChain` functions executed **before** the main scenario.                              |
 | `post_test_scenarios_fragments` | `Sequence[TestScenarioFragment[Driver]] \| None`                                 | `(driver, logger) -> TestChain` functions executed **after** the main scenario.                               |
 | `skipped`                       | `bool`                                                                           | If `True`, the test is registered but not executed.                                                           |
+| `tags`                          | `Iterable[str]`                                                                  | Labels to pick the test with `--tag`. They add up with those of its suite and campaign.                       |
 
 ### 1. `@final`
 
@@ -77,6 +81,23 @@ The `or []` lets you pass `None`. The default is `[]`, not a `tuple`, but it's t
 ### 5. No `_driver` or `_logger`
 
 Runtime dependencies get injected by `spawn`, not `__init__`. That keeps a `Test` a **value**: serializable, mockable, pass it around with zero execution context.
+
+### 6. `tags` and the forgotten comma
+
+A tag is any word you like: a risk, a feature, a quadrant. Give it to the test, then run only the tests that carry it, with `--tag` (see [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)).
+
+```python
+Test(name="Login", tags=("auth", "RI-03"), ...)
+
+Test(name="Login", tags=("auth"), ...)   # <- [!] The comma is missing
+# TypeError: tags must be a sequence of strings, such as ("auth",)
+```
+
+In Python, `("auth")` isn't a tuple, it's the string `"auth"` in parentheses. Without this check, the test would have ended up with four tags: `a`, `u`, `t` and `h`. So `as_tags` refuses a lone string.
+
+### 7. `copy`
+
+`copy` is `None` for a test you wrote yourself. The suite fills it in when it clones a test to keep all its workers busy (see [`05-saturation.md`](05-saturation.md)).
 
 ## `spawn(driver, logger) -> TestRunner[Driver]`
 
@@ -152,7 +173,7 @@ The `skipped` flag is an escape hatch:
 
 `Test.skipped` is read by `TestExecutor.execute`. If `True`, it returns an immediate `ExecutionOutcome(skipped=True)`.
 
-Note: you can also _dynamically skip_ via `--exclude <test_id>` or `--only` (see [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)). Subtle point: untargeted tests are **destroyed**, not "skipped." They don't show up as _skipped_&nbsp;—&nbsp;the test cycle is just **narrowed**.
+You can also leave tests out at launch, with `--exclude`, `--only` or `--tag` (see [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)). But that's a different thing: those tests are **removed** from the cycle, so they don't show up anywhere in the report, not even as _skipped_.
 
 ## The `create_selenium_test` factory
 
@@ -167,6 +188,7 @@ def create_selenium_test(
     pre_test_scenarios_fragments: Sequence[TestScenarioFragment[WebDriver]] | None = None,
     post_test_scenarios_fragments: Sequence[TestScenarioFragment[WebDriver]] | None = None,
     skipped: bool = False,
+    tags: Iterable[str] = (),
 ):
     return Test(
         name=name,
@@ -175,7 +197,8 @@ def create_selenium_test(
         pre_test_scenarios_fragments=pre_test_scenarios_fragments,
         post_test_scenarios_fragments=post_test_scenarios_fragments,
         skipped=skipped,
+        tags=tags,
     )
 ```
 
-Typed alias `Driver = WebDriver`. Saves call-sites from writing `Test[WebDriver](...)` on every test.
+It only sets the driver type, `Driver = WebDriver`, so you don't have to write `Test[WebDriver](...)` on every test. `create_playwright_test` does the same with `PlaywrightDriver`.

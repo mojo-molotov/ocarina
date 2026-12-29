@@ -54,7 +54,7 @@ Observable design consequences in the code:
 | No text DSL (no `.robot` files, no `.feature` files)      | AI handles typed Python better than a meta-language with its own grammar. |
 | `ruff` ALL + `mypy` strict                                | The more the code is typed and linted, the more reliably AI can use it.   |
 | `CLAUDE.md`, `CLAUDE.slim.md` exposed                     | AI is a first-class client of the docs.                                   |
-| 40+ `skills/` versioned on GitHub                         | LLM-friendly procedures are artifacts like any other.                     |
+| 52 `skills/` versioned on GitHub                          | LLM-friendly procedures are artifacts like any other.                     |
 | `llms.txt` / `llms-full.txt` generated at VitePress build | The site _actively publishes_ to LLMs.                                    |
 
 The practical embodiment is the [`ocarina-with-ai-example`](../08-ai-example/README.md) repo: a _real_ e2e suite **99% written by Claude Code**, with intelligence split 50/50 between the author and the AI.

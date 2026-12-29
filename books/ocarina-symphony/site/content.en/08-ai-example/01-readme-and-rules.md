@@ -12,16 +12,14 @@ tags: ["watcher"]
 
 ## README
 
-> ## A note to the reader
+> A test suite for CURA, the demo site of a medical clinic. An AI wrote almost all of it:
 >
-> This project is an experiment in AI-driven test engineering. In the interest of honesty about how it was built:
+> |              | Claude Code | Human |
+> | ------------ | ----------- | ----- |
+> | Code         | 99%         | 1%    |
+> | Intelligence | 50%         | 50%   |
 >
-> |                  | Claude Code | Human |
-> | ---------------- | ----------- | ----- |
-> | **Code written** | 99%         | 1%    |
-> | **Intelligence** | 50%         | 50%   |
->
-> Almost every line was machine-written. The judgement behind it&nbsp;—&nbsp;what to test, what to distrust, when to dig and when to stop&nbsp;—&nbsp;was shared.
+> The code was the easy part. What to test, what to doubt and when to stop was decided together.
 
 ## `CLAUDE.md`
 
@@ -115,9 +113,9 @@ Quote:
 
 > **Gap tests are reframed, not turned green.** Invert the assertion, rename, move the strategy-doc row, log the resolution in `IDENTIFIED_GAPS.md`. One motion via `update-frd-and-tests`.
 
-If a gap test was red (CURA doesn't validate the date) and CURA later gets patched:
+If a gap test was failing (CURA doesn't validate the date) and CURA later gets patched:
 
-- ❌ Don't: delete the test, flip it green, remove the assertion.
+- ❌ Don't: delete the test, force it to pass, remove the assertion.
 - ✅ Do: **keep the test**, **invert the assertion** ("we expect validation to work"), rename it ("Date validation works" instead of "Date validation gap"), update `IDENTIFIED_GAPS.md` with the fix date.
 
 The history of gaps is **preserved**. No amnesia.
@@ -152,7 +150,7 @@ The goal: prevent Claude from hallucinating. The rules above are **cognitive cou
 Without them, the AI would be tempted to:
 
 1. Invent a test instead of verifying the SUT.
-2. Mask a regression by flipping a test green.
+2. Mask a regression by forcing a test to pass.
 3. Emit a positive watcher signal ("login succeeded") to seem helpful.
 4. Use a local cache for a distributed quota.
 5. Burn enormous numbers of tokens slogging through screenshots, logs, and reports.

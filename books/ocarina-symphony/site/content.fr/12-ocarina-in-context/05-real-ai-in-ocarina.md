@@ -116,7 +116,7 @@ Ocarina maintient&nbsp;:
 
 ### Skills (`SKILL.md`)
 
-40+ skills exposés par la Mélodie. Un skill&nbsp;=&nbsp;un fichier `SKILL.md`&nbsp;:
+52 skills exposés par la Mélodie. Un skill&nbsp;=&nbsp;un fichier `SKILL.md`&nbsp;:
 
 - Métadonnées YAML (`name`, `description`).
 - Procédure pas-à-pas.
@@ -134,7 +134,7 @@ Cette suite est une **preuve par l'exemple** que l'approche _AI-first_ d'Ocarina
 
 | Critère                     | AI-marketing                          | AI-pour-de-vrai (Ocarina)                                     |
 | --------------------------- | ------------------------------------- | ------------------------------------------------------------- |
-| Surface AI documentée       | «&nbsp;_Powered by GPT-4_&nbsp;»      | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, 40+ skills          |
+| Surface AI documentée       | «&nbsp;_Powered by GPT-4_&nbsp;»      | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, 52 skills           |
 | Preuve d'usage IA           | Aucune ou bancale                     | `ocarina-with-ai-example`                                     |
 | Format de doc               | PDF /&nbsp;SaaS dashboard uniquement  | Markdown brut                                                 |
 | Compatibilité agent         | Inexistante                           | Conçu pour Claude Code, Cursor, Continue, Cline               |

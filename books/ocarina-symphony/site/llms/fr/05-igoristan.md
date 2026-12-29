@@ -1,8 +1,8 @@
 ### Notions clés
 
 - **Un chaos voulu** : l'Igoristan n'est pas une application de démo stable. Erreurs aléatoires, chargements instables, tirages de `Math.random()` et fausse double authentification sont des fonctionnalités, pas des bugs : ils forcent le framework à être résilient.
-- **Un faux `useAuth`** : l'authentification se passe entièrement côté client, avec `otplib` pour les codes TOTP. Aucun vrai backend. La graine de l'OTP est connue ; `tests-workers` donne le code du moment par `/api/otp`.
-- **10 routes**, chacune pour tester un aspect du framework : cas nominaux, aléatoire, envoi de fichiers (sacred upload), API Corsicamon, etc.
+- **Un faux `useAuth`** : l'authentification se passe entièrement côté client, sans vrai backend : un mot de passe fixe, refusé une fois sur dix même quand il est bon. Avec l'OTP, `tests-workers` génère le code (`/api/otp`) et le formulaire le compare à la saisie.
+- **10 routes** (dont `random-error`, qui n'a pas de page et mène à la page d'erreur), chacune pour tester un aspect du framework : cas nominaux, aléatoire, envoi de fichiers (sacred upload), API Corsicamon, etc.
 - **wireit** : un lanceur de tâches qui connaît leurs dépendances (comme Make, pour JS), à la place des scripts npm. L'article 05 en donne le graphe.
 - **Stack** : Vike génère un site statique ; les pages sont du HTML déjà rendu, sans serveur Node.js. Déploiement sur GitHub Pages.
 - **Rôle de SUT** : `ocarina-example` teste l'Igoristan. Les deux projets sont conçus ensemble, mais restent séparés.

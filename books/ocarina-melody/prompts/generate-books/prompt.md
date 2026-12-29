@@ -17,10 +17,10 @@ A system that turns a VitePress `docs/` folder (Markdown + images) into two poli
 
 ### In this repository
 
-Ask Claude Code for new PDFs: it hands the job to the `book-pdf-maker` agent, which builds them aside, compares every page with the published version,
-looks at those that changed, then copies them to `pub/`.
+Start Claude Code in `books/ocarina-melody`, where it finds the agent, and ask it for new PDFs: it hands the job to the `book-pdf-maker` agent, which
+builds them aside, compares every page with the published version, looks at those that changed, then copies them to `pub/`.
 
-By hand, from the root of the repository:
+By hand, from `books/ocarina-melody`:
 
 ```bash
 python3 -m venv .tmp/pdf-env

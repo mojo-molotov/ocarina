@@ -149,6 +149,7 @@ if __name__ == "__main__":
                         ("Generate JSON report file plugin",)
                     ),
                 ),
+                lambda: _describe_run(results),
                 exceptions_logger=PrintLogger()
                     .set_prefix(
                         lambda: concat_metadata(
@@ -169,7 +170,7 @@ if __name__ == "__main__":
 6. **`with timing(...)`**: measures total duration.
 7. **`bootstrap(...)`**: composes everything.
    - `test_cycle=create_e2e_test_cycle(drivers_pool)`: e2e cycle built.
-   - `run_plugins=lambda results: run_plugins(...)`: DOCX + JSON in parallel, exceptions logged.
+   - `run_plugins=lambda results: run_plugins(...)`: the DOCX and JSON reports, the manifest then the dashboard, with the exceptions logged. `_describe_run` is explained in [`07-run-manifest-dashboard.md`](07-run-manifest-dashboard.md).
    - `post_exec=_post_exec`: print + exit.
 
 ## `bootstrap` is generic-typed `[T]`

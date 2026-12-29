@@ -36,25 +36,24 @@ No `usort`. No sort. No sort step exists anywhere.
 
 ### Symptom
 
-Appointments appear in the order they were confirmed by the system, regardless of `visit_date`. A booking for 2026-12-31, submitted today (2026-05-22), and a booking for next week, submitted three days later (2026-05-25), end up displayed with the December booking _above_ the next-week one.
+Appointments appear in the order they were booked, whatever their date. Book one for May, then one for September: May shows first, whereas the latest date should be on top.
 
 ### Test
 
 ```python
 # src/tests/scenarios/journey/history_ordering.py
-"""History ordered most-recent calendar date first (REQ-HIST-3 / §9.8 gap).
+"""Cross-feature journey — book two dates, check history order (§9.8 gap probe).
 
-Flow:
-  login → book #1 (visit_date = in 30 days) → book #2 (visit_date = tomorrow)
-  → open history → verify card order: #2 above #1 (most recent first)
-  (intentional FAIL — CURA renders in submission order, §9.8 gap)
-
-Pre-fragments: login_as_demo_user
-Post-fragments: (none)
+Per REQ-HIST-3, history should be sorted by visit date (most recent first). CURA
+renders in submission order instead (§9.8 gap, intentional FAIL).
+...
 """
+
+_EARLIER_DATE = in_days(130)
+_LATER_DATE = in_days(260)
 ```
 
-**Intentionally failing** test. Booking#1 (far date) then booking#2 (near date) should show #2 first. CURA shows them in insertion order&nbsp;—&nbsp;#1 on top. Documented failure.
+The test **fails intentionally**. It books `_EARLIER_DATE`, then `_LATER_DATE`, and expects `_LATER_DATE` at the top of the list. CURA keeps the booking order, so the other one is there.
 
 ## G-SPEC-2&nbsp;—&nbsp;Profile page = placeholder
 
@@ -74,19 +73,23 @@ Logged-in users see "_Profile_" in the menu, navigate to it, and find **an empty
 
 ```python
 # src/tests/scenarios/profile/view_profile.py
-def scenario_view_profile(driver, logger):
+def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> TestChain:
     on_profile = ProfilePage(driver=driver)
-    return [
+    ...
+    chain = (
         drive_page(
             act(on_profile, open_profile_page)...,
-            act(on_profile, verify_profile_is_placeholder)...,    # PASS = documents the placeholder
+            act(on_profile, verify_profile_page)...,
+            act(on_profile, verify_profile_has_no_form_fields)...,
         ),
-    ]
+    )
+
+    return chain
 ```
 
 This test **PASSES**&nbsp;—&nbsp;it documents current behavior. Not a gap test; an exploratory trace.
 
-If CURA ever adds a real profile page, `verify_profile_is_placeholder` breaks → revise the test.
+If CURA ever adds a real profile page, `verify_profile_has_no_form_fields` breaks → revise the test.
 
 ## G-SPEC-3&nbsp;—&nbsp;Unauthorized access redirects to `/`, not to login
 
@@ -114,18 +117,19 @@ Unauthenticated user clicks a _deep-link_ pointing at `/appointment.php` or `/hi
 
 ```python
 # src/tests/scenarios/login/unauthenticated_appointment_access.py
-def scenario_unauthenticated_appointment_access(driver, logger):
-    on_appointment = AppointmentPage(driver=driver)
-    on_home = HomePage(driver=driver)
-    return [
+def _scenario_unauthenticated_appointment_access(
+    driver: WebDriver, logger: ILogger
+) -> TestChain:
+    on_appointment = AppointmentPage(driver=driver, url=APPOINTMENT_PHP_URL)
+    ...
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)...,
-            act(on_appointment, verify_redirected_to_home)...,    # PASS = documents the behavior
+            act(on_appointment, verify_appointment_inaccessible)...,
         ),
-        drive_page(
-            act(on_home, verify_home_page)...,
-        ),
-    ]
+    )
+
+    return chain
 ```
 
 `unauthenticated_appointment_access.py`, `unauthenticated_history_access.py`, `unauthenticated_profile_access.py`.

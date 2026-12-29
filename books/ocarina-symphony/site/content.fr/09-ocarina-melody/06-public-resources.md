@@ -13,21 +13,22 @@ series_order: 6
 
 ## Listing (potentiellement non exhaustif)
 
-| URL                                                                   | Contenu                                         | Public cible             |
-| --------------------------------------------------------------------- | ----------------------------------------------- | ------------------------ |
-| `https://mojo-molotov.github.io/ocarina/melody/`                   | Page d'accueil (EN)                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina/melody/fr/`                | Page d'accueil (FR)                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina/melody/what-is-it`         | Article (EN)                                    | Humain                   |
-| `https://mojo-molotov.github.io/ocarina/melody/fr/what-is-it`      | Article (FR)                                    | Humain                   |
-| ... (autres pages doc en EN+FR)                                       | ...                                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt`        | Index minimaliste pour LLMs                     | LLM                      |
-| `https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt`   | Tout le contenu en plaintext                    | LLM, scraper             |
-| `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md`          | Règles projet complètes                         | LLM, humain (onboarding) |
-| `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md`     | Règles projet courtes                           | LLM (context budget)     |
-| `https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf`     | Doc en PDF A4 (EN)                              | Humain (offline)         |
-| `https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf`     | Doc en PDF A4 (FR)                              | Humain (offline)         |
-| `https://mojo-molotov.github.io/ocarina/melody/skills/<name>`      | Page d'un skill IA                              | Humain, LLM              |
-| `https://mojo-molotov.github.io/ocarina/melody/assets/content/...` | Images, sons (covers d'articles, illustrations) | Humain (rendu inline)    |
+| URL                                                                                        | Contenu                                         | Public cible             |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------- | ------------------------ |
+| `https://mojo-molotov.github.io/ocarina/melody/`                                           | Page d'accueil (EN)                             | Humain                   |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/`                                        | Page d'accueil (FR)                             | Humain                   |
+| `https://mojo-molotov.github.io/ocarina/melody/what-is-it`                                 | Article (EN)                                    | Humain                   |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/what-is-it`                              | Article (FR)                                    | Humain                   |
+| ... (autres pages doc en EN+FR)                                                            | ...                                             | Humain                   |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt`                                | Index minimaliste pour LLMs                     | LLM                      |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt`                           | Tout le contenu en plaintext                    | LLM, scraper             |
+| `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md`                                  | Règles projet complètes                         | LLM, humain (onboarding) |
+| `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md`                             | Règles projet courtes                           | LLM (context budget)     |
+| `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md`, `CLAUDE.playwright.md` | Règles propres à chaque driver                  | LLM                      |
+| `https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf`                             | Doc en PDF A4 (EN)                              | Humain (offline)         |
+| `https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf`                             | Doc en PDF A4 (FR)                              | Humain (offline)         |
+| `https://mojo-molotov.github.io/ocarina/melody/skills/<name>`                              | Page d'un skill IA                              | Humain, LLM              |
+| `https://mojo-molotov.github.io/ocarina/melody/assets/content/...`                         | Images, sons (covers d'articles, illustrations) | Humain (rendu inline)    |
 
 ## `llms.txt` (standard émergent)
 
@@ -68,6 +69,8 @@ Un fichier par langue, d'environ 90&nbsp;Ko. Le standard ne définit pas ce fich
 # docs/public/robots.txt
 User-agent: *
 Allow: /
+
+Sitemap: https://mojo-molotov.github.io/ocarina/melody/sitemap.xml
 ```
 
 → Tout est crawlable. Aucune restriction sur les bots /&nbsp;LLMs.
@@ -119,6 +122,8 @@ La Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;») liste les UR
 > - https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf
 

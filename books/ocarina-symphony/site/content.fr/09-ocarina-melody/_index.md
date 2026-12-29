@@ -1,6 +1,6 @@
 ---
 title: "Chapitre 09 — Mélodie"
-description: "La Mélodie, documentation publique d'Ocarina : VitePress en FR et EN, PDF générés par IA et plus de 40 skills exposés aux LLMs."
+description: "La Mélodie, documentation publique d'Ocarina : VitePress en FR et EN, PDF générés par un script et 52 skills exposés aux LLMs."
 weight: 10
 date: 2026-05-20
 tags: ["ocarina-melody"]
@@ -10,7 +10,7 @@ sidebar:
 
 # Chapitre 09&nbsp;—&nbsp;Mélodie
 
-> Documentation publique d'Ocarina. VitePress, FR + EN, PDF générés par IA, plus de 40 _skills_ exposés aux LLMs. URL&nbsp;: <https://mojo-molotov.github.io/ocarina/melody/>
+> Documentation publique d'Ocarina. VitePress, FR + EN, PDF générés par un script, 52 _skills_ exposés aux LLMs. URL&nbsp;: <https://mojo-molotov.github.io/ocarina/melody/>
 
 ## Plan
 
@@ -18,8 +18,8 @@ sidebar:
 | :-: | -------------------------------------------------- | --------------------------------------------------------------------- |
 | 01  | [`01-stack-vitepress.md`](01-stack-vitepress.md)   | VitePress 2 alpha + theme @sugarat + plugins maison + pagefind.       |
 | 02  | [`02-i18n.md`](02-i18n.md)                         | I18n FR/EN&nbsp;: structure des pages, conventions.                   |
-| 03  | [`03-skills/`](03-skills/README.md)                | Les 40+ _skills_ exposées aux IA, classées en familles.               |
-| 04  | [`04-claude-md.md`](04-claude-md.md)               | `CLAUDE.md` /&nbsp;`CLAUDE.slim.md` exposés sur le site.              |
+| 03  | [`03-skills/`](03-skills/README.md)                | Les 52 _skills_ exposés aux IA, classés en familles.                  |
+| 04  | [`04-claude-md.md`](04-claude-md.md)               | Les quatre fichiers `CLAUDE*.md` exposés sur le site.                 |
 | 05  | [`05-pdf-generation.md`](05-pdf-generation.md)     | Génération des PDF FR/EN via `prompts/generate-books/`                |
 | 06  | [`06-public-resources.md`](06-public-resources.md) | Tableau des URLs publiques (`llms.txt`, `llms-full.txt`, PDFs, etc.). |
 
@@ -28,16 +28,14 @@ sidebar:
 La Mélodie **existe aussi bien pour les humains que pour les LLMs**&nbsp;:
 
 - Génère `llms.txt` /&nbsp;`llms-full.txt` au build (standards pour exposer du contenu aux LLMs).
-- Expose `CLAUDE.md` /&nbsp;`CLAUDE.slim.md`.
+- Expose `CLAUDE.md`, `CLAUDE.slim.md`, `CLAUDE.selenium.md` et `CLAUDE.playwright.md`.
 - Sert les PDFs FR/EN.
-- Documente 40+ _skills_ accessibles aux outils comme Claude Code.
+- Documente 52 _skills_ accessibles aux outils comme Claude Code.
 
 C'est l'**incarnation pratique** du «&nbsp;_l'IA est le pont_&nbsp;» (cf. [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md)).
 
 ## Idéologie
 
-> Pour autant, ce qu'il nous reste à présent, c'est le besoin d'un code de test **lisible, traçable et flexible**, sous sa forme la plus **brute**.
->
 > Avec l'IA, et des outils comme _Claude Code_, ce pari devient chaque jour plus solide.
 
 La Mélodie est l'_outil_ qui rend ce pari opérationnel. Sans elle, un LLM aurait à _deviner_ comment Ocarina marche. Avec elle&nbsp;: il _consulte_ une doc qui lui est _explicitement destinée_.

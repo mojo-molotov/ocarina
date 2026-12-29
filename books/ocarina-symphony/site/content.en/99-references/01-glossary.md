@@ -51,7 +51,7 @@ tags: ["references"]
 | Term                                      | Definition                                                                                                       |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **`Test[Driver]`**                        | ISTQB test. Metadata + scenario factory + fragments + skip.                                                      |
-| **`TestSuite[Driver]`**                   | ISTQB suite. Parallelization (_thread pool_), saturation, ID filtering, retries.                                 |
+| **`TestSuite[Driver]`**                   | ISTQB suite. Parallelization (_thread pool_), saturation, filtering by ID and by tag, retries.                   |
 | **`TestCampaign[Driver]`**                | Campaign. Sequence of suites with shared workers config.                                                         |
 | **`TestCycle[Driver]`**                   | ISTQB cycle. Smoke (with `fail-fast` vs `wait-for-all` modes) + main.                                            |
 | **`TestExecutor[Driver]`**                | Executes a single attempt of a test. Stateless.                                                                  |
@@ -63,6 +63,13 @@ tags: ["references"]
 | **`Saturation`**                          | Random test-cloning mechanism to reach `max_workers`. Copies named `[COPY N] <name>` (or `[+N]` per convention). |
 | **`Transient errors`**                    | Tuple of exceptions triggering a replay.                                                                         |
 | **`max_retries_per_test`**                | Number of replays. Default, 8 ("_9 lives like a cat_ 🐱").                                                       |
+| **`Attempt`**                             | One run of the test, from start to end. Keeps its times, its error, the cause of the failure and its log.        |
+| **`FailureCause`**                        | `"infra_crash"` when the browser or its driver died, `"app_or_test"` for all the rest.                           |
+| **`attempts_of(result)`**                 | Returns the attempts of a test result.                                                                           |
+| **`is_retried` / `is_flaky`**             | Tells whether a test was replayed, and whether it is flaky.                                                      |
+| **`tags`**                                | Free labels of a test, a suite or a campaign. `--tag` runs only the tests that carry them.                       |
+| **`TestCopy`**                            | Tells which copy of a test this is, when saturation made some.                                                   |
+| **`NoTestSelectedError`**                 | Raised when a filter leaves no test to run.                                                                      |
 | **`autoscreen_on_fail`**                  | Automatic screenshot on failing test step.                                                                       |
 
 ## Ocarina (invariants DSL)
@@ -98,7 +105,9 @@ tags: ["references"]
 | **`ActCounter`**                                                        | Interface. Counts `act`s called per attempt.                                                                                                                              |
 | **`ThreadsBasedActCounter`**                                            | Thread-local implementation of `ActCounter`.                                                                                                                              |
 | **`ILogger`**                                                           | Logging port (ABC). Methods: `debug`, `info`, `warning`, `error`, `critical`, `success`, `test_name`, `exception`, `raw`, `set_prefix`, `set_domain_taxonomy`, `cleanup`. |
-| **`ITakeScreenshot[Driver]`**                                           | Protocol `(driver, logger, category) -> None`.                                                                                                                            |
+| **`ITakeScreenshot[Driver]`**                                           | Type alias: `(driver, logger, category) -> None`.                                                                                                                         |
+| **`IReadableLog`**                                                      | Protocol of a logger whose log can be read back.                                                                                                                          |
+| **`IScopedLogger`**                                                     | Protocol of a logger that is told which test and which attempt it reports on.                                                                                             |
 | **`PrintLogger` / `FileLogger` / `PrintAndFileLogger` / `MutedLogger`** | 4 canonical implementations of `ILogger`.                                                                                                                                 |
 | **`driver_healthcheck(driver)`**                                        | Pings `driver.title`; raises `DriverDiedError` if THE DRIVER IS DEAD.                                                                                                     |
 | **`DriverDiedError`**                                                   | Exception raised by `driver_healthcheck`.                                                                                                                                 |
@@ -107,21 +116,25 @@ tags: ["references"]
 
 ## Ocarina (opinionated)
 
-| Term                                                | Definition                                                                          |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **`CliBuilder`**                                    | Declarative builder over argparse. Error aggregation.                               |
-| **`CliArg`**                                        | Declaration of a CLI argument.                                                      |
-| **`CliStore[TKeys]`**                               | Write-once store for parsed CLI values. `TKeys: Literal[...]` for autocomplete.     |
-| **`_CliField[T]`**                                  | Write-once field with validator.                                                    |
-| **`phantom_validate`**                              | No-op validator for fields that don't need extra validation.                        |
-| **`CliStoreSingleton`**                             | Singleton around `CliStore`.                                                        |
-| **`create_selenium_auto_cli_store()`**              | Factory that dispatches by OS.                                                      |
-| **`bootstrap(test_cycle, run_plugins, post_exec)`** | Canonical entry point.                                                              |
-| **`run_plugins(*plugins, exceptions_logger)`**      | Runs plugins in parallel if N>1.                                                    |
-| **`pretty_print_results`**                          | Plugin that prints results to the terminal (ANSI).                                  |
-| **`generate_docx_proof`**                           | Plugin to create DOCX test proofs.                                                  |
-| **`generate_json_results`**                         | Plugin that transcribes the same results as `pretty_print_results`, in JSON format. |
-| **`timing`**                                        | Context manager that measures duration.                                             |
+| Term                                                | Definition                                                                            |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **`CliBuilder`**                                    | Declarative builder over argparse. Error aggregation.                                 |
+| **`CliArg`**                                        | Declaration of a CLI argument.                                                        |
+| **`CliStore[TKeys]`**                               | Write-once store for parsed CLI values. `TKeys: Literal[...]` for autocomplete.       |
+| **`_CliField[T]`**                                  | Write-once field with validator.                                                      |
+| **`phantom_validate`**                              | No-op validator for fields that don't need extra validation.                          |
+| **`CliStoreSingleton`**                             | Singleton around `CliStore`.                                                          |
+| **`create_selenium_auto_cli_store()`**              | Factory that dispatches by OS.                                                        |
+| **`bootstrap(test_cycle, run_plugins, post_exec)`** | Canonical entry point.                                                                |
+| **`run_plugins(*plugins, exceptions_logger)`**      | Runs plugins in parallel if N>1.                                                      |
+| **`pretty_print_results`**                          | Plugin that prints results to the terminal (ANSI).                                    |
+| **`generate_docx_proof`**                           | Plugin to create DOCX test proofs.                                                    |
+| **`generate_json_results`**                         | Plugin that transcribes the same results as `pretty_print_results`, in JSON format.   |
+| **`generate_run_manifest`**                         | Plugin that writes one JSON file per run: tests, copies, attempts, logs, screenshots. |
+| **`generate_dashboard`**                            | Plugin that calls `@ocarina/dashboard` to make a static site of your runs.            |
+| **`create_run_id()`**                               | Gives a run its identifier, for example `20261229T101259Z-08fc1647`.                  |
+| **`EventLogger`**                                   | Wraps another logger and writes one JSON line per event.                              |
+| **`timing`**                                        | Context manager that measures duration.                                               |
 
 ## Functional programming
 

@@ -10,7 +10,7 @@ tags: ["selenium"]
 
 # 00.03&nbsp;—&nbsp;End-to-end execution flow of an e2e campaign
 
-Run `python -u src/main.py …` on either suite (`ocarina-example` or `ocarina-with-ai-example`) and this chain kicks off:
+Run `python -u src/main.py …` in `ocarina-example` or `ocarina-with-ai-example` and this chain kicks off. With Playwright it is the same one: only the command line and the browser change.
 
 ```
 USER  ────────────────────────────────────────────────────────────────────
@@ -34,6 +34,7 @@ USER  ────────────────────────�
               test_cycle  = create_e2e_test_cycle(drivers_pool),
               run_plugins = lambda results: run_plugins(
                                 generate_docx_proof, generate_json_results,
+                                generate_run_manifest + generate_dashboard,
                                 exceptions_logger=...),
               post_exec   = pretty_print_results + sys.exit(1) on fail
            )
@@ -65,6 +66,7 @@ SUT   ────────┼───────────────�
        (6) run_plugins(results)
               ├─ generate_docx_proof  (reads the log tree, builds .docx files)
               ├─ generate_json_results (serializes results to .json)
+              ├─ generate_run_manifest → generate_dashboard (JSON, then a static site)
               ├─ others if declared (parallelized via ThreadPoolExecutor)
               │
               ▼
@@ -119,7 +121,7 @@ See [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md
 | `Test`         | Test case (`spawn` injects driver + logger)                                         | &nbsp;—&nbsp;  |
 | `TestExecutor` | One **attempt** (setup → watchers.start → chain → watchers.stop → teardown)         | &nbsp;—&nbsp;  |
 | `TestFlow`     | **Retry** loop (1+max_retries, linear backoff)                                      | &nbsp;—&nbsp;  |
-| `TestSuite`    | Parallel suite (ThreadPoolExecutor) + saturation + ID filtering                     | **N threads**  |
+| `TestSuite`    | Parallel suite (ThreadPoolExecutor) + saturation + filtering by ID and by tag       | **N threads**  |
 | `TestCampaign` | Sequence of suites (sequential between suites, parallel inside)                     | suite-level    |
 | `TestCycle`    | Smoke + main; the `mode` (fail-fast \| wait-for-all) applies **only to the smokes** | campaign-level |
 
@@ -132,10 +134,11 @@ See [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md
 - If a plugin raises, the exception gets **logged** and the others keep going.
 - **Plugins are independent by construction**: no inter-plugin hooks, no coordination.
 
-The two plugins wired up in the demos:
+The plugins wired up in the demos:
 
 - `generate_docx_proof(logs_root, output_root, logger)`: one `.docx` per test case, screenshots included, UTC dates converted to local time.
 - `generate_json_results(results, output_dir, logger)`: a `.json` file containing a minimalistic test report.
+- `generate_run_manifest(...)`, then `generate_dashboard(...)`: a `.json` file that describes the whole run, and the site that presents it. The second one reads the first, so they share the same plugin.
 
 **Auto-derived taxonomy**: Ocarina pulls the folder tree straight from what the code declares (Campaign / Suite / Test). Logs and DOCX reports land in folders mirroring that tree automatically. No config to maintain.
 
@@ -206,7 +209,9 @@ attempt = 1
 attempt 1  ────────►│ TestExecutor.execute(...)      │  → outcome
                     └────────────────────────────────┘
    │
+   ├─ DriverDiedError         → try again; test SKIPPED if it was the last attempt
    ├─ outcome.skipped         → return (None, -1, id)
+   ├─ attempts.append(...)    → times, error, cause, log of the attempt
    ├─ outcome.setup_failed    → setup_failures += 1
    ├─ outcome.should_retry &&
    │  attempt < max_attempts  → logger.cleanup(); time.sleep(attempt); continue
@@ -222,6 +227,8 @@ if setup_failures >= max_attempts:
     return (None, -1, id)        # ⚠️  test SKIPPED, not FAILED
 return (last_result, last_steps_count, id)
 ```
+
+What each attempt left behind (its error, its dates, its log) is kept with the result. See [`../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md`](../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md)
 
 | Parameter              | Default                                                                                                                                      | Source               |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |

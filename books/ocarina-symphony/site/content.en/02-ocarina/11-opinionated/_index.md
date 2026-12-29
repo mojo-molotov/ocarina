@@ -14,14 +14,15 @@ sidebar:
 
 ## Plan
 
-|  #  | File                                                   | Subject                                                                                                                |
-| :-: | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-cli-builder.md`](01-cli-builder.md)               | `CliBuilder`, `CliArg`, `_SilentArgumentParser`.                                                                       |
-| 02  | [`02-cli-store-phantoms.md`](02-cli-store-phantoms.md) | `CliStore[TKeys]`, `_CliField[T]`, `phantom_validate`.                                                                 |
-| 03  | [`03-selenium-cli.md`](03-selenium-cli.md)             | `create_selenium_auto_cli_store` + flags + validation.                                                                 |
-| 04  | [`04-loggers.md`](04-loggers.md)                       | `ILogger` implementations: `PrintLogger`, `FileLogger`, `PrintAndFileLogger`, `MutedLogger`, `create_matching_logger`. |
-| 05  | [`05-plugins-reports.md`](05-plugins-reports.md)       | `pretty_print_results`, `results_to_json`, `generate_docx_proof`, `timing`.                                            |
-| 06  | [`06-bootstrap-launcher.md`](06-bootstrap-launcher.md) | `bootstrap` + `run_plugins` (parallel).                                                                                |
+|  #  | File                                                           | Subject                                                                                                                               |
+| :-: | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [`01-cli-builder.md`](01-cli-builder.md)                       | `CliBuilder`, `CliArg`, `_SilentArgumentParser`.                                                                                      |
+| 02  | [`02-cli-store-phantoms.md`](02-cli-store-phantoms.md)         | `CliStore[TKeys]`, `_CliField[T]`, `phantom_validate`.                                                                                |
+| 03  | [`03-selenium-cli.md`](03-selenium-cli.md)                     | `create_selenium_auto_cli_store` + flags + validation.                                                                                |
+| 04  | [`04-loggers.md`](04-loggers.md)                               | `ILogger` implementations: `PrintLogger`, `FileLogger`, `PrintAndFileLogger`, `MutedLogger`, `EventLogger`, `create_matching_logger`. |
+| 05  | [`05-plugins-reports.md`](05-plugins-reports.md)               | `pretty_print_results`, `results_to_json`, `generate_docx_proof`, `timing`.                                                           |
+| 06  | [`06-bootstrap-launcher.md`](06-bootstrap-launcher.md)         | `bootstrap` + `run_plugins` (parallel).                                                                                               |
+| 07  | [`07-run-manifest-dashboard.md`](07-run-manifest-dashboard.md) | From the run to the dashboard: `generate_run_manifest`, `generate_dashboard`, and what to hide before publishing.                     |
 
 ## Opt-out / opt-in
 

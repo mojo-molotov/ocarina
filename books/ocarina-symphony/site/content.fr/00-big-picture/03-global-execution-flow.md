@@ -10,8 +10,7 @@ tags: ["selenium"]
 
 # 00.03&nbsp;—&nbsp;Flux d'exécution global d'une campagne e2e
 
-Un `python -u src/main.py …` lancé sur l'une des deux suites
-(`ocarina-example` ou `ocarina-with-ai-example`) déclenche cette chaîne&nbsp;:
+Un `python -u src/main.py …`, lancé dans `ocarina-example` ou `ocarina-with-ai-example`, déclenche cette chaîne. Avec Playwright, elle est la même&nbsp;: seuls changent la ligne de commande et le navigateur.
 
 ```
 USER  ────────────────────────────────────────────────────────────────────
@@ -35,8 +34,9 @@ USER  ────────────────────────�
               test_cycle  = create_e2e_test_cycle(drivers_pool),
               run_plugins = lambda results: run_plugins(
                                 generate_docx_proof, generate_json_results,
+                                generate_run_manifest + generate_dashboard,
                                 exceptions_logger=...),
-              post_exec   = pretty_print_results + sys.exit(1) si fail
+              post_exec   = pretty_print_results + sys.exit(1) en cas d'échec
            )
               │
 OCARINA  ─────┼──────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ OCARINA  ─────┼─────────────────�
               │                             ├─ watchers.stop()
               │                             └─ teardown()               (toujours)
               ├─ campaigns (main)
-              │  (skippées si un smoke a fail)
+              │  (ignorées si un smoke test a échoué)
               │
 SUT   ────────┼────────────────────────────────────────────────────────────
               │
@@ -66,6 +66,7 @@ SUT   ────────┼───────────────�
        (6) run_plugins(results)
               ├─ generate_docx_proof  (lit l'arbre de logs, fabrique des .docx)
               ├─ generate_json_results (sérialise results en .json)
+              ├─ generate_run_manifest → generate_dashboard (JSON, puis site statique)
               ├─ d'autres si déclarés (parallélisés via ThreadPoolExecutor)
               │
               ▼
@@ -120,7 +121,7 @@ Voir [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.m
 | `Test`         | Cas de test (`spawn` injecte driver+logger)                                                            | &nbsp;—&nbsp;  |
 | `TestExecutor` | Une **tentative** (setup&nbsp;→&nbsp;watchers.start →&nbsp;chain →&nbsp;watchers.stop →&nbsp;teardown) | &nbsp;—&nbsp;  |
 | `TestFlow`     | Boucle de **rejeu** (1+max_retries, backoff linéaire)                                                  | &nbsp;—&nbsp;  |
-| `TestSuite`    | Suite parallèle (ThreadPoolExecutor) + saturation + filtrage IDs                                       | **N threads**  |
+| `TestSuite`    | Suite parallèle (ThreadPoolExecutor) + saturation + filtrage par IDs et par tags                       | **N threads**  |
 | `TestCampaign` | Séquence de suites (séquentielle entre suites, parallèle dedans)                                       | suite-level    |
 | `TestCycle`    | Smoke + main, le `mode` (fail-fast \| wait-for-all) ne concerne **que les smokes**                     | campaign-level |
 
@@ -133,10 +134,11 @@ Voir [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.m
 - Si un plugin lève, l'exception est **loggée** et les autres continuent.
 - **Les plugins sont, par construction, indépendants les uns des autres**&nbsp;: pas de _hooks_ inter-plugins, pas de coordination.
 
-Les deux plugins câblés dans les démos&nbsp;:
+Les plugins câblés dans les démos&nbsp;:
 
 - `generate_docx_proof(logs_root, output_root, logger)`&nbsp;: un `.docx` par cas de test, screenshots inclus, dates UTC converties en heure locale.
 - `generate_json_results(results, output_dir, logger)`&nbsp;: un `.json` contenant un rapport de test minimaliste.
+- `generate_run_manifest(...)`, puis `generate_dashboard(...)`&nbsp;: un `.json` qui décrit tout le run, et le site qui le présente. Le second lit le premier, donc ils partagent le même plugin.
 
 **Taxonomie automatisée**&nbsp;: Ocarina dérive la taxonomie d'arborescence directement de ce que déclare le code (Campaign /&nbsp;Suite /&nbsp;Test). Les logs et les rapports DOCX sont _automatiquement_ déposés dans des dossiers qui reproduisent cette taxonomie déclarée&nbsp;: pas de configuration séparée à maintenir.
 
@@ -208,7 +210,9 @@ attempt = 1
 attempt 1  ────────►│ TestExecutor.execute(...)      │  → outcome
                     └────────────────────────────────┘
    │
+   ├─ DriverDiedError         → on recommence ; test SKIPPED si c'était la dernière
    ├─ outcome.skipped         → return (None, -1, id)
+   ├─ attempts.append(...)    → heures, erreur, cause, log de la tentative
    ├─ outcome.setup_failed    → setup_failures += 1
    ├─ outcome.should_retry &&
    │  attempt < max_attempts  → logger.cleanup(); time.sleep(attempt); continue
@@ -221,9 +225,11 @@ attempt N ────────► (idem)
    …
 
 if setup_failures >= max_attempts:
-    return (None, -1, id)        # ⚠️  test SKIPPED, pas FAILED
+    return (None, -1, id)        # ⚠️  test SKIPPED, et non FAILED
 return (last_result, last_steps_count, id)
 ```
+
+Ce que chaque tentative a laissé (son erreur, ses dates, son log) est gardé avec le résultat. Voir [`../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md`](../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md)
 
 | Paramètre              | Défaut                                                                                                                                                    | Source               |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |

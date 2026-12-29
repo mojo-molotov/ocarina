@@ -126,12 +126,9 @@ jobs:
       - name: Install chromedriver
         if: matrix.browser == 'chrome'
         run: |
-          CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
-          wget -q -O chromedriver.zip \
-            "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
-          unzip -q chromedriver.zip
-          mv chromedriver-linux64/chromedriver ./chromedriver
-          chmod +x ./chromedriver
+          google-chrome-stable --version
+          cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+          ./chromedriver --version
 
       # --- Warm-up ---
 
@@ -171,7 +168,7 @@ jobs:
         run: |
           sync
           find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
-          find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+          find $GITHUB_WORKSPACE/.ocarina_logs* -type f 2>/dev/null || true
           find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
 
       - name: Upload screenshots
@@ -180,9 +177,11 @@ jobs:
         with:
           name: screenshots-${{ matrix.browser }}
           path: .screenshots/
-          retention-days: 7
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: error
 
-      # … upload logs, reports similarly ...
+      # … same for the logs and the reports …
 ```
 
 ## Analysis
@@ -210,7 +209,15 @@ env:
 15 seconds instead of the default 10, to absorb Heroku dyno latency.
 `--wait-timeout ${{ env.WAIT_TIMEOUT }}` propagates to `main.py`.
 
-`_NOT_CONFIRMED_TIMEOUT = 10` (in `confirmation.py`) is **not affected** by `WAIT_TIMEOUT`.
+`_REJECTION_WINDOW = 10` (in `confirmation.py`) is **not affected** by `WAIT_TIMEOUT`.
+
+### Installing chromedriver
+
+```bash
+cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+```
+
+Chrome is already installed on `ubuntu-latest`, along with the matching chromedriver. We copy it. Downloading it by Chrome's exact version would end up failing, because not every version is published.
 
 ### `FORCE_..._TO_NODE24: true`
 
@@ -271,12 +278,16 @@ ChromeDriver ships without debug symbols. On error it dumps raw C++ stack frames
   with:
     name: screenshots-${{ matrix.browser }}
     path: .screenshots/
-    retention-days: 7
+    retention-days: 30
+    include-hidden-files: true
+    if-no-files-found: error
 ```
 
 `if: always()` uploads even when the run failed. `name: screenshots-${{ matrix.browser }}` gives each browser its own artifact&nbsp;—&nbsp;no Firefox/Chrome collision.
 
-Three artifacts per browser: `screenshots`, `ocarina_logs`, `reports`. Retained 7 days.
+`include-hidden-files: true`: without this line, the action skips folders whose name starts with a dot, and all of ours do. `if-no-files-found: error` fails the step rather than leaving an archive out.
+
+Three artifacts per browser: `screenshots`, `logs` and `reports`, kept for 30 days.
 
 ## Output
 
@@ -291,10 +302,8 @@ Three artifacts per browser: `screenshots`, `ocarina_logs`, `reports`. Retained 
 
 ## "_Reading the results_"
 
-The README defines three result categories:
+The README says it in a few lines:
 
-> - **Most tests pass on both browsers.** That is the baseline.
-> - **Intentional gap fails&nbsp;—&nbsp;red on both browsers, by design.** Five tests assert a constraint a healthcare system should enforce but CURA does not (past-date booking, server-side date bypass, duplicate booking, geographic conflict, history ordering). They stay red until CURA is fixed; each is paired with a `CURA_FRD.md` §9 entry and an `IDENTIFIED_GAPS.md` row.
-> - **Expected cross-browser reds&nbsp;—&nbsp;red on Chrome, green on Firefox.** Two post-logout back-button tests: Chrome's back-forward cache restores the `no-store` history page after logout. A documented browser-behaviour finding, not a regression.
->
-> Anything red _outside_ those categories is a real regression or a transient network error.
+> **Those four tests are red, on purpose.** They stay red until CURA is fixed. In Chrome, two more are red: after logging out, the Back button shows the medical history again. Any other red is worth your time.
+
+The four tests: the appointment in the past, the duplicate, the two distant clinics on the same day, and the history that isn't in date order. Any other failure is a regression, or a passing network error.

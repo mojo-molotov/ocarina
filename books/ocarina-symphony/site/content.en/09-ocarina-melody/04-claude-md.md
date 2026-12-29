@@ -11,37 +11,41 @@ series_order: 4
 
 > The Melody **actively publishes** the `CLAUDE.md` files. This lets an LLM fetch the project's docs without going through the repo.
 
-## The two files
+## The four files
 
 ```
 ai/
-├── CLAUDE.md       # full version (rules + project layout)
-└── CLAUDE.slim.md  # short version (rules only)
+├── CLAUDE.md             # full version (rules + project layout)
+├── CLAUDE.slim.md        # short version (rules only)
+├── CLAUDE.selenium.md    # rules for Selenium
+└── CLAUDE.playwright.md  # rules for Playwright
 ```
+
+`CLAUDE.selenium.md` and `CLAUDE.playwright.md` hold what depends on the driver: how to wait for an element, write a selector, submit a form. `setup-environment` adds the right one after the rules.
 
 ## Public URLs
 
 ```
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
 ```
 
-Melody quote (chapter "_Using Ocarina with AI_"):
-
-> Slim when context is heavy; full for onboarding and reviews. Full wins on disagreement.
+The slim one is what the agent reads by default. It opens the full one when a short rule isn't enough. If the two disagree, the full one wins.
 
 ## Slim/Full differences
 
-| Aspect                    | `CLAUDE.md` | `CLAUDE.slim.md` |
-| ------------------------- | ----------- | ---------------- |
-| Volume                    | ~600+ lines | ~150-200 lines   |
-| Rules                     | ✅ all      | ✅ all           |
-| Detailed justifications   | ✅          | ❌               |
-| Past examples (expertise) | ✅          | ❌               |
-| Project organization      | ✅          | ❌               |
-| Technical hierarchy       | ✅          | ❌               |
-| PR conventions            | ✅          | ❌               |
-| Expected CI shape         | ✅          | ❌               |
+| Aspect                    | `CLAUDE.md`        | `CLAUDE.slim.md`    |
+| ------------------------- | ------------------ | ------------------- |
+| Volume                    | Nearly 1,000 lines | Less than 200 lines |
+| Rules                     | ✅ all             | ✅ all              |
+| Detailed justifications   | ✅                 | ❌                  |
+| Past examples (expertise) | ✅                 | ❌                  |
+| Project organization      | ✅                 | ❌                  |
+| Technical hierarchy       | ✅                 | ❌                  |
+| PR conventions            | ✅                 | ❌                  |
+| Expected CI shape         | ✅                 | ❌                  |
 
 ## Right file at the right time
 
@@ -54,48 +58,38 @@ Deep audit                                    →  CLAUDE.md (everything)
 
 ## `CLAUDE.md`
 
-Typical sections (based on `ocarina-with-ai-example`):
+Its sections, in broad strokes:
 
-1. **Project context**: repo, framework, SUT.
-2. **Project philosophy**: "_No tricks or hacks_", "_Teach the pattern, not the symptom_".
-3. **Layout**: full repo tree.
-4. **Conventions**: 12+ concrete rules.
-5. **Hard-won rules**: lessons from past failures.
-6. **Test strategy**: cycle structure.
-7. **Running tests**: CLI commands.
-8. **Reports and screenshots**: usage rules.
-9. **Scenario fragments**: extraction criteria.
-10. **Data-driven tests**: conventions.
-11. **Supplementary conventions**.
+1. **Driver adapter**: Selenium or Playwright, and where to find what depends on it.
+2. **Project-shaped documents**: the documents expected in a project (spec, test strategy, known defects).
+3. **Project philosophy**: "_No tricks or hacks_", "_Teach the pattern, not the symptom_".
+4. **Engagement profile**: what the rules allow by default, and how to tighten them at a client's.
+5. **Ocarina hierarchy** and **Test strategy patterns**: how to arrange the tests.
+6. **Running tests**, **Reports and screenshots**: run the tests, find what they produced.
+7. **Scenario fragments**, **Data-driven tests**, **Conventions**: write the scenarios.
+8. **Hard-won rules**: the lessons of past failures.
+9. **Dev setup**, **CI workflows**, **PR descriptions**.
 
 ## `CLAUDE.slim.md`
 
 Just the **rules** (no detailed justifications, no examples):
 
 ```markdown
-# Slim rules — Ocarina with AI example
+# Ocarina Test Suite — Claude Context (slim)
 
-- No tricks or hacks. Polling fix > JS click bypass.
-- Teach the pattern, not the symptom.
-- Security tests: functional and static, never active.
-- Use constants: no magic numbers.
-- Datasets: human decision; propose, don't execute.
-- Empirically verify the SUT before encoding.
-- Re-derive each run: no diagnosis inheritance.
-- One scenario per file (data-driven exception).
-- Top docstring as arrows flow.
-- All create_selenium_test() at bottom of file.
-- POM selectors at top of class.
-- Always WebDriverWait, never raw find_element.
-- Implicit wait set by CLI, never patched in POM/test code.
-- Gap tests: reframed, not flipped to green.
-- Watcher signals: negative only.
-- Distributed when resource is shared.
-- Mtime, not filename.
-- ...
+## Philosophy
+
+- **No tricks or hacks.** [...]
+- **Teach the pattern, not the symptom.** [...]
+
+## Evidence and verification
+
+- **Verify SUT behaviour — don't theorise.** [...]
+- **Forbidden workarounds for hypothesised behaviour:** [...]
+- **Evidence is local — re-derive for every new question.** [...]
 ```
 
-Each line = one rule.
+Each rule takes a few lines (cut here).
 
 ## Why expose to LLMs
 
@@ -107,11 +101,11 @@ Each line = one rule.
 
 ## The _user doc_ vs _LLM doc_ distinction
 
-| Doc                                                 | Audience      | Format                              |
-| --------------------------------------------------- | ------------- | ----------------------------------- |
+| Doc                                              | Audience      | Format                              |
+| ------------------------------------------------ | ------------- | ----------------------------------- |
 | Melody (`/setup`, `/scenarios-composability`, …) | Human         | Prose, examples, illustrations      |
-| `CLAUDE.md`                                         | LLM (+ human) | Dry rules, condensed justifications |
-| `skills/*/SKILL.md`                                 | LLM           | Operational recipes                 |
+| `CLAUDE.md`                                      | LLM (+ human) | Dry rules, condensed justifications |
+| `skills/*/SKILL.md`                              | LLM           | Operational recipes                 |
 
 Three audiences, three formats. The Melody serves all three&nbsp;—&nbsp;the **practical embodiment** of "_AI is the bridge_".
 
@@ -136,5 +130,7 @@ Documented in the Melody (chapter "_Using Ocarina with AI_"), at the end:
 > - https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+> - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf

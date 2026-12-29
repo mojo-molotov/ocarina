@@ -14,11 +14,11 @@ tags: ["istqb"]
 
 Past the technical bet on the technical / non-technical barrier (see [`01-flip-the-problem.md`](01-flip-the-problem.md)), there's a **second bet**: the one on trade vocabulary.
 
-> The ISTQB and professional testers have spent decades building a precise, battle-tested vocabulary: _test cycles_, _campaigns_, _test suites_, _test cases_, _test steps_. A clear hierarchy, built to **organize, trace and drive** software quality.
+> The ISTQB and professional testers have spent decades building a precise, battle-tested vocabulary: _test cycles_, _campaigns_, _test suites_, _test cases_, _test steps_. A clear hierarchy, designed to **organize, trace and drive** software quality.
 >
-> Automation tools have **largely ignored that legacy**.
+> Automated tools have **largely ignored this legacy**.
 >
-> _pytest_, _Jest_, _Mocha_… they're all **hybrid mixes** where testers have to learn to think like developers, and nobody really speaks the same language.
+> _pytest_, _Jest_, _Mocha_... all are **hybrid mixes** where testers must learn to think like developers, and where nobody truly speaks the same language.
 
 ## The architectural consequence
 
@@ -34,19 +34,19 @@ Ocarina takes that vocabulary **seriously** and ports it straight into the class
 
 Not "decorative namespaces". Every level has a **distinct job** (see [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md)):
 
-| Level          | Job                                                                                 |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `act`          | One atomic action on a page.                                                        |
-| `Test`         | Metadata (`name`, `test_id`, `skipped`) + scenario + pre/post fragments + watchers. |
-| `TestSuite`    | Driver pool, parallelization, _saturation_, ID filtering, retry policy.             |
-| `TestCampaign` | Sequence of suites with shared workers config.                                      |
-| `TestCycle`    | Smoke + main, _mode_ applies to the smoke tests (fail-fast \| wait-for-all).        |
+| Level          | Job                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `act`          | One atomic action on a page.                                                          |
+| `Test`         | Metadata (`name`, `test_id`, `skipped`) + scenario + pre/post fragments + watchers.   |
+| `TestSuite`    | Driver pool, parallelization, _saturation_, filtering by ID and by tag, retry policy. |
+| `TestCampaign` | Sequence of suites with shared workers config.                                        |
+| `TestCycle`    | Smoke + main, _mode_ applies to the smoke tests (fail-fast \| wait-for-all).          |
 
 ## The break with pytest
 
 Ocarina is **not** a pytest plugin. The README says so flat out:
 
-> Ships its own test runner: Ocarina is NOT a pytest plugin.
+> **Its own runner.** Ocarina isn't a pytest plugin.
 
 Why?
 
@@ -99,18 +99,18 @@ Three indents, three levels: campaign, suite, case. The _step_ only shows up as 
 
 ## ISTQB ↔ Ocarina glossary
 
-| ISTQB term      | Ocarina term                                                           | Note                                                         |
-| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| _Test step_     | `act()`                                                                | Atomic action.                                               |
-| _Test case_     | `Test[Driver]`                                                         | Wraps a scenario.                                            |
-| _Test scenario_ | `Scenario[Driver]`                                                     | Made of a `test_chain`, a `setup`, a `teardown`, `watchers`. |
-| _Test suite_    | `TestSuite[Driver]`                                                    | Parallelized.                                                |
-| _Test campaign_ | `TestCampaign[Driver]`                                                 | Sequential (between suites).                                 |
-| _Test cycle_    | `TestCycle[Driver]`                                                    | Smoke + main, fail-fast or wait-for-all.                     |
-| _Smoke test_    | `smoke_tests_campaigns=`                                               | Gate.                                                        |
-| _Setup_         | `Scenario.setup: Effect`                                               | `Effect`.                                                    |
-| _Teardown_      | `Scenario.teardown: Effect`                                            | `Effect` too. Always runs, errors swallowed.                 |
-| _Test report_   | `pretty_print_results`, `generate_docx_proof`, `generate_json_results` | Post-execution plugins.                                      |
+| ISTQB term      | Ocarina term                                                                                    | Note                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| _Test step_     | `act()`                                                                                         | Atomic action.                                               |
+| _Test case_     | `Test[Driver]`                                                                                  | Wraps a scenario.                                            |
+| _Test scenario_ | `Scenario[Driver]`                                                                              | Made of a `test_chain`, a `setup`, a `teardown`, `watchers`. |
+| _Test suite_    | `TestSuite[Driver]`                                                                             | Parallelized.                                                |
+| _Test campaign_ | `TestCampaign[Driver]`                                                                          | Sequential (between suites).                                 |
+| _Test cycle_    | `TestCycle[Driver]`                                                                             | Smoke + main, fail-fast or wait-for-all.                     |
+| _Smoke test_    | `smoke_tests_campaigns=`                                                                        | Gate.                                                        |
+| _Setup_         | `Scenario.setup: Effect`                                                                        | `Effect`.                                                    |
+| _Teardown_      | `Scenario.teardown: Effect`                                                                     | `Effect` too. Always runs, errors swallowed.                 |
+| _Test report_   | `pretty_print_results`, `generate_docx_proof`, `generate_json_results`, `generate_run_manifest` | Post-execution plugins.                                      |
 
 ## Link to Python's evolving type system
 

@@ -25,20 +25,32 @@ Generated and managed by `syrupy`.
 
 ```python
 # tests/opinionated/plugins/reports/test_pretty_print_results.py
-def test_pretty_print_results_renders_campaign_suite_test(snapshot, capsys):
-    results = {
-        "Dashboard": {
-            "Login happy paths": {
-                "Login - without OTP": (Ok(None), 5, "login_no_otp"),
-                "Login - with OTP": (Fail(error=RuntimeError("OTP missed")), 8, "login_otp"),
-                "Skipped one": (None, -1, "skipped_one"),
-            },
-        },
+def test_empty_campaign_fully_omitted(snapshot: SnapshotAssertion) -> None:
+    """Campaign where every suite is empty is not printed at all."""
+    results: TestCycleResults = {
+        "Empty campaign": {"Suite A": {}, "Suite B": {}},
+        "Active campaign": {"Suite C": {"Test 1": _ok()}},
     }
-    pretty_print_results(results, with_colors=False)
-    out = capsys.readouterr().out
-    assert out == snapshot
+    assert _run(results) == snapshot
 ```
+
+`_run` calls `pretty_print_results` and keeps the printed lines. Here is what `syrupy` recorded for this test:
+
+```
+# name: test_empty_campaign_fully_omitted
+  list([
+    'Active campaign',
+    '• Suite C',
+    '  › Test 1',
+    '    » PASSED',
+    '',
+    'Test results:',
+    '1 PASSED',
+  ])
+# ---
+```
+
+The empty campaign appears nowhere. That is what the test checks, and you see it at a glance.
 
 The `snapshot` (`syrupy` fixture):
 
@@ -68,21 +80,26 @@ When you deliberately change `pretty_print_results`'s format (say "_switch from 
 
 ## `-` before `pytest`
 
-The `-` is a Makefile convention&nbsp;—&nbsp;"_keep going even if the command fails_". `--snapshot-update` shouldn't crash Make if a test fails _before_ writing its snapshot. We want every snapshot we can get.
+The `-` is a Makefile convention&nbsp;—&nbsp;"_keep going even if the command fails_". Here, that is what we want: a test that fails _before_ writing its snapshot must not keep the others from writing theirs. To run the tests, though, this dash is a trap (see [`02-cram-prysk.md`](02-cram-prysk.md)).
 
 ## `test_results_to_json.py`
 
 ```python
-def test_json_results_format(snapshot, tmp_path):
-    results = {...}
-    generate_json_results(results=results, output_dir=tmp_path, logger=MutedLogger())
-    files = list(tmp_path.glob("*.json"))
-    assert len(files) == 1
-    content = json.loads(files[0].read_text())
-    assert content == snapshot
+def test_nothing_written_when_all_suites_empty(
+    tmp_path: Path, snapshot: SnapshotAssertion
+) -> None:
+    """All campaigns and suites empty → no JSON file created, warning issued."""
+    results: TestCycleResults = {
+        "Campaign A": {"Suite 1": {}, "Suite 2": {}},
+        "Campaign B": {"Suite 3": {}},
+    }
+    _, logger = _run(results, tmp_path)
+
+    assert not (tmp_path / FIXED_FILENAME).exists()
+    assert logger.warning.call_args_list == snapshot
 ```
 
-→ We verify the deserialized JSON **structure**.
+The JSON is compared once read back, not as a block of text. Only its content matters: changing the indentation of the file breaks no test.
 
 ## The major snapshot advantage for reports
 
