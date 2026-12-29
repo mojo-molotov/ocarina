@@ -1,6 +1,7 @@
 """Transient errors tuple.
 
-Only what a second attempt can cure: the page did not arrive, the browser died.
+Only what a second attempt can cure: something did not arrive in time, the browser
+died.
 ``UnexpectedResultError`` stays out: see its docstring.
 """
 
