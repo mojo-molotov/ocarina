@@ -27,6 +27,7 @@ from ocarina.dsl.testing.filter_tests_by_ids import filter_tests_by_ids
 from ocarina.dsl.testing.internals.test_executor import TestExecutor
 from ocarina.dsl.testing.internals.test_flow import TestFlow
 from ocarina.dsl.testing.tags import as_tags
+from ocarina.dsl.testing.test_copy import TestCopy
 from ocarina.infra.drivers_pool import WarmupTimeoutError
 from ocarina.opinionated.infra.act_counter import ActCounter as ThreadsBasedActCounter
 
@@ -224,10 +225,10 @@ class TestSuite[Driver]:
 
             cloned = copy.copy(original)
             space = " " if self._put_space_after_copy_indicator else ""
-            cloned.name = (
-                f"[{self._copy_indicator}{space}{copy_counters[original.name]}]"
-                f" {original.name}"
-            )
+            number = copy_counters[original.name]
+            indicator = f"[{self._copy_indicator}{space}{number}]"
+            cloned.name = f"{indicator} {original.name}"
+            cloned.copy = TestCopy(number=number, indicator=indicator)
             extra_tests.append(cloned)
 
         return base_tests + extra_tests

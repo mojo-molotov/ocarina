@@ -59,3 +59,9 @@ def test_a_page_must_announce_the_file_of_its_language(tmp_path: Path) -> None:
     text = f"{GOOD}- [P]({BASE}page.md)\n"
     found = check_llms.check_site(_site(tmp_path, text, "/book/llms.txt"), BASE)
     assert found == ["fr/page.html: /book/llms.txt, not /book/fr/llms.txt"]
+
+
+def test_the_file_above_the_two_books_follows_the_standard() -> None:
+    """It is written by hand, and no build checks it."""
+    text = (ROOT / "books" / "llms.txt").read_text(encoding="utf-8")
+    assert check_llms.check_form(text) == []

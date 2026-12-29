@@ -43,7 +43,8 @@ enableRobotsTXT = true
   isPlainText = true
   notAlternative = true
 
-# What the site offers AI agents, generated from static/skills/ and data/skills.yaml.
+# What the site offers AI agents, generated from static/skills/, data/skills.yaml and
+# data/related.yaml.
 [outputFormats.ard]
   mediaType = "application/json"
   path = ".well-known"
@@ -64,6 +65,17 @@ enableRobotsTXT = true
   baseName = "index"
   isPlainText = true
   notAlternative = true
+
+# The skills are served twice: at /skills/, where llms.txt and the skills themselves link,
+# and next to their index in /.well-known/, where agents look for them.
+[[module.mounts]]
+  source = "static"
+  target = "static"
+
+[[module.mounts]]
+  source = "static/skills"
+  target = "static/.well-known/agent-skills"
+  files = ["*/SKILL.md"]
 
 # Skip JS minification only; HTML/CSS/JSON/SVG/XML follow `hugo --minify`.
 [minify]

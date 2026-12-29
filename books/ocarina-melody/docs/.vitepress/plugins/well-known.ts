@@ -12,6 +12,21 @@ const PUBLISHER = 'mojo-molotov.github.io';
 const HOST_NAME = 'The Melody of Ocarina';
 export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const DESCRIPTION_MAX = 350;
+/* The other book. Its catalog lists its own skills, and points back to this one. */
+const SYMPHONY: CatalogEntry = {
+  description:
+    'The companion book of the Melody: how Ocarina and its ecosystem are built, and the reasons behind each decision. Use it when a question goes past using Ocarina, to its source code, its design or its philosophy.',
+  representativeQueries: [
+    'How is Ocarina built, and why?',
+    'Why does Ocarina refuse async/await?',
+    'How do the repositories of the Ocarina ecosystem fit together?'
+  ],
+  url: 'https://mojo-molotov.github.io/ocarina/symphony/.well-known/ai-catalog.json',
+  identifier: `urn:air:${PUBLISHER}:ocarina-symphony`,
+  displayName: 'The Symphony of Ocarina',
+  type: 'application/ai-catalog+json',
+  tags: ['ocarina', 'book', 'design']
+};
 const INDEX_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 
 type CatalogEntry = {
@@ -158,15 +173,18 @@ function readSkills(): Skill[] {
 
 function agentCatalog(skills: Skill[]): AgentCatalog {
   return {
-    entries: skills.map((skill) => ({
-      identifier: `urn:air:${PUBLISHER}:skills/${skill.name}`,
-      representativeQueries: skillQueries(skill),
-      type: 'application/agent-skills+md',
-      description: skill.description,
-      tags: skillTags(skill.name),
-      url: skillUrl(skill.name),
-      displayName: skill.name
-    })),
+    entries: [
+      SYMPHONY,
+      ...skills.map((skill) => ({
+        identifier: `urn:air:${PUBLISHER}:skills/${skill.name}`,
+        representativeQueries: skillQueries(skill),
+        type: 'application/agent-skills+md',
+        description: skill.description,
+        tags: skillTags(skill.name),
+        url: skillUrl(skill.name),
+        displayName: skill.name
+      }))
+    ],
     host: {
       documentationUrl: `${BASE_URL}/`,
       displayName: HOST_NAME,

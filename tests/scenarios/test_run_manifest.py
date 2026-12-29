@@ -93,6 +93,7 @@ def _flaky(folder: Path, *, failures: int) -> TestScenario[FakeDriver]:
 
         def shoot() -> None:
             assert reported.wait(timeout=5)
+            logger.success("First step done")
             _take_screenshot(folder)(driver, logger, "PASS")
 
         first = (
@@ -179,6 +180,14 @@ def test_retried_test_keeps_everything(tmp_path: Path) -> None:
     assert (test["status"], test["retried"], test["flaky"]) == ("passed", True, True)
     assert test["step"] == 2  # noqa: PLR2004
     assert [retry["error_type"] for retry in test["retries"]] == ["SlowPageError"]
+    assert [
+        (line["attempt"], line["step"], line["kind"], line["message"])
+        for line in test["log"]
+    ] == [
+        (1, 1, "success", "First step done"),
+        (1, 2, "warning", "flaky -- Test died! Life: 1/2"),
+        (2, 1, "success", "First step done"),
+    ]
     assert [(w["message"], w["attempt"]) for w in test["warnings"]] == [
         ("flaky -- Test died! Life: 1/2", 1)
     ]
@@ -269,7 +278,7 @@ def test_statuses_and_reasons(tmp_path: Path) -> None:
         "unprepared": ("skipped", None, "ConnectionError", "no database"),
     }
     assert by_name["skipped"]["started_at"] is None
-    assert by_name["skipped"]["screenshots"] == []
+    assert by_name["skipped"]["screenshots"] == by_name["skipped"]["log"] == []
 
 
 @allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
@@ -284,6 +293,7 @@ def test_unknown_is_null(tmp_path: Path) -> None:
 
     manifest = _manifest(results, tmp_path, run=run)
 
+    assert _tests(manifest)["t"]["log"] is None
     assert _tests(manifest)["t"]["warnings"] is None
     assert _tests(manifest)["t"]["screenshots"] is None
     assert _tests(manifest)["t"]["watcher_emissions"] is None
@@ -369,3 +379,68 @@ def test_run_id_scopes_the_screenshots(tmp_path: Path, run_id: str | None) -> No
 
     (shot,) = tmp_path.rglob("*.png")
     assert shot.parent == (tmp_path / run_id if run_id else tmp_path)
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("The manifest has the text of each attempt, or null without a log file")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_manifest_has_the_text_of_each_attempt(tmp_path: Path) -> None:
+    def failing(_driver: FakeDriver, logger: ILogger) -> Scenario[FakeDriver]:
+        def say(exc: Exception) -> None:
+            logger.error("No page", exc=exc)
+
+        pom = RecordingPOM(
+            raise_on={"step"}, raises_with={"step": SlowPageError("too slow")}
+        )
+        act = create_act(pom, lambda p: p.step("step")).failure(say)
+        return Scenario(test_chain=[drive_page(act.success(lambda: None))])
+
+    results = _run(
+        [make_test("test", scenario=failing)], events=EventsLog(), folder=tmp_path
+    )
+    test = _tests(_manifest(results, tmp_path))["test"]
+
+    assert test["status"] == "failed"
+    assert [log["attempt"] for log in test["attempt_logs"]] == [1, 2]
+    for log in test["attempt_logs"]:
+        assert "No page" in log["text"]
+        assert "Traceback (most recent call last)" in log["text"]
+        assert "SlowPageError: too slow" in log["text"]
+
+    muted = TestSuite(
+        name="suite",
+        tests=[make_test("test", scenario=scenario_of("step"))],
+        create_logger=MutedLogger,
+        drivers_pool=make_pool(),
+        take_screenshot=_take_screenshot(tmp_path / "shots"),
+    )
+    results = make_cycle(campaigns=[make_campaign("campaign", [muted])]).run_all(
+        saturate_workers=False
+    )
+    test = _tests(_manifest(results, tmp_path))["test"]
+    assert test["attempt_logs"] is None
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("The manifest tells a copy from the original test")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_manifest_tells_a_copy_from_the_original(tmp_path: Path) -> None:
+    suite = TestSuite(
+        name="suite",
+        tests=[make_test("[1] test", scenario=scenario_of("step"))],
+        create_logger=MutedLogger,
+        drivers_pool=make_pool(max_size=3),
+        take_screenshot=_take_screenshot(tmp_path / "shots"),
+        copy_indicator="TWIN",
+        put_space_after_copy_indicator=False,
+    )
+    results = {"campaign": {"suite": suite.run(max_workers=3)}}
+    tests = _tests(_manifest(results, tmp_path))
+
+    assert {name: test["copy"] for name, test in tests.items()} == {
+        "[1] test": None,
+        "[TWIN1] [1] test": {"number": 1, "indicator": "[TWIN1]"},
+        "[TWIN2] [1] test": {"number": 2, "indicator": "[TWIN2]"},
+    }

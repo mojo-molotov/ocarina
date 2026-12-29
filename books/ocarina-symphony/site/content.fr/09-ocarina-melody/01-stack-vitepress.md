@@ -197,6 +197,8 @@ Génère les catalogues grâce auxquels un agent découvre les skills&nbsp;:
 - `.well-known/ard.json` et `.well-known/ai-catalog.json` ([ARD](https://agenticresourcediscovery.org/spec/)).
 - `.well-known/agent-skills/index.json`.
 
+Les deux premiers renvoient aussi au catalogue de la Symphonie, qui renvoie à celui de la Mélodie&nbsp;: un agent qui trouve un livre trouve l'autre.
+
 Dans `config.mts`, `transformHead` signale les deux premiers dans le `<head>` de chaque page, ainsi que le `llms.txt` dans la langue de la page, et sa version Markdown.
 
 ### `pub.ts`

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         TestScenario,
         TestScenarioFragment,
     )
+    from ocarina.dsl.testing.test_copy import TestCopy
     from ocarina.dsl.testing_with_railway.chain_actions import ChainRunner
     from ocarina.ports.ilogger import ILogger
 
@@ -63,6 +64,7 @@ class Test[Driver]:
         self._post_test_scenarios_fragments = post_test_scenarios_fragments or []
         self._skipped = skipped
         self.tags = as_tags(tags)
+        self.copy: TestCopy | None = None
 
     def spawn(self, driver: Driver, logger: ILogger) -> TestRunner[Driver]:
         """Instantiate chains with (driver, logger). Returns TestRunner."""

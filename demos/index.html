@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocarina dashboard demos</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d1f21; --muted: #6a6f75; --rule: #c9ccd1; --link: #0b57d0; --passed: #1a7f37; --failed: #cf222e; --skipped: #6e7781; --flaky: #8a4607; --crash: #4336ad; --warning: #806000; --paper: #fbfbf8; }
+@media (prefers-color-scheme: dark) { :root { --ink: #d7dade; --muted: #8b9097; --rule: #3a3e44; --link: #7cacf8; --passed: #3fb950; --failed: #f85149; --skipped: #8b949e; --flaky: #f0b356; --crash: #afa6fb; --warning: #e7cf4e; --paper: #16181b; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px; background: var(--paper); color: var(--ink); font: 14px/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+main { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 16px; overflow-wrap: anywhere; }
+a { color: var(--link); text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+.scroll { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: max-content; min-width: 100%; }
+th, td { padding: 6px 24px 6px 0; text-align: left; vertical-align: top; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--rule); }
+.muted { color: var(--muted); }
+td .muted, .count { display: block; }
+.count::before { content: '●'; margin-right: 6px; }
+.passed::before { color: var(--passed); }
+.failed::before { color: var(--failed); }
+.skipped::before { color: var(--skipped); }
+.flaky::before { color: var(--flaky); }
+.crash::before { color: var(--crash); }
+.warning::before { color: var(--warning); }
+</style>
+</head>
+<body>
+<main>
+<h1>Index of /ocarina/demos/</h1>
+<p>What <a href="https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard">@ocarina/dashboard</a> makes of a run. These are demos: real runs, edited to show every result, then frozen.</p>
+<div class="scroll">
+<table>
+<thead><tr><th>Name</th><th>Last run</th><th>Results</th><th>Worth a look</th><th>Runs</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="cura-selenium/">cura-selenium/</a><span class="muted">A medical appointment site, with Selenium</span></td>
+<td>2026-12-29 10:09 (UTC)</td>
+<td><span class="count passed">30 passed</span><span class="count failed">4 failed</span><span class="count skipped">2 skipped</span></td>
+<td><span class="count flaky">1 flaky</span><span class="count crash">2 browser crashes</span><span class="count warning">3 with warnings</span></td>
+<td>12</td>
+</tr>
+<tr>
+<td><a href="igoristan-playwright/">igoristan-playwright/</a><span class="muted">The Igoristan, with Playwright</span></td>
+<td>2026-12-29 10:09 (UTC)</td>
+<td><span class="count passed">44 passed</span><span class="count failed">1 failed</span><span class="count skipped">2 skipped</span></td>
+<td><span class="count flaky">2 flaky</span><span class="count crash">2 browser crashes</span><span class="count warning">5 with warnings</span></td>
+<td>12</td>
+</tr>
+<tr>
+<td><a href="igoristan-selenium/">igoristan-selenium/</a><span class="muted">The Igoristan, with Selenium</span></td>
+<td>2026-12-29 10:13 (UTC)</td>
+<td><span class="count passed">44 passed</span><span class="count failed">1 failed</span><span class="count skipped">2 skipped</span></td>
+<td><span class="count flaky">3 flaky</span><span class="count crash">2 browser crashes</span><span class="count warning">8 with warnings</span></td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><a href="../">../</a></p>
+</main>
+</body>
+</html>
