@@ -3,8 +3,8 @@
 
     python install_skills.py --agent claude --scope project
 
-Run it from the suite's root, again after each update of the Holy Book. It keeps a
-list of what it copied, removes the skills that the Holy Book no longer has, and
+Run it from the suite's root, again after each update of the Melody. It keeps a
+list of what it copied, removes the skills that the Melody no longer has, and
 never touches yours. `--dry-run` only prints. Exit code 2: a skill that this script
 did not write, or that was changed since, is in the way, and nothing was changed.
 """
@@ -92,7 +92,7 @@ def main(arguments: list[str] | None = None) -> int:
     target = options.dest or (Path.home() if options.scope == "user" else Path.cwd()) / FOLDERS[options.agent]
     source = Path(__file__).resolve().parents[2]
     if source == target.resolve():
-        parser.error("this is the copy: run the script of the Holy Book's clone")
+        parser.error("this is the copy: run the script of the Melody's clone")
     if not (source / "setup-environment" / "SKILL.md").is_file():
         parser.error(f"{source} does not hold the Ocarina skills")
 

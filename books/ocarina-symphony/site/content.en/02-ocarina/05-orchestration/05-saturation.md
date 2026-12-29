@@ -14,7 +14,7 @@ tags: ["ocarina", "parallelization"]
 
 ## Why
 
-The Holy Book formalizes the rationale in the "First real-world hurdles" chapter:
+The Melody formalizes the rationale in the "First real-world hurdles" chapter:
 
 > Its `saturate_workers` option forces random test cloning within a suite.
 >
@@ -82,7 +82,7 @@ The `saturate_workers` parameter can be set at **three** different places:
 | `TestCampaign` | `TestCampaign(saturate_workers=...)` | Overrides `bootstrap`  |
 | `TestSuite`    | `TestSuite(saturate_workers=...)`    | Overrides the campaign |
 
-Rule: **deepest wins**. From the Holy Book:
+Rule: **deepest wins**. From the Melody:
 
 > It can also be toggled individually, either at the suite level or at the campaign level. When there is a conflict, the deepest element in the hierarchy has the final say. For instance, if a campaign disables the option but a suite enables it, the suite takes priority.
 
@@ -116,7 +116,7 @@ All 3 land on 3 _parallelized_ drivers. If `test_login` has a race condition (e.
 
 ## Use case: maximize targeting
 
-The Holy Book mentions:
+The Melody mentions:
 
 > It is also possible to temporarily create a suite with a single test to maximize targeting precision.
 

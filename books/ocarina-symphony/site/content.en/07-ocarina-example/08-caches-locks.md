@@ -195,7 +195,7 @@ Forces client creation before tests start. If Redis is down, we know immediately
 | `get_redis_client`                           | `redis.StrictRedis` Singleton | Process                                              | Access Redis                                                                                   |
 | `client.lock(OTP_SEND_LOCK_KEY, timeout=60)` | Redis `SETNX`                 | Multi-process / multi-machine                        | Force tests to wait their turn                                                                 |
 
-## Holy Book reminder
+## Melody reminder
 
 Chapter "First jutsus", section "_Reactive programming: NO_":
 

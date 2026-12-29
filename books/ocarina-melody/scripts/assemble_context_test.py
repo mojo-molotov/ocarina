@@ -22,7 +22,7 @@ class AssembleContextTest(unittest.TestCase):
     def run_it(self, *args, adapter="selenium"):
         said = io.StringIO()
         with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
-            code = script.main(["--holy-book", str(ROOT), "--adapter", adapter, "--suite", str(self.dir), *args])
+            code = script.main(["--melody", str(ROOT), "--adapter", adapter, "--suite", str(self.dir), *args])
         return code, said.getvalue()
 
     def text(self):

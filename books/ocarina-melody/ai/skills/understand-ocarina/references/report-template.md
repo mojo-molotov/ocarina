@@ -5,7 +5,7 @@
 
 ## Tier(s) consulted
 
-- Tier 1 (Holy Book, reference): <page URL | "unreachable: <reason>" | "not needed">.
+- Tier 1 (Melody, reference): <page URL | "unreachable: <reason>" | "not needed">.
 - Tier 1B (the book, intent/cartography): <chapter URL | "not needed">.
 - Tier 2 (site cloned + built): <which site, built page path | "not needed" | "fell back, built at <path>">.
 - Tier 3 (Ocarina source): <file:line | "not needed">.
@@ -18,6 +18,6 @@
 ## Working shape (when applicable)
 
 ```python
-<minimal example, ideally from the adapter-matched example clone or sketched from the Holy Book>
+<minimal example, ideally from the adapter-matched example clone or sketched from the Melody>
 ```
 ````

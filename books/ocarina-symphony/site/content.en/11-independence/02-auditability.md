@@ -13,7 +13,7 @@ series_order: 2
 
 ## Commitment
 
-Holy Book quote (chapter "_What is Ocarina?_"):
+Melody quote (chapter "_What is Ocarina?_"):
 
 > For teams constrained by _security policies_: the code is small, auditable in an afternoon. Nothing hidden. The only external dependencies live in the post-execution plugins and if one of them doesn't fit, it can be removed without breaking anything else.
 
@@ -59,7 +59,7 @@ Ocarina is explicitly _auditable_, hence _legislative_ in the noble sense.
 
 ## Portability
 
-Holy Book quote:
+Melody quote:
 
 > In the most extreme cases: Ocarina doesn't need to be installed.  
 > Copy it, adapt it, run it.  

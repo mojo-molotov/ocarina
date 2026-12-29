@@ -233,7 +233,7 @@ TestCampaign(
 
 ## "_Façade_" and "_Narrowing_"
 
-The Holy Book puts it (chapter "First steps"):
+The Melody puts it (chapter "First steps"):
 
 > This is the most important adapter to understand. `TestSuite` natively exposes a large number of parameters. The goal of this adapter is to create a **facade** around it: some values are hardcoded once and for all, others are optionally exposed with sensible defaults. _Narrowing_.
 

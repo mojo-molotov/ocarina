@@ -1,8 +1,8 @@
 ---
 name: book-pdf-maker
 description:
-  Builds, checks and repairs the PDF editions of the Ocarina Holy Book (pub/ocarina-*.pdf). Use proactively whenever the PDFs must be regenerated
-  after a change in docs/, or when a page of a PDF looks wrong.
+  Builds, checks and repairs the PDF editions of La Mélodie d'Ocarina (pub/ocarina-*.pdf). Use proactively whenever the PDFs must be regenerated after
+  a change in docs/, or when a page of a PDF looks wrong.
 tools: Read, Glob, Grep, Bash, Edit, Write
 color: purple
 ---

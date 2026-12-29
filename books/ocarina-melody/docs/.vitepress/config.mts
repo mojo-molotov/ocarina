@@ -11,7 +11,7 @@ import { generatePub } from './plugins/pub.ts';
 import { articleMarks } from './plugins/article-marks.ts';
 import { blogTheme } from './blog-theme.ts';
 
-const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina-holy-book/' : '/';
+const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina/melody/' : '/';
 
 export default defineConfig({
   vite: {
@@ -99,7 +99,7 @@ const appearanceBusy = inject('appearance-busy')`
         },
         // @sugarat/theme buckets articles into locales with `route.startsWith('/${k}')`
         // (no trailing slash), so a root-locale article whose slug starts with a locale
-        // key — e.g. `from-ocarina-to-igor` starts with `fr` — is misfiled into that
+        // key — e.g. `ocarina-symphony` starts with `fr` — is misfiled into that
         // locale and dropped from English. Re-bucket with an exact `/${k}` or `/${k}/`
         // match after the theme's `config` hook has run.
         name: 'fix-sugarat-locale-prefix-match',
@@ -129,7 +129,7 @@ const appearanceBusy = inject('appearance-busy')`
         sidebarMenuLabel: 'Chapitres'
       },
       description: "Ocarina est le framework de test de navigateur web automatisé d'Igor.",
-      title: "Le livre sacré d'Ocarina",
+      title: "La Mélodie d'Ocarina",
       label: 'Français',
       lang: 'fr'
     },
@@ -147,7 +147,7 @@ const appearanceBusy = inject('appearance-busy')`
         returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
-      title: 'The Ocarina Holy Book',
+      title: "La Mélodie d'Ocarina",
       label: 'English',
       lang: 'en'
     }
@@ -176,7 +176,7 @@ const appearanceBusy = inject('appearance-busy')`
         if (!root) return item;
         return { ...item, links: [...item.links, { lang: 'x-default', url: root.url }] };
       }),
-    hostname: 'https://mojo-molotov.github.io/ocarina-melody/'
+    hostname: 'https://mojo-molotov.github.io/ocarina/melody/'
   },
 
   themeConfig: {

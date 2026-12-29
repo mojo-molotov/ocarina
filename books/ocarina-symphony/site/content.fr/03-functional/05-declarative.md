@@ -40,7 +40,7 @@ Ce code **n'exécute rien**. Il **décrit**&nbsp;:
 - «&nbsp;_je prends le contrôle de la page suivante_&nbsp;»,
 - «&nbsp;_j'y vérifie&nbsp;; logs_&nbsp;».
 
-Le Holy Book le formule explicitement&nbsp;:
+La Mélodie le formule explicitement&nbsp;:
 
 > Cette écriture est pure, elle ne provoque aucun _effet_ immédiat.
 > Tout peut être redéclaré ailleurs, réorganisé ailleurs, tant que la chaîne finale correspond à l'attendu.
@@ -146,7 +146,7 @@ multi_login_tests = [
 
 Le DSL d'Ocarina est strictement déclaratif au niveau scénario. L'exécution est **un événement séparé** (`runner.run()` ou `chain_runner.run()` appelés par `TestExecutor`).
 
-Tiré du Holy Book (chapitre sur la composabilité des scénarios)&nbsp;:
+Tiré de la Mélodie (chapitre sur la composabilité des scénarios)&nbsp;:
 
 > **La priorité des scénarios de test est leur uniformité et leur simplicité. C'est tout.**
 

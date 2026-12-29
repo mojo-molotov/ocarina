@@ -105,7 +105,7 @@ def validate_workers_amount(
 
 ## Which factory for which case
 
-Holy Book (excerpt from the "Extensibility" chapter):
+Melody (excerpt from the "Extensibility" chapter):
 
 > Convention: `FrameworkInvariantValidator.create` for technical invariants, `BusinessInvariantValidator.create` for business invariants.
 

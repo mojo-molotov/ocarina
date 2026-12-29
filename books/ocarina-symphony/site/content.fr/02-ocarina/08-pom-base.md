@@ -132,13 +132,13 @@ class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
         ...
 ```
 
-Le Holy Book (chapitre «&nbsp;_Premiers pas_&nbsp;», section «&nbsp;_Retourner `self`_&nbsp;») le note&nbsp;:
+La Mélodie (chapitre «&nbsp;_Premiers pas_&nbsp;», section «&nbsp;_Retourner `self`_&nbsp;») le note&nbsp;:
 
 > Chaque méthode d'action retourne `self`. C'est un choix de design volontaire dans Ocarina, à respecter systématiquement, il permet le chaînage des appels et la composition fluide des scénarios.
 
 ## `verify` n'est _pas_ un matcher
 
-C'est une distinction explicite dans le Holy Book (chapitre sur la composabilité des scénarios, section «&nbsp;_match_&nbsp;»page\_)&nbsp;:
+C'est une distinction explicite dans la Mélodie (chapitre sur la composabilité des scénarios, section «&nbsp;_match_&nbsp;»page\_)&nbsp;:
 
 > Il n'est pas non plus recommandé de déguiser un `verify` en _matcher_&nbsp;: **ce sont deux outils différents.**
 

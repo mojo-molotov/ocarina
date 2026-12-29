@@ -1,4 +1,4 @@
-# from-ocarina-to-igor
+# ocarina-symphony
 
 A **book** on the **Ocarina** test-framework ecosystem built by Igor
 Casanova ([`mojo-molotov`](https://github.com/mojo-molotov)). It reads
@@ -26,7 +26,7 @@ Six public repositories make up the Ocarina ecosystem:
 | `ocarina-with-ai-example` | End-to-end suite against CURA, co-written with Claude Code. |
 | `igoristan`               | Deliberately chaotic public SUT (GitHub Pages).             |
 | `tests-workers`           | Vercel Edge backend (OTP, Corsicadex).                      |
-| `ocarina-holy-book`       | Public documentation site + AI skills.                      |
+| `ocarina-melody`       | Public documentation site + AI skills.                      |
 
 Reading any one of them in isolation gives you part of the picture. This book ties them together: which repo talks to which, what the
 contracts are, why the framework was designed the way it was, and
@@ -48,7 +48,7 @@ testing.
 |  06   | `tests-workers`, the Vercel Edge backend (OTP coordination, Corsicadex)                                                       | [`06-tests-workers/`](site/content.en/06-tests-workers/)               |
 |  07   | `ocarina-example`, the canonical suite                                                                                        | [`07-ocarina-example/`](site/content.en/07-ocarina-example/)           |
 |  08   | `ocarina-with-ai-example`, the AI-co-authored suite against CURA                                                              | [`08-ai-example/`](site/content.en/08-ai-example/)                     |
-|  09   | Holy Book, public documentation + AI skills                                                                                   | [`09-holy-book/`](site/content.en/09-holy-book/)                       |
+|  09   | Melody, public documentation + AI skills                                                                                   | [`09-ocarina-melody/`](site/content.en/09-ocarina-melody/)                       |
 |  10   | CI/CD across the whole ecosystem                                                                                              | [`10-cicd/`](site/content.en/10-cicd/)                                 |
 |  11   | The independence of testers (sovereign grammar, auditability, explicit refusals)                                              | [`11-independence/`](site/content.en/11-independence/)                 |
 |  12   | Ocarina in context: testing industry, ecosystem coherence, SaaS, λ-calculus & ROP, AI & typing                                | [`12-ocarina-in-context/`](site/content.en/12-ocarina-in-context/)     |
@@ -116,7 +116,7 @@ both the local production build and the CI deploy.
 
 1. **Hugo** — `hugo --gc --cleanDestinationDir`, with optional
    `--baseURL` (set via `HUGO_BASEURL` env in CI to
-   `https://mojo-molotov.github.io/ocarina-symphony/`) and optional
+   `https://mojo-molotov.github.io/ocarina/symphony/`) and optional
    `--minify` (gated by `HUGO_MINIFY=1`).
 2. **Drop Mermaid** — `rm -f public/mermaid.min.js`. The hugo-book
    theme ships ~3 MB of Mermaid into `static/`; no page in the book

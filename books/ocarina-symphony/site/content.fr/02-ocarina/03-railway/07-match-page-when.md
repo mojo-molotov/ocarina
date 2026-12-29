@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Fichier source&nbsp;: [`src/ocarina/dsl/testing_with_railway/match_page.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing_with_railway/match_page.py)
 >
-> Ajouté **après coup** au framework. Le Holy Book précise&nbsp;: «&nbsp;_`match_page` et `when` ont été ajoutés après coup, l'Igoristan était tellement aléatoire que le cas d'usage s'est imposé de lui-même. Leur implémentation a été simple, preuve de la flexibilité de la grammaire&nbsp;: d'autres structures analogues pourraient très bien suivre._&nbsp;»
+> Ajouté **après coup** au framework. La Mélodie précise&nbsp;: «&nbsp;_`match_page` et `when` ont été ajoutés après coup, l'Igoristan était tellement aléatoire que le cas d'usage s'est imposé de lui-même. Leur implémentation a été simple, preuve de la flexibilité de la grammaire&nbsp;: d'autres structures analogues pourraient très bien suivre._&nbsp;»
 
 ## Le problème
 
@@ -200,7 +200,7 @@ ChainRunner(thunk=_thunk)
                       result=Fail(NoMatchingBranchError(...)))
 ```
 
-## La spec du Holy Book
+## La spec de la Mélodie
 
 Extrait de la page _Premiers scénarios_&nbsp;:
 
@@ -212,7 +212,7 @@ Et&nbsp;:
 
 La preuve de la flexibilité est importante&nbsp;: c'est l'argument méta du framework. Le DSL est extensible par composition («&nbsp;_retourner un `ChainRunner`_&nbsp;») sans toucher au framework. Voir [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
 
-## Recommandations issues du Holy Book
+## Recommandations issues de la Mélodie
 
 > Un _matcher_ vérifie de manière minimale si quelque chose est vrai, en allant au plus vite.
 

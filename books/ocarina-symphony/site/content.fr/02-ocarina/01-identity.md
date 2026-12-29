@@ -200,12 +200,12 @@ Minimal&nbsp;: juste `ruff-format` en pre-commit. Les autres outils (`ruff check
 
 ```toml
 [project.urls]
-Documentation = "https://mojo-molotov.github.io/ocarina-melody"
+Documentation = "https://mojo-molotov.github.io/ocarina/melody"
 Homepage      = "https://github.com/mojo-molotov/ocarina"
 Issues        = "https://github.com/mojo-molotov/ocarina/issues"
 ```
 
-L'URL `Documentation` pointe vers le **Holy Book**. Voir [`../09-holy-book/`](../09-holy-book/README.md)
+L'URL `Documentation` pointe vers la **Mélodie**. Voir [`../09-ocarina-melody/`](../09-ocarina-melody/README.md)
 
 ## Build backend
 

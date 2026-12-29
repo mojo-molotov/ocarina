@@ -8,8 +8,9 @@ For each requirement that describes a flow, ask:
 - What happens when the user does an action _out of order_ (skips a step, repeats a step)?
 - What happens at the boundary of permissions (just-authenticated, just-logged-out, session-about-to-expire)?
 
-Example question (illustrated against <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): _"REQ-AUTH-1 covers login with valid and invalid
-credentials. What happens when the username contains trailing whitespace? Is that a separate rejection path or treated as the empty case?"_
+Example question (illustrated against <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): _"REQ-AUTH-1 covers login
+with valid and invalid credentials. What happens when the username contains trailing whitespace? Is that a separate rejection path or treated as the
+empty case?"_
 
 ### 2. Boundary definitions
 

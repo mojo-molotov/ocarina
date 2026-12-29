@@ -18,7 +18,7 @@ The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https:/
 | **Public System Under Test (SUT)** | `igoristan`                                                   | React + Vike SPA, GitHub Pages             |
 | **Coordination backend**           | `tests-workers`                                               | Vercel Edge API + Upstash Redis            |
 | **Example suites**                 | `ocarina-example` (canonical), `ocarina-with-ai-example` (AI) | Python e2e suites driving Igoristan / CURA |
-| **Public documentation**           | `ocarina-holy-book`                                           | VitePress site (EN + FR), PDFs, AI skills  |
+| **Public documentation**           | `ocarina-melody`                                           | VitePress site (EN + FR), PDFs, AI skills  |
 
 ## The big picture
 
@@ -82,7 +82,7 @@ The Ocarina ecosystem is **six public repos** under the [`mojo-molotov`](https:/
 
 | License        | Where                                                                        | Why                                                                                                             |
 | -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **MIT**        | `ocarina`, `ocarina-example`, `ocarina-with-ai-example`, `ocarina-holy-book` | Python code or docs. Transmissible as-is. Sovereign. See [`../11-independence/`](../11-independence/README.md). |
+| **MIT**        | `ocarina`, `ocarina-example`, `ocarina-with-ai-example`, `ocarina-melody` | Python code or docs. Transmissible as-is. Sovereign. See [`../11-independence/`](../11-independence/README.md). |
 | **ISC**        | `tests-workers`                                                              | Vercel Edge scaffold default. Kept as-is.                                                                       |
 | _(unlicensed)_ | `igoristan`                                                                  | Public demo app. Treat it as WTFPL.                                                                             |
 

@@ -221,7 +221,7 @@ Si on veut ajouter des tests _en plus_&nbsp;: `tests=[*multi_login_tests, test_e
 
 ## Pattern généralisable
 
-Le Holy Book le formalise (chapitre `datasets-smoke-tests-...`):
+La Mélodie le formalise (chapitre `datasets-smoke-tests-...`):
 
 > Une _closure_ suffit. On notera que `Scenario` est déclaré depuis l'intérieur ici&nbsp;: logique, puisqu'il s'agit de l'encapsuler.
 

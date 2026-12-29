@@ -1,6 +1,6 @@
 ---
 title: "Chapter 01 — Igor Casanova's philosophy"
-description: "Ocarina's opinionated philosophy: the filter that ruled out every feature, DSL or shortcut, from the Holy Book's positions down to the code."
+description: "Ocarina's opinionated philosophy: the filter that ruled out every feature, DSL or shortcut, from the Melody's positions down to the code."
 weight: 2
 date: 2026-05-20
 tags: ["philosophy"]
@@ -10,7 +10,7 @@ sidebar:
 
 # Chapter 01&nbsp;—&nbsp;Igor Casanova's philosophy
 
-> Ocarina is **opinionated**. It refuses to be all things to all people. The philosophy isn't decorative preamble&nbsp;—&nbsp;it's the filter that killed every feature, DSL, and shortcut along the way. This chapter unpacks the positions documented in the Holy Book and made real in code.
+> Ocarina is **opinionated**. It refuses to be all things to all people. The philosophy isn't decorative preamble&nbsp;—&nbsp;it's the filter that killed every feature, DSL, and shortcut along the way. This chapter unpacks the positions documented in the Melody and made real in code.
 
 ## Chapter files
 
@@ -26,4 +26,4 @@ sidebar:
 - The technical bet translated into code → [`../02-ocarina/03-railway/`](../02-ocarina/03-railway/README.md), [`../03-functional/`](../03-functional/README.md)
 - ISTQB embodied as a hierarchy → [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md)
 - Concrete auditability → [`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)
-- Matching Holy Book chapters → “What is Ocarina?”, “Using Ocarina with AI”
+- Matching Melody chapters → “What is Ocarina?”, “Using Ocarina with AI”

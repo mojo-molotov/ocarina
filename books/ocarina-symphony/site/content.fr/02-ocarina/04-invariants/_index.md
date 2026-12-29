@@ -29,7 +29,7 @@ sidebar:
 2. **Validation CLI.** Chaque flag a son `validate=lambda chain: chain.assert_that(...)` dans le `CliStore`. Les erreurs s'agrègent et sortent en un seul message d'erreur.
 3. **Validation côté POM.** Les actions de POM peuvent valider leurs paramètres («&nbsp;_`retries` doit être positif_&nbsp;») via `validate(retries, name="retries").assert_that(is_positive).execute().raise_if_invalid()`.
 
-Le Holy Book le résume&nbsp;:
+La Mélodie le résume&nbsp;:
 
 > Utilisable dans les POMs, `validate` permet d'exprimer des invariants sous forme de chaînes. L'exécution est **différée**&nbsp;: il faut appeler `.execute()` explicitement.
 >

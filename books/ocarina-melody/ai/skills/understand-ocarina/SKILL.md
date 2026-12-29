@@ -9,14 +9,14 @@ description:
 # Understand Ocarina — start with the two doc sites
 
 A comprehension skill. Ocarina is the framework an Ocarina suite is built on; understanding its primitives, conventions, contracts, and design intent
-is a prerequisite for most authoring and review motions. Two public doc sites lead — the **Holy Book** for reference (what a primitive is) and the
-book **from-ocarina-to-igor** for intent and ecosystem cartography (why it's shaped this way) — backed by the Ocarina source and the adapter-matched
-worked examples. The skill routes to the right source by the question, then falls through to source/examples only when the docs don't answer.
+is a prerequisite for most authoring and review motions. Two public doc sites lead — the **Melody** for reference (what a primitive is) and the book
+**ocarina-symphony** for intent and ecosystem cartography (why it's shaped this way) — backed by the Ocarina source and the adapter-matched worked
+examples. The skill routes to the right source by the question, then falls through to source/examples only when the docs don't answer.
 
 ## The documentation tiers
 
-1. Tier 1 — Ocarina Holy Book (LLM-oriented reference, public)
-2. Tier 1B — the book `from-ocarina-to-igor` (intent, cartography, philosophy, public)
+1. Tier 1 — La Mélodie d'Ocarina (LLM-oriented reference, public)
+2. Tier 1B — the book `ocarina-symphony` (intent, cartography, philosophy, public)
 3. Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
 4. Tier 3 — Ocarina source clone (`<gitignored>/ocarina/`)
 5. Tier 4 — worked-example clones (per adapter)
@@ -28,15 +28,15 @@ Read `references/documentation-tiers.md` before you start: it has the details.
 For any Ocarina question:
 
 1. **Check whether the answer is already in this conversation / `CLAUDE.md`** — silent if yes.
-2. **Pick the primary site by question class.** Reference (what a primitive is) → **Tier 1**, the Holy Book. Intent / ecosystem / philosophy (why, how
+2. **Pick the primary site by question class.** Reference (what a primitive is) → **Tier 1**, the Melody. Intent / ecosystem / philosophy (why, how
    the repos relate) → **Tier 1B**, the book. Fetch the relevant page/chapter. A question that has both halves consults both.
 3. **If the chosen site is unreachable** — clone (or update the existing clone of) _that_ repo, build, read the built pages (Tier 2).
 4. **If the docs lack the answer** — Tier 3 (Ocarina source) for behaviour, Tier 4 (the adapter-matched example) for shape.
-5. **If still unanswered** — surface the gap explicitly. _"The Holy Book, the book, and the source clones don't answer X; the question may need to go
-   to the Ocarina maintainers."_
+5. **If still unanswered** — surface the gap explicitly. _"The Melody, the book, and the source clones don't answer X; the question may need to go to
+   the Ocarina maintainers."_
 
 Don't skip tiers without reason. The two doc sites are the LLM-optimised targets; jumping straight to grep'ing source loses the structured framing —
-the Holy Book's contracts and the book's rationale — that the docs provide.
+the Melody's contracts and the book's rationale — that the docs provide.
 
 ## Procedure
 
@@ -47,16 +47,16 @@ needed. "Why is the suite built on Railway Oriented Programming?" / "How do the 
 "What's a canonical Watcher callback shape?" — Tier 4 (example clones) primarily, Tier 1 for the abstract framing; pick the example matching the
 project's adapter (`ocarina-example` for the simplest Selenium shape, `ocarina-with-playwright-example` for Playwright).
 
-Narrow questions need targeted fetches; broad questions ("walk me through Ocarina's test hierarchy") may need a page or two of the Holy Book; "give me
+Narrow questions need targeted fetches; broad questions ("walk me through Ocarina's test hierarchy") may need a page or two of the Melody; "give me
 the lay of the land" questions are the book's job.
 
 ### Step 2 — Try the primary site online (Tier 1 and/or Tier 1B)
 
-For a **reference** question, fetch the Holy Book; for an **intent / cartography** question, fetch the book; for a mixed question, both.
+For a **reference** question, fetch the Melody; for an **intent / cartography** question, fetch the book; for a mixed question, both.
 
 ```text
-Fetch: https://mojo-molotov.github.io/ocarina-melody/<page-or-section>       # reference
-Fetch: https://mojo-molotov.github.io/ocarina-symphony/<NN-folder>/        # intent / cartography
+Fetch: https://mojo-molotov.github.io/ocarina/melody/<page-or-section>       # reference
+Fetch: https://mojo-molotov.github.io/ocarina/symphony/<NN-folder>/        # intent / cartography
 ```
 
 If the page doesn't exist or the site is unreachable, capture the failure mode (DNS failure, 404, redirect chain) — that decides whether Tier 2 is
@@ -65,9 +65,9 @@ needed or whether a different page name is the issue.
 If the structure of a site is unknown (first invocation, or the layout changed), fetch the index / sitemap first:
 
 ```text
-Fetch: https://mojo-molotov.github.io/ocarina-melody/
-Fetch: https://mojo-molotov.github.io/ocarina-melody/sitemap.xml
-Fetch: https://mojo-molotov.github.io/ocarina-symphony/        # then use the chapter table above
+Fetch: https://mojo-molotov.github.io/ocarina/melody/
+Fetch: https://mojo-molotov.github.io/ocarina/melody/sitemap.xml
+Fetch: https://mojo-molotov.github.io/ocarina/symphony/        # then use the chapter table above
 ```
 
 Use the index to find the right page; then fetch.
@@ -77,10 +77,10 @@ Use the index to find the right page; then fetch.
 Clone only the site that's actually down — the repos are independent. **Confirm the repo URL with the user before cloning**; the skill never clones
 unconfirmed repos unilaterally.
 
-| Down site | Repo (confirm before cloning)       | Local home                           |
-| --------- | ----------------------------------- | ------------------------------------ |
-| Holy Book | `mojo-molotov/ocarina-holy-book`    | `<gitignored>/ocarina-holy-book/`    |
-| The book  | `mojo-molotov/from-ocarina-to-igor` | `<gitignored>/from-ocarina-to-igor/` |
+| Down site | Repo (confirm before cloning)   | Local home                       |
+| --------- | ------------------------------- | -------------------------------- |
+| Melody    | `mojo-molotov/ocarina-melody`   | `<gitignored>/ocarina-melody/`   |
+| The book  | `mojo-molotov/ocarina-symphony` | `<gitignored>/ocarina-symphony/` |
 
 ```bash
 # Clone if absent (else: cd <home> && git pull && cd -)
@@ -118,10 +118,10 @@ grep -rn "<symbol>" <gitignored>/ocarina-with-playwright-example  # Playwright p
 
 For any answer, capture:
 
-- **Source tier(s) used** — Holy Book (page URL) / the book (chapter URL) / source (file:line) / example (file:line).
+- **Source tier(s) used** — Melody (page URL) / the book (chapter URL) / source (file:line) / example (file:line).
 - **The contract** — type signature, lifecycle, exceptions, side effects.
 - **The rationale** — when the question asks _why_, the book's design intent (chapter URL), not a guess.
-- **The shape** — a minimal working example (from the adapter-matched example clone, or sketched from the Holy Book).
+- **The shape** — a minimal working example (from the adapter-matched example clone, or sketched from the Melody).
 - **Cross-references** — related skills in the project that touch the same primitive.
 
 The synthesis is the deliverable; the raw fetches are scaffolding.

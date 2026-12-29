@@ -37,7 +37,7 @@ A red cell in this suite usually _means_ something. See [Reading the results](#r
 
 | Document                                         | What it is                                                                                      |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [`CLAUDE.md`](CLAUDE.md) | The rules for an AI agent. Generated from the Holy Book, then the project's own part |
+| [`CLAUDE.md`](CLAUDE.md) | The rules for an AI agent. Generated from the Melody, then the project's own part |
 | [`CLAUDE.profile.md`](CLAUDE.profile.md) | What an agent may do here: an open public demo |
 | [`CURA_FRD.md`](CURA_FRD.md)                     | Reconstructed functional requirements: pages, element IDs, URL map, business rules, known bugs. |
 | [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) | Test strategy: cycle structure, test taxonomy, coverage tables, expected pass/fail.             |
@@ -231,7 +231,7 @@ Every run with `--logger terminal+file` generates, into `.reports/` (gitignored)
 
 | Workflow           | Trigger                      | What it does                                                                 |
 | ------------------ | ---------------------------- | ---------------------------------------------------------------------------- |
-| `ai_proof_ci.yml`  | every PR + pushes to `main`  | The `pre-commit` hooks (`ruff`, `mypy`), then the Holy Book's suite gardener. Fast; gates merges. |
+| `ai_proof_ci.yml`  | every PR + pushes to `main`  | The `pre-commit` hooks (`ruff`, `mypy`), then the Melody's suite gardener. Fast; gates merges. |
 | `ai_proof_e2e.yml` | manual (`workflow_dispatch`) | Full cycle on the Firefox + Chrome matrix, `--workers 3`, uploads artifacts. |
 
 ## License

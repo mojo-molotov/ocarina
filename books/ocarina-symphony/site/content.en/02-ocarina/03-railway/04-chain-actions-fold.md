@@ -108,7 +108,7 @@ return ChainRunner(thunk=thunk)
 
 - **Store** a `ChainRunner` in a variable and reuse it.
 - **Pass it as an argument**.
-- **Multiply** a list of `ChainRunner`s: `[runner] * 5` runs the execution 5 times when the sequence plays. The Holy Book calls it out (Scenarios composability chapter, Repetitions section).
+- **Multiply** a list of `ChainRunner`s: `[runner] * 5` runs the execution 5 times when the sequence plays. The Melody calls it out (Scenarios composability chapter, Repetitions section).
 - **Aliasing** is trivial:
 
 ```python

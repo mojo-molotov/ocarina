@@ -2,7 +2,7 @@
 name: setup-environment
 description:
   "Set up or refresh a suite's local environment: venv, driver adapter, ruff/mypy/pre-commit, skills and the assembled `CLAUDE.md`. Use on first
-  checkout, after a dependency, Python or Holy Book update, when switching adapter, or when the strict config has drifted. Skip for what the AI may do
+  checkout, after a dependency, Python or Melody update, when switching adapter, or when the strict config has drifted. Skip for what the AI may do
   (`profile-environment`)."
 ---
 
@@ -56,7 +56,7 @@ Read `references/per-machine-config.md` before this step: it has the details.
 
 ## Step 7 — Assemble the suite's adapter-resolved `CLAUDE.md`
 
-The Holy Book ships a slim context (`ai/CLAUDE.slim.md`, the default), a full one (`ai/CLAUDE.md`, read on demand) and one appendix per adapter.
+The Melody ships a slim context (`ai/CLAUDE.slim.md`, the default), a full one (`ai/CLAUDE.md`, read on demand) and one appendix per adapter.
 `scripts/assemble_context.py` joins the slim one, the appendix chosen in Step 5 and `CLAUDE.profile.md` if it exists. It never overwrites a file that
 it did not write.
 
@@ -112,8 +112,8 @@ See `references/when-to-re-run-this-skill.md`.
 - It does not pick the skill-install scope for the user. Step 4 surfaces personal vs project; the decision stays with the user.
 - It does not symlink the skill battery or version it. Step 4 copies — the Claude Code copy drifts from `ai/skills/` until re-run. This is deliberate
   (a copy survives the repo being moved or deleted); the cost is the manual refresh noted above.
-- It does not edit the Holy Book's `ai/skills/` or `ai/CLAUDE*.md`. Those are the Holy Book's tracked source of truth; this skill only
-  copies/assembles them outward — the skill battery into the agent's reach (Step 4), the adapter-resolved `CLAUDE.md` into the suite root (Step 7).
+- It does not edit the Melody's `ai/skills/` or `ai/CLAUDE*.md`. Those are the Melody's tracked source of truth; this skill only copies/assembles them
+  outward — the skill battery into the agent's reach (Step 4), the adapter-resolved `CLAUDE.md` into the suite root (Step 7).
 - It does not hand-edit the suite's generated `CLAUDE.md`, nor silently overwrite a `CLAUDE.md` that carries project-specific rules. Step 7 generates
   by concatenation (core + chosen appendix) and asks before clobbering a non-generated file; project-specific rules live in a fenced section or
   `CLAUDE.local.md`, never as hand edits to the generated body.

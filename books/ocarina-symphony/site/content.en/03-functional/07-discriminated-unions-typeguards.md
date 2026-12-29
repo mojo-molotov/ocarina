@@ -131,7 +131,7 @@ The payoff (type safety, exhaustiveness, refactor safety) is huge.
 
 ## The compiler has the final say
 
-The Holy Book puts it (chapter "What is Ocarina?"):
+The Melody puts it (chapter "What is Ocarina?"):
 
 > By design, Ocarina makes itself hard to misuse: the compiler has the final say.
 

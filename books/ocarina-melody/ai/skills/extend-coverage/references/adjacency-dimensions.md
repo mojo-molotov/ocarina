@@ -2,10 +2,10 @@
 
 ### 1. Same flow, different parameter
 
-For each existing test that varies an input parameter (e.g. in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>: `failed_logins` cases,
-`booking_cases`, `logout_cases`, the visit-date offset, the comment string), list the _sibling values_ in the same dimension that no test covers.
-Filter by "would a real user plausibly produce this value?" — per `CLAUDE.md` → "Functional testing simulates a real human". Drop exotic/synthetic
-values.
+For each existing test that varies an input parameter (e.g. in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
+`failed_logins` cases, `booking_cases`, `logout_cases`, the visit-date offset, the comment string), list the _sibling values_ in the same dimension
+that no test covers. Filter by "would a real user plausibly produce this value?" — per `CLAUDE.md` → "Functional testing simulates a real human". Drop
+exotic/synthetic values.
 
 Examples of dimensions worth walking (illustrated from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>):
 
@@ -44,11 +44,11 @@ Concrete examples from <https://github.com/mojo-molotov/ocarina/tree/main/exampl
 
 ### 4. Dispatcher path uncovered by any test
 
-In the worked example (<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): `LoginPage._submit_dispatchers` has four paths
-(`click_login_button`, `enter_on_username_field`, `enter_on_password_field`, `enter_on_focused_login_button`); `AppointmentPage._submit_dispatchers`
-has two. Across `--workers N` cloning and cycle repetition, the random choice covers them probabilistically, not deterministically. Surface dispatcher
-paths that haven't been deterministically pinned by at least one test in CI history (or by a deterministic-path opt-in if the user wants such a
-thing).
+In the worked example (<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): `LoginPage._submit_dispatchers` has four
+paths (`click_login_button`, `enter_on_username_field`, `enter_on_password_field`, `enter_on_focused_login_button`);
+`AppointmentPage._submit_dispatchers` has two. Across `--workers N` cloning and cycle repetition, the random choice covers them probabilistically, not
+deterministically. Surface dispatcher paths that haven't been deterministically pinned by at least one test in CI history (or by a deterministic-path
+opt-in if the user wants such a thing).
 
 Caveat: this dimension is intentionally probabilistic — the project's design says exhaustive coverage isn't worth it. Flag as `priority: P3`
 informational unless a specific path has reason to be deterministically exercised (e.g. a known regression on that path).

@@ -22,7 +22,7 @@ sidebar:
 
 ## Commitment
 
-Holy Book reminder (chapter "_What is Ocarina?_"):
+Melody reminder (chapter "_What is Ocarina?_"):
 
 > And that is precisely why it exists: to give testers back their **independence**.  
 > All of this, in **a jewel of synthesis**.

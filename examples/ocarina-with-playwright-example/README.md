@@ -130,7 +130,7 @@ Two GitHub Actions workflows live in [`.github/workflows/`](.github/workflows):
 
 - [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`,
   across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style`
-  (mypy + ruff), the format check and the Holy Book's suite gardener; no browser tests.
+  (mypy + ruff), the format check and the Melody's suite gardener; no browser tests.
 - [`e2e.yml`](.github/workflows/e2e.yml) — manual-dispatch workflow that spins up a
   Redis service, installs the Playwright Chromium engine
   (`playwright install --with-deps chromium`), runs the full suite, and uploads

@@ -13,7 +13,7 @@ series_order: 2
 
 ## Engagement
 
-Citation du Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
+Citation de la Mélodie (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
 
 > Pour les équipes bloquées par des _politiques de sécurité_&nbsp;: le code est petit, auditable en une après‑midi. Rien de caché. Les seules dépendances externes sont dans les plugins post‑exécution et si l'une d'elles ne passe pas, elle se retire sans que le reste ne casse.
 
@@ -60,7 +60,7 @@ Ocarina est explicitement _auditable_, donc _législatif_ au sens noble.
 
 ## Portage
 
-Citation du Holy Book&nbsp;:
+Citation de la Mélodie&nbsp;:
 
 > Pour les scénarios les plus extrêmes&nbsp;: Ocarina n'a pas besoin d'être installé.
 > Il se copie, s'adapte, et tourne.

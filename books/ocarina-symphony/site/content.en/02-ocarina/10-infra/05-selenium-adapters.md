@@ -166,7 +166,7 @@ class SeleniumTitleMixin:
 
 ### 1. The `_driver: WebDriver` typed attribute
 
-The Holy Book calls it a **type guard** (in the everyday sense, not PEP 647's `TypeGuard`):
+The Melody calls it a **type guard** (in the everyday sense, not PEP 647's `TypeGuard`):
 
 > `SeleniumTitleMixin` therefore also acts as a **type guard**. (...) Attempting to assign an incorrect value will immediately produce a type error:
 >

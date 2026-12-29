@@ -13,7 +13,7 @@ series_order: 1
 
 ## Vision
 
-Holy Book quote (chapter "_What is Ocarina?_"):
+Melody quote (chapter "_What is Ocarina?_"):
 
 > _What if delegating your grammar to "standards" was never a good idea in the first place?_
 >
@@ -26,7 +26,7 @@ Holy Book quote (chapter "_What is Ocarina?_"):
 
 ## "_Return a `ChainRunner`_"
 
-Holy Book quote (chapter "_Extensibility_"):
+Melody quote (chapter "_Extensibility_"):
 
 > The test-scenario grammar is built on a single type: `ChainRunner[T]`. A scenario is a `list[ChainRunner]` executed sequentially, short-circuiting on the first failure. `drive_page` is just a thin wrapper around `chain_actions`, which builds a `ChainRunner`. Any function returning a `ChainRunner` plugs in without touching the framework.
 
@@ -34,7 +34,7 @@ Holy Book quote (chapter "_Extensibility_"):
 
 ## "_match_page added after the fact_"
 
-The Holy Book explicitly mentions that `match_page` is a _post-design_ addition:
+The Melody explicitly mentions that `match_page` is a _post-design_ addition:
 
 > `match_page` was added after the fact to handle variable-state pages (optional banners, A/B tests, maintenance pages...): it evaluates conditions in order and runs the first matching branch.
 
@@ -42,7 +42,7 @@ Proof by example: if `match_page` could be added without touching the existing D
 
 ## "_skip_if_"
 
-Holy Book quote:
+Melody quote:
 
 > Another example would be **`skip_if`**: intentionally bypassing a portion of the scenario on a condition without failing (would return a neutral `Ok`), useful for environment or data-dependent optional steps.
 
@@ -86,7 +86,7 @@ No cascading breaking changes across the whole project.
 
 ## "_Narrowing_"
 
-The Holy Book (chapter "_First steps_", `TestSuite` adapter section):
+The Melody (chapter "_First steps_", `TestSuite` adapter section):
 
 > This is the most important adapter to understand. `TestSuite` natively exposes a large number of parameters. The goal of this adapter is to create a **facade** around it: some values are hardcoded once and for all, others are optionally exposed with sensible defaults. _Narrowing_.
 

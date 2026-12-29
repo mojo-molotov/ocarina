@@ -40,7 +40,7 @@ This code **executes nothing**. It **describes**:
 - "_I take control of the next page_",
 - "_I verify it; logs_".
 
-The Holy Book puts it explicitly (chapter "First scenarios"):
+The Melody puts it explicitly (chapter "First scenarios"):
 
 > This style of writing is pure: it produces no immediate _effect_.
 > Everything can be redeclared elsewhere, reorganized elsewhere, as long as the final chain matches what is expected.
@@ -146,7 +146,7 @@ multi_login_tests = [
 
 Ocarina's DSL is strictly declarative at the scenario level. Execution is **a separate event** (`runner.run()` or `chain_runner.run()` called by `TestExecutor`).
 
-From the Holy Book (chapter "First scenarios"):
+From the Melody (chapter "First scenarios"):
 
 > **The priority of test scenarios is their uniformity and simplicity. That's all.**
 

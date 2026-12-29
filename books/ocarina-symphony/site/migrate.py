@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Migrate from-ocarina-to-igor to Hugo: frontmatter, _index.md, tags, series."""
+"""Migrate ocarina-symphony to Hugo: frontmatter, _index.md, tags, series."""
 import os
 import re
 

@@ -23,7 +23,7 @@ tags: ["typing"]
 
 > _Note: CNNs were invented by Yann LeCun as early as 1989 (MNIST). AlexNet (Krizhevsky, Sutskever, Hinton, Toronto, 2012) was the industrial breakthrough. LeCun, Hinton, and Bengio share the 2018 Turing Award for their foundational contributions to deep learning._
 
-When Ocarina's Holy Book talks about "_AI_", it talks about **layers 3 and 4**: pre-trained transformer-based LLMs, and the agentic loops that invoke them.
+When La Mélodie d'Ocarina talks about "_AI_", it talks about **layers 3 and 4**: pre-trained transformer-based LLMs, and the agentic loops that invoke them.
 
 ### _Attention is All You Need_
 
@@ -98,7 +98,7 @@ De-facto standard proposed by [`llmstxt.org`](https://llmstxt.org) (Jeremy Howar
 - `llms.txt`: a short Markdown index, designed for an agent to find _what to read_.
 - `llms-full.txt`: the _full concatenated doc_, designed for a single prompt that ingests everything.
 
-Ocarina exposes both. See [`09-holy-book/06-public-resources.md`](../09-holy-book/06-public-resources.md)
+Ocarina exposes both. See [`09-ocarina-melody/06-public-resources.md`](../09-ocarina-melody/06-public-resources.md)
 
 ### `CLAUDE.md` / `CLAUDE.slim.md`
 
@@ -116,13 +116,13 @@ Ocarina maintains:
 
 ### Skills (`SKILL.md`)
 
-40+ skills exposed by the Holy Book. One skill = one `SKILL.md` file:
+40+ skills exposed by the Melody. One skill = one `SKILL.md` file:
 
 - YAML metadata (`name`, `description`).
 - Step-by-step procedure.
 - Invocation conditions ("_when the user asks for X, do Y_").
 
-Lets Claude Code, Cursor, etc. **plug in**. See [`09-holy-book/03-skills/`](../09-holy-book/03-skills/README.md)
+Lets Claude Code, Cursor, etc. **plug in**. See [`09-ocarina-melody/03-skills/`](../09-ocarina-melody/03-skills/README.md)
 
 ### `ocarina-with-ai-example`
 
@@ -180,4 +180,4 @@ That's what makes Ocarina **designed for AI**, not _bolted to AI_.
 - [`04-lambda-calculus-rop-origins.md`](04-lambda-calculus-rop-origins.md)&nbsp;—&nbsp;Ocarina's DSL's theoretical base, which makes it _LLM-compatible_.
 - [`06-typing-ai-rl-probes.md`](06-typing-ai-rl-probes.md)&nbsp;—&nbsp;why typing + RL + probes are the triad that makes AI productive.
 - [`../08-ai-example/`](../08-ai-example/README.md)&nbsp;—&nbsp;the proof by example: the AI suite.
-- [`../09-holy-book/03-skills/`](../09-holy-book/03-skills/README.md)&nbsp;—&nbsp;the exposed skills.
+- [`../09-ocarina-melody/03-skills/`](../09-ocarina-melody/03-skills/README.md)&nbsp;—&nbsp;the exposed skills.

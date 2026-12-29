@@ -6,7 +6,7 @@ Use this prompt when the primer content changes and the briefs in `site/static/l
 
 ## Context
 
-The `from-ocarina-to-igor` repository is a Hugo static site documenting the Ocarina testing ecosystem. English source articles live under `site/content.en/`. Each chapter has a subdirectory (`00-big-picture/`, `01-philosophy/`, etc.).
+The `ocarina-symphony` repository is a Hugo static site documenting the Ocarina testing ecosystem. English source articles live under `site/content.en/`. Each chapter has a subdirectory (`00-big-picture/`, `01-philosophy/`, etc.).
 
 LLM-readable briefs live under `site/static/llms/`. There is one brief per chapter:
 
@@ -20,7 +20,7 @@ site/static/llms/ch05-igoristan.md
 site/static/llms/ch06-tests-workers.md
 site/static/llms/ch07-ocarina-example.md
 site/static/llms/ch08-ai-example.md
-site/static/llms/ch09-holy-book.md
+site/static/llms/ch09-ocarina-melody.md
 site/static/llms/ch10-cicd.md
 site/static/llms/ch11-independence.md
 site/static/llms/ch12-context.md

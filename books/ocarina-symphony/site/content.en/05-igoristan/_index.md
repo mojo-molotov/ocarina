@@ -26,7 +26,7 @@ sidebar:
 
 ## Why a deliberately chaotic SUT
 
-The Holy Book mostly references Igoristan via the pointer to `ocarina-example`. The intent is clear: a site that always works is useless for demoing a resilient test framework.
+The Melody mostly references Igoristan via the pointer to `ocarina-example`. The intent is clear: a site that always works is useless for demoing a resilient test framework.
 
 Igoristan was built _as_ a playground to exercise every Ocarina mechanic:
 

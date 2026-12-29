@@ -11,7 +11,7 @@ description:
 A governance skill. `setup-environment` wires the mechanics (venv, tooling, adapter, paths) and `understand-sut-constraints` maps the SUT's
 parallel-safety bounds. Neither asks the question this skill exists for: **how much latitude does the human actually grant the LLM on this SUT?**
 
-The whole battery has a silent default answer, and it is **"maximum"**. The Holy Book was authored against CURA — an open-source, throwaway, public
+The whole battery has a silent default answer, and it is **"maximum"**. The Melody was authored against CURA — an open-source, throwaway, public
 healthcare demo with hardcoded public credentials. So the rules read: _read the SUT's source before theorising_ (`gh api` the PHP), _drive a throwaway
 probe against the live app when the error surface is thin_, _research the ecosystem on the open web_ (`assess-ecosystem`), _credentials live in
 `src/constants/` because they're public_. Every one of those is a latitude the engagement happened to grant. On a real client site, most of them are
@@ -23,8 +23,7 @@ battery obeys. The deliverable is a tracked **`CLAUDE.profile.md`** appendix tha
 ## The one invariant: the profile only tightens, never loosens
 
 The maximum-latitude default is also the **ceiling**. The profile is a **ratchet toward restriction** — every dimension below can be set _more_
-restrictive than the Holy Book default, never less. Two consequences worth stating plainly, because they're the failure mode this skill must not
-enable:
+restrictive than the Melody default, never less. Two consequences worth stating plainly, because they're the failure mode this skill must not enable:
 
 - **The `CLAUDE.md` security hard line is invariant.** _"Security testing is functional and static — never active"_ is an architectural property of
   the suite, not a latitude knob. A client saying _"it's our app, you may run sqlmap against it"_ does **not** unlock active testing here — that is a
@@ -34,7 +33,7 @@ enable:
   not to expand the default. If the engagement genuinely is the open public-demo case, the profile says so (every dimension at "open") and changes
   nothing — that's a valid, complete output.
 
-If you ever find yourself writing a profile rule that lets the LLM do _more_ than the Holy Book default, stop: that's not this skill.
+If you ever find yourself writing a profile rule that lets the LLM do _more_ than the Melody default, stop: that's not this skill.
 
 ## The seven latitude dimensions
 
@@ -101,8 +100,8 @@ deliverable; everything downstream (which tests get written, which probes get ru
   whole answer — the LLM cannot read an NDA off the filesystem.
 - **The appendix is tracked and team-shared.** The engagement envelope binds everyone on the suite, so `CLAUDE.profile.md` is committed (unlike the
   per-machine, gitignored `CLAUDE.local.md`). It describes _latitude_, never secrets — "real PII, redact screenshots", not the PII itself.
-- **When unset, default to open _and say so_.** A dimension the user doesn't restrict stays at the Holy Book default — but list it under "Unchanged"
-  so the openness is a recorded decision, not an oversight. The one exception is data sensitivity: if you genuinely can't tell whether data is real,
+- **When unset, default to open _and say so_.** A dimension the user doesn't restrict stays at the Melody default — but list it under "Unchanged" so
+  the openness is a recorded decision, not an oversight. The one exception is data sensitivity: if you genuinely can't tell whether data is real,
   treat it as real until told otherwise (the failure mode is a leak, and the safe side is restriction).
 
 ## When to run this skill

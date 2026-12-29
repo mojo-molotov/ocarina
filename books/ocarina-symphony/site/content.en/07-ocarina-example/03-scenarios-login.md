@@ -219,7 +219,7 @@ def create_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:
 
 ## Generalizable pattern
 
-The Holy Book formalizes it (chapter "First jutsus"):
+The Melody formalizes it (chapter "First jutsus"):
 
 > A _closure_ is all it takes.  
 > Note that `Scenario` is declared from the inside here. It makes sense, since the whole point is to encapsulate it.

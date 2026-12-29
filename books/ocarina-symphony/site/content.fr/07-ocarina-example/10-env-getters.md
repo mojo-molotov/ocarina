@@ -138,7 +138,7 @@ env.get_credentials("inconnu")
 Le checker refuse les typos.  
 **Dès le compile-time**, pas au runtime (_tests statiques_).
 
-## Rappel du Holy Book
+## Rappel de la Mélodie
 
 ```python
 type _CredsKeys = Literal["dashboard"]

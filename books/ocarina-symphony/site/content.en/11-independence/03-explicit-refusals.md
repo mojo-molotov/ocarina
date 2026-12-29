@@ -9,23 +9,23 @@ series_order: 3
 
 # 11.03&nbsp;—&nbsp;Explicit refusals
 
-> Synthesis of refusals scattered across the Holy Book.
+> Synthesis of refusals scattered across the Melody.
 
 ## Summary table
 
 | Refusal                   | Reason                                                                                        | Reference                                                           |
 | ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Holy Book                                                           |
+| `async`/`await`           | Selenium synchronous, Requests synchronous; readability; no point introducing an _event-loop_ | Melody                                                           |
 | pytest plugin             | Independence, ISTQB fidelity                                                                  | Ocarina `README`                                                    |
-| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Holy Book                                                           |
-| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Holy Book                                                           |
+| Text DSL (Robot, Gherkin) | No translation layer                                                                          | Melody                                                           |
+| Reactive programming      | Static scenarios, in-memory cache suffices                                                    | Melody                                                           |
 | Tricks and hacks          | "_Teach the pattern, not the symptom_"                                                        | `CLAUDE.md` ai-example                                              |
 | "_Stylish_" contributions | One direction, one maintainer                                                                 | [`04-political-stance.md`](../01-philosophy/04-political-stance.md) |
 | Active security tests     | Functional and static only, never attacks                                                     | `CLAUDE.md` ai-example                                              |
 
 ## 1. Refusal of `async`/`await`
 
-The Holy Book (chapter "First jutsus"):
+The Melody (chapter "First jutsus"):
 
 > Ocarina doesn't support `async`/`await` and never will.
 
@@ -56,7 +56,7 @@ See [`../01-philosophy/02-istqb-vs-pytest.md`](../01-philosophy/02-istqb-vs-pyte
 
 No `.robot`, `.feature`, `.spec.yml` files. Everything is Python.
 
-Quote (Holy Book `what-is-it`):
+Quote (Melody `what-is-it`):
 
 > _Robot Framework_ tried to **work around it** with a _DSL_ (...), complete with **its own format** and **its own plugin ecosystem**. In doing so, RF de facto imposes its own standards: that's the immediate cost of its promise.
 
@@ -71,7 +71,7 @@ See [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-pro
 
 ## 4. Refusal of reactive programming
 
-Holy Book (chapter "_First jutsus_", "_Reactive programming: NO_" section):
+Melody (chapter "_First jutsus_", "_Reactive programming: NO_" section):
 
 > Ocarina test scenarios are intentionally static. Yet a web application is dynamic, and sometimes capturing a value on the fly to pass it to a later step is perfectly legitimate.
 >

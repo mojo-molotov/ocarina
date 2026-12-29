@@ -19,16 +19,16 @@ python scripts/suite_gardener.py --root <suite> --format text
 It takes less than a second, runs no test and changes nothing. **Zero findings is not a proof** of a healthy suite. Each finding has a `Fix:`. The
 rules, and how to accept a finding with a reason, are in `references/suite-gardener.md`.
 
-## Step 2 — Compare the skills and the context with the Holy Book
+## Step 2 — Compare the skills and the context with the Melody
 
 | Question                                                | How                                                                             |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Are the installed skills up to date?                    | `diff -rq <holy-book>/ai/skills <installed skills folder>`                      |
+| Are the installed skills up to date?                    | `diff -rq <ocarina-melody>/ai/skills <installed skills folder>`                 |
 | Is the generated `CLAUDE.md` or `AGENTS.md` up to date? | Run `assemble_context.py` of `setup-environment` with `--dry-run`, and compare  |
 | Does it have the right adapter?                         | The adapter in `CLAUDE.local.md`, against the test factory that the suite calls |
 | Did someone edit the generated part?                    | The same comparison shows it                                                    |
 
-Update the clone of the Holy Book first, or say how old it is.
+Update the clone of the Melody first, or say how old it is.
 
 ## Step 3 — Check the engagement profile
 

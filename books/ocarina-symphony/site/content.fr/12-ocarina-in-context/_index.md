@@ -29,5 +29,5 @@ Lire `02-ocarina/*` sans avoir lu ceci, c'est comprendre _l'instrument_ sans en 
 
 ## Lectures connexes
 
-- Le Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»).
+- La Mélodie (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»).
 - La posture politique générale&nbsp;: [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)

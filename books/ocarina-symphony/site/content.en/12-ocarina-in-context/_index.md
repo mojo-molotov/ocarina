@@ -29,5 +29,5 @@ Reading [`02-ocarina/*`](../02-ocarina/README.md) without reading this is like u
 
 ## Related reading
 
-- The Holy Book (chapter "_What is Ocarina?_").
+- The Melody (chapter "_What is Ocarina?_").
 - General political stance: [`../01-philosophy/04-political-stance.md`](../01-philosophy/04-political-stance.md)

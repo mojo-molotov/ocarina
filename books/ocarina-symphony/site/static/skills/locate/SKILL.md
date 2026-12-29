@@ -9,7 +9,7 @@ description: "Find the Ocarina primer article that documents a symbol: class, me
 
 **Scope**: primer only. Index maps symbols to article paths under `site/content.en/`.
 
-**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Related skills**: `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/navigate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 
 **Prerequisite**: none. This skill is standalone. Use it when you know the name of what you're looking for (not its topic). If you only know the topic, use `navigate/SKILL.md` instead.
@@ -32,7 +32,7 @@ If you already know which repo or layer the symbol belongs to, jump directly to 
 | tests-workers (`/api/otp`, `isAuthorized`, Upstash) | [tests-workers](#tests-workers-06-tests-workers) |
 | ocarina-example (`HumanizedDriver`, `EnvGetters`, `catch_me_if_you_can`, adapters) | [ocarina-example](#ocarina-example-07-ocarina-example) |
 | AI example (CURA, gap codes, `ai_proof_e2e.yml`) | [AI example](#ocarina-with-ai-example-08-ai-example) |
-| Holy Book (`llms.txt`, `CLAUDE.md`, PDF, VitePress) | [Holy Book](#holy-book-09-holy-book) |
+| Melody (`llms.txt`, `CLAUDE.md`, PDF, VitePress) | [Melody](#melody-09-ocarina-melody) |
 | CI/CD (workflow files, geckodriver, Allure history) | [CI/CD](#cicd-10-cicd) |
 | Glossary / references | [References](#glossary-and-references-99-references) |
 
@@ -186,16 +186,16 @@ If no match: go to **Step 3 — not found**.
 | BFCache, B-BROWSER-1, A-ENV-1, A-ENV-2 | `08-ai-example/08-bfcache.md` |
 | `ai_proof_ci.yml`, `ai_proof_e2e.yml`, Heroku warm-up, ChromeDriver filter | `08-ai-example/09-ci-matrix.md` |
 
-### Holy Book (`09-holy-book/`)
+### Melody (`09-ocarina-melody/`)
 
 | Symbol | Article |
 | --- | --- |
-| VitePress, `@sugarat`, Pagefind | `09-holy-book/01-stack-vitepress.md` |
-| i18n, FR/EN | `09-holy-book/02-i18n.md` |
-| skills taxonomy, 40+ skills | `09-holy-book/03-skills/_index.md` |
-| `CLAUDE.md` (Holy Book), `CLAUDE.slim.md` | `09-holy-book/04-claude-md.md` |
-| PDF generation, Reportlab, `prompts/generate-books/` | `09-holy-book/05-pdf-generation.md` |
-| `llms.txt`, `llms-full.txt`, public URLs | `09-holy-book/06-public-resources.md` |
+| VitePress, `@sugarat`, Pagefind | `09-ocarina-melody/01-stack-vitepress.md` |
+| i18n, FR/EN | `09-ocarina-melody/02-i18n.md` |
+| skills taxonomy, 40+ skills | `09-ocarina-melody/03-skills/_index.md` |
+| `CLAUDE.md` (Melody), `CLAUDE.slim.md` | `09-ocarina-melody/04-claude-md.md` |
+| PDF generation, Reportlab, `prompts/generate-books/` | `09-ocarina-melody/05-pdf-generation.md` |
+| `llms.txt`, `llms-full.txt`, public URLs | `09-ocarina-melody/06-public-resources.md` |
 
 ### CI/CD (`10-cicd/`)
 
@@ -206,7 +206,7 @@ If no match: go to **Step 3 — not found**.
 | `main_ci.yml`, `e2e.yml` (ocarina-example) | `10-cicd/03-example-workflows.md` |
 | `ai_proof_ci.yml`, `ai_proof_e2e.yml` | `10-cicd/04-ai-workflows.md` |
 | `ci-pr.yml`, `deploy.yml` (igoristan) | `10-cicd/05-igoristan-workflows.md` |
-| `deploy.yml` (holy-book) | `10-cicd/06-holy-book-workflow.md` |
+| `deploy.yml` (ocarina-melody) | `10-cicd/06-ocarina-melody-workflow.md` |
 | Vercel auto-deploy, tests-workers deploy | `10-cicd/07-tests-workers-vercel.md` |
 
 ### Glossary and references (`99-references/`)

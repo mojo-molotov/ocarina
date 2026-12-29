@@ -21,7 +21,7 @@ sidebar:
 | 03  | [`03-example-workflows.md`](03-example-workflows.md)       | `ocarina-example`&nbsp;: `main_ci.yml`, `dev_ci.yml`, `e2e.yml`                             |
 | 04  | [`04-ai-workflows.md`](04-ai-workflows.md)                 | `ocarina-with-ai-example`&nbsp;: `ai_proof_ci.yml`, `ai_proof_e2e.yml`                      |
 | 05  | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)   | `igoristan`&nbsp;: `ci-pr.yml`, `deploy.yml`                                                |
-| 06  | [`06-holy-book-workflow.md`](06-holy-book-workflow.md)     | `ocarina-holy-book`&nbsp;: `deploy.yml`                                                     |
+| 06  | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)     | `ocarina-melody`&nbsp;: `deploy.yml`                                                     |
 | 07  | [`07-tests-workers-vercel.md`](07-tests-workers-vercel.md) | `tests-workers`&nbsp;: pas de CI GitHub, déploiement directement pris en charge par Vercel. |
 
 ## Vue d'ensemble
@@ -32,7 +32,7 @@ sidebar:
 | `ocarina-example`         | main_ci + dev_ci + e2e                        |     3 |
 | `ocarina-with-ai-example` | ai_proof_ci + ai_proof_e2e                    |     2 |
 | `igoristan`               | ci-pr + deploy                                |     2 |
-| `ocarina-holy-book`       | deploy                                        |     1 |
+| `ocarina-melody`       | deploy                                        |     1 |
 | `tests-workers`           | _aucun_ (délégué à Vercel)                    |     0 |
 
 \+ `ocarina/.github/actions/allure-history/action.yml`.

@@ -83,13 +83,13 @@ Côté serveur (`tests-workers`), un unique `API_SECRET` est attendu sur le head
 
 CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, open source PHP, hébergé par Katalon (`katalon-studio/katalon-demo-cura`). C'est un cas pratique pour le _proof_ IA. Les gaps observés (CSRF, etc.) n'étaient pas documentés à l'avance&nbsp;: ils ont été révélés **empiriquement** par le travail mené avec Claude. On peut lire le PHP pour _expliquer_ les gaps une fois découverts.
 
-## `ocarina-holy-book` ↔ tous les autres
+## `ocarina-melody` ↔ tous les autres
 
 | Direction                  | Mécanisme                                                                             | Détail                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Holy Book&nbsp;→&nbsp;tout | Liens internes Markdown vers les autres dépôts (`mojo-molotov/ocarina`, etc.)         | Les chapitres «&nbsp;_Premiers pas_&nbsp;», «&nbsp;_Premiers obstacles du monde réel_&nbsp;», etc. citent en lien GitHub. |
-| Tout&nbsp;→&nbsp;Holy Book | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers le Holy Book            | `Documentation = "https://mojo-molotov.github.io/ocarina-melody"`                                                      |
-| LLMs&nbsp;→&nbsp;Holy Book | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `CLAUDE.slim.md` exposés en URLs canoniques | Voir [`../09-holy-book/06-public-resources.md`](../09-holy-book/06-public-resources.md)                                   |
+| Mélodie&nbsp;→&nbsp;tout | Liens internes Markdown vers les autres dépôts (`mojo-molotov/ocarina`, etc.)         | Les chapitres «&nbsp;_Premiers pas_&nbsp;», «&nbsp;_Premiers obstacles du monde réel_&nbsp;», etc. citent en lien GitHub. |
+| Tout&nbsp;→&nbsp;Mélodie | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers la Mélodie            | `Documentation = "https://mojo-molotov.github.io/ocarina/melody"`                                                      |
+| LLMs&nbsp;→&nbsp;Mélodie | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `CLAUDE.slim.md` exposés en URLs canoniques | Voir [`../09-ocarina-melody/06-public-resources.md`](../09-ocarina-melody/06-public-resources.md)                                   |
 
 ## Secrets /&nbsp;variables d'environnement
 
@@ -103,7 +103,7 @@ CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, ope
 | `REDIS_URL`                            | utilisateur (`.env`)                                              | `ocarina-example` (`lib/ext/redis/client.py`)                        | URL Redis local utilisé pour les **verrous distribués** (différent d'Upstash)   |
 | `WAIT_TIMEOUT`                         | CI                                                                | `ocarina-with-ai-example` (`ai_proof_e2e.yml`)                       | `--wait-timeout 15`                                                             |
 | `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`   | CI                                                                | `actions/*`                                                          | force Node 24 sur les actions JS                                                |
-| `TZ`                                   | CI                                                                | `ocarina-holy-book/deploy.yml` (`Europe/Paris`)                      | rendu des dates dans la doc /&nbsp;PDF                                          |
+| `TZ`                                   | CI                                                                | `ocarina-melody/deploy.yml` (`Europe/Paris`)                      | rendu des dates dans la doc /&nbsp;PDF                                          |
 
 ## Diagramme des secrets
 

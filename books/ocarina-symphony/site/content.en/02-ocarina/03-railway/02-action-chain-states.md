@@ -80,7 +80,7 @@ The chain is **strictly linear**. Each method returns a different type that only
 | `ActionSuccess[T]` | `.execute()`                                           | `.failure`, `.success`                  |
 | `ActionChain[T]`   | `.then(...)`, `.has_failed()`, `.is_ok()`, `.result()` | `.failure`, `.success`, `.execute`      |
 
-Excerpts from the Holy Book (chapter on scenarios composability):
+Excerpts from the Melody (chapter on scenarios composability):
 
 ### Attempt 1: Forget `.success`
 

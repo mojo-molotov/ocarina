@@ -14,7 +14,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/00-big-pictu
 
 ## Key concepts
 
-- **Six repositories**: `ocarina` (framework, Python, MIT), `ocarina-example` (canonical e2e suite), `ocarina-with-ai-example` (AI co-written suite), `igoristan` (public SUT, React/Vike/Tailwind, GitHub Pages), `tests-workers` (Vercel Edge OTP backend), `ocarina-holy-book` (VitePress public docs).
+- **Six repositories**: `ocarina` (framework, Python, MIT), `ocarina-example` (canonical e2e suite), `ocarina-with-ai-example` (AI co-written suite), `igoristan` (public SUT, React/Vike/Tailwind, GitHub Pages), `tests-workers` (Vercel Edge OTP backend), `ocarina-melody` (VitePress public docs).
 - `ocarina` is the only shared runtime dependency — all test suites import it, nothing else does.
 - `igoristan` is intentionally chaotic; it is the SUT for `ocarina-example`.
 - `tests-workers` exposes OTP and Corsicadex endpoints (primitives). It does not coordinate anything — coordinating across distributed parallel runs is left to the tests, which must make do with what the endpoints expose (e.g. the deliberately ms-stripped OTP timestamp).

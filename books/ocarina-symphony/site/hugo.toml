@@ -106,4 +106,4 @@ enableRobotsTXT = true
   # Who publishes the agent catalogs, and the project's own namespace under that domain
   [params.agents]
     publisher = "mojo-molotov.github.io"
-    project = "from-ocarina-to-igor"
+    project = "ocarina-symphony"

@@ -1,8 +1,8 @@
 # Assemble the suite's adapter-resolved `CLAUDE.md`
 
-**A third appendix, if `profile-environment` has run.** The Holy Book core is authored at **maximum latitude** (CURA is an open public demo — read the
+**A third appendix, if `profile-environment` has run.** The Melody core is authored at **maximum latitude** (CURA is an open public demo — read the
 source, probe the live app, research on the web). When the engagement is narrower — a client site, an internal app, an NDA, live PII — the
-`profile-environment` skill emits a suite-root **`CLAUDE.profile.md`** that _tightens_ those defaults. It is **not** shipped by the Holy Book; it's
+`profile-environment` skill emits a suite-root **`CLAUDE.profile.md`** that _tightens_ those defaults. It is **not** shipped by the Melody; it's
 generated locally per engagement. If it exists, concatenate it as the final appendix so the engagement envelope rides in the same auto-loaded file.
 Run `profile-environment` first if this SUT isn't the open public-demo case and no profile exists yet.
 
@@ -10,10 +10,10 @@ Run `profile-environment` first if this SUT isn't the open public-demo case and 
 an appendix is about 71 KB, loaded on every turn. The full text is copied to `.ocarina-context/CLAUDE.full.md`, and the slim one says when to open it.
 Use `--full` only if the user asks for it.
 
-Run the script of this skill from the suite's root. The Holy Book clone is the path recorded in `CLAUDE.local.md`:
+Run the script of this skill from the suite's root. The Melody clone is the path recorded in `CLAUDE.local.md`:
 
 ```bash
-python "$HOLY_BOOK/ai/skills/setup-environment/scripts/assemble_context.py" --holy-book "$HOLY_BOOK" --adapter selenium   # or playwright
+python "$MELODY/ai/skills/setup-environment/scripts/assemble_context.py" --melody "$MELODY" --adapter selenium   # or playwright
 ```
 
 - **The agent reads `AGENTS.md`?** Add `--output AGENTS.md`.
@@ -24,4 +24,4 @@ python "$HOLY_BOOK/ai/skills/setup-environment/scripts/assemble_context.py" --ho
   delete it to make the script pass.
 - **A size warning**: over 32 KB. Tell the user; shorten the project's own rules, never the profile.
 
-Run this step again when the adapter changes, when the Holy Book clone is updated, or when `profile-environment` rewrites the profile.
+Run this step again when the adapter changes, when the Melody clone is updated, or when `profile-environment` rewrites the profile.

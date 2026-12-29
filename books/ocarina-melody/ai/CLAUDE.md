@@ -9,13 +9,13 @@ adapter").
 References:
 
 - Framework source: <https://github.com/mojo-molotov/ocarina>
-- The Holy Book (docs): <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>
+- The Melody (docs): <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>
 - Worked example, minimal (Selenium): <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example>
 - Worked example with gap inventory and AI proof (Selenium): <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>
 - Worked example on the Playwright adapter: <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example>
 
 When a rule below cites a worked example, the link points into one of those example repos. When a rule cites the framework itself, it points at
-`mojo-molotov/ocarina`. When a rule cites the docs, it points at the Holy Book.
+`mojo-molotov/ocarina`. When a rule cites the docs, it points at the Melody.
 
 ## Driver adapter
 
@@ -112,11 +112,11 @@ path; Playwright needs none — it manages its own browsers). The exact per-mach
 - **ocarina-example**: `/path/to/ocarina-example`
 - **ocarina-with-ai-example**: `/path/to/ocarina-with-ai-example`
 - **ocarina-with-playwright-example**: `/path/to/ocarina-with-playwright-example`
-- **ocarina-holy-book**: `/path/to/ocarina-holy-book`
+- **ocarina-melody**: `/path/to/ocarina-melody`
 ```
 
-Use the clones to look up framework internals, public types, opinionated interfaces, and conventions. The Holy Book is authoritative for the
-documented surface; the clones are authoritative for everything else.
+Use the clones to look up framework internals, public types, opinionated interfaces, and conventions. The Melody is authoritative for the documented
+surface; the clones are authoritative for everything else.
 
 ## Ocarina hierarchy
 
@@ -149,7 +149,7 @@ def _scenario(driver: WebDriver, logger: ILogger) -> TestChain:
 - **Keep the trailing comma** in a one-element tuple: without it, the chain is not a sequence.
 - **Ruff's `RET504` asks for the opposite**: switch it off for `src/tests/scenarios/**` in `per-file-ignores`, and never apply its fix.
 
-Full explanation: [Holy Book — blind spot](https://mojo-molotov.github.io/ocarina-melody/scenarios-composability.html#blind-spot).
+Full explanation: [Melody — blind spot](https://mojo-molotov.github.io/ocarina/melody/scenarios-composability.html#blind-spot).
 
 ## Test strategy patterns
 

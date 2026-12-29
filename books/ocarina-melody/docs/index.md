@@ -1,7 +1,7 @@
 ---
 layout: home
 blog:
-  name: 'The Ocarina Holy Book'
+  name: "La Mélodie d'Ocarina"
   minScreenAvatar: false
   pageSize: 6
   analysis: false

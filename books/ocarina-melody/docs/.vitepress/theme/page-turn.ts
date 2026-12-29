@@ -928,19 +928,6 @@ function prepare(): void {
   );
 }
 
-/* Only a full turn adds the lining. Keep the inscription on the paper facing it. */
-function behindOf({ direction, target, origin, count, pages }: Turn, index: number): string {
-  if (pages[index + 1] === desk) return direction === 'back' ? cover : rearCover(target);
-  if (pages[index + 1] === lining) {
-    if (pages[index].endsWith('/what-is-it')) return titlePage;
-    if (pages[index].endsWith('/from-ocarina-to-igor')) return colophon;
-    return '';
-  }
-  // The stack shifts as leaves land. Identify the departing sheet by
-  // its article, so its print never reappears on the reverse or the pile.
-  return count === 1 || pages[index] === origin ? '' : pages[index] + more;
-}
-
 /* The dev server has no built HTML: the page is drawn from its source instead,
    in the frame of the open one. */
 async function renderArticle(href: string): Promise<HTMLElement | undefined> {
@@ -955,6 +942,19 @@ async function renderArticle(href: string): Promise<HTMLElement | undefined> {
   frame.querySelector('.vp-doc')?.replaceChildren(...host.cloneNode(true).childNodes);
   render(null, host);
   return frame;
+}
+
+/* Only a full turn adds the lining. Keep the inscription on the paper facing it. */
+function behindOf({ direction, target, origin, count, pages }: Turn, index: number): string {
+  if (pages[index + 1] === desk) return direction === 'back' ? cover : rearCover(target);
+  if (pages[index + 1] === lining) {
+    if (pages[index].endsWith('/what-is-it')) return titlePage;
+    if (pages[index].endsWith('/ocarina-symphony')) return colophon;
+    return '';
+  }
+  // The stack shifts as leaves land. Identify the departing sheet by
+  // its article, so its print never reappears on the reverse or the pile.
+  return count === 1 || pages[index] === origin ? '' : pages[index] + more;
 }
 
 async function makePicture(path: string, place: Place): Promise<HTMLImageElement | undefined> {

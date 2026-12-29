@@ -1,6 +1,6 @@
-# The Ocarina Holy Book
+# La Mélodie d'Ocarina
 
-[📖 Amen.](https://mojo-molotov.github.io/ocarina-melody)
+[📖 Amen.](https://mojo-molotov.github.io/ocarina/melody)
 
 ## See also
 

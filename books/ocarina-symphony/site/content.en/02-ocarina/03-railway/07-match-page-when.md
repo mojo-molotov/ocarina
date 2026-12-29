@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Source file: [`src/ocarina/dsl/testing_with_railway/match_page.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing_with_railway/match_page.py)
 >
-> Bolted onto the framework **after the fact**. The Holy Book puts it bluntly: "_`match_page` and `when` were added late in Ocarina: the Igoristan was so unpredictable that the use case became obvious. Their integration was straightforward, proof of the grammar's flexibility: other analogous structures could very well follow._"
+> Bolted onto the framework **after the fact**. The Melody puts it bluntly: "_`match_page` and `when` were added late in Ocarina: the Igoristan was so unpredictable that the use case became obvious. Their integration was straightforward, proof of the grammar's flexibility: other analogous structures could very well follow._"
 
 ## The problem
 
@@ -200,7 +200,7 @@ ChainRunner(thunk=_thunk)
                       result=Fail(NoMatchingBranchError(...)))
 ```
 
-## The Holy Book spec
+## The Melody spec
 
 Excerpt from "First scenarios":
 
@@ -212,7 +212,7 @@ And:
 
 That flexibility proof matters&nbsp;—&nbsp;it's the framework's meta-argument. The DSL extends by composition ("return a `ChainRunner`") without anyone touching the framework. See [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
 
-## Holy Book recommendations
+## Melody recommendations
 
 > A _matcher_ minimally checks whether something is true, as fast as possible.
 

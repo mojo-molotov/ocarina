@@ -455,7 +455,7 @@ POMs, meanwhile, remain present to fit what software-test automators are themsel
 
 ## 6. Conclusions
 
-The Holy Book doesn't say "_ROP_", "_monad_", "_Curry-Howard_"&nbsp;—&nbsp;but it _applies_ each of these concepts. And its implicit argument is:
+The Melody doesn't say "_ROP_", "_monad_", "_Curry-Howard_"&nbsp;—&nbsp;but it _applies_ each of these concepts. And its implicit argument is:
 
 1. The theory has been **available for 90 years** (Church, 1936).
 2. The e2e test industry **retained nothing of it**. Cypress, Playwright, Robot Framework&nbsp;—&nbsp;none does ROP, none has `mypy --strict`, **none is formal**.

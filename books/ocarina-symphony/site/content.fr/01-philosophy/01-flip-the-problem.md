@@ -15,7 +15,7 @@ Tous les frameworks de test e2e contemporains ont été construits sur un postul
 
 > La plupart des frameworks de test ont été conçus dans un monde où la barrière entre «&nbsp;_ceux qui codent_&nbsp;» et «&nbsp;_ceux qui définissent les tests_&nbsp;» était réelle et structurelle.
 
-Les deux réponses _historiques_ à ce postulat sont citées nommément dans le Holy Book&nbsp;:
+Les deux réponses _historiques_ à ce postulat sont citées nommément dans la Mélodie&nbsp;:
 
 ### Robot Framework
 
@@ -41,7 +41,7 @@ Et&nbsp;:
 
 ## L'IA est le pont, pas le DSL
 
-Le verrou rhétorique du Holy Book sur ce point&nbsp;:
+Le verrou rhétorique de la Mélodie sur ce point&nbsp;:
 
 > Avec l'IA, et des outils comme _Claude Code_, ce pari devient chaque jour plus solide. Le pont entre techniques et non-techniques n'est plus une couche d'abstraction.
 >
@@ -61,7 +61,7 @@ L'incarnation pratique est le dépôt [`ocarina-with-ai-example`](../08-ai-examp
 
 ## Le coût de la «&nbsp;_créativité_&nbsp;» des autres
 
-Le Holy Book formalise pourquoi le nivellement par DSL n'est pas neutre&nbsp;:
+La Mélodie formalise pourquoi le nivellement par DSL n'est pas neutre&nbsp;:
 
 > Le coût le plus important est un **nivellement par le bas, la réduction des options et une «&nbsp;_flexibilité_&nbsp;» qui s'obtient en se _battant_ contre des _outils_ plutôt que d'utiliser des _solutions_**.
 

@@ -80,7 +80,7 @@ L'enchaînement est **strictement linéaire**. Chaque méthode renvoie un type d
 | `ActionSuccess[T]` | `.execute()`                                           | `.failure`, `.success`                         |
 | `ActionChain[T]`   | `.then(...)`, `.has_failed()`, `.is_ok()`, `.result()` | `.failure`, `.success`, `.execute`             |
 
-Extraits du Holy Book (chapitre sur la composabilité des scénarios)&nbsp;:
+Extraits de la Mélodie (chapitre sur la composabilité des scénarios)&nbsp;:
 
 ### Tentative 1&nbsp;: Oublier `.success`
 

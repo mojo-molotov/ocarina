@@ -3,11 +3,6 @@ sticky: 1
 description: And under ice, a river glitters...
 
 date: 2026-04-28
-
-head:
-  - - meta
-    - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # First jutsus
@@ -107,7 +102,7 @@ multi_login_tests = [
 A [_closure_](<https://en.wikipedia.org/wiki/Closure_(computer_programming)>) is all it takes.  
 Note that `Scenario` is declared from the inside here. It makes sense, since the whole point is to encapsulate it.  
 The chain is named, in parentheses, so that _mypy_ checks it: see
-[Blind spot](https://mojo-molotov.github.io/ocarina-melody/scenarios-composability.html#blind-spot).
+[Blind spot](https://mojo-molotov.github.io/ocarina/melody/scenarios-composability.html#blind-spot).
 
 `multi_login_tests` is therefore a _list_ of `Test`, which we _unpack_ into a `TestSuite`, like so:
 

@@ -22,7 +22,7 @@ sidebar:
 
 ## Engagement
 
-Rappel du Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
+Rappel de la Mélodie (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
 
 > Et c'est aussi pour ces raisons qu'il existe&nbsp;: pour rendre aux testeurs leur **indépendance**.
 > Le tout avec un **bijou de synthèse**.

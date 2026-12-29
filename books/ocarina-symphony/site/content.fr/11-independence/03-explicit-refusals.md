@@ -9,23 +9,23 @@ series_order: 3
 
 # 11.03&nbsp;—&nbsp;Refus explicites
 
-> Synthèse des refus dispersés dans le Holy Book.
+> Synthèse des refus dispersés dans la Mélodie.
 
 ## Tableau récapitulatif
 
 | Refus                                 | Raison                                                                                                                | Référence                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `async`/`await`                       | Selenium synchrone, Requests synchrone&nbsp;;&nbsp;lisibilité&nbsp;;&nbsp;aucun intérêt d'introduire une _event-loop_ | Holy Book                                                           |
+| `async`/`await`                       | Selenium synchrone, Requests synchrone&nbsp;;&nbsp;lisibilité&nbsp;;&nbsp;aucun intérêt d'introduire une _event-loop_ | Mélodie                                                           |
 | Plugin pytest                         | Indépendance, fidélité ISTQB                                                                                          | `README` Ocarina                                                    |
-| DSL textuel (Robot, Gherkin)          | Pas de couche de traduction                                                                                           | Holy Book                                                           |
-| Programmation réactive                | Static scenarios, cache in-memory suffit                                                                              | Holy Book                                                           |
+| DSL textuel (Robot, Gherkin)          | Pas de couche de traduction                                                                                           | Mélodie                                                           |
+| Programmation réactive                | Static scenarios, cache in-memory suffit                                                                              | Mélodie                                                           |
 | Tricks et hacks                       | «&nbsp;_Teach the pattern, not the symptom_&nbsp;»                                                                    | `CLAUDE.md` ai-example                                              |
 | Contributions «&nbsp;_stylées_&nbsp;» | Une seule direction, un seul mainteneur                                                                               | [`04-political-stance.md`](../01-philosophy/04-political-stance.md) |
 | Tests sécurité actifs                 | Fonctionnel et statique uniquement, jamais d'attaques                                                                 | `CLAUDE.md` ai-example                                              |
 
 ## 1. Refus d'`async`/`await`
 
-Le Holy Book (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
+La Mélodie (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
 
 > Ocarina ne supporte pas `async`/`await` et ne le fera pas.
 
@@ -56,7 +56,7 @@ Le Holy Book (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
 
 Pas de fichier `.robot`, `.feature`, `.spec.yml`. Tout est Python.
 
-Citation (Holy Book `what-is-it`)&nbsp;:
+Citation (Mélodie `what-is-it`)&nbsp;:
 
 > _Robot Framework_, a essayé de la **contourner** avec un _DSL_ (...), incluant **leur propre format** et **leur propre écosystème de plugins**. Ainsi, RF impose de-facto ses propres standards&nbsp;: c'est le coût immédiat de sa promesse.
 
@@ -71,7 +71,7 @@ Citation (Holy Book `what-is-it`)&nbsp;:
 
 ## 4. Refus de la programmation réactive
 
-Holy Book (chapitre «&nbsp;_Premiers jutsus_&nbsp;», section «&nbsp;_Programmation réactive&nbsp;: NON_&nbsp;»)&nbsp;:
+Mélodie (chapitre «&nbsp;_Premiers jutsus_&nbsp;», section «&nbsp;_Programmation réactive&nbsp;: NON_&nbsp;»)&nbsp;:
 
 > Les scénarios de test d'Ocarina sont volontairement statiques. Pourtant, une application web est dynamique et parfois, enregistrer une valeur à la volée pour la passer à une étape suivante est tout à fait légitime.
 >

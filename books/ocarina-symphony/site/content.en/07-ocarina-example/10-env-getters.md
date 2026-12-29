@@ -135,7 +135,7 @@ env.get_credentials("unknown")
 
 The type checker refuses typos&nbsp;—&nbsp;**at compile time**, not runtime.
 
-## Holy Book reminder
+## Melody reminder
 
 ```python
 type _CredsKeys = Literal["dashboard"]

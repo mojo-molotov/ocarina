@@ -176,9 +176,9 @@ Selenium has no mask. In a small wrapper of the driver given to the `Screenshott
 `finally`. It takes **both** `style.background = 'black'` and `style.filter = 'brightness(0)'`: with the filter alone, a field without a background
 keeps its text readable. Not `visibility: hidden`: a watcher can take a shot while the test is typing in the field. Try it on **every** form that
 receives the secret, one can work and the next one leak. Worked example:
-[`screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/selenium/screenshotter.py). Do it in
-`save_screenshot` **and** in `save_full_page`; if hiding fails, take no shot. This script changes only the look of the field, never its value nor what
-protects the form.
+[`screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/selenium/screenshotter.py).
+Do it in `save_screenshot` **and** in `save_full_page`; if hiding fails, take no shot. This script changes only the look of the field, never its value
+nor what protects the form.
 
 ## The suite's own adapters
 

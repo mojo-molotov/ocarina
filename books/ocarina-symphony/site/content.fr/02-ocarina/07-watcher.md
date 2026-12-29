@@ -16,7 +16,7 @@ tags: ["watcher", "selenium"]
 
 ## Le problème
 
-Citation du Holy Book (_handling-flakiness_)&nbsp;:
+Citation de la Mélodie (_handling-flakiness_)&nbsp;:
 
 > Plus surprenant encore&nbsp;: des applications affichant des toasts d'erreur sans raison apparente, ou des formulaires signalant des erreurs de validation sur des saisies pourtant correctes, sans pour autant bloquer le parcours.
 >
@@ -194,7 +194,7 @@ Voir [`../07-ocarina-example/09-watcher-catch-me.md`](../07-ocarina-example/09-w
 
 ## Pourquoi du JS dans la callback
 
-Le Holy Book le justifie&nbsp;:
+La Mélodie le justifie&nbsp;:
 
 > Le _watcher_ est tolérant aux erreurs&nbsp;: il les avale silencieusement. Il n'y a donc aucun intérêt à utiliser une fonction Selenium pour capturer un élément de la page, si ce n'est s'encombrer. Utiliser les fonctions natives de Selenium imposerait de gérer des questions d'_implicit timeout_.
 >

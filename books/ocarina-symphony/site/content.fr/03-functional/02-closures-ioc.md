@@ -26,7 +26,7 @@ def make_handler(logger: ILogger) -> Callable[[str], FailureHandler]:
 
 C'est aussi du _currying_&nbsp;: `make_handler(logger)(msg)(exc)`. Chaque appel capture une nouvelle couche d'environnement.
 
-## Rappel du Holy Book
+## Rappel de la Mélodie
 
 ```python
 # ocarina-example/lib/ext/ocarina/adapters/selenium/logs.py
@@ -129,7 +129,7 @@ bootstrap(test_cycle=..., run_plugins=..., post_exec=_post_exec)
 
 ## Connecteurs paramétrés
 
-Pattern du Holy Book (chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;»)&nbsp;:
+Pattern de la Mélodie (chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;»)&nbsp;:
 
 ```python
 def enter_xxx_key(p: CorsicamonEnterXXXKeyPage) -> CorsicamonEnterXXXKeyPage:

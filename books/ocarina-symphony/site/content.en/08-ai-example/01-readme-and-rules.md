@@ -39,13 +39,13 @@ Claude reads this at the start of each session to frame the work.
 
 Same rules as `CLAUDE.md`, stripped of examples and justifications.
 
-Holy Book (chapter "Using Ocarina with AI"):
+Melody (chapter "Using Ocarina with AI"):
 
 > Slim when context is heavy; full for onboarding and reviews. Full wins on disagreement.
 
 Context-window management: when Claude is already loaded with code and FRDs, use `slim.md` to save tokens.
 
-## Holy Book reminder
+## Melody reminder
 
 ### The three ancestral stones
 
@@ -79,7 +79,7 @@ Claude reads paths from `CLAUDE.local.md` rather than hardcoding or searching. I
 
 ## Empiricism
 
-_Ritual_ phrase quoted in the Holy Book:
+_Ritual_ phrase quoted in the Melody:
 
 > "_Fair point, I'm assuming. Let me verify empirically._"
 
@@ -93,7 +93,7 @@ That's what sets this project apart from classic e2e suites: **we don't assume.*
 
 ## Surface, don't apply
 
-Holy Book:
+Melody:
 
 > **Surface, don't apply.** Skills produce; the user decides.
 

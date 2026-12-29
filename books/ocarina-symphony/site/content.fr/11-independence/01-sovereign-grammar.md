@@ -13,7 +13,7 @@ series_order: 1
 
 ## Vision
 
-Citation du Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
+Citation de la Mélodie (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nbsp;:
 
 > _Et si déléguer sa grammaire à des "standards" n'avait jamais été une bonne idée&nbsp;?_
 >
@@ -26,7 +26,7 @@ Citation du Holy Book (chapitre «&nbsp;_Qu'est donc Ocarina&nbsp;?_&nbsp;»)&nb
 
 ## «&nbsp;_Retourner un `ChainRunner`_&nbsp;»
 
-Citation du Holy Book (chapitre «&nbsp;_Extensibilité_&nbsp;»)&nbsp;:
+Citation de la Mélodie (chapitre «&nbsp;_Extensibilité_&nbsp;»)&nbsp;:
 
 > La grammaire des scénarios de test repose sur un seul type&nbsp;: `ChainRunner[T]`. Un scénario est une `list[ChainRunner]` exécutée séquentiellement, court-circuitée au premier échec. `drive_page` n'est qu'une fine enveloppe autour de `chain_actions`, qui construit un `ChainRunner`. N'importe quelle fonction renvoyant un `ChainRunner` s'insère sans toucher au framework.
 
@@ -34,7 +34,7 @@ Citation du Holy Book (chapitre «&nbsp;_Extensibilité_&nbsp;»)&nbsp;:
 
 ## «&nbsp;match_page ajouté après coup&nbsp;»
 
-Le Holy Book mentionne explicitement que `match_page` est un ajout _post-conception_&nbsp;:
+La Mélodie mentionne explicitement que `match_page` est un ajout _post-conception_&nbsp;:
 
 > `match_page` et `when` ont été ajoutés après coup, l'Igoristan était tellement aléatoire que le cas d'usage s'est imposé de lui-même. Leur implémentation a été simple, preuve de la flexibilité de la grammaire&nbsp;: d'autres structures analogues pourraient très bien suivre.
 
@@ -42,7 +42,7 @@ Le Holy Book mentionne explicitement que `match_page` est un ajout _post-concept
 
 ## «&nbsp;skip_if&nbsp;»
 
-Citation du Holy Book&nbsp;:
+Citation de la Mélodie&nbsp;:
 
 > Autre exemple envisageable&nbsp;: **`skip_if`**, qui court-circuiterait volontairement une portion du scénario sur une condition sans échouer (retournerait un `Ok` neutre), utile pour des étapes optionnelles selon l'environnement ou les données de test.
 
@@ -88,7 +88,7 @@ Pas de cascade de breaking changes dans tout le projet.
 
 ## «&nbsp;_Rétrécir_&nbsp;»
 
-Le Holy Book (chapitre «&nbsp;_Premiers pas_&nbsp;», section `TestSuite` adapter)&nbsp;:
+La Mélodie (chapitre «&nbsp;_Premiers pas_&nbsp;», section `TestSuite` adapter)&nbsp;:
 
 > C'est l'_adapter_ le plus important à comprendre. `TestSuite` expose nativement un grand nombre de paramètres. L'objectif de cet _adapter_ est de créer une **façade**&nbsp;: certaines valeurs sont figées une bonne fois pour toutes (_hard-codées_), d'autres sont exposées optionnellement avec des valeurs par défaut. C'est un _rétrécissement_.
 

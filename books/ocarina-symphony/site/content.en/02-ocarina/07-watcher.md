@@ -16,7 +16,7 @@ tags: ["watcher", "selenium"]
 
 ## The problem
 
-Holy Book quote (_First real-world hurdles_):
+Melody quote (_First real-world hurdles_):
 
 > Even more surprising: applications displaying error toasts for no apparent reason, or forms reporting validation errors on perfectly correct inputs, without actually blocking the flow.
 >
@@ -194,7 +194,7 @@ See [`../07-ocarina-example/09-watcher-catch-me.md`](../07-ocarina-example/09-wa
 
 ## Why JS in the callback
 
-The Holy Book justifies it:
+The Melody justifies it:
 
 > The _watcher_ is error-tolerant: it swallows exceptions silently. There is therefore no benefit to using a Selenium function to grab a page element, it would only add unnecessary baggage. Using Selenium's native functions would mean dealing with _implicit timeout_ concerns.
 >

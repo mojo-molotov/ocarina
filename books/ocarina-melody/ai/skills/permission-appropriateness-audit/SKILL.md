@@ -54,9 +54,9 @@ Read `references/audit-tree.md` before you start: it has the details.
 
 ### Step 1 — Locate the access surface
 
-As a concrete example (see <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): the FRD names only one demo user role. The audit's output will
-be short — most of the seven lenses don't produce findings on a single-role SUT. **The first finding is therefore the absence of a permission matrix
-itself**: surface that and note the audit's other lenses are ready for the next role.
+As a concrete example (see <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): the FRD names only one demo user
+role. The audit's output will be short — most of the seven lenses don't produce findings on a single-role SUT. **The first finding is therefore the
+absence of a permission matrix itself**: surface that and note the audit's other lenses are ready for the next role.
 
 For SUTs with a real matrix:
 

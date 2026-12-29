@@ -1,4 +1,4 @@
-name: Deploy Ocarina Holy Book
+name: Deploy La Mélodie d'Ocarina
 
 on:
   push:

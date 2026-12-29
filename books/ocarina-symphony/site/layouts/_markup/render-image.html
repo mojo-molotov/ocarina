@@ -1,4 +1,4 @@
-{{- /* Prefix root-absolute paths with baseURL so images survive under /from-ocarina-to-igor/.
+{{- /* Prefix root-absolute paths with baseURL so images survive under /ocarina/symphony/.
        External URLs (http(s)://, //) pass through untouched. */ -}}
 {{- $dest := .Destination -}}
 {{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") (strings.HasPrefix $dest "//") -}}

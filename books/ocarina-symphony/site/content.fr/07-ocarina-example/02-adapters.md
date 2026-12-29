@@ -235,7 +235,7 @@ TestCampaign(
 
 ## «&nbsp;_Façade_&nbsp;» et «&nbsp;_Rétrécissement_&nbsp;»
 
-Le Holy Book le formule (chapitre «&nbsp;_Premiers pas_&nbsp;»)&nbsp;:
+La Mélodie le formule (chapitre «&nbsp;_Premiers pas_&nbsp;»)&nbsp;:
 
 > C'est l'_adapter_ le plus important à comprendre. `TestSuite` expose nativement un grand nombre de paramètres. L'objectif de cet _adapter_ est de créer une **façade**&nbsp;: certaines valeurs sont figées une bonne fois pour toutes (_hard-codées_), d'autres sont exposées optionnellement avec des valeurs par défaut. C'est un _rétrécissement_.
 

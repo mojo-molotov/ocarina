@@ -19,11 +19,11 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/99-reference
 ## Connections
 
 - Every other chapter references this one implicitly. If a term is unfamiliar, come here first.
-- File index cross-references: → Ch 02 (framework files), Ch 05 (Igoristan files), Ch 06 (tests-workers files), Ch 07 (ocarina-example files), Ch 08 (AI example files), Ch 09 (Holy Book files).
+- File index cross-references: → Ch 02 (framework files), Ch 05 (Igoristan files), Ch 06 (tests-workers files), Ch 07 (ocarina-example files), Ch 08 (AI example files), Ch 09 (Melody files).
 
 ## Not covered here
 
-API documentation (consult the framework source and docstrings). Installation / setup (consult the Holy Book). This chapter indexes what the primer covers — not what it doesn't cover.
+API documentation (consult the framework source and docstrings). Installation / setup (consult the Melody). This chapter indexes what the primer covers — not what it doesn't cover.
 
 ## Going deeper
 

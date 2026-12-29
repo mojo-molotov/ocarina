@@ -200,12 +200,12 @@ Minimal: just `ruff-format` on pre-commit. The rest (`ruff check`, `mypy`) is CI
 
 ```toml
 [project.urls]
-Documentation = "https://mojo-molotov.github.io/ocarina-melody"
+Documentation = "https://mojo-molotov.github.io/ocarina/melody"
 Homepage      = "https://github.com/mojo-molotov/ocarina"
 Issues        = "https://github.com/mojo-molotov/ocarina/issues"
 ```
 
-The `Documentation` URL points to the **Holy Book**. See [`../09-holy-book/`](../09-holy-book/README.md)
+The `Documentation` URL points to the **Melody**. See [`../09-ocarina-melody/`](../09-ocarina-melody/README.md)
 
 ## Build backend
 

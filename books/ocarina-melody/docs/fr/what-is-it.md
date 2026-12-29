@@ -9,7 +9,7 @@ date: 2026-04-24
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/what-is-it/creatives/the-children-tools-battle.png
+      content: https://mojo-molotov.github.io/ocarina/melody/assets/content/what-is-it/creatives/the-children-tools-battle.png
 ---
 
 # Qu'est donc Ocarina ?
@@ -98,7 +98,7 @@ Pendant ce temps, le _pourquoi_ disparaît.
 
 **Ocarina fait le choix inverse.**
 
-Toute sa conception ainsi que tout son livre sacré, sont focalisés sur le **pourquoi**, sur de réels problèmes.  
+Toute sa conception et toute sa Mélodie sont focalisées sur le **pourquoi**, sur de réels problèmes.  
 Pas sur une abstraction à utiliser _"comme on aime"_.
 
 Pour le _comment_&nbsp;?  

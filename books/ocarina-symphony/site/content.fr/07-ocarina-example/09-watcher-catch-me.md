@@ -77,7 +77,7 @@ Pas de `find_elements(By.CSS_SELECTOR, ...)`.
 
 > Passer directement par du _Javascript_ permet de contourner toute logique de _polling_ interne et de rendre l'exécution du _watcher_ la moins bloquante possible pour le test qui tourne sur le même _driver_.
 
-(Holy Book, _handling-flakiness_.)
+(Mélodie, _handling-flakiness_.)
 
 Si le watcher utilisait `find_elements(By.CSS_SELECTOR, ".catch-me-if-you-can")` et qu'il n'y avait pas d'élément, Selenium attendrait `--wait-timeout` secondes (typiquement 10s) avant de retourner `[]`. Sur un _poll_ toutes les 0.8s, ça bloquerait tout.
 

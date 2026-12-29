@@ -462,7 +462,7 @@ Les POMs, quant à eux, restent présents pour s'adapter à ceux à quoi les aut
 
 ## 6. Conclusions
 
-Le Holy Book ne dit pas «&nbsp;_ROP_&nbsp;», «&nbsp;_monade_&nbsp;», «&nbsp;_Curry-Howard_&nbsp;».  
+La Mélodie ne dit pas «&nbsp;_ROP_&nbsp;», «&nbsp;_monade_&nbsp;», «&nbsp;_Curry-Howard_&nbsp;».  
 Mais il _applique_ chacun de ces concepts. Et son argument implicite est&nbsp;:
 
 1. La théorie est **disponible depuis 90 ans** (Church, 1936).

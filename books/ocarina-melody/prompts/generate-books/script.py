@@ -67,7 +67,7 @@ HERE        = Path(__file__).resolve().parent    # prompts/generate-books, with 
 DOCS_DIR    = HERE.parents[1] / "docs"
 FONTS_DIR   = HERE
 OUTPUT_DIR  = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "pub"
-SITE_URL    = "https://mojo-molotov.github.io/ocarina-melody"
+SITE_URL    = "https://mojo-molotov.github.io/ocarina/melody"
 PUBLIC_DIR  = DOCS_DIR / "public"   # images referenced by /assets/... in markdown
 
 # Page layout (A4)
@@ -2069,9 +2069,9 @@ def generate(locale: str, locale_dir: Path, cfg: dict) -> Path:
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 LOCALES = {
-    'EN': dict(dir=DOCS_DIR, title='The Ocarina Holy Book',
+    'EN': dict(dir=DOCS_DIR, title="La Mélodie d'Ocarina",
                chapter_label='Chapter', toc_title='Table of contents'),
-    'FR': dict(dir=DOCS_DIR / 'fr', title="Le livre sacré d'Ocarina",
+    'FR': dict(dir=DOCS_DIR / 'fr', title="La Mélodie d'Ocarina",
                chapter_label='Chapitre', toc_title='Sommaire'),
 }
 

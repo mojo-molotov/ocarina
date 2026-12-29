@@ -9,7 +9,7 @@ description: "Answer any question about the Ocarina test-framework ecosystem fro
 
 This skill is self-contained. Load it alone and follow it start to finish.
 
-**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Related skills** (standalone, load separately if the question explicitly calls for it):
 - Cross-chapter synthesis: `{base}/skills/synthesize/SKILL.md`
 - Symbol lookup (when you know the class/method name): `{base}/skills/locate/SKILL.md`
@@ -48,7 +48,7 @@ Otherwise, match the question against the table below. Pick the **first** matchi
 | tests-workers, Vercel Edge, OTP endpoint, Corsicadex, Redis, Upstash, authorization, coordination | `ch06-tests-workers` | `06-tests-workers/07-otp-coordination-flow.md` for the big picture |
 | ocarina-example, canonical, adapters, login, Corsicamon, randomness, sacred upload, HumanizedDriver, caches, locks, EnvGetters, watcher catch | `ch07-ocarina-example` | `07-ocarina-example/` — article matching keyword |
 | AI example, Claude, CURA, co-written, gaps, security, data, spec, bfcache | `ch08-ai-example` | `08-ai-example/` — article matching keyword |
-| Holy Book, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-holy-book` | `09-holy-book/` — article matching keyword |
+| Melody, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-ocarina-melody` | `09-ocarina-melody/` — article matching keyword |
 | CI, CD, workflow, GitHub Actions, matrix, geckodriver, Allure history, Vercel deploy | `ch10-cicd` | `10-cicd/01-matrix.md` first, then per-repo article |
 | independence, sovereign, auditability, refusal, async, DSL, No-Code | `ch11-independence` | `11-independence/` — all three articles are short |
 | testing industry, ecosystem coherence, λ-calculus, ROP origins, SaaS fraud | `ch12-context` | `12-ocarina-in-context/` — article matching keyword |
@@ -67,7 +67,7 @@ Several keywords appear in multiple rows. Use intent to pick:
 | **OTP** | UI/auth side of Igoristan → ch05 · Edge endpoint generating it → ch06 · how a test consumes it → ch07 |
 | **matrix** | Stack matrix per repo → ch00 · CI workflow matrix → ch10 |
 | **CLI** | Framework's CLI machinery (`create_selenium_auto_cli_store`, `CliBuilder`, `--only`, `--exclude`) → ch02 · CI workflow CLI invocation → ch10 |
-| **skills** | The 40+ skills inside the Holy Book → ch09 · the four primer skills (this file, locate, navigate, etc.) → no chapter, they're meta |
+| **skills** | The 40+ skills inside the Melody → ch09 · the four primer skills (this file, locate, navigate, etc.) → no chapter, they're meta |
 | **Watcher** | Framework primitive → ch02 · Concrete `catch_me_if_you_can` usage → ch07 |
 | **adapter** | Framework's port/adapter pattern (`ILogger`, `ITakeScreenshot`) → ch02 · `ocarina-example`'s 5 adapters (`act`, `match_page`, etc.) → ch07 |
 | **CI / workflow** | Per-repo CI structure overview → ch10 · CI for a specific repo's tests (e.g. e2e logic) → that repo's chapter |
@@ -97,12 +97,12 @@ Read the ch02 brief only if you need the overall map. For a precise question, ju
 | Tools available | Mode |
 | --- | --- |
 | Bash/shell (Read, grep, git) | **Local** — read files directly from the cloned repo |
-| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/ocarina.git /tmp/from-ocarina-to-igor`, then use Local mode |
+| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina-symphony`, then use Local mode |
 | WebFetch only, no shell | **Remote** — fetch by URL |
 
 **Fetch the brief first:**
 - Local/Clone: `site/static/llms/{brief-slug}.md`
-- Remote: `https://mojo-molotov.github.io/ocarina-symphony/llms/{brief-slug}.md`
+- Remote: `https://mojo-molotov.github.io/ocarina/symphony/llms/{brief-slug}.md`
 
 **Read the brief. Stop here if it answers the question.**
 
@@ -155,9 +155,9 @@ Write the gap declaration in your own words. Be specific about what's missing an
 
 In decreasing authority:
 
-1. **Holy Book** `https://mojo-molotov.github.io/ocarina-melody/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
+1. **Melody** `https://mojo-molotov.github.io/ocarina/melody/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
 2. **Source code** — six public repos at `https://github.com/mojo-molotov/`. `ocarina` is ~3 000 lines with dense docstrings.
-3. **Holy Book skills** — `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`
+3. **Melody skills** — `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`
 
 When you synthesize from these rather than quote the primer, label it: _"This is synthesis from [source], not official primer documentation."_
 

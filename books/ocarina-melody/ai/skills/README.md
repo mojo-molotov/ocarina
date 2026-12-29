@@ -80,7 +80,7 @@ Build / refresh a mental model — of the codebase, the ecosystem, the SUT's con
 - [assess-impact](assess-impact/SKILL.md) — forward impact analysis: given a change (SUT change / planned refactor / a `diagnose-*` shared-component cause), trace its blast radius through the dependency graph, classify each affected node (broken / stale claim / gap-test-may-flip / coverage-gap / smoke-gate crossing), render a Mermaid dependency-slice. The forward dual of the `diagnose-*` pair.
 - [assess-ecosystem](assess-ecosystem/SKILL.md) — bounded public-research pass over eight ecosystem surfaces; token-budget-controlled.
 - [understand-sut-constraints](understand-sut-constraints/SKILL.md) — map SUT-side bounds that constrain parallel-test safety; distributed mitigations when the fleet shares scarcity, worker-local in-memory only when it doesn't (and the keys + thread-safety gates pass).
-- [understand-ocarina](understand-ocarina/SKILL.md) — framework comprehension routed by question class: the Holy Book for reference (what a primitive is), the `from-ocarina-to-igor` book for intent / ecosystem cartography / philosophy (why it's shaped this way), then the Ocarina source and the adapter-matched worked example for behaviour and shape.
+- [understand-ocarina](understand-ocarina/SKILL.md) — framework comprehension routed by question class: the Melody for reference (what a primitive is), the `ocarina-symphony` book for intent / ecosystem cartography / philosophy (why it's shaped this way), then the Ocarina source and the adapter-matched worked example for behaviour and shape.
 
 ## Pick (file selection)
 
@@ -124,11 +124,11 @@ Question the environment before assuming a result is meaningful.
 Stand up or refresh the local working environment so the suite is runnable, lintable, type-clean, and the skills invokable from Claude Code.
 
 - [setup-environment](setup-environment/SKILL.md) — venv + dev tooling + driver-adapter choice (Selenium or Playwright, both shipped) + the Ocarina skill battery copied into Claude Code's skills directory + the suite's adapter-resolved `CLAUDE.md` assembled (core + chosen appendix + the `CLAUDE.profile.md` engagement appendix if `profile-environment` produced one, regenerable) + `CLAUDE.local.md` driver paths + verify/create the strict `ruff` (`pyproject.toml`), `mypy` (`mypy.ini`), and `.pre-commit-config.yaml` config of the worked examples + the `ruff` / `mypy` / `pre-commit` quality loop + a smoke-check of the runner.
-- [profile-environment](profile-environment/SKILL.md) — profile the **engagement envelope** (the latitude the human grants the LLM) across seven dimensions — source access, live-system probing, data sensitivity, egress & confidentiality, the security-testing ceiling, autonomy & approval cadence, repo/CI/PR change surface — and emit a tracked `CLAUDE.profile.md` appendix `setup-environment` concatenates into `CLAUDE.md`. A **ratchet toward restriction**: only ever tightens the Holy Book's max-latitude defaults (open-source CURA demo) and the security hard line, never loosens them. Run at the start of any engagement that isn't the open public-demo case (a client site, an internal app, an NDA, live PII).
+- [profile-environment](profile-environment/SKILL.md) — profile the **engagement envelope** (the latitude the human grants the LLM) across seven dimensions — source access, live-system probing, data sensitivity, egress & confidentiality, the security-testing ceiling, autonomy & approval cadence, repo/CI/PR change surface — and emit a tracked `CLAUDE.profile.md` appendix `setup-environment` concatenates into `CLAUDE.md`. A **ratchet toward restriction**: only ever tightens the Melody's max-latitude defaults (open-source CURA demo) and the security hard line, never loosens them. Run at the start of any engagement that isn't the open public-demo case (a client site, an internal app, an NDA, live PII).
 
 ## Audit
 
-- [audit-ai-setup](audit-ai-setup/SKILL.md) — health check of a suite and its AI setup: a script finds dead code, retried gap tests, contradicting documents, leaked local paths and lost CI artifacts; the skill compares the skills, the context and the profile with the Holy Book.
+- [audit-ai-setup](audit-ai-setup/SKILL.md) — health check of a suite and its AI setup: a script finds dead code, retried gap tests, contradicting documents, leaked local paths and lost CI artifacts; the skill compares the skills, the context and the profile with the Melody.
 
 ## Run
 
@@ -152,7 +152,7 @@ A few recurring chains:
 - Black-hat ideation → `empiricism` to verify the SUT's current behaviour → `extend-coverage` to author the test.
 - Spec change → `update-frd-and-tests` (spec doc first, tests follow, gap tests reframed not flipped).
 - New flake suspect → `diagnose-flake-root-cause` (failure rate → signature → correlate → routed `analyse-*` experiment) → `write-a-probe` to confirm by moving the rate → finding lands in the gap inventory / scenario comment / spec doc → probe deleted.
-- Any framework question → `understand-ocarina` (routed by class: Holy Book for reference, the `from-ocarina-to-igor` book for intent / cartography, then source / adapter-matched example clones).
+- Any framework question → `understand-ocarina` (routed by class: Melody for reference, the `ocarina-symphony` book for intent / cartography, then source / adapter-matched example clones).
 - Hygiene pass / pre-release pruning → `assess-test-base` (catalogue) → `review-dead-code` (audit unused connectors / POMs / scenarios / fragments / constants) → per finding: delete or move to `<source-root>/incubator/`.
 - Local environment bring-up → `setup-environment` (venv + tooling + skill-battery install into Claude Code + driver adapter choice + `CLAUDE.local.md` + strict `ruff`/`mypy`/pre-commit config + quality loop).
 - Engagement isn't the open public demo (client site / internal app / NDA / live PII) → `profile-environment` (seven-dimension latitude interview, emits `CLAUDE.profile.md`) → `setup-environment` Step 7 concatenates the profile appendix into `CLAUDE.md`. Re-run profiling and Step 7 when the engagement's terms change (staging → prod, demo data → real, an NDA lands).

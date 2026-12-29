@@ -41,9 +41,9 @@ It's the embodiment of [`../01-philosophy/01-flip-the-problem.md`](../01-philoso
 >
 > It's AI itself. AI working on raw data.
 
-## Holy Book reminder
+## Melody reminder
 
-Four things _this project is not_, per the Holy Book (chapter "Using Ocarina with AI"):
+Four things _this project is not_, per the Melody (chapter "Using Ocarina with AI"):
 
 > - Doesn't generate tests autonomously.
 > - Doesn't patch hallucinations in CI; a failure triggers `review-report` + `analyse-*`.
@@ -63,5 +63,5 @@ Each gap is documented with `file:line` and PHP evidence, and materialized as an
 ## Related reading
 
 - The philosophical bet → [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md)
-- The role of AI _skills_ documented on the Holy Book → [`../09-holy-book/`](../09-holy-book/README.md)
+- The role of AI _skills_ documented on the Melody → [`../09-ocarina-melody/`](../09-ocarina-melody/README.md)
 - The framework it uses → [`../02-ocarina/`](../02-ocarina/README.md)

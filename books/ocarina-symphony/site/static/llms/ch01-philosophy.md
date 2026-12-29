@@ -29,7 +29,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/01-philosoph
 
 ## Not covered here
 
-The Holy Book's onboarding chapter ("What is Ocarina?") is not reproduced here — read the Holy Book directly for user-facing setup guidance.
+The Melody's onboarding chapter ("What is Ocarina?") is not reproduced here — read the Melody directly for user-facing setup guidance.
 
 ## Going deeper
 

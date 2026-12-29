@@ -26,7 +26,7 @@ sidebar:
 
 ## Pourquoi un SUT volontairement chaotique
 
-Le Holy Book mentionne principalement l'Igoristan via le pointeur vers `ocarina-example`. Mais l'intention est claire&nbsp;:&nbsp;un site qui marche tout le temps ne sert à rien pour démontrer un framework de test résilient.
+La Mélodie mentionne principalement l'Igoristan via le pointeur vers `ocarina-example`. Mais l'intention est claire&nbsp;:&nbsp;un site qui marche tout le temps ne sert à rien pour démontrer un framework de test résilient.
 
 L'Igoristan a été conçu _comme_ un terrain de jeu pour exercer chaque mécanique d'Ocarina&nbsp;:
 

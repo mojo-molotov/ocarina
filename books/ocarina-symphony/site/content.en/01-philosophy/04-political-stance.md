@@ -53,7 +53,7 @@ Practical consequences:
 
 ## 5. Permanent refusal of `async`/`await`
 
-The Holy Book (chapter "First jutsus"):
+The Melody (chapter "First jutsus"):
 
 > Ocarina doesn't support `async`/`await` and never will.
 
@@ -103,4 +103,4 @@ Counter-example cited:
 
 Ocarina exists to solve concrete testing problems, and each of these refusals serves that purpose.
 
-It also tells you what to read: the source rather than a changelog, the Holy Book rather than a marketing blog post. That's the auditability promise of [`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)
+It also tells you what to read: the source rather than a changelog, the Melody rather than a marketing blog post. That's the auditability promise of [`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)

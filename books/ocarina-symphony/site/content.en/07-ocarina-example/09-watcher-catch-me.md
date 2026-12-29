@@ -77,7 +77,7 @@ Not `find_elements(By.CSS_SELECTOR, ...)`.
 
 > Going straight through JavaScript bypasses all internal polling logic and keeps the watcher's execution as non-blocking as possible for the test running on the same driver.
 
-(Holy Book, _handling-flakiness_.)
+(Melody, _handling-flakiness_.)
 
 If the watcher used `find_elements(By.CSS_SELECTOR, ".catch-me-if-you-can")` with no matching element, Selenium would block for `--wait-timeout` seconds (typically 10s) before returning `[]`. At a poll rate of 0.8s, that breaks everything.
 

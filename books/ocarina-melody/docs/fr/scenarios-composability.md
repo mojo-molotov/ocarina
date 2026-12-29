@@ -5,11 +5,6 @@ description:
   d'obliger à dire.
 
 date: 2026-04-27
-
-head:
-  - - meta
-    - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # Premiers scénarios

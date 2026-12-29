@@ -61,7 +61,7 @@ series_order: 2
 | `ocarina-with-ai-example` | Faire collaborer un humain et une IA                 | «&nbsp;_L'IA est le pont, pas le DSL_&nbsp;»                                                      |
 | `igoristan`               | Bâtir un SUT _chaotique_                             | «&nbsp;_Pas de démo sur un site qui fait vingt lignes d'HTML, une démo sur un vrai bordel_&nbsp;» |
 | `tests-workers`           | Être le substrat par lequel les tests se coordonnent | «&nbsp;On peut être _stateless_ côté code&nbsp;»                                                  |
-| `ocarina-holy-book`       | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
+| `ocarina-melody`       | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
 
 Si on enlève l'un de ces dépôts, l'écosystème **perd un argument**.  
 Les six sont **solidaires**.
@@ -75,7 +75,7 @@ Les six sont **solidaires**.
 | `ocarina`                 | MIT                              |
 | `ocarina-example`         | MIT                              |
 | `ocarina-with-ai-example` | MIT                              |
-| `ocarina-holy-book`       | MIT                              |
+| `ocarina-melody`       | MIT                              |
 | `igoristan`               | _aucune_ (démo publique)         |
 | `tests-workers`           | ISC (par défaut Vercel scaffold) |
 
@@ -96,7 +96,7 @@ Fueled by figatellu and Квас.
 
 | Convention               | Manifestation                                                  |
 | ------------------------ | -------------------------------------------------------------- |
-| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Holy Book, ai-example) |
+| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Mélodie, ai-example) |
 | **Pre-commit hooks**     | Husky (JS) ou pre-commit Python (`ocarina`, `ocarina-example`) |
 | **Pas de `.no-verify`**  | Aucun bypass des hooks. Si ça plante, on fixe.                 |
 
@@ -137,16 +137,16 @@ Le _ton_ est uniforme, différent selon le médium mais aligné&nbsp;:
 | README `ocarina-with-ai-example` | Honnête et démonstratif («&nbsp;_99% Claude /&nbsp;50% intelligence_&nbsp;») |
 | README `igoristan`               | Minimaliste («&nbsp;_Welcome to the Empire_&nbsp;»)                          |
 | README `tests-workers`           | Documentation API directe                                                    |
-| Holy Book                        | Tranché, identité forte                                                      |
+| Mélodie                        | Tranché, identité forte                                                      |
 | `CLAUDE.md`                      | Règles strictes, exemples du passé, vocabulaire ferme                        |
 
-Le _Holy Book_ est le point _le plus chaud_.  
+La _Mélodie_ est le point _le plus chaud_.  
 Les README sont _froids_.
 
 Cette différence est volontaire&nbsp;:
 
 - `README`&nbsp;=&nbsp;surface technique. Doit être _utilisable_ avec le moins de bruit possible.
-- Holy Book&nbsp;=&nbsp;surface philosophique. Doit être _ressenti_.
+- Mélodie&nbsp;=&nbsp;surface philosophique. Doit être _ressenti_.
 
 ## 6. La cohérence inter-dépôts via les **secrets partagés**
 
@@ -186,7 +186,7 @@ C'est le minimum vital.
 | `ocarina-with-ai-example` | Tests sécurité actifs, hacks, JS-clicks pour bypass, solutions de contournement dégueulasses |
 | `igoristan`               | Tests unitaires (tout est en e2e externe)                                                    |
 | `tests-workers`           | CI GitHub (Vercel suffit), framework côté serveur (handlers `.ts` directs)                   |
-| `ocarina-holy-book`       | Algolia (Pagefind statique)                                                                  |
+| `ocarina-melody`       | Algolia (Pagefind statique)                                                                  |
 
 ## 9. La cohérence avec la posture politique
 

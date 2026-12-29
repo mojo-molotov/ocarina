@@ -14,7 +14,7 @@ skills/
 └── synthesize/SKILL.md
 ```
 
-Base URL: `https://mojo-molotov.github.io/ocarina-symphony/`. Reach any skill at `{base}/skills/<name>/SKILL.md`.
+Base URL: `https://mojo-molotov.github.io/ocarina/symphony/`. Reach any skill at `{base}/skills/<name>/SKILL.md`.
 
 ## Start here
 

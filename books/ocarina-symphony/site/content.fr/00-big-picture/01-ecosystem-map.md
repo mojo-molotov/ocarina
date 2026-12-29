@@ -20,7 +20,7 @@ GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
 | **Application sous test (SUT) publique** | `igoristan`                                                       | SPA React + Vike déployée sur GitHub Pages              |
 | **Backend de coordination**              | `tests-workers`                                                   | API Vercel Edge + Upstash Redis                         |
 | **Suite d'exemples**                     | `ocarina-example` _(canonique)_, `ocarina-with-ai-example` _(IA)_ | Projets Python e2e tournés vers l'Igoristan /&nbsp;CURA |
-| **Documentation publique**               | `ocarina-holy-book`                                               | Site VitePress FR + EN, PDF, skills IA                  |
+| **Documentation publique**               | `ocarina-melody`                                               | Site VitePress FR + EN, PDF, skills IA                  |
 
 ## Schéma d'ensemble (big picture)
 
@@ -84,7 +84,7 @@ GitHub [`mojo-molotov`](https://github.com/mojo-molotov). Ils s'organisent en
 
 | Licence            | Dépôts concernés                                                             | Pourquoi                                                                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MIT**            | `ocarina`, `ocarina-example`, `ocarina-with-ai-example`, `ocarina-holy-book` | Tout ce qui est code Python ou doc, transmissible «&nbsp;_tel quel_&nbsp;», souverain&nbsp;—&nbsp;voir [`../11-independence/`](../11-independence/README.md). |
+| **MIT**            | `ocarina`, `ocarina-example`, `ocarina-with-ai-example`, `ocarina-melody` | Tout ce qui est code Python ou doc, transmissible «&nbsp;_tel quel_&nbsp;», souverain&nbsp;—&nbsp;voir [`../11-independence/`](../11-independence/README.md). |
 | **ISC**            | `tests-workers`                                                              | Choix par défaut du _scaffold_ Vercel Edge, conservé.                                                                                                         |
 | _(aucune licence)_ | `igoristan`                                                                  | Application démo publique, hébergée par l'auteur (à considérer comme WTFPL).                                                                                  |
 

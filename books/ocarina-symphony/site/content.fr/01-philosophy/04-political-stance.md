@@ -53,7 +53,7 @@ Conséquences pratiques&nbsp;:
 
 ## 5. Refus permanent d'`async`/`await`
 
-Le Holy Book (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
+La Mélodie (chapitre «&nbsp;_Premiers jutsus_&nbsp;»)&nbsp;:
 
 > Ocarina ne supporte pas `async`/`await` et ne le fera pas.
 
@@ -103,4 +103,4 @@ Contre-exemple cité&nbsp;:
 
 Ocarina existe pour résoudre des problèmes de test concrets, et chacun de ces refus va dans ce sens.
 
-Cela indique aussi quoi lire&nbsp;: le code source plutôt qu'un changelog, le Holy Book plutôt qu'un billet de blog marketing. C'est la promesse d'auditabilité de [`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)
+Cela indique aussi quoi lire&nbsp;: le code source plutôt qu'un changelog, la Mélodie plutôt qu'un billet de blog marketing. C'est la promesse d'auditabilité de [`../11-independence/02-auditability.md`](../11-independence/02-auditability.md)

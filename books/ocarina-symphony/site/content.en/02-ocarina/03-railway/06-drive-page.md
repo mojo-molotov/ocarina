@@ -27,7 +27,7 @@ def drive_page(
 
 ### 1. Semantics: "I'm taking control of a page"
 
-Holy Book quote ("First scenarios"):
+Melody quote ("First scenarios"):
 
 > `drive_page` expresses that we are taking control of _one_ page.
 > Every _transition_ becomes explicit through the opening of a new `drive_page`.
@@ -74,7 +74,7 @@ Net effect: **one `drive_page` = one ending screenshot** (minimum). The DOCX rep
 - `drive_page` is an opt-in _semantic alias_, a **monomorphism** of `chain_actions`&nbsp;—&nbsp;no extra logic, just intent.
 - A project could pull **only** `chain_actions` and roll its own alias (`drive_workflow`, `drive_section`, `drive_component`, etc.) without touching the framework.
 
-That fits the Holy Book's "sovereign grammar" philosophy. See [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
+That fits the Melody's "sovereign grammar" philosophy. See [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
 
 ## Dedicated tests
 

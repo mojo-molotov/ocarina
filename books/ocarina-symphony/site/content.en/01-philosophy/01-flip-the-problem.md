@@ -15,7 +15,7 @@ Every modern e2e testing framework was built on one implicit assumption: there's
 
 > Most testing frameworks were built in a world where the barrier between "those who code" and "those who define tests" was real and structural.
 
-The two _historic_ answers to that assumption show up in the Holy Book:
+The two _historic_ answers to that assumption show up in the Melody:
 
 ### Robot Framework
 
@@ -41,7 +41,7 @@ And:
 
 ## AI is the bridge, not the DSL
 
-The Holy Book's rhetorical lock on this point:
+The Melody's rhetorical lock on this point:
 
 > With AI, and tools like _Claude Code_, this bet grows stronger every day. The bridge between technical and non-technical people is no longer an abstraction layer.
 >
@@ -61,7 +61,7 @@ The practical embodiment is the [`ocarina-with-ai-example`](../08-ai-example/REA
 
 ## The cost of other people's "creativity"
 
-The Holy Book spells out why DSL leveling isn't neutral:
+The Melody spells out why DSL leveling isn't neutral:
 
 > The biggest cost is a **race to the bottom: fewer options, and a "flexibility" that can only be achieved by _fighting_ your _tools_ rather than using _solutions_**.
 

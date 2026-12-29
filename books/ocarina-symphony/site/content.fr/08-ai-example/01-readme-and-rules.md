@@ -40,13 +40,13 @@ Ces lignes sont **lues par Claude à chaque session (ouverture d'un "chat")** po
 Version courte du `CLAUDE.md`.  
 Mêmes règles, mais sans exemples ni justifications, sans l'expertise&nbsp;: juste les _règles_.
 
-Holy Book (chapitre "Utiliser Ocarina avec l’IA")&nbsp;:
+Mélodie (chapitre "Utiliser Ocarina avec l’IA")&nbsp;:
 
 > Slim quand le contexte est chargé&nbsp;; complet pour l'onboarding et les revues. En cas de divergence, le complet l'emporte.
 
 C'est un mécanisme de **gestion de la fenêtre de contexte**&nbsp;: quand Claude doit charger beaucoup d'autres choses (du code, des SFD, etc.), on lui donne `slim.md` pour économiser des tokens.
 
-## Rappel du Holy Book
+## Rappel de la Mélodie
 
 ### Les trois pierres ancestrales
 
@@ -81,7 +81,7 @@ Si le fichier manque&nbsp;: Claude doit le créer en posant des questions à l'u
 
 ## Empirisme
 
-Phrase _rituelle_ citée dans le Holy Book&nbsp;:
+Phrase _rituelle_ citée dans la Mélodie&nbsp;:
 
 > «&nbsp;_Juste remarque, je suppose. Je vérifie empiriquement._&nbsp;»
 
@@ -96,7 +96,7 @@ On _vérifie_, puis on encode.
 
 ## Remonter, ne pas appliquer
 
-Holy Book&nbsp;:
+Mélodie&nbsp;:
 
 > **Remonter, ne pas appliquer.** Les skills produisent&nbsp;; l'utilisateur décide.
 

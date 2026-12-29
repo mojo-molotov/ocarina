@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble a suite's context file (CLAUDE.md or AGENTS.md). Standard library only.
 
-    python assemble_context.py --holy-book PATH --adapter selenium
+    python assemble_context.py --melody PATH --adapter selenium
 
 Run it from the suite's root. `--dry-run` only prints. Exit code 2: a file that
 this script did not write is in the way, and nothing was changed.
@@ -61,7 +61,7 @@ def merge(existing: str | None, generated: str, *, adopt: bool) -> str:
 
 
 def run(args: argparse.Namespace) -> list[str]:
-    ai = args.holy_book / "ai"
+    ai = args.melody / "ai"
     output = args.suite / args.output
     generated = assemble(ai, args.adapter, args.suite / "CLAUDE.profile.md", full=args.full)
     try:
@@ -85,7 +85,7 @@ def run(args: argparse.Namespace) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Assemble a suite's context file.")
-    parser.add_argument("--holy-book", type=Path, required=True, help="the clone of ocarina-holy-book")
+    parser.add_argument("--melody", type=Path, required=True, help="the clone of ocarina-melody")
     parser.add_argument("--adapter", required=True, choices=["selenium", "playwright"])
     parser.add_argument("--suite", type=Path, default=Path())
     parser.add_argument("--output", default="CLAUDE.md", help="AGENTS.md for the agents that read that name")

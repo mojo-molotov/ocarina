@@ -7,9 +7,9 @@ description: "Answer a question spanning several chapters of the Ocarina primer 
 
 **Goal**: answer a question that spans multiple chapters of the primer by explicitly tracing the inter-chapter relationships — not by summarizing each chapter separately.
 
-**Scope**: primer only (`site/content.en/`). Does not reach the Holy Book, external repos, or source code unless the briefs explicitly point there.
+**Scope**: primer only (`site/content.en/`). Does not reach the Melody, external repos, or source code unless the briefs explicitly point there.
 
-**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Related skills**: `{base}/skills/navigate/SKILL.md` · `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md`
 
 **Prerequisite**: you have identified that the question spans more than one chapter — either because `navigate/SKILL.md` returned two chapters, or because a brief's Connections section points directly to another chapter relevant to the question.
@@ -107,4 +107,4 @@ After the cross-ref synthesis, check:
 
 - Is one side of the relationship **not covered** in the primer? Say which side and why (runtime state, post-1.1.14, business logic detail).
 - Is the connection **inferred** rather than documented? Label it as such.
-- Does the question actually require going outside the primer (Holy Book, source code)? Say so explicitly and point to `answer/SKILL.md`'s gap recovery section for the next step.
+- Does the question actually require going outside the primer (Melody, source code)? Say so explicitly and point to `answer/SKILL.md`'s gap recovery section for the next step.

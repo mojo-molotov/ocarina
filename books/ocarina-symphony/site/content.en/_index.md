@@ -21,7 +21,7 @@ _Hey kid, wanna be a 'puter wizard?_
 |  06   | `tests-workers`, the Vercel Edge backend                                                        | [`06-tests-workers/`](06-tests-workers/README.md)           |
 |  07   | `ocarina-example`, the canonical suite                                                          | [`07-ocarina-example/`](07-ocarina-example/README.md)       |
 |  08   | `ocarina-with-ai-example`, the AI suite                                                         | [`08-ai-example/`](08-ai-example/README.md)                 |
-|  09   | Holy Book, public documentation                                                                 | [`09-holy-book/`](09-holy-book/README.md)                   |
+|  09   | Melody, public documentation                                                                 | [`09-ocarina-melody/`](09-ocarina-melody/README.md)                   |
 |  10   | CI/CD across the whole ecosystem                                                                | [`10-cicd/`](10-cicd/README.md)                             |
 |  11   | The independence of testers                                                                     | [`11-independence/`](11-independence/README.md)             |
 |  12   | Ocarina in context (testing industry, ecosystem coherence, SaaS, λ-calculus & ROP, AI & typing) | [`12-ocarina-in-context/`](12-ocarina-in-context/README.md) |
@@ -36,6 +36,6 @@ _Hey kid, wanna be a 'puter wizard?_
 | `ocarina-with-ai-example` | e2e suite co-written by Claude vs CURA    | <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example> |
 | `igoristan`               | Public SUT deployed on GitHub Pages       | <https://github.com/mojo-molotov/igoristan>               |
 | `tests-workers`           | OTP / Corsicadex backend on Vercel Edge   | <https://github.com/mojo-molotov/tests-workers>           |
-| `ocarina-holy-book`       | Public documentation + AI skills          | <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>       |
+| `ocarina-melody`       | Public documentation + AI skills          | <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>       |
 
 > _“Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.”_&nbsp;—&nbsp;Antoine de Saint-Exupéry

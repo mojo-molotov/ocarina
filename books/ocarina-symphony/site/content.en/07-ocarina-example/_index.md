@@ -30,7 +30,7 @@ sidebar:
 
 ## Goal
 
-Holy Book quote (chapter "First steps"):
+Melody quote (chapter "First steps"):
 
 > **Note:** this book is intended to help you get familiar with the provided `ocarina-example` project, which remains **the source of truth** to refer to in all circumstances.
 

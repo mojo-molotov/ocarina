@@ -2,35 +2,35 @@
 
 Two public doc sites are the primary surface; they answer **different classes of question** and you route by the question, not by a fixed order:
 
-- **Reference — _what_ a primitive is** (signature, contract, lifecycle, exceptions): the **Holy Book** (Tier 1).
+- **Reference — _what_ a primitive is** (signature, contract, lifecycle, exceptions): the **Melody** (Tier 1).
 - **Intent / cartography / philosophy — _why_ Ocarina is shaped this way, _how the ecosystem fits together_** (repo relations, Railway/functional
-  design rationale, ecosystem-wide CI/CD, tester independence): the **book `from-ocarina-to-igor`** (Tier 1B).
+  design rationale, ecosystem-wide CI/CD, tester independence): the **book `ocarina-symphony`** (Tier 1B).
 
-Many real questions touch both ("how does `match_page` work _and why does it retry the way it does_"): get the contract from the Holy Book and the
+Many real questions touch both ("how does `match_page` work _and why does it retry the way it does_"): get the contract from the Melody and the
 rationale from the book. Below each primary site is its own clone-and-build fallback; the source and example clones sit beneath both.
 
-### Tier 1 — Ocarina Holy Book (LLM-oriented reference, public)
+### Tier 1 — La Mélodie d'Ocarina (LLM-oriented reference, public)
 
 The canonical LLM-facing **reference**, hosted at:
 
 ```
-https://mojo-molotov.github.io/ocarina-melody
+https://mojo-molotov.github.io/ocarina/melody
 ```
 
 (Adapt if the live URL has changed — verify with the user before reverting to a cached or alternate location. The URL above is the documented public
 home at the time this skill was authored.)
 
-The Holy Book is **the primary source for reference questions** when reachable. It's structured for LLM consumption: page-per-concept, examples, type
+The Melody is **the primary source for reference questions** when reachable. It's structured for LLM consumption: page-per-concept, examples, type
 signatures, contracts.
 
 **Fetch specific pages directly** once the page-list is known. Search the web only when looking for a concept whose page name is unknown.
 
-### Tier 1B — the book `from-ocarina-to-igor` (intent, cartography, philosophy, public)
+### Tier 1B — the book `ocarina-symphony` (intent, cartography, philosophy, public)
 
-A chaptered reverse-engineering of the **whole Ocarina ecosystem** — the companion to the Holy Book's per-primitive reference. Hosted at:
+A chaptered reverse-engineering of the **whole Ocarina ecosystem** — the companion to the Melody's per-primitive reference. Hosted at:
 
 ```
-https://mojo-molotov.github.io/ocarina-symphony/
+https://mojo-molotov.github.io/ocarina/symphony/
 ```
 
 This is **the primary source for the _why_** — design intent, the six-repo cartography, the functional/Railway rationale, ecosystem-wide CI/CD, the
@@ -48,25 +48,25 @@ chapter map, useful for choosing the page to fetch:
 |  06   | `tests-workers` (Vercel Edge backend)                       |
 |  07   | `ocarina-example` (canonical Selenium suite)                |
 |  08   | `ocarina-with-ai-example` (AI-co-authored suite)            |
-|  09   | The Holy Book (docs + AI skills)                            |
+|  09   | The Melody (docs + AI skills)                               |
 |  10   | CI/CD across the whole ecosystem                            |
 |  11   | The independence of testers                                 |
 |  12   | The manifesto, deciphered                                   |
 |  99   | Glossary, file index                                        |
 
-**Fetch the chapter page** at `https://mojo-molotov.github.io/ocarina-symphony/<NN-folder>/` once the chapter is known; a web search (or the live
-`⌘K` Pagefind index) when the chapter is unknown. The folder slugs match the table (`00-big-picture/`, `03-functional/`, …).
+**Fetch the chapter page** at `https://mojo-molotov.github.io/ocarina/symphony/<NN-folder>/` once the chapter is known; a web search (or the live `⌘K`
+Pagefind index) when the chapter is unknown. The folder slugs match the table (`00-big-picture/`, `03-functional/`, …).
 
 ### Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
 
 When a public site isn't reachable (DNS / not-yet-published / offline / 404), fall back to **that site's** source repo. The skill **clones, builds,
-and reads** the built artifacts locally. The fallback is per-site: a 404 on the Holy Book doesn't mean the book is down too.
+and reads** the built artifacts locally. The fallback is per-site: a 404 on the Melody doesn't mean the book is down too.
 
 Standard local homes (proposed, confirm with user before creating):
 
 ```
-<gitignored>/ocarina-holy-book/        # Holy Book repo  (mojo-molotov/ocarina-holy-book)
-<gitignored>/from-ocarina-to-igor/     # the book repo   (mojo-molotov/from-ocarina-to-igor)
+<gitignored>/ocarina-melody/        # Melody repo  (mojo-molotov/ocarina-melody)
+<gitignored>/ocarina-symphony/     # the book repo   (mojo-molotov/ocarina-symphony)
 ```
 
 Both are **Hugo + hugo-book** sites: the book builds via its `site/build.sh` (Hugo with minification + a Pagefind index via `npx`); confirm the Holy

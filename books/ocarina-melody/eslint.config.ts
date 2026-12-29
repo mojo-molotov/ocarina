@@ -17,7 +17,6 @@ export default [
       'typecheck-dist/**',
       'docs/.vitepress/dist/**',
       'docs/.vitepress/cache/**',
-      '.commitlintrc.cjs',
       '.lintstagedrc.cjs'
     ]
   },

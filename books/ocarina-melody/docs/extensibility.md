@@ -3,11 +3,6 @@ sticky: 1
 description: If we don't believe in freedom of expression for people we despise, we don't believe in it at all.
 
 date: 2026-04-30
-
-head:
-  - - meta
-    - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # Extensibility
@@ -112,8 +107,8 @@ validate("lol", name="n").assert_that(is_positive)
 ## Success and failure
 
 `.success` and `.failure` each take an _effect_ to execute.  
-[The canonical example](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) implements several handlers: plain error logging, error logging with current
-URL, success logging, and success logging with screenshot (+ URL).
+[The canonical example](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) implements several handlers: plain error logging,
+error logging with current URL, success logging, and success logging with screenshot (+ URL).
 
 ```python
 def _append_current_url_in_msg(msg: str, driver: WebDriver) -> str:

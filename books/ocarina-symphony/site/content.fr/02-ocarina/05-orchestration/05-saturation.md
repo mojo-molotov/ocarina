@@ -14,7 +14,7 @@ tags: ["ocarina", "parallelisation"]
 
 ## Pourquoi
 
-Le Holy Book formalise la motivation dans le chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;»&nbsp;:
+La Mélodie formalise la motivation dans le chapitre «&nbsp;_Premiers obstacles du monde réel_&nbsp;»&nbsp;:
 
 > Son option `saturate_workers` permet de forcer du clonage aléatoire de tests à l'intérieur d'une suite.
 >
@@ -82,7 +82,7 @@ Le paramètre `saturate_workers` peut être réglé à **trois endroits** diffé
 | `TestCampaign` | `TestCampaign(saturate_workers=...)` | Surcharge le `bootstrap` |
 | `TestSuite`    | `TestSuite(saturate_workers=...)`    | Surcharge la campagne    |
 
-Règle&nbsp;: **le plus profond gagne**. Tiré du Holy Book&nbsp;:
+Règle&nbsp;: **le plus profond gagne**. Tiré de la Mélodie&nbsp;:
 
 > Il est aussi possible de l'activer ou de la désactiver individuellement, soit au niveau d'une suite, soit au niveau d'une campagne. En cas de contradiction, c'est l'élément le plus profond de l'arborescence qui a le dernier mot. Par exemple, si une campagne dit de désactiver l'option, mais qu'une suite dit de l'activer, alors la suite prend la priorité.
 
@@ -116,7 +116,7 @@ Tous les 3 sont dispatch sur 3 drivers _parallélisés_. Si `test_login` a une r
 
 ## Cas d'usage&nbsp;: maximiser le ciblage
 
-Le Holy Book mentionne&nbsp;:
+La Mélodie mentionne&nbsp;:
 
 > Il est possible de temporairement créer une suite avec seulement un test pour maximiser le ciblage.
 

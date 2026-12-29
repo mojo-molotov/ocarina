@@ -7,7 +7,7 @@ date: 2026-05-16
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-playing-ocarina.png
+      content: https://mojo-molotov.github.io/ocarina/melody/assets/content/docs/creatives/mojo-playing-ocarina.png
 ---
 
 # Using Ocarina with AI
@@ -57,7 +57,7 @@ git clone https://github.com/mojo-molotov/ocarina.git
 
 Then open the agent in the test project, and ask:
 
-> Read `../ocarina-holy-book/ai/skills/setup-environment/SKILL.md` and follow it.
+> Read `../ocarina-melody/ai/skills/setup-environment/SKILL.md` and follow it.
 
 It asks whether to go with Selenium or Playwright, prepares the Python environment, copies the skills (into the project or a personal folder, as
 preferred) and assembles the rules. In the end, the project contains this:
@@ -239,14 +239,14 @@ They produce a document, a dataset or tests.
 
 ## Exposed resources
 
-- https://mojo-molotov.github.io/ocarina-melody/llms.txt
-- https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
-- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
-- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
-- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.selenium.md
-- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.playwright.md
-- https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
-- https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf
+- https://mojo-molotov.github.io/ocarina/melody/llms.txt
+- https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
+- https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
+- https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
+- https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md
+- https://mojo-molotov.github.io/ocarina/melody/CLAUDE.playwright.md
+- https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf
+- https://mojo-molotov.github.io/ocarina/melody/ocarina-fr.pdf
 
 <llm-exclude>
 

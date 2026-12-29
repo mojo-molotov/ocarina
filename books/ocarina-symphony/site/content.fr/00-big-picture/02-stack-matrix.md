@@ -17,7 +17,7 @@ tags: ["typage", "ci-cd"]
 | `ocarina-with-ai-example` | Suite e2e CURA Healthcare co-écrite par Claude Code                                                | Python     | **3.14+** | `ocarina ≥ 1.0.3`, `selenium ≥ 4.40`                                                                                                                                                 | `ruff`, `mypy`, `mypy-extensions`, `typing-extensions`, `pre-commit`                                                                                                                                                                        | Source uniquement                                |   MIT    |
 | `igoristan`               | SUT public, application web volontairement chaotique                                               | TypeScript | **6.0.x** | **React 19.2**, **Vike 0.4.258** (SSG), **Vite 7.3**, **TailwindCSS 4** (alpha), `valibot`, `react-hook-form`, `react-dropzone`, `usehooks-ts`, `throttleit`, `lucide-react`, `uuid` | `pnpm 11`, **Node 24**, **`wireit`** (orchestrateur), `eslint 9` (flat), `prettier 3.5`, `husky`, `lint-staged`, `commitlint`, `commitizen`, `terser`, `rollup-plugin-visualizer`, `vite-plugin-compression`, `@qalisa/vike-plugin-sitemap` | GitHub Pages (`/igoristan/`)                     | _aucune_ |
 | `tests-workers`           | Backend OTP /&nbsp;Corsicadex pour exercer la **parallélisation** et les **tests avec appels API** | TypeScript | **5.9.3** | **Vercel Edge Functions** (`runtime: "edge"`), `@upstash/redis`, `otplib`, types `next` (`NextRequest`)                                                                              | `pnpm 11.x`, `@vercel/node` (types)                                                                                                                                                                                                         | Vercel&nbsp;: `https://tests-workers.vercel.app` |   ISC    |
-| `ocarina-holy-book`       | Documentation publique + skills IA + PDF                                                           | TypeScript | **6.0.x** | **VitePress 2 alpha**, theme `@sugarat/theme`, `vue 3.5`, `pagefind`, `vitepress-plugin-image-optimize`                                                                              | `pnpm 11`, Node 26, `eslint 10`, `prettier 3.10`, `husky`, `lint-staged`, `commitlint`, `sass-embedded`                                                                                                                                     | GitHub Pages (`/ocarina-holy-book/`)             |   MIT    |
+| `ocarina-melody`       | Documentation publique + skills IA + PDF                                                           | TypeScript | **6.0.x** | **VitePress 2 alpha**, theme `@sugarat/theme`, `vue 3.5`, `pagefind`, `vitepress-plugin-image-optimize`                                                                              | `pnpm 11`, Node 26, `eslint 10`, `prettier 3.10`, `husky`, `lint-staged`, `commitlint`, `sass-embedded`                                                                                                                                     | GitHub Pages (`/ocarina/melody/`)             |   MIT    |
 
 ## Python early adopter
 
@@ -39,8 +39,8 @@ tags: ["typage", "ci-cd"]
 
 | Composant        | Version utilisée                                                             | Où                                                                         |
 | ---------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **Node**         | `^24.x` (Igoristan), `^26.15.1` (Holy Book)                                  | `igoristan/package.json#engines`, `ocarina-holy-book/package.json#engines` |
-| **pnpm**         | `11.x` (Igoristan, Holy Book), `11.x` (tests-workers)                        | `package.json#engines`, `packageManager`                                   |
+| **Node**         | `^24.x` (Igoristan), `^26.15.1` (Mélodie)                                  | `igoristan/package.json#engines`, `ocarina-melody/package.json#engines` |
+| **pnpm**         | `11.x` (Igoristan, Mélodie), `11.x` (tests-workers)                        | `package.json#engines`, `packageManager`                                   |
 | **Firefox**      | dernière (via `browser-actions/setup-firefox`)                               | CI `ocarina-with-ai-example`                                               |
 | **geckodriver**  | **0.35.0** (CI `ocarina-example`), **0.36.0** (CI `ocarina-with-ai-example`) | Téléchargement direct depuis GitHub Releases Mozilla                       |
 | **chromedriver** | matché à la version Chrome ambient sur ubuntu-latest                         | Téléchargement depuis `storage.googleapis.com/chrome-for-testing-public`   |
@@ -53,7 +53,7 @@ Le fait qu'Ocarina **ne déclare qu'une seule dépendance d'exécution** (`pytho
 - Ni Selenium ni Playwright (ajouté en `1.1.3`) n'est une dépendance d'exécution d'Ocarina&nbsp;: les deux sont dans le _groupe `dev`_ (utilisés par les tests et les adapters livrés, pas par le cœur de la lib).
 - Le seul plugin qui «&nbsp;_coûte_&nbsp;» une dépendance est `generate_docx_proof` (le seul à utiliser `python-docx`). Si ce plugin échoue à s'importer, le reste tourne.
 
-Ce point est revendiqué dans le Holy Book&nbsp;:
+Ce point est revendiqué dans la Mélodie&nbsp;:
 
 > Les seules dépendances externes sont dans les plugins post-exécution et si l'une d'elles ne passe pas, elle se retire sans que le reste ne casse.
 

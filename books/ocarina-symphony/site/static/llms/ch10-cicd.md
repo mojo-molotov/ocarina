@@ -12,7 +12,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/10-cicd/`.
 | `03-example-workflows.md` | `ocarina-example` repo: `main_ci.yml` (lint + typecheck), `dev_ci.yml`, `e2e.yml` (ubuntu + Redis service + Firefox + geckodriver 0.35.0). |
 | `04-ai-workflows.md` | `ocarina-with-ai-example` repo: `ai_proof_ci.yml` (lint + typecheck), `ai_proof_e2e.yml` (ubuntu × Firefox/Chrome matrix, geckodriver 0.36.0 + auto-matched chromedriver). |
 | `05-igoristan-workflows.md` | `igoristan` repo: `ci-pr.yml` (ubuntu × node 24 + pnpm 11, 3 parallel jobs), `deploy.yml` (push main → GitHub Pages). |
-| `06-holy-book-workflow.md` | `ocarina-holy-book` repo: `deploy.yml` (VitePress build + Pagefind index + GitHub Pages deploy). |
+| `06-ocarina-melody-workflow.md` | `ocarina-melody` repo: `deploy.yml` (VitePress build + Pagefind index + GitHub Pages deploy). |
 | `07-tests-workers-vercel.md` | `tests-workers` repo: no GitHub Actions. Vercel auto-deploys on push to main. **Contains ASCII diagram.** |
 
 ## Key concepts
@@ -37,7 +37,7 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/10-cicd/`.
 - Example suite CI → `03-example-workflows.md` (links to Ch 07)
 - AI example CI → `04-ai-workflows.md` (links to Ch 08)
 - Igoristan CI → `05-igoristan-workflows.md` (links to Ch 05)
-- Holy Book CI → `06-holy-book-workflow.md` (links to Ch 09)
+- Melody CI → `06-ocarina-melody-workflow.md` (links to Ch 09)
 - Vercel deploy → `07-tests-workers-vercel.md` (links to Ch 06)
 
 ## Not covered here

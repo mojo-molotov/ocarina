@@ -98,7 +98,7 @@ src/
 
 Two GitHub Actions workflows live in [`.github/workflows/`](.github/workflows):
 
-- [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`, across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style` (mypy + ruff), the pre-commit hooks and the [Holy Book](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody)'s suite gardener; no browser tests.
+- [`main_ci.yml`](.github/workflows/main_ci.yml) — runs on every push and PR to `main`, across Ubuntu and Windows with Python 3.14. Executes `make check-coding-style` (mypy + ruff), the pre-commit hooks and the [Melody](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody)'s suite gardener; no browser tests.
 - [`e2e.yml`](.github/workflows/e2e.yml) — manual-dispatch workflow that spins up a Redis service, installs Firefox + geckodriver, runs the full suite, and uploads `.screenshots/`, `.ocarina_logs/`, and `.reports/`. `IGOR_API_KEY` is read from the `OC` GitHub environment.
 
 ## Development

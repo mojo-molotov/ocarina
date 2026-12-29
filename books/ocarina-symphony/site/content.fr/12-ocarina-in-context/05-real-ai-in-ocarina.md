@@ -23,7 +23,7 @@ tags: ["typage"]
 
 > _Note&nbsp;:&nbsp;le CNN est inventé par Yann LeCun dès 1989 (MNIST). AlexNet (Krizhevsky, Sutskever, Hinton, Toronto, 2012) en est la percée industrielle. LeCun, Hinton et Bengio partagent le Turing Award 2018 pour leurs contributions fondatrices au deep learning._
 
-Quand le Holy Book d'Ocarina parle «&nbsp;_d'IA_&nbsp;», il parle **des couches 3 et 4**&nbsp;:&nbsp;LLM _transformer-based_ pré-entraînés, et boucles agentiques qui les invoquent.
+Quand la Mélodie d'Ocarina parle «&nbsp;_d'IA_&nbsp;», il parle **des couches 3 et 4**&nbsp;:&nbsp;LLM _transformer-based_ pré-entraînés, et boucles agentiques qui les invoquent.
 
 ### _Attention is All You Need_
 
@@ -98,7 +98,7 @@ Standard de facto proposé par [`llmstxt.org`](https://llmstxt.org) (Jeremy Howa
 - `llms.txt`&nbsp;:&nbsp;un index Markdown court, conçu pour qu'un agent y trouve _quoi lire_.
 - `llms-full.txt`&nbsp;:&nbsp;la _doc complète concaténée_, conçue pour un seul prompt qui ingère tout.
 
-Ocarina expose les deux. Voir [`09-holy-book/06-public-resources.md`](../09-holy-book/06-public-resources.md)
+Ocarina expose les deux. Voir [`09-ocarina-melody/06-public-resources.md`](../09-ocarina-melody/06-public-resources.md)
 
 ### `CLAUDE.md` /&nbsp;`CLAUDE.slim.md`
 
@@ -116,13 +116,13 @@ Ocarina maintient&nbsp;:
 
 ### Skills (`SKILL.md`)
 
-40+ skills exposés par le Holy Book. Un skill&nbsp;=&nbsp;un fichier `SKILL.md`&nbsp;:
+40+ skills exposés par la Mélodie. Un skill&nbsp;=&nbsp;un fichier `SKILL.md`&nbsp;:
 
 - Métadonnées YAML (`name`, `description`).
 - Procédure pas-à-pas.
 - Conditions d'invocation («&nbsp;_quand l'utilisateur demande X, fais Y_&nbsp;»).
 
-Permet à Claude Code, Cursor, etc. de se **plugger**. Voir [`09-holy-book/03-skills/`](../09-holy-book/03-skills/README.md)
+Permet à Claude Code, Cursor, etc. de se **plugger**. Voir [`09-ocarina-melody/03-skills/`](../09-ocarina-melody/03-skills/README.md)
 
 ### `ocarina-with-ai-example`
 
@@ -182,4 +182,4 @@ C'est ce qui fait dire qu'Ocarina est **conçu pour l'IA**, pas _branché à l'I
 - [`04-lambda-calculus-rop-origins.md`](04-lambda-calculus-rop-origins.md)&nbsp;—&nbsp;la base théorique du DSL d'Ocarina, qui le rend _LLM-compatible_.
 - [`06-typing-ai-rl-probes.md`](06-typing-ai-rl-probes.md)&nbsp;—&nbsp;pourquoi typage + RL + probes sont la triade qui rend l'IA productive.
 - [`../08-ai-example/`](../08-ai-example/README.md)&nbsp;—&nbsp;la preuve par l'exemple&nbsp;: la suite IA.
-- [`../09-holy-book/03-skills/`](../09-holy-book/03-skills/README.md)&nbsp;—&nbsp;les skills exposées.
+- [`../09-ocarina-melody/03-skills/`](../09-ocarina-melody/03-skills/README.md)&nbsp;—&nbsp;les skills exposées.

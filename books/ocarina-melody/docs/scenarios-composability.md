@@ -3,11 +3,6 @@ sticky: 1
 description: Language is neither reactionary nor progressive; it is quite simply fascist; for fascism does not prevent speech, it compels speech.
 
 date: 2026-04-27
-
-head:
-  - - meta
-    - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # First scenarios

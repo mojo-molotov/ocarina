@@ -7,7 +7,7 @@ description: "Map a question about Ocarina to the right primer chapter brief, an
 
 **Goal**: given a question about Ocarina, return the right chapter brief to fetch — and the specific articles to read if the brief is not enough.
 
-**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Briefs**: `{base}/llms/ch{NN}-{slug}.md`  
 **Related skills**: `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 
@@ -28,13 +28,13 @@ Match the question against the topic table below. Pick the **first** matching ro
 | tests-workers, Vercel Edge, OTP, Corsicadex, Redis, Upstash, authorization, coordination | `ch06-tests-workers` | `06-tests-workers/07-otp-coordination-flow.md` for the big picture |
 | ocarina-example, canonical, adapters, login, Corsicamon, randomness, sacred upload, HumanizedDriver, caches, locks, EnvGetters, watcher catch | `ch07-ocarina-example` | `07-ocarina-example/` — article matching keyword |
 | AI example, Claude, CURA, co-written, gaps, security, data, spec, bfcache | `ch08-ai-example` | `08-ai-example/` — article matching keyword |
-| Holy Book, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-holy-book` | `09-holy-book/` — article matching keyword |
+| Melody, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-ocarina-melody` | `09-ocarina-melody/` — article matching keyword |
 | CI, CD, workflow, GitHub Actions, matrix, geckodriver, Allure history, Vercel deploy | `ch10-cicd` | `10-cicd/01-matrix.md` first, then per-repo article |
 | independence, sovereign, auditability, refusal, async, DSL, No-Code | `ch11-independence` | `11-independence/` — all three articles are short |
 | testing industry, ecosystem coherence, λ-calculus, ROP origins, SaaS fraud, typing, RL | `ch12-context` | `12-ocarina-in-context/` — article matching keyword |
 | glossary, term, definition, cited files, references | `ch99-references` | `99-references/01-glossary.md` |
 
-If no row matches → say so clearly. Do not guess a chapter. Offer to synthesize from the Holy Book or source code instead (see `gap-aware` section in `answer/SKILL.md`).
+If no row matches → say so clearly. Do not guess a chapter. Offer to synthesize from the Melody or source code instead (see `gap-aware` section in `answer/SKILL.md`).
 
 ---
 

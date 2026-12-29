@@ -223,7 +223,7 @@ series_order: 2
 
 (No GitHub Actions workflow.)
 
-## `mojo-molotov/ocarina-holy-book`
+## `mojo-molotov/ocarina-melody`
 
 ### Docs (EN)
 

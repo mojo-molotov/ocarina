@@ -30,7 +30,7 @@ sidebar:
 
 ## Objectif
 
-Citation du Holy Book (chapitre «&nbsp;_Premiers pas_&nbsp;»)&nbsp;:
+Citation de la Mélodie (chapitre «&nbsp;_Premiers pas_&nbsp;»)&nbsp;:
 
 > **Note&nbsp;:** Ce livre a pour but de faciliter la prise en main du projet `ocarina-example` fourni, qui reste **la source de vérité** à consulter en toutes circonstances.
 

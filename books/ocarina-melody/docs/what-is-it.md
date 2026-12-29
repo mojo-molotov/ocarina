@@ -9,7 +9,7 @@ date: 2026-04-24
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/what-is-it/creatives/the-children-tools-battle.png
+      content: https://mojo-molotov.github.io/ocarina/melody/assets/content/what-is-it/creatives/the-children-tools-battle.png
 ---
 
 # What is Ocarina?
@@ -95,7 +95,7 @@ Meanwhile, the _why_ disappears.
 
 **Ocarina makes the opposite choice.**
 
-Its entire design and this Holy Book are focused on the **why**: on real problems.  
+Its entire design and this Melody are focused on the **why**: on real problems.  
 Not on an abstraction to use _"however you like."_
 
 As for the _how_?  

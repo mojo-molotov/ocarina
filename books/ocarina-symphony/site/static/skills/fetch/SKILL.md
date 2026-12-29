@@ -7,7 +7,7 @@ description: "Fetch Ocarina primer content at the right depth, chapter brief or 
 
 **Goal**: fetch primer content at the right depth — brief only, or full article — depending on context and what the question actually needs.
 
-**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Related skills**: `{base}/skills/navigate/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 
 **Prerequisite**: a chapter brief slug and optional article path (from `navigate/SKILL.md`, `locate/SKILL.md`, or `answer/SKILL.md`).
@@ -43,10 +43,10 @@ If article depth is needed: read the specific article file. Do not read the whol
 No local copy. Run once, then switch to Local mode.
 
 ```bash
-git clone https://github.com/mojo-molotov/ocarina.git /tmp/from-ocarina-to-igor
+git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina-symphony
 ```
 
-Then read from `/tmp/from-ocarina-to-igor/site/content.en/` and `/tmp/from-ocarina-to-igor/site/static/llms/`.
+Then read from `/tmp/ocarina-symphony/site/content.en/` and `/tmp/ocarina-symphony/site/static/llms/`.
 
 Clone is preferred over remote fetching: the raw markdown is unprocessed, diagrams are intact, all articles are available offline for the session.
 
@@ -59,7 +59,7 @@ No shell access. Use HTTP fetch only.
 ### Fetch the brief
 
 ```
-GET https://mojo-molotov.github.io/ocarina-symphony/llms/ch{NN}-{slug}.md
+GET https://mojo-molotov.github.io/ocarina/symphony/llms/ch{NN}-{slug}.md
 ```
 
 The brief lists every article with a one-line description and flags which ones contain ASCII diagrams. Read it to decide whether to go deeper.
@@ -69,12 +69,12 @@ The brief lists every article with a one-line description and flags which ones c
 Every article is served as Markdown next to its HTML page, at `index.md`. Drop the `.md` of the source path and add `/index.md`:
 
 ```
-GET https://mojo-molotov.github.io/ocarina-symphony/{article-path-without-.md}/index.md
+GET https://mojo-molotov.github.io/ocarina/symphony/{article-path-without-.md}/index.md
 ```
 
 Example:
 ```
-https://mojo-molotov.github.io/ocarina-symphony/02-ocarina/05-orchestration/02-test-executor/index.md
+https://mojo-molotov.github.io/ocarina/symphony/02-ocarina/05-orchestration/02-test-executor/index.md
 ```
 
 A chapter's `_index.md` is served at `{chapter}/index.md`. French versions are under `fr/`.

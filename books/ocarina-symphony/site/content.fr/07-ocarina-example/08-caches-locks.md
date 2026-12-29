@@ -205,7 +205,7 @@ Si Redis est dead, on s'en rend compte tout de suite, pas au milieu d'un test.
 | `get_redis_client`                           | `redis.StrictRedis` Singleton | Process                                                 | Accéder au Redis                                                                                     |
 | `client.lock(OTP_SEND_LOCK_KEY, timeout=60)` | Redis `SETNX`                 | Multi-process /&nbsp;multi-machines                     | Forcer les tests à attendre leur tour                                                                |
 
-## Rappel du Holy Book
+## Rappel de la Mélodie
 
 Chapitre _premiers jutsus_, section «&nbsp;_Programmation réactive&nbsp;:&nbsp;NON_&nbsp;»
 

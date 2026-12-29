@@ -115,7 +115,7 @@ def scenario_dsed(driver, logger):
 
 Notes:
 
-- `is_approved` / `is_disapproved` are matcher methods on the `DsedMatchers` POM, distinct from the `verify` actions (Holy Book: matcher ≠ verify).
+- `is_approved` / `is_disapproved` are matcher methods on the `DsedMatchers` POM, distinct from the `verify` actions (Melody: matcher ≠ verify).
 - `match_page` here is the project-adapted version (with `raised_exceptions=transient_errors`).
 
 ## Level 2&nbsp;—&nbsp;Madness

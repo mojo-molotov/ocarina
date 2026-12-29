@@ -41,9 +41,9 @@ C'est l'incarnation de [`../01-philosophy/01-flip-the-problem.md`](../01-philoso
 >
 > C'est l'IA elle-même. IA qui travaille sur de la donnée brute.
 
-## Rappel du Holy Book
+## Rappel de la Mélodie
 
-Trois choses _que ce projet n'est pas_, d'après le Holy Book (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»)&nbsp;:
+Trois choses _que ce projet n'est pas_, d'après la Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»)&nbsp;:
 
 > - Ne génère pas de tests de façon autonome.
 > - Ne patche pas les hallucinations en CI&nbsp;; un échec déclenche `review-report` + `analyse-*`.
@@ -63,5 +63,5 @@ Chaque gap est documenté avec _file:line_ et _PHP evidence_, et matérialisé e
 ## Lectures connexes
 
 - Le pari philosophique&nbsp;→&nbsp;[`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md)
-- Le rôle des _skills_ IA documentés sur le Holy Book&nbsp;→&nbsp;[`../09-holy-book/`](../09-holy-book/README.md)
+- Le rôle des _skills_ IA documentés sur la Mélodie&nbsp;→&nbsp;[`../09-ocarina-melody/`](../09-ocarina-melody/README.md)
 - Le framework qu'il utilise&nbsp;→&nbsp;[`../02-ocarina/`](../02-ocarina/README.md)

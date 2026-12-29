@@ -166,7 +166,7 @@ class SeleniumTitleMixin:
 
 ### 1. L'attribut typé `_driver: WebDriver`
 
-Le Holy Book parle de **détrompeur de typage**&nbsp;:
+La Mélodie parle de **détrompeur de typage**&nbsp;:
 
 > `SeleniumTitleMixin` joue donc aussi un rôle de **détrompeur de typage**. Tenter d'y assigner une valeur incorrecte produira immédiatement une erreur de typage&nbsp;:
 >

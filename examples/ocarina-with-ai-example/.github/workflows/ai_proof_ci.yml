@@ -50,10 +50,10 @@ jobs:
       - name: Get the suite gardener
         uses: actions/checkout@v4
         with:
-          repository: mojo-molotov/ocarina-holy-book
+          repository: mojo-molotov/ocarina-melody
           ref: c09882da36931fb9b729be8f05228b72a1b6542a
-          path: .holy-book
+          path: .melody
           sparse-checkout: ai/skills/audit-ai-setup/scripts
 
       - name: Suite hygiene
-        run: python .holy-book/ai/skills/audit-ai-setup/scripts/suite_gardener.py --root . --strict
+        run: python .melody/ai/skills/audit-ai-setup/scripts/suite_gardener.py --root . --strict

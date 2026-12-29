@@ -1,14 +1,14 @@
 # Install the Ocarina skill battery
 
-The workflow skills ship with **the Holy Book** (`mojo-molotov/ocarina-holy-book`), under its `ai/skills/` directory (catalogued in
-`ai/skills/README.md` there). They are **not** vendored into the test suite — a suite checkout has no `ai/skills/` of its own. So the source is a
-local clone of the Holy Book: use the path recorded in `CLAUDE.local.md` (Step 6 lists it among the repo clones), or clone it now if it is missing:
+The workflow skills ship with **the Melody** (`mojo-molotov/ocarina-melody`), under its `ai/skills/` directory (catalogued in `ai/skills/README.md`
+there). They are **not** vendored into the test suite — a suite checkout has no `ai/skills/` of its own. So the source is a local clone of the Melody:
+use the path recorded in `CLAUDE.local.md` (Step 6 lists it among the repo clones), or clone it now if it is missing:
 
 ```bash
 git clone https://github.com/mojo-molotov/ocarina.git <path>
 ```
 
-No agent reads the Holy Book's `ai/skills/` directly. Copy the battery from the clone into a folder that yours reads.
+No agent reads the Melody's `ai/skills/` directly. Copy the battery from the clone into a folder that yours reads.
 
 | Agent                                   | This project only | Every project of this machine |
 | --------------------------------------- | ----------------- | ----------------------------- |
@@ -28,17 +28,17 @@ characters. Copy only the families you need, or raise `skills.max_context_tokens
 From the suite's root, run the script of the clone. Try it with `--dry-run` first:
 
 ```bash
-HOLY_BOOK="<path to the ocarina-holy-book clone>"   # the path recorded in CLAUDE.local.md
+MELODY="<path to the ocarina-melody clone>"   # the path recorded in CLAUDE.local.md
 
 # --agent claude: Claude Code. --agent agents: Codex, Cursor, Copilot, OpenCode.
 # --scope project: this project only. --scope user: every project of this machine.
-python "$HOLY_BOOK/ai/skills/setup-environment/scripts/install_skills.py" --agent claude --scope project
+python "$MELODY/ai/skills/setup-environment/scripts/install_skills.py" --agent claude --scope project
 ```
 
 For another folder, or for only some of the families, copy by hand or give `--dest <folder>`.
 
 - **It is a copy**, which survives the clone being moved or deleted. After a `git pull` in the clone, run it again: it updates the skills that changed
-  and removes those that the Holy Book no longer has.
+  and removes those that the Melody no longer has.
 - **It never touches a skill it did not write**, nor a copy that was changed by hand. It names them, changes nothing and exits with 2. Show that list
   to the user: a copy made by the older `cp -R` step is refused too, once it differs. Move those folders away only when they agree.
 

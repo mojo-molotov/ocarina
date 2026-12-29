@@ -22,7 +22,7 @@
   {{- end -}}
 {{- else -}}
   {{- /* Non-.md links: prefix root-absolute paths with baseURL so they
-         survive under /from-ocarina-to-igor/ (mirrors render-image.html). */ -}}
+         survive under /ocarina/symphony/ (mirrors render-image.html). */ -}}
   {{- if and (not $isRemote) (strings.HasPrefix $dest "/") -}}
     {{- $dest = $dest | strings.TrimPrefix "/" | relURL -}}
   {{- end -}}

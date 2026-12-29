@@ -51,8 +51,9 @@ above the limit.
 
 The SUT models a resource that can only be held by one user at a time. Parallel tests targeting the same slot collide.
 
-- **Concrete example**: in the worked example (<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>), the `saturation_booking` test intentionally
-  exercises this — different tests for different dates avoid the collision. Adding new appointment tests requires the same discipline.
+- **Concrete example**: in the worked example (<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>), the
+  `saturation_booking` test intentionally exercises this — different tests for different dates avoid the collision. Adding new appointment tests
+  requires the same discipline.
 - **Mitigation**: distributed reservation of slots; tests claim their slot from a pool before driving the SUT.
 
 ### 7. Eventual-consistency windows

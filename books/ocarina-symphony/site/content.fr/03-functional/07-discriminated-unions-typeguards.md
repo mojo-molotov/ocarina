@@ -131,7 +131,7 @@ Le bénéfice (sécurité de type, exhaustivité, refactor-safety) est immense.
 
 ## Le compilateur fait foi
 
-Le Holy Book le dit&nbsp;:
+La Mélodie le dit&nbsp;:
 
 > Ocarina rend son mésusage difficile par conception&nbsp;: le compilateur fait foi.
 

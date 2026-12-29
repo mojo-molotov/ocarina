@@ -3,11 +3,6 @@ sticky: 1
 description: On ne voyage pas pour arriver, mais pour voyager.
 
 date: 2026-04-26
-
-head:
-  - - meta
-    - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # Premiers pas
@@ -17,7 +12,7 @@ head:
 > **Note&nbsp;:**&nbsp;ce livre a pour but de faciliter la prise en main du projet `ocarina-example` fourni, qui reste **la source de vérité** à
 > consulter en toutes circonstances.
 
-> ⚠️&nbsp;Le livre sacré d'Ocarina N'EST PAS et ne sera jamais "clé en main". Ocarina demande une certaine maturité pour être utilisé. Par conséquent,
+> ⚠️&nbsp;La Mélodie d'Ocarina N'EST PAS et ne sera jamais "clé en main". Ocarina demande une certaine maturité pour être utilisé. Par conséquent,
 > nous ne nous focaliserons que sur ce qui peut réellement être piégeux.
 
 Cette page explique le chemin avant toute chose. De la pratique sera nécessaire dans tous les cas.  

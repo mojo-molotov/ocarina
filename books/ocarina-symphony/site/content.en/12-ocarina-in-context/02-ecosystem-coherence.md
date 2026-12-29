@@ -61,7 +61,7 @@ series_order: 2
 | `ocarina-with-ai-example` | Make a human and an AI collaborate          | "_AI is the bridge, not the DSL_"                                           |
 | `igoristan`               | Build a _chaotic_ SUT                       | "_Not a demo on a twenty-HTML-line site&nbsp;—&nbsp;a demo on a real mess_" |
 | `tests-workers`           | Be the substrate testers coordinate through | "You can be _stateless_ on the code side"                                   |
-| `ocarina-holy-book`       | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
+| `ocarina-melody`       | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
 
 Remove one of these repos and the ecosystem **loses an argument**. The six are **solidary**.
 
@@ -74,7 +74,7 @@ Remove one of these repos and the ecosystem **loses an argument**. The six are *
 | `ocarina`                 | MIT                           |
 | `ocarina-example`         | MIT                           |
 | `ocarina-with-ai-example` | MIT                           |
-| `ocarina-holy-book`       | MIT                           |
+| `ocarina-melody`       | MIT                           |
 | `igoristan`               | _none_ (public demo)          |
 | `tests-workers`           | ISC (Vercel scaffold default) |
 
@@ -95,7 +95,7 @@ Fueled by figatellu and Квас.
 
 | Convention               | Manifestation                                                  |
 | ------------------------ | -------------------------------------------------------------- |
-| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Holy Book, ai-example) |
+| **Conventional Commits** | `commitlint` + `commitizen` (Igoristan, Melody, ai-example) |
 | **Pre-commit hooks**     | Husky (JS) or pre-commit Python (`ocarina`, `ocarina-example`) |
 | **No `.no-verify`**      | No hook bypass. If it breaks, fix it.                          |
 
@@ -136,15 +136,15 @@ The _tone_ is uniform&nbsp;—&nbsp;different per medium but aligned:
 | `ocarina-with-ai-example` README | Honest and demonstrative ("_99% Claude / 50% intelligence_") |
 | `igoristan` README               | Minimalist ("_Welcome to the Empire_")                       |
 | `tests-workers` README           | Direct API documentation                                     |
-| Holy Book                        | Outspoken, strong identity                                   |
+| Melody                        | Outspoken, strong identity                                   |
 | `CLAUDE.md`                      | Strict rules, past examples, firm vocabulary                 |
 
-The _Holy Book_ is the hottest point. READMEs are cold.
+The _Melody_ is the hottest point. READMEs are cold.
 
 This difference is deliberate:
 
 - `README` = technical surface. Must be _usable_ with as little noise as possible.
-- Holy Book = philosophical surface. Must be _felt_.
+- Melody = philosophical surface. Must be _felt_.
 
 ## 6. Cross-repo coherence via **shared secrets**
 
@@ -183,7 +183,7 @@ Not three secrets, not a permissions matrix. **One.** The bare minimum.
 | `ocarina-with-ai-example` | Active security tests, hacks, JS-clicks to bypass, gross workarounds       |
 | `igoristan`               | Unit tests (everything is external e2e)                                    |
 | `tests-workers`           | GitHub CI (Vercel suffices), server-side framework (direct `.ts` handlers) |
-| `ocarina-holy-book`       | Algolia (static Pagefind)                                                  |
+| `ocarina-melody`       | Algolia (static Pagefind)                                                  |
 
 ## 9. Coherence with the political stance
 

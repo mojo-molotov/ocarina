@@ -2,7 +2,7 @@
 
 - It does not configure Claude Code permissions or allowlists (harness settings), move credentials into `constants` (code hygiene), or do one-off
   chores like redacting a screenshot.
-- It does not loosen anything. No setting it produces grants more latitude than the Holy Book default; the security hard line is untouchable. (See the
+- It does not loosen anything. No setting it produces grants more latitude than the Melody default; the security hard line is untouchable. (See the
   invariant.)
 - It does not assemble `CLAUDE.md`. It writes the `CLAUDE.profile.md` appendix; `setup-environment` Step 7 concatenates it. The split mirrors the
   adapter appendix: the source files are separate, the assembly is one step.

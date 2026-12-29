@@ -27,7 +27,7 @@ C'est **exactement** `chain_actions`.
 
 ### 1. Sémantique&nbsp;: «&nbsp;_je prends le contrôle d'une page_&nbsp;»
 
-Citation du Holy Book (_Premiers scénarios_)&nbsp;:
+Citation de la Mélodie (_Premiers scénarios_)&nbsp;:
 
 > `drive_page` exprime que l'on prend le contrôle d'_une_ page.
 > Toute _transition_ devient explicite par l'ouverture d'un nouveau `drive_page`.
@@ -74,7 +74,7 @@ Donc&nbsp;: **un `drive_page` = un screenshot de fin** (au moins). Le rapport DO
 - `drive_page` est un _alias sémantique_ opt-in, un **monomorphisme** de `chain_actions` qui n'apporte aucune logique mais nomme l'intention.
 - Un projet pourrait théoriquement importer **uniquement** `chain_actions` et créer son propre alias (`drive_workflow`, `drive_section`, `drive_component`, etc.) sans toucher au framework.
 
-C'est cohérent avec la philosophie «&nbsp;_grammaire souveraine_&nbsp;» du Holy Book. Voir [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
+C'est cohérent avec la philosophie «&nbsp;_grammaire souveraine_&nbsp;» de la Mélodie. Voir [`../../11-independence/01-sovereign-grammar.md`](../../11-independence/01-sovereign-grammar.md)
 
 ## Tests dédiés
 
