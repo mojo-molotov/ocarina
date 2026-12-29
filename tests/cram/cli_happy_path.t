@@ -10,3 +10,4 @@ Valid args produce a deterministic parsed config
   logger=terminal
   only=()
   exclude=()
+  tag=()

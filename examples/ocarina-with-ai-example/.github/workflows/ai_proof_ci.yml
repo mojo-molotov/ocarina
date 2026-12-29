@@ -1,0 +1,59 @@
+name: ai_proof CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          allow-prereleases: true # required: 3.14 is pre-release on GitHub Actions
+
+      - name: Cache virtual environment
+        id: cache-venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: |
+            venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-
+
+      - name: Install dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install . ruff mypy mypy-extensions typing-extensions pre-commit
+
+      # The same hooks as on a developer's machine: one list of checks, not two.
+      - name: Pre-commit
+        run: |
+          source .venv/bin/activate
+          pre-commit run --all-files --show-diff-on-failure --config .pre-commit-config.yaml
+
+      - name: Get the suite gardener
+        uses: actions/checkout@v4
+        with:
+          repository: mojo-molotov/ocarina
+          ref: main # the suite gardener
+          path: .melody
+          sparse-checkout: books/ocarina-melody/ai/skills/audit-ai-setup/scripts
+
+      - name: Suite hygiene
+        run: python .melody/books/ocarina-melody/ai/skills/audit-ai-setup/scripts/suite_gardener.py --root . --strict

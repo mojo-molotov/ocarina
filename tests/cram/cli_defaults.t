@@ -10,3 +10,4 @@ Unset flags fall back to declared defaults
   logger=terminal+file
   only=()
   exclude=()
+  tag=()

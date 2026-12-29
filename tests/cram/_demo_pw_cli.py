@@ -32,6 +32,7 @@ def main() -> None:
     print(f"trace_dir={store.get('trace_dir')}")
     print(f"only={store.get('only')}")
     print(f"exclude={store.get('exclude')}")
+    print(f"tag={store.get('tag')}")
 
 
 if __name__ == "__main__":

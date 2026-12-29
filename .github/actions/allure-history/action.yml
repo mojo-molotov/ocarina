@@ -93,4 +93,4 @@ runs:
       with:
         name: allure-report
         path: ${{ inputs.report-dir }}
-        retention-days: 1
+        retention-days: 90 # the site is published again from it

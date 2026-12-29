@@ -31,6 +31,7 @@ def main() -> None:
     print(f"logger={store.get('logger')}")
     print(f"only={store.get('only')}")
     print(f"exclude={store.get('exclude')}")
+    print(f"tag={store.get('tag')}")
 
 
 if __name__ == "__main__":

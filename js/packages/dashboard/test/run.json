@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "20260131T100000Z-example",
+    "started_at": "2026-01-31T10:00:00+00:00",
+    "finished_at": "2026-01-31T10:00:09+00:00",
+    "duration_s": 9,
+    "browser": "firefox"
+  },
+  "campaigns": [
+    {
+      "name": "Shop",
+      "suites": [
+        {
+          "name": "Cart",
+          "tests": [
+            {
+              "name": "Add to cart",
+              "id": "add-to-cart",
+              "tags": ["cart"],
+              "status": "passed",
+              "step": 2,
+              "started_at": "2026-01-31T10:00:00+00:00",
+              "finished_at": "2026-01-31T10:00:09+00:00",
+              "duration_s": 9,
+              "error_type": null,
+              "error_message": null,
+              "cause": null,
+              "retried": false,
+              "flaky": false,
+              "retries": [],
+              "screenshots": [],
+              "watcher_emissions": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

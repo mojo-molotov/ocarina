@@ -34,6 +34,7 @@ def create_playwright_screenshotter(  # noqa: PLR0913
     file_ext: str = ".png",
     default_burst_delay: float = 0.5,
     enable_full_page: bool = True,
+    run_id: str | None = None,
 ) -> Screenshotter[PlaywrightDriver]:
     """Create a Screenshotter configured for Ocarina's PlaywrightDriver."""
     config = ScreenshotterConfig[PlaywrightDriver](
@@ -42,6 +43,7 @@ def create_playwright_screenshotter(  # noqa: PLR0913
         health_check=playwright_driver_healthcheck,
         save_full_page=_playwright_save_full_page if enable_full_page else None,
         default_burst_delay=default_burst_delay,
+        run_id=run_id,
     )
 
     return Screenshotter(driver, logger, config)

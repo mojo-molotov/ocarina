@@ -1,0 +1,28 @@
+# How the dashboard is made
+
+## Choices
+
+- **Static pages, no server, no runtime dependency.** Each run is one HTML file. The tests are in the HTML: the page reads without JavaScript, which only adds the filters, the theme and the zoom.
+- **One input: the run manifest** (`schema_version: 1`), written by Ocarina. The dashboard never reads the logs or guesses from the dates of the files. Another version of the schema is refused.
+- **The site is its own archive.** `runs/<run_id>/data.json` is enough to draw a run again, so a new version of the dashboard also refreshes the old runs.
+- **Ocarina stays pure Python.** `generate_dashboard` calls a command, and a missing Node.js is a warning.
+
+## Files
+
+| File             | Job                                                         |
+| ---------------- | ----------------------------------------------------------- |
+| `manifest.ts`    | Checks a manifest, and counts                               |
+| `theme.ts`       | Colors, fonts, contrast. The only file that names a color   |
+| `style.ts`       | Layout                                                      |
+| `page.ts`        | A run as a page                                             |
+| `build.ts`       | Reads, copies the screenshots, writes, removes the old runs |
+| `client/main.ts` | Filters, theme, zoom                                        |
+
+## Rules
+
+- **Flaky and browser crash are never added up.** A crash says nothing about the application.
+- **What is not known is written "Unknown"**, never 0. A missing screenshot says so.
+- **A status is always written**, never only a color. Colors are only used for a status.
+- **Only images are copied**, checked by their content: a path in a manifest could lead to any file, and the site may be public.
+- Dates are in UTC, and say so.
+- Every button is at least 44 px high, and nothing needs a mouse over it.

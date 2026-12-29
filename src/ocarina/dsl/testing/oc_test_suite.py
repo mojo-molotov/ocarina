@@ -22,9 +22,11 @@ from ocarina.custom_invariants.testing.oc_test_runners_names import (
     validate_test_runners_names,
 )
 from ocarina.custom_invariants.testing.workers import validate_workers_amount
+from ocarina.dsl.testing.attempts import RecordedResult
 from ocarina.dsl.testing.filter_tests_by_ids import filter_tests_by_ids
 from ocarina.dsl.testing.internals.test_executor import TestExecutor
 from ocarina.dsl.testing.internals.test_flow import TestFlow
+from ocarina.dsl.testing.tags import as_tags
 from ocarina.infra.drivers_pool import WarmupTimeoutError
 from ocarina.opinionated.infra.act_counter import ActCounter as ThreadsBasedActCounter
 
@@ -37,6 +39,7 @@ if TYPE_CHECKING:
     )
     from ocarina.custom_types.thunk import Thunk
     from ocarina.dsl.testing.oc_test import Test
+    from ocarina.dsl.testing.tags import Tags
     from ocarina.infra.act_counter import ActCounter
     from ocarina.infra.drivers_pool import WebDriversPool
     from ocarina.ports.ilogger import ILogger
@@ -85,6 +88,8 @@ class TestSuite[Driver]:
         saturate_workers: bool | None = None,
         only_ids: Iterable[str] = (),
         exclude_ids: Iterable[str] = (),
+        tags: Iterable[str] = (),
+        only_tags: Iterable[str] = (),
     ) -> None:
         """Initialize test suite.
 
@@ -105,6 +110,10 @@ class TestSuite[Driver]:
                      Mutually exclusive with exclude_ids.
             exclude_ids: If non-empty, drop tests whose test_id is in this set.
                         Mutually exclusive with only_ids.
+            tags: Labels given to every test of the suite.
+            only_tags: If non-empty, keep only the tests that have at least one of
+                      these tags, theirs or inherited from the suite and campaign.
+                      Applied on top of only_ids and exclude_ids.
 
         Raises:
             ValueError: If both only_ids and exclude_ids are non-empty.
@@ -129,10 +138,14 @@ class TestSuite[Driver]:
         self._autoscreen_on_fail = autoscreen_on_fail
         self._saturate_workers = saturate_workers
 
+        self.tags = as_tags(tags)
+        self._only_tags = as_tags(only_tags)
+        self._campaign_tags: Tags = frozenset()
+
         self._campaign_name: str = ""
         self._cycle_name: str = ""
 
-        self._tests = filter_tests_by_ids(
+        self._tests_by_ids = filter_tests_by_ids(
             tests,
             only=only_ids,
             exclude=exclude_ids,
@@ -140,6 +153,34 @@ class TestSuite[Driver]:
                 lambda: f"{self.name}: filtering tests..."
             ),
         )
+
+    @property
+    def has_tag_filter(self) -> bool:
+        """Tell whether the suite only keeps some tags."""
+        return bool(self._only_tags)
+
+    @property
+    def _tests(self) -> Sequence[Test[Driver]]:
+        """The tests to run. Not known before the campaign gives its tags."""
+        if not self._only_tags:
+            return self._tests_by_ids
+        return [
+            test
+            for test in self._tests_by_ids
+            if self._only_tags & self._all_tags_of(test)
+        ]
+
+    def _all_tags_of(self, test: Test[Driver]) -> Tags:
+        return self._campaign_tags | self.tags | test.tags
+
+    def skip_all(self) -> TestSuiteResults:
+        """Return the results of a suite that does not run."""
+        return {
+            test.name: RecordedResult(
+                None, -1, test.test_id, tags=self._all_tags_of(test)
+            )
+            for test in self._tests
+        }
 
     def _build_flow(self) -> TestFlow[Driver]:
         """Construct a TestFlow wired to this suite's dependencies."""
@@ -225,13 +266,17 @@ class TestSuite[Driver]:
         )
 
         flow = self._build_flow()
+        selected = self._tests
+
+        def _run(test: Test[Driver]) -> RecordedResult:
+            return flow.run(test, tags=self._all_tags_of(test))
 
         if max_workers == 1:
-            self._guards_with_mounted_tests(self._tests)
-            for test in self._tests:
-                self._results[test.name] = flow.run(test)
+            self._guards_with_mounted_tests(selected)
+            for test in selected:
+                self._results[test.name] = _run(test)
         else:
-            if resolved_saturate_workers and len(self._tests) > 0:
+            if resolved_saturate_workers and len(selected) > 0:
                 try:
                     self._drivers_pool.warmup()
                 except WarmupTimeoutError:
@@ -254,13 +299,13 @@ class TestSuite[Driver]:
                     max_workers=max_workers
                 )
             else:
-                tests = self._tests
+                tests = selected
 
             self._guards_with_mounted_tests(tests)
 
             with ThreadPoolExecutor(max_workers=max_workers) as executor:
                 futures = {
-                    executor.submit(flow.run, test): (test.name, test.test_id)
+                    executor.submit(_run, test): (test.name, test.test_id)
                     for test in tests
                 }
 

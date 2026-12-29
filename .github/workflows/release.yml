@@ -1,0 +1,326 @@
+name: Release
+
+# Started by hand, never by a push:
+#
+#     nothing new in pyproject.toml ── release + a version ──> version: a branch, to open as a pull request
+#     a new version is merged ──> pack ──> verify ── release ──> publish: PyPI, npm, tag, GitHub release
+#                                                                  └──> pages: the books ──> published: read back
+#
+# A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
+# PyPI and npm trust this file by its name, and the "pypi" and "npm" environments: no token is kept.
+# How to release: CONTRIBUTING.md
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: rehearse packs and verifies only; release prepares the version, or publishes it
+        type: choice
+        options: [rehearse, release]
+        default: rehearse
+      version:
+        description: The version to prepare, such as 1.2.0. Leave it empty to publish.
+        type: string
+        default: ""
+
+permissions: {}
+
+# One release at a time, and none cut halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# No cache in this workflow: what another workflow stored would end up in what is published.
+jobs:
+  plan:
+    name: Plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      state: ${{ steps.plan.outputs.state }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - id: plan
+        env:
+          MODE: ${{ inputs.mode }}
+          ASKED: ${{ inputs.version }}
+        run: |
+          state="$(python tooling/release.py state)"
+          current="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          if [ "$state" = version ]; then
+            if [ "$MODE" = release ] && [ -z "$ASKED" ]; then
+              echo "::error::$current is already released: give the next version."
+              exit 1
+            fi
+            say "$current is already released. A release with a version prepares the next one."
+            exit 0
+          fi
+          if [ -n "$ASKED" ]; then
+            echo "::error::$current waits to be published: leave the version empty."
+            exit 1
+          fi
+          python tooling/release.py check
+          if [ "$MODE" = release ]; then
+            say "$current is packed, verified, then published."
+          else
+            say "$current is packed and verified. Nothing is published."
+          fi
+
+  version:
+    name: Prepare the version
+    needs: plan
+    if: inputs.mode == 'release' && needs.plan.outputs.state == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - run: python tooling/release.py bump "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+      # A person opens the pull request: GitHub starts no check on one that a workflow opens.
+      - name: Push the branch
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "release/$VERSION"
+          git commit --all --message "chore: release $VERSION"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "release/$VERSION"
+          echo "[Open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...release/$VERSION?expand=1), and write what changed in each book in CHANGELOG.md." >> "$GITHUB_STEP_SUMMARY"
+
+  pack:
+    name: Pack
+    needs: plan
+    if: needs.plan.outputs.state == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Build the Python package
+        run: |
+          pip install build twine
+          python -m build --outdir dist/python
+          twine check --strict dist/python/*
+      - name: Only Ocarina goes into the Python package
+        run: |
+          if tar --list --file dist/python/*.tar.gz | grep -E '^[^/]+/(books|examples|js|tooling|\.github)/'; then
+            echo '::error::These files must stay out of the Python package.'
+            exit 1
+          fi
+      - name: Build the npm packages
+        working-directory: js
+        run: |
+          npm ci --ignore-scripts
+          npm run format:check
+          npm test
+          mkdir -p ../dist/npm
+          npm pack --workspaces --pack-destination ../dist/npm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist
+          if-no-files-found: error
+          retention-days: 30
+
+  # The very files that are published.
+  verify:
+    name: Verify ${{ matrix.example }} on ${{ matrix.os }}
+    needs: pack
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        example: [ocarina-example, ocarina-with-ai-example, ocarina-with-playwright-example]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: bash tooling/check-example.sh "${{ matrix.example }}" dist/python/*.whl
+
+  verify-npm:
+    name: Verify the npm packages on ${{ matrix.os }}
+    needs: pack
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: bash tooling/check-dashboard.sh dist/npm/ocarina-dashboard-*.tgz
+
+  verify-books:
+    name: Verify the books
+    needs: pack
+    permissions:
+      contents: read
+    uses: ./.github/workflows/books.yml
+
+  pypi:
+    name: Publish to PyPI
+    needs: [plan, verify, verify-npm, verify-books]
+    if: inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write # the proof of identity for PyPI, and nothing else
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/python
+          skip-existing: true # to finish a release that stopped halfway
+
+  npm:
+    name: Publish to npm
+    needs: [plan, pypi]
+    if: inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          for file in dist/npm/*.tgz; do
+            name="$(tar --extract --to-stdout --file "$file" package/package.json | jq --raw-output .name)"
+            if [ "$(npm view "$name@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+              echo "$name@$VERSION is already there."
+            else
+              npm publish "./$file" --access public
+            fi
+          done
+
+  tag:
+    name: Tag and GitHub release
+    needs: [plan, npm]
+    if: inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          python tooling/release.py notes > notes.md
+          gh release create "$VERSION" dist/python/* dist/npm/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+
+  pages:
+    name: Books
+    needs: tag
+    if: inputs.mode == 'release'
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  published:
+    name: Read everything back
+    needs: [plan, pages]
+    if: inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: python tooling/published.py "$VERSION" dist
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}

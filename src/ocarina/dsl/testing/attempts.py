@@ -9,6 +9,7 @@ if TYPE_CHECKING:
 
     from ocarina.custom_types.failure_cause import FailureCause
     from ocarina.custom_types.oc_test_layers import TestId, TestResult, TestSuiteResult
+    from ocarina.dsl.testing.tags import Tags
 
 
 @final
@@ -37,13 +38,14 @@ class Attempt:
 
 @final
 class RecordedResult(tuple["TestResult", int, "TestId"]):  # noqa: SLOT001 — a tuple can't have non-empty slots.
-    """A ``TestSuiteResult`` that also carries the attempts.
+    """A ``TestSuiteResult`` that also carries the attempts and the tags.
 
     It is the same tuple of three as before, so that the code that unpacks or
     compares the results goes on working.
     """
 
     attempts: tuple[Attempt, ...]
+    tags: Tags
 
     def __new__(
         cls,
@@ -52,16 +54,23 @@ class RecordedResult(tuple["TestResult", int, "TestId"]):  # noqa: SLOT001 — a
         test_id: TestId,
         *,
         attempts: Sequence[Attempt] = (),
+        tags: Tags = frozenset(),
     ) -> Self:
-        """Build the tuple, then attach the attempts."""
+        """Build the tuple, then attach the rest."""
         self = super().__new__(cls, (result, steps_count, test_id))
         self.attempts = tuple(attempts)
+        self.tags = tags
         return self
 
 
 def attempts_of(result: TestSuiteResult) -> tuple[Attempt, ...]:
     """Return the attempts of a result. Empty for a plain tuple or a skipped test."""
     return result.attempts if isinstance(result, RecordedResult) else ()
+
+
+def tags_of(result: TestSuiteResult) -> Tags:
+    """Return the tags of a result. Empty for a plain tuple."""
+    return result.tags if isinstance(result, RecordedResult) else frozenset()
 
 
 def is_retried(attempts: Sequence[Attempt]) -> bool:

@@ -1,0 +1,232 @@
+/**
+ * From run manifests to a static site.
+ *
+ *     index.html                  the latest run
+ *     runs/<run_id>/index.html    each kept run
+ *     runs/<run_id>/data.json     its manifest, with the screenshots' paths from the site's root
+ *     screenshots/<sha256>.png
+ *     reports.json                the list of the runs
+ *
+ * The site is its own archive: build again into the same folder, and the previous runs stay, up to `keep`.
+ */
+
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { type Manifest, ManifestError, parseManifest, summarize } from './manifest.ts';
+import { type FlakyEntry, renderPage, type RunEntry } from './page.ts';
+import { resolveTheme, type Theme } from './theme.ts';
+
+export interface BuildOptions {
+  /** Manifests, or folders of manifests. */
+  inputs: readonly string[];
+  output: string;
+  theme?: Theme;
+  /** How many runs to keep. Default: 20. */
+  keep?: number;
+  /** Called for what is missing but does not stop the build. */
+  warn?: (message: string) => void;
+}
+
+export interface BuildResult {
+  /** Latest first. */
+  runs: RunEntry[];
+  index: string;
+}
+
+const readJson = async (path: string): Promise<unknown> => {
+  const text = await readFile(path, 'utf8');
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new ManifestError(`${path} is not JSON`);
+  }
+};
+
+async function manifestFiles(input: string): Promise<string[]> {
+  if (!(await stat(input)).isDirectory()) return [input];
+  return (await readdir(input))
+    .filter((name) => name.endsWith('.json') && name !== 'latest.json')
+    .sort()
+    .map((name) => join(input, name));
+}
+
+const startsWith = (bytes: Buffer, signature: readonly number[], at = 0): boolean =>
+  signature.every((byte, i) => bytes[at + i] === byte);
+
+/** Looks at the content: the site is public, and a path in a manifest could lead to any file. */
+function imageType(bytes: Buffer): string | null {
+  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47])) return 'png';
+  if (startsWith(bytes, [0xff, 0xd8, 0xff])) return 'jpg';
+  if (
+    startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) &&
+    startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)
+  ) {
+    return 'webp';
+  }
+  return null;
+}
+
+/** Copies the screenshots into the site, and gives the manifest their new paths. */
+async function bringScreenshots(
+  manifest: Manifest,
+  base: string,
+  output: string,
+  warn: (message: string) => void,
+): Promise<Manifest> {
+  const bring = async (path: string | null): Promise<string | null> => {
+    if (path === null) return null;
+    const file = resolve(base, path);
+    const bytes = await readFile(file).catch(() => null);
+    const type = bytes && imageType(bytes);
+    if (!bytes || type === null) {
+      warn(bytes ? `Not a PNG, JPEG or WebP image: ${file}` : `Screenshot missing: ${file}`);
+      return null;
+    }
+    const name = createHash('sha256').update(bytes).digest('hex').slice(0, 32);
+    const target = `screenshots/${name}.${type}`;
+    if (!existsSync(join(output, target))) await writeFile(join(output, target), bytes);
+    return target;
+  };
+  await mkdir(join(output, 'screenshots'), { recursive: true });
+  const copy = structuredClone(manifest);
+  for (const campaign of copy.campaigns) {
+    for (const test of campaign.suites.flatMap((suite) => suite.tests)) {
+      for (const shot of test.screenshots ?? []) shot.path = await bring(shot.path);
+      for (const emission of test.watcher_emissions ?? []) {
+        const paths: (string | null)[] = [];
+        for (const path of emission.screenshots) paths.push(await bring(path));
+        emission.screenshots = paths;
+      }
+    }
+  }
+  return copy;
+}
+
+/** The runs of the site that is already there. */
+async function previousRuns(output: string): Promise<Manifest[]> {
+  if (!existsSync(output) || (await readdir(output)).length === 0) return [];
+  if (!existsSync(join(output, 'reports.json'))) {
+    throw new Error(`${output} is not empty and is not a dashboard: choose another folder`);
+  }
+  const runs = join(output, 'runs');
+  const names = existsSync(runs) ? await readdir(runs) : [];
+  const files = names
+    .map((name) => join(runs, name, 'data.json'))
+    .filter((file) => existsSync(file));
+  return Promise.all(files.map(async (file) => parseManifest(await readJson(file), file)));
+}
+
+const latestFirst = (a: Manifest, b: Manifest): number =>
+  Date.parse(b.run.started_at ?? '1970-01-01') - Date.parse(a.run.started_at ?? '1970-01-01') ||
+  b.run.run_id.localeCompare(a.run.run_id, 'en');
+
+export function flakyTests(manifests: readonly Manifest[]): FlakyEntry[] {
+  const entries = new Map<string, FlakyEntry>();
+  for (const { campaigns } of manifests) {
+    for (const campaign of campaigns) {
+      for (const suite of campaign.suites) {
+        for (const test of suite.tests) {
+          if (test.status === 'skipped') continue;
+          const key = JSON.stringify([campaign.name, suite.name, test.name]);
+          const entry = entries.get(key) ?? {
+            campaign: campaign.name,
+            suite: suite.name,
+            name: test.name,
+            flaky: 0,
+            runs: 0,
+          };
+          entry.runs += 1;
+          if (test.flaky) entry.flaky += 1;
+          entries.set(key, entry);
+        }
+      }
+    }
+  }
+  return [...entries.values()]
+    .filter((entry) => entry.flaky > 0)
+    .sort((a, b) => b.flaky / b.runs - a.flaky / a.runs || b.flaky - a.flaky);
+}
+
+const picturesOf = (manifest: Manifest): (string | null)[] =>
+  manifest.campaigns.flatMap((campaign) =>
+    campaign.suites.flatMap((suite) =>
+      suite.tests.flatMap((test) => [
+        ...(test.screenshots ?? []).map((shot) => shot.path),
+        ...(test.watcher_emissions ?? []).flatMap((emission) => emission.screenshots),
+      ]),
+    ),
+  );
+
+/** Removes what belongs to runs that are not kept. Only touches the two folders that the build fills. */
+async function prune(output: string, kept: readonly Manifest[]): Promise<void> {
+  const ids = new Set(kept.map((manifest) => manifest.run.run_id));
+  const pictures = new Set(kept.flatMap(picturesOf));
+  for (const id of await readdir(join(output, 'runs'))) {
+    if (!ids.has(id)) await rm(join(output, 'runs', id), { recursive: true });
+  }
+  for (const name of await readdir(join(output, 'screenshots'))) {
+    if (!pictures.has(`screenshots/${name}`)) await rm(join(output, 'screenshots', name));
+  }
+}
+
+export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
+  const { inputs, output, keep = 20, warn = () => undefined } = options;
+  if (!Number.isInteger(keep) || keep < 1) throw new Error('keep must be 1 or more');
+  const theme = resolveTheme(options.theme);
+
+  // Read everything first: a wrong file must not leave half a site.
+  const files = (await Promise.all(inputs.map(manifestFiles))).flat();
+  const read = await Promise.all(
+    files.map(async (file) => ({
+      base: dirname(resolve(file)),
+      manifest: parseManifest(await readJson(file), file),
+    })),
+  );
+  const byId = new Map((await previousRuns(output)).map((run) => [run.run.run_id, run]));
+  if (read.length + byId.size === 0) throw new Error(`No manifest in: ${inputs.join(', ')}`);
+
+  const script = await readFile(new URL('./client/main.js', import.meta.url), 'utf8');
+
+  // From here, the folder is a dashboard, even if the build is interrupted.
+  await mkdir(join(output, 'runs'), { recursive: true });
+  if (!existsSync(join(output, 'reports.json')))
+    await writeFile(join(output, 'reports.json'), '{}\n');
+  await mkdir(join(output, 'screenshots'), { recursive: true });
+  for (const { base, manifest } of read) {
+    byId.set(manifest.run.run_id, await bringScreenshots(manifest, base, output, warn));
+  }
+  const kept = [...byId.values()].sort(latestFirst).slice(0, keep);
+  const runs = kept.map((manifest) => ({
+    run_id: manifest.run.run_id,
+    started_at: manifest.run.started_at,
+    duration_s: manifest.run.duration_s,
+    summary: summarize(manifest),
+  }));
+  const flaky = flakyTests(kept);
+  const page = (manifest: Manifest, root: string): string =>
+    renderPage({ manifest, theme, root, runs, flaky, script });
+
+  for (const manifest of kept) {
+    const folder = join(output, 'runs', manifest.run.run_id);
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'data.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    await writeFile(join(folder, 'index.html'), page(manifest, '../../'));
+  }
+  const [latest] = kept;
+  const index = join(output, 'index.html');
+  if (latest) await writeFile(index, page(latest, './'));
+  const list = {
+    schema_version: 1,
+    latest: latest?.run.run_id,
+    runs: runs.map((run) => ({
+      ...run,
+      page: `runs/${run.run_id}/index.html`,
+      data: `runs/${run.run_id}/data.json`,
+    })),
+  };
+  await writeFile(join(output, 'reports.json'), `${JSON.stringify(list, null, 2)}\n`);
+  await prune(output, kept);
+  return { runs, index };
+}

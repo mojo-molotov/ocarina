@@ -7,9 +7,10 @@ Driver is inferred.
 from typing import TYPE_CHECKING, Any, final
 
 from ocarina.custom_types.test_runner import TestRunner
+from ocarina.dsl.testing.tags import as_tags
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from ocarina.custom_types.oc_test import (
         TestName,
@@ -38,6 +39,7 @@ class Test[Driver]:
         post_test_scenarios_fragments: Sequence[TestScenarioFragment[Driver]]
         | None = None,
         skipped: bool = False,
+        tags: Iterable[str] = (),
     ) -> None:
         """Test builder.
 
@@ -48,6 +50,7 @@ class Test[Driver]:
             pre_test_scenarios_fragments: Setup scenarios fragments run before scenario.
             post_test_scenarios_fragments: Setup scenarios fragments run after scenario.
             skipped: If True, test is registered but not executed.
+            tags: Labels to choose the test, on top of those of its suite and campaign.
 
         """
         if test_id is None:
@@ -59,6 +62,7 @@ class Test[Driver]:
         self._pre_test_scenarios_fragments = pre_test_scenarios_fragments or []
         self._post_test_scenarios_fragments = post_test_scenarios_fragments or []
         self._skipped = skipped
+        self.tags = as_tags(tags)
 
     def spawn(self, driver: Driver, logger: ILogger) -> TestRunner[Driver]:
         """Instantiate chains with (driver, logger). Returns TestRunner."""

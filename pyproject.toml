@@ -17,7 +17,7 @@ readme = "README.md"
 dependencies = ["python-docx>=1.2.0"]
 
 [project.urls]
-Documentation = "https://mojo-molotov.github.io/ocarina-holy-book"
+Documentation = "https://mojo-molotov.github.io/ocarina/melody"
 Homepage = "https://github.com/mojo-molotov/ocarina"
 Issues = "https://github.com/mojo-molotov/ocarina/issues"
 
@@ -57,7 +57,12 @@ ignore = [
 ]
 
 [tool.ruff]
-exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__"]
+exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__", "books/**", "examples/**", "js/**"]
+
+[tool.ruff.lint.per-file-ignores]
+"tooling/**" = ["INP001", "T201", "TRY301"]
+"tests/test_check_llms.py" = ["INP001"]
+"tests/test_release.py" = ["INP001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -117,3 +122,7 @@ precision = 2
 [build-system]
 requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
+
+# The books, the examples and the JavaScript side never go into the Python package.
+[tool.hatch.build.targets.sdist]
+exclude = ["/.claude", "/.github", "/books", "/examples", "/htmlcov", "/js", "/tooling"]

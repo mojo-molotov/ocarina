@@ -67,7 +67,8 @@ def _result_to_serializable(v: Any) -> dict[str, str]:  # noqa: ANN401
     raise TypeError(msg)
 
 
-def _retry_to_serializable(attempt: Attempt) -> dict[str, Any]:
+def retry_to_serializable(attempt: Attempt) -> dict[str, Any]:
+    """Return an attempt as JSON values."""
     return {
         "attempt": attempt.index,
         "started_at": attempt.started_at.isoformat(),
@@ -92,7 +93,7 @@ def _test_to_serializable(test: TestSuiteResult) -> list[Any]:
         "duration_s": round((finished_at - started_at).total_seconds(), 3),
         "retried": is_retried(attempts),
         "flaky": is_flaky(attempts),
-        "retries": [_retry_to_serializable(attempt) for attempt in attempts[:-1]],
+        "retries": [retry_to_serializable(attempt) for attempt in attempts[:-1]],
     }
     return [_result_to_serializable(result) | timeline, steps_count, test_id]
 

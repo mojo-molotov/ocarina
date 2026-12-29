@@ -1,0 +1,7 @@
+LICENSE
+README.md
+node_modules
+pnpm-lock.yaml
+
+.lintstagedrc.cjs
+.prettierrc.cjs

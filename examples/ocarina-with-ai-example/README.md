@@ -1,0 +1,54 @@
+# ocarina-with-ai-example
+
+A test suite for [CURA](https://katalon-demo-cura.herokuapp.com/), the demo site of a medical clinic. An AI wrote almost all of it:
+
+|              | Claude Code | Human |
+| ------------ | ----------- | ----- |
+| Code         | 99%         | 1%    |
+| Intelligence | 50%         | 50%   |
+
+The code was the easy part. What to test, what to doubt and when to stop was decided together.
+
+## What it found
+
+Most suites for CURA log in, book an appointment and stop there. This one looked for trouble, and CURA has some:
+
+- it accepts an appointment in the past;
+- it books the same appointment twice;
+- it lets a patient be in two distant clinics on the same day;
+- the history isn't in date order.
+
+**Those four tests are red, on purpose.** They stay red until CURA is fixed. In Chrome, two more are red: after logging out, the Back button shows the medical history again. Any other red is worth your time.
+
+[IDENTIFIED_GAPS.md](IDENTIFIED_GAPS.md) has the evidence for each, down to the line of PHP.
+
+## Run it
+
+You need Python 3.14 and a browser with its driver. There is nothing to configure: the demo account is public.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install . --group dev
+
+python -u src/main.py --browser firefox --driver-path ./geckodriver --workers 3 --logger terminal+file
+```
+
+The proofs go to `.reports/`: a Word document per test, and the results in JSON.
+
+## What to read
+
+- [CURA_FRD.md](CURA_FRD.md): what CURA does, and what it should do. No specification exists: the AI wrote this one from the site and its source. Read it as a hypothesis.
+- [RISK_MATRIX.md](RISK_MATRIX.md): what would hurt a clinic most, and how hard each case is tested.
+- [CURA_TEST_STRATEGY.md](CURA_TEST_STRATEGY.md): what is tested, and why in this order.
+- [LAYOUT.md](LAYOUT.md): where everything is.
+- [CLAUDE.md](CLAUDE.md): the rules the AI follows. They come from [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/using-ocarina-with-ai.html).
+
+## License
+
+MIT, Igor Casanova.
+
+---
+
+Built by [@mojo-molotov](https://github.com/mojo-molotov)  
+Fueled by figatellu and Квас.

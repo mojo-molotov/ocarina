@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, final
 from ocarina.aggregates.tests_layers import is_test_result_fail
 from ocarina.custom_errors.test_framework.driver_died import DriverDiedError
 from ocarina.dsl.testing_with_railway.internals.action_chain import ActionChain
+from ocarina.ports.iscoped_logger import IScopedLogger, LogScope
 from ocarina.railway.result import Fail
 
 if TYPE_CHECKING:
@@ -175,6 +176,7 @@ class TestExecutor[Driver]:
             driver=driver,
             test_name=test.name,
             taxonomy=taxonomy,
+            attempt=attempt,
         )
 
         result, should_retry = self._run_chain(
@@ -268,6 +270,7 @@ class TestExecutor[Driver]:
         driver: Driver,
         test_name: str,
         taxonomy: tuple[str, ...],
+        attempt: int,
     ) -> None:
         """Start all watchers. Failures are suppressed.
 
@@ -286,6 +289,10 @@ class TestExecutor[Driver]:
                 scoped_logger = self._create_logger().set_domain_taxonomy(
                     watcher_taxonomy
                 )
+                if isinstance(scoped_logger, IScopedLogger):
+                    scoped_logger.set_scope(
+                        LogScope(test=taxonomy, attempt=attempt, watcher=watcher.name)
+                    )
                 watcher.start(driver, scoped_logger, self._take_screenshot)
 
     def _stop_watchers(self, watchers: Sequence[Watcher[Driver]]) -> None:

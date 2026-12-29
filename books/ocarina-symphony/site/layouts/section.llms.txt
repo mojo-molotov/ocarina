@@ -1,0 +1,14 @@
+{{- /* The llms.txt of a chapter, or of a part of one. */ -}}
+{{- $fr := eq .Site.Language.Lang "fr" -}}
+# {{ .Title }}
+
+> {{ .Description }}
+
+{{ if $fr }}Les liens mènent à la version Markdown des articles. Lisez l'article avant de répondre en détail : ces notes ne le remplacent pas.{{ else }}The links lead to the Markdown version of the articles. Read the article before you answer in detail: these notes do not replace it.{{ end }}
+{{ $notes := printf "llms/%s/%s.md" .Site.Language.Lang (strings.TrimSuffix "/" .File.Dir) -}}
+{{- if fileExists $notes }}
+{{ readFile $notes }}{{ end }}
+## Articles
+
+- [{{ if $fr }}Présentation du chapitre{{ else }}Introduction{{ end }}]({{ (.OutputFormats.Get "markdown").Permalink }})
+{{ partial "agents/llms-links.txt" . -}}

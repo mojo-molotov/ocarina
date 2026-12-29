@@ -10,9 +10,10 @@ from ocarina.aggregates.tests_layers import is_test_result_fail
 from ocarina.custom_invariants.testing.oc_test_suites_names import (
     validate_test_suites_names,
 )
+from ocarina.dsl.testing.tags import as_tags
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from ocarina.custom_types.oc_test_layers import TestCampaignResults
     from ocarina.dsl.testing.oc_test_suite import TestSuite
@@ -32,6 +33,7 @@ class TestCampaign[Driver]:
         suites: Sequence[TestSuite[Driver]],
         max_workers: int,
         saturate_workers: bool | None = None,
+        tags: Iterable[str] = (),
     ) -> None:
         """Initialize the sequence.
 
@@ -40,6 +42,7 @@ class TestCampaign[Driver]:
             suites: Suites to execute. Must have unique names.
             max_workers: Concurrent workers applied to all campaigns.
             saturate_workers: Duplicate tests to reach max_workers. Default: None.
+            tags: Labels given to every test of the campaign.
 
         Raises:
             AggregateInvariantViolationError: If suite names are not unique.
@@ -54,9 +57,11 @@ class TestCampaign[Driver]:
         self._results: TestCampaignResults = {}
         self._max_workers = max_workers
         self._saturate_workers = saturate_workers
+        self.tags = as_tags(tags)
 
         for suite in self._suites:
             suite._campaign_name = self.name  # noqa: SLF001
+            suite._campaign_tags = self.tags  # noqa: SLF001
 
     def run_all(
         self, *, skip_all: bool = False, saturate_workers: bool = True
@@ -81,10 +86,7 @@ class TestCampaign[Driver]:
 
         if skip_all:
             for suite in self._suites:
-                self._results[suite.name] = {
-                    name: (None, -1, test_id)
-                    for name, test_id in suite.test_names_and_ids
-                }
+                self._results[suite.name] = suite.skip_all()
             return self._results
 
         for suite in self._suites:

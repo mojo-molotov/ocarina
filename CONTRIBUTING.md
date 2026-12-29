@@ -1,0 +1,46 @@
+# Working on Ocarina
+
+| Folder                   | What it is                                                           |
+| ------------------------ | -------------------------------------------------------------------- |
+| `src/`, `tests/`         | The Python package. Nothing else here goes into it.                  |
+| `js/`                    | The npm packages: the dashboard                                      |
+| `examples/`              | Three complete projects, to copy from                                |
+| `books/ocarina-melody`   | The book that teaches Ocarina, and the skills for AI agents          |
+| `books/ocarina-symphony` | The book that explains it                                            |
+| `tooling/`               | The scripts of this repository                                       |
+
+`igoristan`, the site that two examples test, and `tests-workers`, which gives them one-time codes, have their own repositories.
+
+## The examples follow Ocarina
+
+People and AI agents copy them, so they always work with the version they come with. Each push that touches Ocarina or an example copies each example out of the repository, installs it with this Ocarina and checks it. To do the same:
+
+```bash
+bash tooling/check-example.sh ocarina-example .
+```
+
+This opens no browser. For the real tests, on the live sites, run the `Examples` workflow by hand and tick the box.
+
+When you change what a user of Ocarina writes:
+
+1. change the three examples in the same pull request;
+2. change the pages of The Melody of Ocarina that show it;
+3. write it in `CHANGELOG.md`, under `Unreleased`.
+
+## One version for everything
+
+The Python package, the npm packages and the examples share one version. `python tooling/release.py bump 1.2.0` writes it everywhere, and each example then asks for exactly that Ocarina.
+
+`python tooling/release.py check` says what is missing. It also wants one line for each book in the changelog: what changed in it, or why nothing had to.
+
+To release, run the `Release` workflow by hand, on `main`:
+
+1. `rehearse` packs and checks everything, on Ubuntu and Windows, and publishes nothing.
+2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
+3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
+
+If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
+
+## The site
+
+`mojo-molotov.github.io/ocarina` holds the two books and the test report. The books are those of the last release, and their links to the code lead to that release. To fix a page sooner, run the `Pages` workflow by hand and choose `main`.

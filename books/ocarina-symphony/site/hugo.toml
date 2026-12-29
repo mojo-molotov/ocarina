@@ -1,0 +1,117 @@
+baseURL = "/"
+theme = "hugo-book"
+
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+disablePathToLower = true
+enableGitInfo = true
+enableEmoji = true
+enableRobotsTXT = true
+
+[languages.en]
+  locale = "en-US"
+  label = "English"
+  contentDir = "content.en"
+  weight = 1
+  title = "The Symphony of Ocarina"
+
+  # The agent catalogs exist once, at the site's root: English home only.
+  # This table replaces [outputs] below, it does not merge with it.
+  [languages.en.outputs]
+    home = ["html", "rss", "markdown", "llms", "ard", "aicatalog", "agentskills"]
+    section = ["html", "rss", "markdown", "llms"]
+    page = ["html", "markdown"]
+
+[languages.fr]
+  locale = "fr-FR"
+  label = "Français"
+  contentDir = "content.fr"
+  weight = 2
+  title = "La Symphonie d'Ocarina"
+
+# Every page also has a Markdown version, at <page>/index.md (https://llmstxt.org).
+[outputs]
+  home = ["html", "rss", "markdown", "llms"]
+  section = ["html", "rss", "markdown", "llms"]
+  page = ["html", "markdown"]
+
+# An llms.txt per language and per chapter, next to the pages it covers (https://llmstxt.org).
+# The articles are listed from the pages; the notes are in llms/<language>/.
+[outputFormats.llms]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  notAlternative = true
+
+# What the site offers AI agents, generated from static/skills/ and data/skills.yaml.
+[outputFormats.ard]
+  mediaType = "application/json"
+  path = ".well-known"
+  baseName = "ard"
+  isPlainText = true
+  notAlternative = true
+
+[outputFormats.aicatalog]
+  mediaType = "application/json"
+  path = ".well-known"
+  baseName = "ai-catalog"
+  isPlainText = true
+  notAlternative = true
+
+[outputFormats.agentskills]
+  mediaType = "application/json"
+  path = ".well-known/agent-skills"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = true
+
+# Skip JS minification only; HTML/CSS/JSON/SVG/XML follow `hugo --minify`.
+[minify]
+  disableJS = true
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+  [markup.highlight]
+    # true: Chroma writes colors inline (hugo-book ships no stylesheet
+    # for token classes)
+    noClasses = true
+    style = "dracula"
+
+[taxonomies]
+  tag = "tags"
+  series = "series"
+
+# "Tags" entry appended at the bottom of the sidebar (per language)
+[[languages.en.menu.after]]
+  name = "Tags"
+  pageRef = "/tags"
+  weight = 10
+
+[[languages.fr.menu.after]]
+  name = "Tags"
+  pageRef = "/tags"
+  weight = 10
+
+[params]
+  # Light/dark theme following the OS
+  BookTheme = "auto"
+  # Table of contents on the right of each page
+  BookToC = true
+  # '*': every root section shows up in the sidebar
+  BookSection = "*"
+  # Search: hugo-book's fuse.js disabled, replaced by Pagefind
+  BookSearch = false
+  # No Disqus, no service worker
+  BookComments = false
+  BookServiceWorker = false
+  BookPortableLinks = false
+  BookDateFormat = "2 January 2006"
+
+  # Who publishes the agent catalogs, and the project's own namespace under that domain
+  [params.agents]
+    publisher = "mojo-molotov.github.io"
+    project = "ocarina-symphony"
