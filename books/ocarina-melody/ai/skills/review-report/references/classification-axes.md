@@ -27,10 +27,10 @@ Two SKIPs with identical encoding in the JSON can have wildly different meaning;
 
 ### Cross-axis: did retries (test lives) get used?
 
-For every FAIL, check the log for retries. A test that died on its first life is a different signal from one that died after exhausting all lives —
-the second is closer to a chronic flake or a real defect (per `analyse-flakiness`).
+For every test, green ones included, look for retries in the terminal output (below). A test that died on its first life is a different signal from
+one that died after exhausting all lives — the second is closer to a chronic flake or a real defect (per `analyse-flakiness`).
 
-## Where a retry can be seen
+**Where a retry can be seen**
 
 Neither the JSON nor the log files show it: Ocarina erases the log of an attempt before the next one. Only the terminal output has the line
 `Test died! Life: 1/5`, with the error just above. Ask for that output (in the CI, the log of the job). Without it, write "retries: not checked",
