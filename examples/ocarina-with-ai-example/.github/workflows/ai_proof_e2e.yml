@@ -63,18 +63,15 @@ jobs:
         uses: browser-actions/setup-firefox@fcf821c621167805dd63a29662bd7cb5676c81a8
 
       # --- Chrome ---
-      # ubuntu-latest ships google-chrome-stable; no setup action needed.
-      # Download chromedriver matched to the installed Chrome version.
+      # ubuntu-latest ships Chrome and the matching chromedriver, in $CHROMEWEBDRIVER.
+      # Do not download it by Chrome's exact version: not every version is published.
 
       - name: Install chromedriver
         if: matrix.browser == 'chrome'
         run: |
-          CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
-          wget -q -O chromedriver.zip \
-            "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
-          unzip -q chromedriver.zip
-          mv chromedriver-linux64/chromedriver ./chromedriver
-          chmod +x ./chromedriver
+          google-chrome-stable --version
+          cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+          ./chromedriver --version
 
       # --- Run ---
 
