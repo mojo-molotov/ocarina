@@ -13,7 +13,7 @@ series_order: 9
 >
 > Pour tourner, Ocarina n'a besoin que de deux ports. Le reste (`WebDriversPool`, `Screenshotter`, etc.) vit dans `infra/`, pas dans `ports/`. Un _port_ dit de quoi le DSL a besoin, et l'_infra_ contient les _adapters_ qui le lui apportent.
 >
-> Le dossier contient aussi deux capacités facultatives pour les loggers, `IReadableLog` et `IScopedLogger`, ajoutées après la `1.1.14`.
+> Le dossier contient aussi deux capacités facultatives pour les loggers, `IReadableLog` et `IScopedLogger`, ajoutées dans la `1.2.0`.
 
 ## `ILogger`
 

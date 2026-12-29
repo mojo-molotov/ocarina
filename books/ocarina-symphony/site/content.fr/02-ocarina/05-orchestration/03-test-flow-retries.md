@@ -207,7 +207,7 @@ type TestSuiteResult = tuple[TestResult, _TestStepsCount, TestId]
 - `_TestStepsCount`&nbsp;: `int`, qui vaut `-1` si le test a été _skippé_.
 - `TestId`&nbsp;: `str`.
 
-Mais il fallait aussi transmettre les tentatives et les tags. Ajouter un élément au triplet aurait cassé tout le code qui écrit `outcome, _, _ = result`. Depuis la version qui suit la `1.1.14`, `TestFlow` retourne donc un `RecordedResult`&nbsp;: c'est toujours un triplet, avec trois attributs en plus.
+Mais il fallait aussi transmettre les tentatives et les tags. Ajouter un élément au triplet aurait cassé tout le code qui écrit `outcome, _, _ = result`. Depuis la `1.2.0`, `TestFlow` retourne donc un `RecordedResult`&nbsp;: c'est toujours un triplet, avec trois attributs en plus.
 
 ```python
 class RecordedResult(tuple["TestResult", int, "TestId"]):

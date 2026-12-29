@@ -16,8 +16,6 @@ Why `driver.submit`? Playwright only answers to the thread that started it, and 
 
 You need Python 3.14 and Redis, which keeps the parallel workers from asking for the same one-time code.
 
-> These examples follow the Ocarina of this repository, ahead of the last version on PyPI. Until the next one is out, once the environment below is installed and active, also run `pip install --force-reinstall --no-deps "ocarina @ git+https://github.com/mojo-molotov/ocarina"`. With 1.1.14 from PyPI, the tests stop at startup.
-
 ```bash
 docker run -d -p 6379:6379 redis:8
 

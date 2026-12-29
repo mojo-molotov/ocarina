@@ -12,7 +12,7 @@ tags: ["ocarina", "selenium"]
 
 > Source files: [`src/ocarina/dsl/testing/attempts.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/attempts.py) and [`src/ocarina/dsl/testing/classify_failure.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/classify_failure.py)
 >
-> Added after `1.1.14`.
+> Added in `1.2.0`.
 
 ## Behind a pass, there may be two failures
 

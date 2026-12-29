@@ -56,7 +56,7 @@ La configuration est immuable&nbsp;: on la prépare une fois, et tous les tests 
 
 Par défaut, les captures de tous les runs s'entassent dans le même dossier. Au troisième run de la journée, plus moyen de savoir lesquelles viennent du dernier.
 
-Dans les versions qui suivent la `1.1.14`, on peut donner un `run_id`, et chaque run a son propre dossier&nbsp;:
+Depuis la `1.2.0`, on peut donner un `run_id`, et chaque run a son propre dossier&nbsp;:
 
 ```python
 RUN_ID = create_run_id()   # 20260131T100000Z-1a2b3c4d

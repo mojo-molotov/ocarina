@@ -71,7 +71,7 @@ lambda: store.set("tag", tuple(ns.tag)),
 Notes:
 
 - **Inversions** on `headless` and `force_delete_tmp_dirs`: we store the positive value.
-- **`tuple(...)`** on `only`, `exclude` and `tag`: convert to an immutable tuple. `--tag`, added after `1.1.14`, can go with `--only` or `--exclude` (see [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
+- **`tuple(...)`** on `only`, `exclude` and `tag`: convert to an immutable tuple. `--tag`, added in `1.2.0`, can go with `--only` or `--exclude` (see [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
 
 ### 2. "create validate only exclude mutex effect"
 

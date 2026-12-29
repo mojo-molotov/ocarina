@@ -207,7 +207,7 @@ type TestSuiteResult = tuple[TestResult, _TestStepsCount, TestId]
 - `_TestStepsCount`: `int`, `-1` if the test was skipped.
 - `TestId`: `str`.
 
-But the attempts and the tags had to get through as well. A fourth element would have broken all the code that says `outcome, _, _ = result`. So, in the version after `1.1.14`, `TestFlow` returns a `RecordedResult`: still a tuple of three, with three extra attributes.
+But the attempts and the tags had to get through as well. A fourth element would have broken all the code that says `outcome, _, _ = result`. So, since `1.2.0`, `TestFlow` returns a `RecordedResult`: still a tuple of three, with three extra attributes.
 
 ```python
 class RecordedResult(tuple["TestResult", int, "TestId"]):

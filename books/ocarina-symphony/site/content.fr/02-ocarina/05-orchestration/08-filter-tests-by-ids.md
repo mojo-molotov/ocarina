@@ -164,7 +164,7 @@ Le filtrage est fait **à la construction de la suite**, pas à l'exécution.
 
 Un ID désigne un test précis. Mais comment lancer «&nbsp;_tout ce qui touche à la connexion_&nbsp;», ou «&nbsp;_tout ce qui couvre le risque RI-03_&nbsp;»&nbsp;? Il faudrait tenir à jour une liste d'IDs, et ne pas oublier d'y ajouter chaque nouveau test.
 
-Avec les tags, ajoutés après la `1.1.14`, c'est le test lui-même qui dit de quoi il parle. On peut en poser sur un test, sur une suite ou sur une campagne, et ils s'héritent vers le bas&nbsp;:
+Avec les tags, ajoutés dans la `1.2.0`, c'est le test lui-même qui dit de quoi il parle. On peut en poser sur un test, sur une suite ou sur une campagne, et ils s'héritent vers le bas&nbsp;:
 
 ```python
 TestCampaign(name="Smoke", tags=("smoke",), suites=[

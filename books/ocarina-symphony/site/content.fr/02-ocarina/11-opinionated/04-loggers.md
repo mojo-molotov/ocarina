@@ -146,7 +146,7 @@ Il sert dans les tests internes du framework, dont la sortie doit rester lisible
 
 Un test échoue, puis réussit à la tentative suivante. Entre les deux, `cleanup()` a supprimé son fichier de log. Et le terminal, lui, mélange les lignes de tous les workers. Comment un rapport pourrait-il montrer ce qui s'est passé pendant la première tentative&nbsp;?
 
-`EventLogger`, ajouté après la `1.1.14`, enveloppe un autre logger. Il lui transmet chaque appel, donc rien ne change ni dans le terminal, ni dans les fichiers. Et au passage, il note chaque ligne sous forme d'**événement**&nbsp;:
+`EventLogger`, ajouté dans la `1.2.0`, enveloppe un autre logger. Il lui transmet chaque appel, donc rien ne change ni dans le terminal, ni dans les fichiers. Et au passage, il note chaque ligne sous forme d'**événement**&nbsp;:
 
 ```python
 events = EventsLog(Path(".reports") / "events" / f"{run_id}.jsonl")   # un seul pour tout le run

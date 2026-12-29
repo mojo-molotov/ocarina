@@ -56,7 +56,7 @@ Immutable. Configure once, ship.
 
 By default, the screenshots of every run pile up in the same folder. By the third run of the day, there is no telling which ones come from the last.
 
-In versions after `1.1.14`, you can pass a `run_id`, and each run gets its own folder:
+Since `1.2.0`, you can pass a `run_id`, and each run gets its own folder:
 
 ```python
 RUN_ID = create_run_id()   # 20260131T100000Z-1a2b3c4d

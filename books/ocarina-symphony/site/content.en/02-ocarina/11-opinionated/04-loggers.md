@@ -148,7 +148,7 @@ class MutedLogger(ILogger):
 
 A test fails, then passes on the next attempt. In between, `cleanup()` deleted its log file. And the terminal mixes the lines of every worker. So how could a report show what happened during the first attempt?
 
-`EventLogger`, added after `1.1.14`, wraps another logger. It passes every call on to it, so nothing changes in the terminal or in the files. And on the way, it writes each line down as an **event**:
+`EventLogger`, added in `1.2.0`, wraps another logger. It passes every call on to it, so nothing changes in the terminal or in the files. And on the way, it writes each line down as an **event**:
 
 ```python
 events = EventsLog(Path(".reports") / "events" / f"{run_id}.jsonl")   # one for the whole run
