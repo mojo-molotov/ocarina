@@ -1,7 +1,7 @@
 # CURA — Product risk matrix
 
-**Date:** 2026-12-29. **Status:** proposal. The impact order comes from the project's owner; the likelihood order and the cutoff are Claude's, to be
-confirmed.
+**Date:** 2026-12-29. **Status:** confirmed by the project's owner. The impact order is theirs; the likelihood order and the cutoff were
+proposed by Claude.
 
 What could go wrong for a clinic that really used CURA, and how hard to test each case. Made with the `assess-product-risks` skill of the
 [Melody](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody) (PRISMA method, ranking mode). Impact and likelihood are never multiplied.
@@ -46,8 +46,8 @@ quadrantChart
 
 - **Impact**: one person ordered the ten risks, from the most to the least serious. A second opinion would make it stronger.
 - **Likelihood**: from the evidence in `IDENTIFIED_GAPS.md` and the runs of 29 December 2026, not from an impression.
-- **Cutoff**: 60%, so the first six of each order count as high. At 50%, the exposure after logout would be called unlikely, although Chrome shows it
-  in every run.
+- **Cutoff** (the line between high and low): 60%, so the first six of each order count as high. At 50%, the exposure after logout would be called
+  unlikely, although Chrome shows it in every run.
 
 | Risk    | Evidence for the likelihood                                                                                    |
 | ------- | -------------------------------------------------------------------------------------------------------------- |
