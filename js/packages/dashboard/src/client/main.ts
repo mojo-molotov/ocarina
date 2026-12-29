@@ -2380,15 +2380,13 @@ function show(): void {
   if (form) form.dataset['count'] = placeOfCount();
 }
 
-/** On a phone, the count shares the line of the first heading, when nothing is at the right of it. */
-function placeOfCount(): 'heading' | 'card' | 'line' | 'none' {
+/** On a phone, the count shares the line of the first heading. Without one, its line is kept for it. */
+function placeOfCount(): 'heading' | 'line' | 'none' {
   if (one<HTMLElement>('.empty')?.hidden === false) return 'none';
   const panel = [testsPanel, altPanel].find((one) => one && !one.hidden);
   const from = panel === altPanel ? panel?.firstElementChild : panel;
-  if (from?.matches('.graphs-grid')) return 'card';
   const first = [...(from?.children ?? [])].find((child) => !(child as HTMLElement).hidden);
-  if (first?.matches('.block,.gal-group')) return 'heading';
-  return first?.matches('.wt-card') ? 'card' : 'line';
+  return first?.matches('.block,.gal-group') ? 'heading' : 'line';
 }
 
 /** On a phone, the status filters are tabs: as few rows as possible, and as even as possible. Never one tab alone. */
