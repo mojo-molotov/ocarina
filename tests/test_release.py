@@ -45,6 +45,7 @@ def repo(tmp_path: Path) -> Path:
     for example in release.EXAMPLES:
         folder = ROOT / "examples" / example
         files.append(f"examples/{example}/pyproject.toml")
+        files.append(f"examples/{example}/package.json")
         files += [
             path.relative_to(ROOT).as_posix()
             for path in (folder / ".github" / "workflows").glob("*.yml")
@@ -136,6 +137,13 @@ def test_an_example_left_behind_is_seen(repo: Path) -> None:
     _edit(project, "ocarina==1.1.0", "ocarina==1.0.0")
     assert release.problems(repo) == [
         "ocarina-example does not ask for ocarina==1.1.0."
+    ]
+
+    _edit(project, "ocarina==1.0.0", "ocarina==1.1.0")
+    node = repo / "examples/ocarina-example/package.json"
+    _edit(node, '"1.1.0"', '"1.0.0"')
+    assert release.problems(repo) == [
+        "ocarina-example does not ask for @ocarina/dashboard 1.1.0."
     ]
 
 

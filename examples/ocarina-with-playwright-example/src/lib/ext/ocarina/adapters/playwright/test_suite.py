@@ -4,9 +4,9 @@ from typing import TYPE_CHECKING, final
 
 from ocarina.dsl.testing.oc_test_suite import TestSuite as OriginalTestSuite
 from ocarina.infra.playwright.driver import PlaywrightDriver
-from ocarina.opinionated.loggers.create_matching_logger import create_matching_logger
 
 from constants.sys.transient_errors import transient_errors
+from lib.ext.ocarina.adapters.agnostic.run import create_recording_logger
 from lib.ext.ocarina.adapters.playwright.cli_getters import (
     get_exclude,
     get_logger_mode,
@@ -59,7 +59,7 @@ class TestSuite(OriginalTestSuite[PlaywrightDriver]):
         if create_logger is None:
 
             def _create_logger():  # noqa: ANN202
-                return create_matching_logger(get_logger_mode())
+                return create_recording_logger(get_logger_mode())
 
             create_logger = _create_logger
 

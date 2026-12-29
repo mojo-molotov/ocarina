@@ -135,4 +135,5 @@ test_post_logout_frenetic_navigation = create_selenium_test(
         test_chain=_scenario_frenetic_navigation(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-02"],
 )

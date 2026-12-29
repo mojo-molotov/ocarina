@@ -116,4 +116,5 @@ test_post_logout_bfcache_exposure = create_selenium_test(
         test_chain=_scenario_post_logout_bfcache_exposure(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-02"],
 )

@@ -65,4 +65,5 @@ test_valid_login = create_selenium_test(
     test_scenario=lambda driver, logger: Scenario(
         test_chain=_scenario_valid_login(driver, logger)
     ),
+    tags=["RI-03"],
 )

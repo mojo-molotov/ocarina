@@ -26,6 +26,8 @@ Most suites for CURA log in, book an appointment and stop there. This one looked
 
 You need Python 3.14 and a browser with its driver. There is nothing to configure: the demo account is public.
 
+> These examples follow the Ocarina of this repository, ahead of the last version on PyPI. Until the next one is out, once the environment below is installed and active, also run `pip install --force-reinstall --no-deps "ocarina @ git+https://github.com/mojo-molotov/ocarina"`. With 1.1.14 from PyPI, the tests stop at startup.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -34,7 +36,7 @@ pip install . --group dev
 python -u src/main.py --browser firefox --driver-path ./geckodriver --workers 3 --logger terminal+file
 ```
 
-The proofs go to `.reports/`: a Word document per test, and the results in JSON.
+The proofs go to `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 24), as soon as it is on npm. Without it, the run only says that there is no dashboard.
 
 ## What to read
 

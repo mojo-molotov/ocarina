@@ -19,4 +19,5 @@ def create_user_journeys_campaign(
         suites=[
             create_user_journeys_suite(drivers_pool=drivers_pool),
         ],
+        tags=["journey"],
     )

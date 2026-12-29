@@ -130,4 +130,5 @@ test_book_and_verify_history = create_selenium_test(
         watchers=[create_php_error_watcher()],
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["booking", "history", "RI-08"],
 )

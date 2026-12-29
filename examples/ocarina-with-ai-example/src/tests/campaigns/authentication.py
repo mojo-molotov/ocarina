@@ -25,4 +25,5 @@ def create_authentication_campaign(
             create_session_management_suite(drivers_pool=drivers_pool),
             create_authentication_failure_modes_suite(drivers_pool=drivers_pool),
         ],
+        tags=["auth"],
     )

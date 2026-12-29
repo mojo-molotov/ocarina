@@ -35,4 +35,5 @@ def create_booking_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:
             test_saturation_booking,
         ],
         drivers_pool=drivers_pool,
+        tags=["booking"],
     )

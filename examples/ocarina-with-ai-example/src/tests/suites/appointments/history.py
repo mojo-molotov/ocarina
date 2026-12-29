@@ -16,4 +16,5 @@ def create_history_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:
         name="History",
         tests=[test_empty_history, test_view_history],
         drivers_pool=drivers_pool,
+        tags=["history"],
     )
