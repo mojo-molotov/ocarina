@@ -55,7 +55,7 @@ SYMPHONY_PAGES = (
 # Never a bare number: python-docx, the dashboard and the hooks have versions too.
 NAMED = re.compile(
     r"((?:`ocarina ?== ?|\bversion (?:= \")?|PyPI, v\*\*|(?<!rev: )\bv|\b[Pp]ost-v?))"
-    r"(\d+\.\d+\.\d+)(?![.\d])"
+    r"(\d+\.\d+\.\d+)(?!\.?\d)"
 )
 
 
