@@ -31,6 +31,7 @@
 - **The address says what is shown**: the tab, the layout, the filters, the tags, the sort, the search, and the page of each list, as `#mode=campaigns&tag=auth&tag=smoke&page=2`. Defaults are not written, and a wrong value is ignored. Another tab or page adds a step to Back; a filter does not.
 - **Resizing the window never closes what the reader opened**, nor loses the test being read.
 - **No tooltip without a mouse**, not even the browser's own `title`: a tap would leave it over the page. What it says is never needed to understand.
+- **A shadow is black in the dark theme**, never the color of the text: that is a glow.
 - Dates are in UTC, and say so.
 - Every button is at least 44 px high, and nothing needs a mouse over it.
 - **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.

@@ -168,9 +168,10 @@ const declarations = (colors: Tokens): string =>
     .join(';');
 
 /** The theme as CSS. The reader's choice wins over the system's, both ways. */
+/** A shadow is dark in both themes: made from the ink, which is light in the dark one, it would glow. */
 export function themeCss(theme: ResolvedTheme): string {
-  const dark = `color-scheme:dark;${declarations(theme.dark)}`;
-  return `:root{color-scheme:light;${declarations(theme.light)};--oc-radius:${theme.radius};--oc-text:${theme.fonts.text};--oc-title:${theme.fonts.title};--oc-mono:${theme.fonts.mono}}
+  const dark = `color-scheme:dark;--oc-shadow:#000;--oc-shadow-strength:3;${declarations(theme.dark)}`;
+  return `:root{color-scheme:light;--oc-shadow:${theme.light.ink};--oc-shadow-strength:1;${declarations(theme.light)};--oc-radius:${theme.radius};--oc-text:${theme.fonts.text};--oc-title:${theme.fonts.title};--oc-mono:${theme.fonts.mono}}
 @media(prefers-color-scheme:dark){:root:not([data-theme='light']){${dark}}}
 :root[data-theme='dark']{${dark}}`;
 }

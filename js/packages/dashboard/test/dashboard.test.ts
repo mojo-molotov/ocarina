@@ -759,6 +759,13 @@ describe('theme', () => {
     assert.deepEqual(contrastProblems(resolveTheme()), []);
   });
 
+  test('has a dark shadow in both modes, never a glow', async () => {
+    const css = themeCss(resolveTheme());
+    assert.equal(css.match(/color-scheme:dark;--oc-shadow:#000/g)?.length, 2);
+    const style = await readFile(new URL('../dist/style.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(style, /box-shadow:0[^;}]*var\(--oc-ink\)/);
+  });
+
   test('changes what is given, and reports a text that is hard to read', () => {
     const theme = resolveTheme({ title: 'Shop', light: { muted: '#cccccc' }, radius: '0' });
     assert.match(themeCss(theme), /--oc-muted:#cccccc/);
