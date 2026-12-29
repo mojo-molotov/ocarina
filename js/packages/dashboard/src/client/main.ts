@@ -1210,7 +1210,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     range.min = '0';
     range.max = String(spanMs);
     range.step = 'any';
-    range.setAttribute('aria-label', 'Run moment');
+    range.id = 'run-moment';
 
     const date = document.createElement('p');
     date.className = 'pipe-date';
@@ -1561,7 +1561,11 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     startBound.textContent = firstEv ? utcClock(firstEv.ms) : '';
     const endBound = document.createElement('span');
     endBound.textContent = lastEv ? utcClock(lastEv.ms) : '';
-    bounds.append(startBound, endBound);
+    const rangeLabel = document.createElement('label');
+    rangeLabel.className = 'field-label';
+    rangeLabel.htmlFor = range.id;
+    rangeLabel.textContent = 'Run moment';
+    bounds.append(startBound, rangeLabel, endBound);
     timeBox.append(cap, area, range, bounds);
 
     const frame = document.createElement('div');
@@ -2250,12 +2254,10 @@ let drawRuns: (() => void) | null = null;
   drawHistoryPage();
 })();
 
-/** The button names a single tag and counts several. A count is that of the other filters. */
+/** The button names the chosen tags. The number of a tag is that of the other filters. */
 function drawTags(counts: ReadonlyMap<string, number>): void {
   if (!tagButton) return;
-  const [first = 'Any', ...others] = state.tags;
-  tagButton.textContent =
-    others.length === 0 ? `Tag: ${first}` : `Tags: ${String(state.tags.length)}`;
+  tagButton.textContent = state.tags.length === 0 ? 'Any' : state.tags.join(', ');
   tagButton.classList.toggle('is-on', state.tags.length > 0);
   tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
   for (const box of tagBoxes) {

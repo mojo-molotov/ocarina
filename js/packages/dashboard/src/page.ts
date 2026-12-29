@@ -1206,38 +1206,38 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
   return html`<form class="filters js-only" role="search" aria-label="Filter and search tests">
     <div class="filter-bar">
-      <label class="search-field"
-        ><span class="sr-only">Search tests</span>
+      <label class="field search-field"
+        ><span class="field-label">Search</span>
         <input
           type="search"
           name="q"
           autocomplete="off"
-          placeholder="Search tests, campaigns, suites, or errors…"
+          placeholder="Tests, campaigns, suites, or errors…"
       /></label>
       ${
         tags.length === 0
           ? null
-          : html`<div class="tag-field" data-tag-field>
+          : html`<div class="field tag-field" data-tag-field>
+              <span class="field-label" id="tag-label">Tags</span>
               <button
                 type="button"
                 class="tag-btn"
+                id="tag-value"
                 data-tag-toggle
+                aria-labelledby="tag-label tag-value"
                 aria-expanded="false"
                 aria-controls="tag-panel"
               >
-                Tag: Any
+                Any
               </button>
               <fieldset class="tag-panel" id="tag-panel" tabindex="-1" hidden>
                 <legend class="sr-only">Tags</legend>
                 ${
                   tags.length > 8
-                    ? html`<input
-                        type="search"
-                        data-tag-search
-                        autocomplete="off"
-                        aria-label="Find a tag"
-                        placeholder="Find a tag…"
-                      />`
+                    ? html`<label class="field tag-find"
+                        ><span class="field-label">Find a tag</span>
+                        <input type="search" data-tag-search autocomplete="off"
+                      /></label>`
                     : null
                 }
                 <div class="tag-options">
@@ -1256,14 +1256,14 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
               </fieldset>
             </div>`
       }
-      <label class="sort-field"
-        ><span class="sr-only">Sort tests</span>
+      <label class="field sort-field"
+        ><span class="field-label">Sort by</span>
         <select name="sort">
-          <option value="status">Sort: Status</option>
-          <option value="slowest">Sort: Slowest</option>
-          <option value="fastest">Sort: Fastest</option>
-          <option value="name">Sort: Name (A–Z)</option>
-          <option value="chrono">Sort: Execution order</option>
+          <option value="status">Status</option>
+          <option value="slowest">Slowest</option>
+          <option value="fastest">Fastest</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="chrono">Execution order</option>
         </select></label
       >
     </div>

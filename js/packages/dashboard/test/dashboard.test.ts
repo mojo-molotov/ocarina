@@ -538,6 +538,16 @@ describe('build', () => {
     );
   });
 
+  test('gives every field a visible label', async () => {
+    const tags = [...'abcdefghi'];
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
+    const page = await read('index.html');
+    for (const label of ['Search', 'Tags', 'Find a tag', 'Sort by']) {
+      assert.match(page, new RegExp(`class="field-label"[^>]*>${label}</span>`));
+    }
+    assert.doesNotMatch(page, /<(input|select)[^>]*aria-label=/);
+  });
+
   test('offers every tag as a box to check, and a search when there are many', async () => {
     const draw = async (tags: string[]): Promise<string> => {
       await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });

@@ -110,15 +110,19 @@ main>*{min-width:0}
 .controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.field-label{font-size:.875rem;font-weight:600;color:var(--oc-ink-soft)}
+.search-field{flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
-.tag-field,.sort-field{display:flex;align-items:center;flex:0 1 180px;min-width:130px}
+/* Never narrower than the longest sort: side by side when both fit, else one above the other. */
+.tag-field,.sort-field{flex:0 1 180px;min-width:min(calc(6.7rem + 50px),100%)}
 .sort-field select,.tag-btn{width:100%;height:44px;font-size:.9rem}
 .tag-field{position:relative}
-.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding-right:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
+.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding:0 34px 2px 14px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
 .tag-btn.is-on{border-color:var(--oc-ink);font-weight:600}
 .tag-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-shadow) calc(18%*var(--oc-shadow-strength)),transparent)}
-.tag-panel [type=search]{width:100%;margin-bottom:6px;font-size:.9rem}
+.tag-find{padding:4px 4px 8px}
+.tag-find input{width:100%;font-size:.9rem}
 /* It has the focus as soon as the list opens: a thin line is enough, inside the field. */
 .tag-panel [type=search]:focus-visible{border-color:var(--oc-ink-soft);outline:1px solid var(--oc-ink-soft);outline-offset:-2px}
 .tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
@@ -484,6 +488,7 @@ main>*{min-width:0}
 .pipe-range::-moz-range-track{height:2px;background:var(--oc-muted)}
 .pipe-range::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-9px;border:2px solid var(--oc-surface);border-radius:50%;background:var(--oc-accent);box-shadow:0 1px 3px color-mix(in srgb,var(--oc-shadow) calc(25%*var(--oc-shadow-strength)),transparent)}
 .pipe-range::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border:2px solid var(--oc-surface);border-radius:50%;background:var(--oc-accent)}
+.pipe-bounds .field-label{font-family:var(--oc-text)}
 .pipe-bounds{display:flex;justify-content:space-between;font:.8125rem var(--oc-mono);font-variant-numeric:tabular-nums;color:var(--oc-muted);margin-top:-6px}
 .pipe-frame{min-width:0}
 .pipe{display:grid;gap:12px;align-content:start}
@@ -678,7 +683,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
 }
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
-  .tag-btn:hover{border-color:var(--oc-muted)}
+  .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
   .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
