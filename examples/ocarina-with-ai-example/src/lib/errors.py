@@ -1,12 +1,24 @@
 """Custom exception types for CURA test assertions.
 
-A failed check of a page object raises Ocarina's `PageVerificationError`, which is
-retried. A confirmed defect of CURA raises a `KnownGapError`, which never is.
+Three causes, three errors:
+
+- the page did not arrive: Ocarina's `PageVerificationError`, retried;
+- the page arrived and is wrong: `UnexpectedResultError`, never retried;
+- CURA has this defect, and we know it: a `KnownGapError`, never retried.
 """
 
 
 class HttpErrorPageReachedError(Exception):
     """An HTTP error page is on screen instead of CURA. Retried."""
+
+
+class UnexpectedResultError(Exception):
+    """The page is there and shows a wrong result. Never retried.
+
+    A wrong clinic, a missing booking, a page still open after logout. A second
+    attempt that passes would hide a defect that comes and goes. It inherits
+    directly from `Exception`, for the same reason as `KnownGapError`.
+    """
 
 
 class KnownGapError(Exception):

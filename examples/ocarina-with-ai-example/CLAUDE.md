@@ -121,7 +121,15 @@ This is the one place a programmatic reload is legitimate — it _is_ the instru
 
 Every intentional-fail test raises a subclass of `KnownGapError`, which inherits from `Exception` and is never in `transient_errors`. Never
 `AssertionError`, `PageVerificationError` or a driver timeout: a retried gap wastes minutes and looks like a flake. The exception's name is the
-diagnosis. Every other failure of a page object raises `PageVerificationError`.
+diagnosis.
+
+**A wrong result is never retried either.** The page did not arrive (`verify()` timed out) → `PageVerificationError`, retried. The page arrived and is
+wrong (another clinic, a missing booking, a page still open after logout) → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`:
+a retry would turn an intermittent defect green. A driver timeout that means "the SUT did the wrong thing" is caught and raised as such.
+
+**Prove that a check can still fail.** After a change to error classes, `transient_errors`, waits or the `act` hook: compare each check before and
+after (error, retried or not), then make a page object read a wrong value once, on a throwaway copy. It must be red. The same reds as before and 0
+findings prove nothing here.
 
 ## Setup / teardown
 
@@ -332,7 +340,8 @@ are adapter-independent). The Selenium instrument of the assertion is `driver.re
 
 ## The suite's own adapters
 
-- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A gap check raises its `KnownGapError`.
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. Every other check raises `UnexpectedResultError`, or its
+  `KnownGapError`. A raw `TimeoutException` is retried.
 - **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
 - **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 - **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.

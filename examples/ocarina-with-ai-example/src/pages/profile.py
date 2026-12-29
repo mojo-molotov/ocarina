@@ -11,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.urls import PROFILE_URL
+from lib.errors import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
@@ -48,9 +49,13 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
 
     def verify_profile_inaccessible(self) -> ProfilePage:
         """Assert login section shown instead of profile (unauthenticated access)."""
-        WebDriverWait(self._driver, get_timeout()).until(
-            ec.visibility_of_element_located(self._login_section)
-        )
+        try:
+            WebDriverWait(self._driver, get_timeout()).until(
+                ec.visibility_of_element_located(self._login_section)
+            )
+        except TimeoutException as exc:
+            msg = "The profile page did not ask for a login"
+            raise UnexpectedResultError(msg) from exc
         return self
 
     def verify_has_no_form_fields(self) -> ProfilePage:
@@ -61,5 +66,5 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
         )
         if count != 0:
             msg = f"Profile section has {count} editable field(s); expected none"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self

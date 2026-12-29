@@ -247,14 +247,21 @@ find out which before touching the test.
 
 ### Retries
 
-A test is retried when its error is in `transient_errors`: a driver error, a page that did not arrive (`PageVerificationError`), an HTTP error page. 4
-retries at most. A known gap is never retried.
+| What happened                                                  | Error                                                                      | Retried              |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------- |
+| The page did not arrive, the driver failed, an HTTP error page | `PageVerificationError`, `WebDriverException`, `HttpErrorPageReachedError` | Yes, 4 times at most |
+| The page arrived with a wrong result                           | `UnexpectedResultError`                                                    | Never                |
+| A known gap                                                    | A subclass of `KnownGapError`                                              | Never                |
+
+A wrong clinic on the confirmation, or a history still open after logout, is red at the first attempt: a retry that passes would hide a defect that
+comes and goes.
 
 Two causes are documented, and neither is a defect of CURA or of the suite:
 
 - **Load on the shared dyno** (`IDENTIFIED_GAPS.md` §A-ENV-1, FRD §9.10). With three browsers posting at the same moment, the Heroku dyno sometimes
-  drops the second booking of a session, on any browser. It shows in `Saturation` and in `Journey - History ordered`. In the duplicate and same-day
-  gap tests, a dropped booking looks like a rejection: a green there is only believed after a second run.
+  drops the second booking of a session, on any browser. It shows in `Saturation` and in `Journey - History ordered`: the confirmation does not
+  arrive, so the test is retried. In the duplicate and same-day gap tests, a dropped booking looks like a rejection: a green there is only believed
+  after a second run.
 - **Cold dyno.** After a period of inactivity, the first requests are slow. The e2e workflow wakes the dyno first.
 
 ### Post-logout back-button tests

@@ -15,6 +15,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.booking import MEDICAID, MEDICARE, NO_PROGRAM
 from constants.urls import APPOINTMENT_PHP_URL, APPOINTMENT_URL
+from lib.errors import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
@@ -150,7 +151,7 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
             "return arguments[0].validity.valueMissing;", el
         ):
             msg = "The browser does not report the empty visit date as missing"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_enter_opened_the_calendar(self) -> AppointmentPage:
@@ -161,7 +162,7 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
             )
         except TimeoutException as exc:
             msg = "Enter on the visit date did not open the calendar"
-            raise PageVerificationError(msg) from exc
+            raise UnexpectedResultError(msg) from exc
         try:
             WebDriverWait(self._driver, _UNWANTED_SUBMIT_WINDOW).until(
                 ec.url_contains(APPOINTMENT_PHP_URL)
@@ -169,7 +170,7 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
         except TimeoutException:
             return self
         msg = "Enter on the visit date submitted the form"
-        raise PageVerificationError(msg)
+        raise UnexpectedResultError(msg)
 
     def enter_comment(self, comment: str) -> AppointmentPage:
         """Enter an optional comment."""
@@ -187,5 +188,9 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
 
     def verify_appointment_inaccessible(self) -> AppointmentPage:
         """Assert redirect away from appointment URL (unauthenticated access)."""
-        WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
+        try:
+            WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
+        except TimeoutException as exc:
+            msg = "The appointment form opened without a login"
+            raise UnexpectedResultError(msg) from exc
         return self

@@ -2,8 +2,9 @@
 
 Only failures that a second attempt can cure belong here: a cold dyno, a network
 blip, a driver hiccup, a page that did not arrive in time. A deterministic finding
-must never be listed: every `KnownGapError` (`src/lib/errors.py`) is a plain
-`Exception` on purpose, so it can never be matched here.
+must never be listed, nor a wrong result, even one that comes and goes: a retry would
+turn it green. `KnownGapError` and `UnexpectedResultError` (`src/lib/errors.py`) are
+plain `Exception`s on purpose, so they can never be matched here.
 """
 
 from ocarina.custom_errors.test_framework.pages import PageVerificationError

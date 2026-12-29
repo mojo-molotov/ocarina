@@ -11,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.urls import APPOINTMENT_PHP_URL
+from lib.errors import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
@@ -59,7 +60,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Facility mismatch: expected '{expected}', got '{actual}'"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_visit_date(self, expected: str) -> ConfirmationPage:
@@ -71,7 +72,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Visit date mismatch: expected '{expected}', got '{actual}'"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_program(self, expected: str) -> ConfirmationPage:
@@ -83,7 +84,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Program mismatch: expected '{expected}', got '{actual}'"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_comment(self, expected: str) -> ConfirmationPage:
@@ -95,7 +96,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Comment mismatch: expected '{expected}', got '{actual}'"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_rejected(
@@ -123,5 +124,5 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != "Yes":
             msg = f"Readmission mismatch: expected 'Yes', got '{actual}'"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self

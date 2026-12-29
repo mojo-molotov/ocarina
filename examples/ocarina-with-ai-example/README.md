@@ -89,7 +89,7 @@ src/
       sidebar.py                       # site-wide sidebar nav (logout lives here)
   lib/
     dates.py                           # date helpers (in_days, ...)
-    errors.py                          # KnownGapError and its subclasses, HttpErrorPageReachedError
+    errors.py                          # UnexpectedResultError, KnownGapError and its subclasses, HTTP errors
     connectors/test_steps/             # thin action wrappers (closure pattern)
       login.py
       appointment.py
@@ -113,7 +113,7 @@ src/
     booking.py                         # the facilities and programs of the booking form
     urls.py                            # CURA_URL + per-page full URLs
     credentials.py                     # DEMO_USERNAME / DEMO_PASSWORD (public demo creds)
-    transient_errors.py                # the errors that are retried — never a KnownGapError
+    transient_errors.py                # the errors that are retried — never a wrong result, never a known gap
   tests/
     scenarios/                         # one scenario per file; data-driven families are the only exception
       _fragments/auth.py               # reusable pre/post fragments (e.g. login_as_demo_user)

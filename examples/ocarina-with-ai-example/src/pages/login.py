@@ -13,6 +13,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.urls import LOGIN_URL
+from lib.errors import UnexpectedResultError
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
@@ -106,7 +107,14 @@ class LoginPage(SeleniumTitleMixin, POMBase):
     def verify_login_failed(self) -> LoginPage:
         """Verify login failure error message is displayed."""
         timeout = get_timeout()
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._alert_danger)
-        )
+        try:
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._alert_danger)
+            )
+        except TimeoutException as exc:
+            if self._driver.find_elements(*self._link_history):
+                msg = "CURA opened a session with wrong credentials"
+                raise UnexpectedResultError(msg) from exc
+            msg = "The login page shows no error message"
+            raise PageVerificationError(msg) from exc
         return self

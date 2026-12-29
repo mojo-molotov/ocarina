@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mojo-molotov/ocarina-holy-book
-          ref: 06d0898d19e573520fe701bdd0c9f2d0b81563f2
+          ref: c09882da36931fb9b729be8f05228b72a1b6542a
           path: .holy-book
           sparse-checkout: ai/skills/audit-ai-setup/scripts
 

@@ -11,7 +11,11 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.urls import HISTORY_URL
-from lib.errors import BackForwardCacheExposureError, HistoryNotSortedByDateError
+from lib.errors import (
+    BackForwardCacheExposureError,
+    HistoryNotSortedByDateError,
+    UnexpectedResultError,
+)
 from lib.ext.ocarina.adapters.selenium.browser_navigation import (
     SeleniumBackAndForwardNavigationMixin,
 )
@@ -58,12 +62,16 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
     def verify_is_empty(self) -> HistoryPage:
         """Assert empty-state UI: 'No appointment.' text and homepage button visible."""
         timeout = get_timeout()
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._empty_message)
-        )
-        WebDriverWait(self._driver, timeout).until(
-            ec.visibility_of_element_located(self._btn_go_homepage)
-        )
+        try:
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._empty_message)
+            )
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._btn_go_homepage)
+            )
+        except TimeoutException as exc:
+            msg = "The history of a new session does not show its empty state"
+            raise UnexpectedResultError(msg) from exc
         return self
 
     def click_go_to_homepage(self) -> HistoryPage:
@@ -78,7 +86,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         cards = self._driver.find_elements(*self._appointment_cards)
         if not cards:
             msg = "Expected at least one appointment in history, found none"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         if visit_date is None:
             return cards[0]
         for card in cards:
@@ -86,7 +94,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             if headings and headings[0].text.strip() == visit_date:
                 return card
         msg = f"No history card found with visit date '{visit_date}'"
-        raise PageVerificationError(msg)
+        raise UnexpectedResultError(msg)
 
     def verify_booking_in_history(
         self,
@@ -113,14 +121,14 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             els = card.find_elements(By.XPATH, f".//*[@id='{field_id}']")
             if not els:
                 msg = f"History card field '{field_id}' not found"
-                raise PageVerificationError(msg)
+                raise UnexpectedResultError(msg)
             actual = els[0].text
             if actual != value:
                 msg = (
                     f"History card '{field_id}' mismatch:"
                     f" expected '{value}', got '{actual}'"
                 )
-                raise PageVerificationError(msg)
+                raise UnexpectedResultError(msg)
         return self
 
     def verify_facility_in_history(self, expected: str) -> HistoryPage:
@@ -130,7 +138,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             if expected in el.text:
                 return self
         msg = f"No appointment card found with facility '{expected}'"
-        raise PageVerificationError(msg)
+        raise UnexpectedResultError(msg)
 
     def verify_visit_dates_in_history(
         self, expected_dates: Sequence[str]
@@ -146,7 +154,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         missing = [d for d in expected_dates if d not in headings]
         if missing:
             msg = f"History missing cards for visit dates: {missing}"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         return self
 
     def verify_date_order_in_history(
@@ -162,7 +170,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         missing = {first_in_list, second_in_list} - positions.keys()
         if missing:
             msg = f"History cards not found for dates: {missing}"
-            raise PageVerificationError(msg)
+            raise UnexpectedResultError(msg)
         if positions[first_in_list] >= positions[second_in_list]:
             msg = (
                 f"History ordering: expected '{first_in_list}' before"
@@ -174,7 +182,11 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
 
     def verify_history_inaccessible(self) -> HistoryPage:
         """Assert redirect away from history URL (unauthenticated access blocked)."""
-        WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
+        try:
+            WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
+        except TimeoutException as exc:
+            msg = "The history opened without a login"
+            raise UnexpectedResultError(msg) from exc
         return self
 
     def verify_back_button_did_not_restore_view(self) -> HistoryPage:
@@ -198,7 +210,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         `BackForwardCacheExposureError` (a dedicated, non-transient exception:
         the finding is deterministic and must never be auto-retried). If the
         reload does not redirect, the server itself is failing to invalidate —
-        the worse finding, raised as a `PageVerificationError`.
+        the worse finding, raised as an `UnexpectedResultError`.
         """
         if "history.php" not in self._driver.current_url:
             return self
@@ -212,7 +224,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                 "History page still reachable after logout even on a forced"
                 " reload — the server is not invalidating the session"
             )
-            raise PageVerificationError(msg) from exc
+            raise UnexpectedResultError(msg) from exc
         msg = (
             "Back-button restored the authenticated history view from the"
             " browser's back-forward cache: the view was on screen after"
@@ -231,8 +243,12 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         behaviour: it passes on every browser because CURA correctly rejects the
         logged-out request and redirects.
         """
-        self._driver.refresh()
-        WebDriverWait(self._driver, get_timeout()).until(
-            lambda driver: "history.php" not in driver.current_url
-        )
+        try:
+            self._driver.refresh()
+            WebDriverWait(self._driver, get_timeout()).until(
+                lambda driver: "history.php" not in driver.current_url
+            )
+        except TimeoutException as exc:
+            msg = "After logout, a reload still shows the history"
+            raise UnexpectedResultError(msg) from exc
         return self
