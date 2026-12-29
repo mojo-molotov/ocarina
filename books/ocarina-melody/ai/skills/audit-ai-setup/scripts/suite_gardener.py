@@ -202,7 +202,7 @@ class Suite:
                 if module.is_in("pages") and isinstance(node, ast.Raise) and node.exc and called(node.exc) == "AssertionError":
                     self.add(
                         "BARE_ASSERTION_ERROR", module.path, node.lineno, "a page object raises AssertionError",
-                        "Raise PageVerificationError, or a KnownGapError subclass for a known gap.",
+                        "Raise UnexpectedResultError for a wrong result, or a KnownGapError subclass for a known gap.",
                     )
                 if isinstance(node, ast.JoinedStr) and node.values and isinstance(node.values[0], ast.Constant):
                     start = node.values[0].value
@@ -278,6 +278,26 @@ class Suite:
             family = self.family(name)
             if "KnownGapError" in family and family & retried:
                 self.add("TRANSIENT_GAP_TEST", *where, f"{name} is retried, through {', '.join(sorted(family & retried))}", "KnownGapError inherits from Exception only, and is never in transient_errors.")
+
+        for module in self.modules:
+            if not module.is_in("pages"):
+                continue
+            # Raised in an `except`, or in verify(): the page did not arrive. Elsewhere, the code has compared something.
+            arrival = {
+                id(node)
+                for owner in ast.walk(module.tree)
+                if isinstance(owner, ast.ExceptHandler) or (isinstance(owner, ast.FunctionDef) and owner.name == "verify")
+                for node in ast.walk(owner)
+            }
+            for node in ast.walk(module.tree):
+                if not isinstance(node, ast.Raise) or not node.exc or id(node) in arrival:
+                    continue
+                family = self.family(called(node.exc))
+                if "PageVerificationError" in family and family & retried:
+                    self.add(
+                        "WRONG_VALUE_RETRIED", module.path, node.lineno, f"a wrong result raises {called(node.exc)}, which is retried",
+                        "Raise UnexpectedResultError, a plain Exception that is never in transient_errors: a retry would hide a defect that comes and goes.",
+                    )
 
         connectors = {node.name: node for module in self.modules if module.is_in("lib/connectors") for node in module.tree.body if isinstance(node, ast.FunctionDef)}
         methods: dict[str, list[tuple[Module, ast.ClassDef, ast.FunctionDef]]] = {}

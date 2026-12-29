@@ -122,6 +122,19 @@ class SuiteGardenerTest(unittest.TestCase):
             with self.subTest(text):
                 self.assertEqual(self.rules(self.add("src/pages/home.py", text)), [])
 
+    def test_wrong_value_retried(self):
+        compare = "\ndef _f(a):\n    if a != 'x':\n        raise {}('wrong')\n"
+        verify = "\nclass _P:\n    def verify(self):\n        if self.title != 'x':\n            raise PageVerificationError\n"
+        arrival = "\ndef _f():\n    try:\n        wait()\n    except TimeoutException as exc:\n        raise PageVerificationError from exc\n"
+        for text, expected in (
+            (compare.format("PageVerificationError"), ["WRONG_VALUE_RETRIED"]),
+            (compare.format("UnexpectedResultError"), []),
+            (verify, []),
+            (arrival, []),
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.rules(self.add("src/pages/home.py", text)), expected)
+
     def test_campaign_import(self):
         name = "src/lib/ext/ocarina/adapters/selenium/test_campaign.py"
         line = "from ocarina.dsl.testing.oc_test_suite import TestSuite"
@@ -130,12 +143,12 @@ class SuiteGardenerTest(unittest.TestCase):
 
     def test_gap_tests(self):
         page = CLEAN["src/pages/home.py"]
-        for error, expected in (("PageVerificationError", ["TRANSIENT_GAP_TEST"]), ("AssertionError", ["BARE_ASSERTION_ERROR", "TRANSIENT_GAP_TEST"]), ("OtherError", [])):
+        for error, expected in (("PageVerificationError", ["TRANSIENT_GAP_TEST", "WRONG_VALUE_RETRIED"]), ("AssertionError", ["BARE_ASSERTION_ERROR", "TRANSIENT_GAP_TEST"]), ("OtherError", [])):
             with self.subTest(error):
                 self.assertEqual(self.rules({"src/pages/home.py": page.replace("NoDateCheckError", error)}), expected)
         page = page.replace("NoDateCheckError", "PageVerificationError")
         scenario = CLEAN["src/tests/scenarios/known_gaps/past_date.py"]
-        for step, expected in (("rejected(gap=NoDateCheckError)", []), ("rejected(gap=OtherError)", ["TRANSIENT_GAP_TEST"])):
+        for step, expected in (("rejected(gap=NoDateCheckError)", ["WRONG_VALUE_RETRIED"]), ("rejected(gap=OtherError)", ["TRANSIENT_GAP_TEST", "WRONG_VALUE_RETRIED"])):
             with self.subTest(step):
                 earlier = scenario.replace("act(page, open_home)", f"act(page, open_home), act(page, {step})")
                 self.assertEqual(self.rules({"src/pages/home.py": page, "src/tests/scenarios/known_gaps/past_date.py": earlier}), expected)

@@ -9,6 +9,7 @@ there are findings.
 | `DOM_TAMPERING`                                              | A script that removes what protects a form                                            |
 | `BARE_ASSERTION_ERROR`                                       | A page object that raises `AssertionError`                                            |
 | `TRANSIENT_GAP_TEST`                                         | A gap test that ends with an error that is retried, or without a name                 |
+| `WRONG_VALUE_RETRIED`                                        | A page object that compares a result, then raises an error that is retried            |
 | `HARDCODED_CONSTANT_DRIFT`                                   | A text of 8 characters or more, typed again although it has a constant                |
 | `LOCAL_PATH_LEAK`                                            | A path of somebody's machine in a tracked file                                        |
 | `STRATEGY_DRIFT`                                             | Sections out of order, a title twice in section 7, a test name that does not exist    |
@@ -25,6 +26,8 @@ there are findings.
 - It follows names, not types. Two functions with the same name count as one: a dead one can escape.
 - A strategy document may describe its tests with sentences. The missing tests are reported only when most of the exact names are there.
 - For a gap test, it looks at the last `act` of each scenario. An error raised by a function outside the page object is not followed.
+- `WRONG_VALUE_RETRIED` does not see a raw driver timeout, nor an error raised in an `except`. Read those by hand: does the timeout mean "the page is
+  slow" or "the result is wrong"?
 
 ## Accept one finding
 

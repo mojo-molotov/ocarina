@@ -172,7 +172,8 @@ are adapter-independent). The Selenium instrument of the assertion is `driver.re
 
 ## The suite's own adapters
 
-- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A gap check raises its `KnownGapError`.
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. Every other check raises `UnexpectedResultError`, or its
+  `KnownGapError`. A raw `TimeoutException` is retried.
 - **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
 - **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 - **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.

@@ -117,7 +117,11 @@ This is the one place a programmatic reload is legitimate — it _is_ the instru
 
 Every intentional-fail test raises a subclass of `KnownGapError`, which inherits from `Exception` and is never in `transient_errors`. Never
 `AssertionError`, `PageVerificationError` or a driver timeout: a retried gap wastes minutes and looks like a flake. The exception's name is the
-diagnosis. Every other failure of a page object raises `PageVerificationError`.
+diagnosis.
+
+**A wrong result is never retried either.** The page did not arrive (`verify()` timed out) → `PageVerificationError`, retried. The page arrived and is
+wrong (another clinic, a missing booking, a page still open after logout) → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`:
+a retry would turn an intermittent defect green. A driver timeout that means "the SUT did the wrong thing" is caught and raised as such.
 
 ## Setup / teardown
 

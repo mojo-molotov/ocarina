@@ -562,7 +562,29 @@ class BackForwardCacheExposureError(KnownGapError):
 - **Why**: a retried gap fails several times with full timeouts before the red that everyone expects, and the report shows retries, as for a flake.
 - `KnownGapError` inherits directly from `Exception`, so that no parent class can bring it into `transient_errors`.
 - In the page object, catch the driver's timeout and raise the gap error with a message that says what the SUT did.
-- **Any other failure of a page object** raises `PageVerificationError`, `verify()` included. No bare `AssertionError` in `src/pages/`.
+- **No bare `AssertionError`** in `src/pages/`: see the next rule for the other failures.
+
+### A wrong result is never retried
+
+A page object fails for one of three reasons, and only the first may be retried:
+
+| What happened                                                                                    | Error                         | Retried   |
+| ------------------------------------------------------------------------------------------------ | ----------------------------- | --------- |
+| The page did not arrive: `verify()` ran out of time                                              | `PageVerificationError`       | Yes       |
+| The page arrived and is wrong: another clinic, a missing booking, a page still open after logout | `UnexpectedResultError`       | **Never** |
+| A known gap                                                                                      | A subclass of `KnownGapError` | **Never** |
+
+```python
+class UnexpectedResultError(Exception):
+    """The page is there and shows a wrong result. Never retried."""
+```
+
+- **Why**: a defect that shows a wrong value one time in three passes at the second attempt. The run is green, and nobody sees the defect.
+- `UnexpectedResultError` inherits directly from `Exception` and is never in `transient_errors`.
+- **Mind the raw timeout.** Selenium's `TimeoutException` is a `WebDriverException`, so it is retried. In a check whose timeout means "the SUT did the
+  wrong thing" (no redirect after logout, no refusal without a login), catch it and raise `UnexpectedResultError`.
+- **Slow page or wrong result?** The `on_failure` hook of `act` already names the HTTP error pages, which stay retried. For the rest, look at what is
+  on screen before you choose; when nothing decides, it is a wrong result.
 
 ### Scenario file structure
 
