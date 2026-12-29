@@ -2,6 +2,29 @@
 
 export type Status = 'passed' | 'failed' | 'skipped';
 export type Cause = 'infra_crash' | 'app_or_test';
+export type LogKind =
+  'success' | 'error' | 'warning' | 'info' | 'debug' | 'critical' | 'exception' | 'raw';
+
+const LOG_KINDS: readonly LogKind[] = [
+  'success',
+  'error',
+  'warning',
+  'info',
+  'debug',
+  'critical',
+  'exception',
+  'raw',
+];
+
+export interface LogEntry {
+  kind: LogKind;
+  message: string;
+  at: string;
+  attempt: number | null;
+  step: number | null;
+  error_type: string | null;
+  error_message: string | null;
+}
 
 export interface Screenshot {
   /** In a manifest: relative to it. In a report: relative to the site's root, null when the file is missing. */
@@ -50,10 +73,11 @@ export interface TestCase {
   retried: boolean;
   flaky: boolean;
   retries: Retry[];
-  /** null: the run did not record them. The same for the two others. */
+  /** null: the run did not record them. The same for the others below. */
   warnings: Warning[] | null;
   screenshots: Screenshot[] | null;
   watcher_emissions: WatcherEmission[] | null;
+  log: LogEntry[] | null;
 }
 
 export interface Suite {
@@ -216,6 +240,15 @@ const readTest = (test: Reader): TestCase => ({
     at: emission.date('at'),
     attempt: emission.maybe('attempt', 'number'),
     screenshots: emission.paths('screenshots'),
+  })),
+  log: test.maybeList('log', (entry) => ({
+    kind: entry.oneOf<LogKind>('kind', LOG_KINDS),
+    message: entry.text('message'),
+    at: entry.date('at'),
+    attempt: entry.maybe('attempt', 'number'),
+    step: entry.maybe('step', 'number'),
+    error_type: entry.maybe('error_type', 'string'),
+    error_message: entry.maybe('error_message', 'string'),
   })),
 });
 

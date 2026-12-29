@@ -71,6 +71,25 @@ describe('manifest', () => {
   test('says where a wrong field is', () => {
     const wrong = aRun('r', [aTest('ok'), aTest('bad', { status: 'maybe' })]);
     assert.throws(() => parseManifest(wrong, 'x.json'), /suites\[0\]\.tests\[1\]\.status must be/);
+    const badLog = aRun('r', [
+      aTest('ok', {
+        log: [
+          {
+            kind: 'nope',
+            message: 'hi',
+            at: at(1),
+            attempt: 1,
+            step: 1,
+            error_type: null,
+            error_message: null,
+          },
+        ],
+      }),
+    ]);
+    assert.throws(
+      () => parseManifest(badLog, 'x.json'),
+      /suites\[0\]\.tests\[0\]\.log\[0\]\.kind must be/,
+    );
   });
 
   test('refuses another schema, and a run id that is a path', () => {
@@ -254,12 +273,202 @@ describe('build', () => {
     const old = aTest('old', { warnings: undefined });
     await buildDashboard({ inputs: [await save(aRun('r', [warned, retried, old]))], output });
     const page = await read('index.html');
-    assert.match(page, /<h2>Warnings<\/h2>/);
+    assert.match(page, /Passed with a warning|Worth a look/);
     assert.match(page, /Refused &lt;once&gt;/);
     assert.match(page, /data-views="passed warned"/);
     assert.equal(page.match(/<mark class="warning">/g)?.length, 2);
     assert.doesNotMatch(page, /<mark[^>]*>[^<]*(opened|sent)/);
   });
+
+  test('puts problems first, keeps passed tests discreet, and explains every status', async () => {
+    const clean = aTest('Clean pass');
+    const flaky = aTest('Flaky pass', {
+      flaky: true,
+      retried: true,
+      retries: [retry('app_or_test')],
+    });
+    const failed = aTest('Broken checkout', {
+      status: 'failed',
+      step: 2,
+      error_type: 'AssertionError',
+      error_message: 'total was 0',
+      cause: 'app_or_test',
+      screenshots: [{ path: '../a.png', at: at(2), attempt: 1, step: 2 }],
+    });
+    await writeFile(join(folder, 'a.png'), PNG);
+    await buildDashboard({ inputs: [await save(aRun('r', [clean, flaky, failed]))], output });
+    const page = await read('index.html');
+    // Problems appear before clean passed tests, and clean passes stay collapsed by default.
+    assert.ok(page.indexOf('Broken checkout') < page.indexOf('Flaky pass'));
+    assert.ok(page.indexOf('Flaky pass') < page.indexOf('Clean pass'));
+    assert.match(page, /<details\s+class="passed-group"[^>]*>/);
+    assert.doesNotMatch(page, /<details\s+class="passed-group"[^>]*\bopen\b/);
+    // Failed test highlights its failing step and screenshot.
+    assert.match(page, /Stopped at step 2/);
+    assert.match(page, /Step 2 \(at failure\)/);
+    // Flaky test that passed on retry is green (Passed) with a visible Flaky warning.
+    assert.match(page, /Passed on attempt 2 \(flaky\)/);
+    // Tooltips explain statuses cleanly without cluttering the footer.
+    assert.match(page, /title="Failed on an earlier attempt, then passed on retry/);
+    assert.match(page, /title="Test ran and the application or test failed an expectation"/);
+    assert.doesNotMatch(page, /What each status means/);
+  });
+
+  test('compares the current run against the previous run', async () => {
+    const r1 = aRun('run-1', [aTest('a', { status: 'failed' }), aTest('b')], at(1));
+    const r2 = aRun('run-2', [aTest('a'), aTest('b')], at(20));
+    await buildDashboard({ inputs: [await save(r1, 'r1'), await save(r2, 'r2')], output });
+    const latest = await read('index.html');
+    assert.match(latest, /Better than previous run/);
+    assert.match(latest, /1 fewer failure/);
+    const older = await read('runs', 'run-1', 'index.html');
+    assert.match(older, /Oldest run in history/);
+  });
+  test('warns when consecutive screenshots look nearly identical, noting burst mode', async () => {
+    await writeFile(join(folder, 'a.png'), PNG);
+    const input = await save(
+      aRun('r', [
+        aTest('burst', {
+          status: 'failed',
+          step: 3,
+          error_type: 'AssertionError',
+          error_message: 'stuck',
+          screenshots: [
+            { path: '../a.png', at: at(1), attempt: 1, step: 3 },
+            { path: '../a.png', at: at(2), attempt: 1, step: 3 },
+            { path: '../a.png', at: at(3), attempt: 1, step: 3 },
+          ],
+        }),
+      ]),
+    );
+    await buildDashboard({ inputs: [input], output });
+    const page = await read('index.html');
+    assert.match(page, /2 of 3 screenshots look nearly\s+identical/);
+    assert.match(page, /burst mode/i);
+  });
+
+  test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
+    await writeFile(join(folder, 'step1.png'), PNG);
+    await writeFile(join(folder, 'step2.png'), Buffer.concat([PNG, Buffer.from([1])]));
+    const entry = (
+      kind: string,
+      message: string,
+      step: number,
+      more: object = {},
+    ): Record<string, unknown> => ({
+      kind,
+      message,
+      at: at(step),
+      attempt: 1,
+      step,
+      error_type: null,
+      error_message: null,
+      ...more,
+    });
+
+    const failed = aTest('Broken booking', {
+      status: 'failed',
+      step: 2,
+      error_type: 'BookingError',
+      error_message: 'Date was in the past',
+      cause: 'app_or_test',
+      screenshots: [
+        { path: '../step1.png', at: at(1), attempt: 1, step: 1 },
+        { path: '../step2.png', at: at(2), attempt: 1, step: 2 },
+      ],
+      log: [
+        entry('success', 'Opened booking form', 1),
+        entry('error', 'Past-date booking accepted', 2, {
+          error_type: 'BookingError',
+          error_message: 'Date was in the past',
+        }),
+      ],
+    });
+    const flaky = aTest('Unstable page', {
+      flaky: true,
+      retried: true,
+      retries: [retry('app_or_test')],
+      warnings: [{ message: 'Test died! Life: 1/9', at: at(2), attempt: 1 }],
+      log: [
+        entry('success', 'Opened page', 1, { attempt: 1 }),
+        entry('error', 'HTTP 500 on first try', 2, {
+          attempt: 1,
+          error_type: 'SlowPageError',
+          error_message: 'too slow',
+        }),
+        entry('warning', 'Test died! Life: 1/9', 2, { attempt: 1 }),
+        entry('success', 'Opened page', 1, { attempt: 2 }),
+        entry('success', 'Verified page on retry', 2, { attempt: 2 }),
+      ],
+    });
+    const warned = aTest('Warned pass', {
+      warnings: [{ message: 'API key refused once', at: at(2), attempt: 1 }],
+      log: [
+        entry('success', 'Opened API key page', 1),
+        entry('warning', 'API key refused once', 2),
+        entry('info', 'Retried inside step', 2),
+        entry('success', 'Entered API key', 2),
+      ],
+    });
+    const clean = aTest('Clean pass', {
+      log: [entry('success', 'Opened homepage', 1), entry('success', 'Saw welcome banner', 2)],
+    });
+
+    await buildDashboard({
+      inputs: [await save(aRun('r', [failed, flaky, warned, clean]))],
+      output,
+    });
+    const page = await read('index.html');
+
+    // Failed test: quiet prior step, prominent broken step, and each screenshot rendered once.
+    assert.match(page, /class="step-row is-quiet"[\s\S]*Opened booking form/);
+    assert.match(page, /class="step-row is-broken"[\s\S]*Past-date booking accepted/);
+    assert.equal(page.match(/<img /g)?.length, 2);
+
+    // Flaky test: side-by-side Attempt 1 vs Attempt 2 with recovered step highlighted.
+    assert.match(page, /class="attempt-compare is-two"/);
+    assert.match(page, /HTTP 500 on first try[\s\S]*Verified page on retry/);
+    assert.match(page, /class="step-row is-recovered"[\s\S]*Verified page on retry/);
+
+    // Warned test: warning appears in the step log and is not duplicated in a separate warnings box.
+    const warnedSection = page.slice(page.indexOf('Warned pass'), page.indexOf('Clean pass'));
+    assert.doesNotMatch(warnedSection, /class="warnings"/);
+    assert.match(warnedSection, /API key refused once/);
+    assert.match(warnedSection, /Retried inside step/);
+
+    // Clean passed test: steps stay folded by default.
+    const cleanSection = page.slice(page.indexOf('Clean pass'));
+    assert.match(cleanSection, /<details class="steps-fold">/);
+    assert.doesNotMatch(cleanSection, /<details class="steps-fold" open>/);
+    assert.match(cleanSection, /Saw welcome banner/);
+
+    // data.json keeps the log entries.
+    const data = JSON.parse(await read('runs', 'r', 'data.json')) as {
+      campaigns: { suites: { tests: { name: string; log: { message: string }[] | null }[] }[] }[];
+    };
+    const savedTests = data.campaigns[0]?.suites[0]?.tests ?? [];
+    assert.equal(savedTests[0]?.log?.[0]?.message, 'Opened booking form');
+    assert.equal(savedTests[3]?.log?.[1]?.message, 'Saw welcome banner');
+  });
+
+  test('handles null log and missing log field without showing an empty list', async () => {
+    const withNull = aTest('Null log test', { log: null });
+    const withoutField = aTest('Legacy test');
+    delete withoutField['log'];
+    await buildDashboard({
+      inputs: [await save(aRun('r', [withNull, withoutField]))],
+      output,
+    });
+    const page = await read('index.html');
+    assert.equal(page.match(/No step-by-step log was recorded for this run\./g)?.length, 2);
+    assert.doesNotMatch(page, /class="step-story"/);
+    const data = JSON.parse(await read('runs', 'r', 'data.json')) as {
+      campaigns: { suites: { tests: { log: unknown }[] }[] }[];
+    };
+    assert.equal(data.campaigns[0]?.suites[0]?.tests[0]?.log, null);
+    assert.equal(data.campaigns[0]?.suites[0]?.tests[1]?.log, null);
+  });
+
   test('ranks the flaky tests over the runs where they ran', () => {
     const runs = [
       aRun('1', [aTest('a', { flaky: true }), aTest('b', { flaky: true }), aTest('c')]),

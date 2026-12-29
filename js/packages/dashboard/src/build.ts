@@ -16,6 +16,7 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path';
 import { type Manifest, ManifestError, parseManifest, summarize } from './manifest.ts';
 import { type FlakyEntry, renderPage, type RunEntry } from './page.ts';
+import { pngFingerprint } from './similarity.ts';
 import { resolveTheme, type Theme } from './theme.ts';
 
 export interface BuildOptions {
@@ -205,8 +206,15 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     summary: summarize(manifest),
   }));
   const flaky = flakyTests(kept);
+  const fingerprints = new Map<string, Uint8Array>();
+  for (const picture of new Set(kept.flatMap(picturesOf))) {
+    if (picture === null) continue;
+    const bytes = await readFile(join(output, picture)).catch(() => null);
+    const fp = bytes ? pngFingerprint(bytes) : null;
+    if (fp !== null) fingerprints.set(picture, fp);
+  }
   const page = (manifest: Manifest, root: string): string =>
-    renderPage({ manifest, theme, root, runs, flaky, script });
+    renderPage({ manifest, theme, root, runs, flaky, script, fingerprints });
 
   for (const manifest of kept) {
     const folder = join(output, 'runs', manifest.run.run_id);

@@ -2,42 +2,42 @@
 
 /** Every token is a CSS custom property, `--oc-<name>`. The status colors only ever mean a status. */
 const LIGHT = {
-  bg: '#f6f6f4',
+  bg: '#faf9f6',
   surface: '#ffffff',
-  'surface-alt': '#ebebe8',
-  ink: '#111111',
-  'ink-soft': '#3b3b39',
-  muted: '#5e5e5a',
-  border: '#cfcfca',
-  accent: '#111111',
-  'accent-ink': '#ffffff',
-  passed: '#14693f',
+  'surface-alt': '#f0eee9',
+  ink: '#171715',
+  'ink-soft': '#44423d',
+  muted: '#5e5c56',
+  border: '#d6d2c8',
+  accent: '#171715',
+  'accent-ink': '#faf9f6',
+  passed: '#156a3e',
   failed: '#b42318',
-  skipped: '#5e5e5a',
-  flaky: '#854a0c',
-  warning: '#655600',
-  crash: '#4a3fb0',
+  skipped: '#5e5c56',
+  flaky: '#8a4607',
+  warning: '#704d00',
+  crash: '#4336ad',
 };
 
 export type Token = keyof typeof LIGHT;
 export type Tokens = Record<Token, string>;
 
 const DARK: Tokens = {
-  bg: '#0c0c0c',
-  surface: '#161616',
-  'surface-alt': '#242423',
-  ink: '#f4f4f1',
-  'ink-soft': '#d3d3ce',
-  muted: '#a3a39d',
-  border: '#3a3a38',
-  accent: '#f4f4f1',
-  'accent-ink': '#0c0c0c',
-  passed: '#5fc496',
-  failed: '#f47c71',
-  skipped: '#a3a39d',
-  flaky: '#e8ae55',
-  warning: '#e2d254',
-  crash: '#aaa2f5',
+  bg: '#111211',
+  surface: '#191a19',
+  'surface-alt': '#242523',
+  ink: '#f3f2ee',
+  'ink-soft': '#cfcdc6',
+  muted: '#a19f97',
+  border: '#373935',
+  accent: '#f3f2ee',
+  'accent-ink': '#111211',
+  passed: '#5cc993',
+  failed: '#f87b72',
+  skipped: '#a19f97',
+  flaky: '#f0b356',
+  warning: '#e7cf4e',
+  crash: '#afa6fb',
 };
 
 /** What a project gives, in a JSON file or in code. Everything is optional. */
@@ -94,7 +94,7 @@ function tokens(base: Tokens, given: unknown, where: string): Tokens {
 export function resolveTheme(theme: unknown = {}): ResolvedTheme {
   if (!isObject(theme)) throw new ThemeError('the theme must be an object');
   onlyKeys(theme, ['title', 'light', 'dark', 'fonts', 'radius'], 'the theme');
-  const { title = 'Ocarina', radius = '4px', fonts = {} } = theme;
+  const { title = 'Ocarina', radius = '6px', fonts = {} } = theme;
   if (typeof title !== 'string') throw new ThemeError('title must be a string');
   if (typeof radius !== 'string' || !LENGTH.test(radius)) {
     throw new ThemeError('radius must be a length such as 6px');
@@ -113,7 +113,7 @@ export function resolveTheme(theme: unknown = {}): ResolvedTheme {
     dark: tokens(DARK, theme['dark'], 'dark'),
     fonts: {
       text: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-      title: "Charter, 'Bitstream Charter', 'Noto Serif', Cambria, 'Times New Roman', serif",
+      title: "Charter, 'Bitstream Charter', Georgia, Cambria, 'Times New Roman', serif",
       mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
       ...fonts,
     },
