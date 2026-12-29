@@ -41,8 +41,8 @@ The neutral flags (`--workers`, `--wait-timeout`, `--logger`, `--only`/`--exclud
 | `--browser`     | `chrome` / `firefox` always; `edge` on Windows; `safari` on macOS   |
 | `--driver-path` | Path to the matching driver binary (chromedriver / geckodriver / …) |
 
-`--wait-timeout` sets the Selenium **implicit wait** — framework infrastructure (see below). `python src/main.py`, not `python -m src.main` (the
-neutral rule in `CLAUDE.md` applies unchanged).
+`--wait-timeout` is the budget of the explicit waits (`get_timeout()`). Ocarina's driver builder also sets it as the **implicit wait**: see below.
+`python src/main.py`, not `python -m src.main` (the neutral rule in `CLAUDE.md` applies unchanged).
 
 ## `CLAUDE.local.md` — Selenium driver paths
 
@@ -74,8 +74,13 @@ spinner hides). When the element never existed (e.g. a section locator on the lo
 wait on each poll before raising `NoSuchElementException`. Use `ec.url_changes` for redirect checks and `execute_script` querySelectorAll for static
 DOM absence.
 
-**Implicit wait is set by the CLI (`--wait-timeout`).** Never read, modify, or work around it in POM/test code — it is framework infrastructure. No
-`driver.implicitly_wait(...)` outside the Ocarina driver builder.
+**Explicit waits only: the implicit wait is 0.** Mixed with `WebDriverWait`, it makes every empty `find_elements()` last the whole timeout. Ocarina's
+`create_selenium_driver` still sets it to `--wait-timeout`, so the suite's `create_drivers_pool.py` calls `driver.implicitly_wait(0)` once, right
+after building the driver. That is the only place: never in a page object or a test.
+
+**Never wait the whole timeout for something you expect not to happen.** `suppress(TimeoutException)` around a `get_timeout()` wait costs the full
+budget on every green run. To check a rejected form, read the settled state (`checkValidity()`, the message, the URL). For a `forward()` without an
+entry, use a short wait of 2 seconds at most.
 
 **Exception: `find_elements` (plural) for multi-element reads after `verify()`.** When `verify()` has confirmed the section is loaded, subsequent
 `find_elements` on child elements of that section is safe (CURA pages are server-rendered, so all children are present when the landmark element is;
@@ -120,7 +125,7 @@ class MyPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POMBase)
 
 `navigate_back()` captures the current URL, calls `driver.back()`, waits with `ec.url_changes(pre_url)`. `navigate_forward()` does the same with
 `driver.forward()` but silently swallows `TimeoutException` — a server-side 302 during a prior `back()` may collapse the forward entry; a no-op
-forward is not a failure. Both return `Self`.
+forward is not a failure. Its wait must be short, for the reason above. Both return `Self`.
 
 ## Form submission paths — and verifying _why_ one "doesn't work"
 
@@ -164,3 +169,12 @@ Worked example: CURA's `txt_visit_date` Bootstrap 3 datepicker — see `Appointm
 The full BFcache `back()` → reload rule is in `CLAUDE.md` (framework-neutral; the diagnosis logic and the dedicated `BackForwardCacheExposureError`
 are adapter-independent). The Selenium instrument of the assertion is `driver.refresh()`. Catch Selenium's `TimeoutException` from the reload-wait
 (`ec.url_changes`) and re-raise as the dedicated type. (Playwright uses `page.reload()`; see `CLAUDE.playwright.md`.)
+
+## The suite's own adapters
+
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A gap check raises its `KnownGapError`.
+- **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
+- **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
+- **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.
+- **Dispatchers** call `get_timeout()` inside the lambda, not once in `__init__`.
+- **`TestCampaign`** takes the project's own `TestSuite` (`lib.ext.ocarina.adapters.selenium.test_suite`), not the one of `ocarina.dsl`.

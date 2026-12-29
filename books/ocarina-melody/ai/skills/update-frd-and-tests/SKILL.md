@@ -71,6 +71,8 @@ Read `references/find-every-artifact-the-change-touches.md` before this step: it
 
 Read `references/special-handling-for-gap-resolution.md` before this step: it has the details.
 
+A finding that was **wrong**, not resolved, follows `references/retract-a-finding.md`: every document corrected in one commit.
+
 ### Step 6 — Propose the plan
 
 Read `references/propose-the-plan.md` before this step: it has the details.

@@ -50,7 +50,7 @@ Chaque règle contient un "_pourquoi_" d'une ligne.
 
 ## `skills/`
 
-Un fichier Markdown par skill, frontmatter YAML + corps. Dix familles.
+Un fichier Markdown par skill, frontmatter YAML + corps. Onze familles.
 
 ### Review (14)
 
@@ -137,6 +137,11 @@ Chacun produit un livrable.
 - `profile-environment`&nbsp;—&nbsp;profiler la marge de manœuvre accordée sur la mission (accès au code, sondage en direct, sensibilité des données,
   confidentialité, sécurité, autonomie, périmètre de modification)&nbsp;;&nbsp;génère une annexe `CLAUDE.profile.md` qui resserre les réglages par
   défaut, sans jamais les assouplir.
+
+### Audit (1)
+
+- `audit-ai-setup`&nbsp;—&nbsp;bilan de santé d'une suite et de son outillage IA&nbsp;;&nbsp;un script trouve le code mort, les tests gap rejoués et
+  les documents qui se contredisent.
 
 ### Run (1)
 

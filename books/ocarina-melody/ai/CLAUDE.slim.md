@@ -36,6 +36,9 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
 - **Forbidden, no exceptions:** crafted attack payloads (SQLi, XSS, command injection, path traversal, deserialisation), token tampering, signature
   stripping, cookie forgery, session-fixation, cross-origin POSTs constructed outside the suite, directory enumeration, DOS, rate-floods. Anything
   that escalates from "use the app like a user" to "attack the app like an adversary" belongs in Burp / ZAP / sqlmap, not this suite.
+- **No DOM tampering**: no script that removes `required`, `disabled`, `readonly`, `maxlength` or `pattern`, or rewrites a hidden field. A script may
+  only call a widget's own API, to enter a value that a human could enter. A gap in the server's validation is documented from the source.
+- **Never evade an anti-bot check** (CAPTCHA, Turnstile, WAF): no stealth plugin, no solver. The sanctioned paths are in the full file.
 - **This line is invariant** — a `CLAUDE.profile.md` can only narrow it (e.g. functional security tests out of scope too); no engagement "allows"
   active testing here. That's a different engagement entirely.
 
@@ -50,9 +53,9 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
 
 - **Always wait for an element to be ready — never read the DOM raw.** Adapter-neutral principle; the wait API is adapter-specific → appendix.
   - **Selenium** → explicit `WebDriverWait` + expected condition (clickable / visible / present / invisible / `url_changes` / `execute_script`
-    querySelectorAll); implicit wait is CLI-set (never `driver.implicitly_wait(...)` in POM/test code); `find_elements` plural after `verify()` is the
+    querySelectorAll); implicit wait is 0, set once where the driver is built (never in POM/test code); `find_elements` plural after `verify()` is the
     one exception. Full table in `CLAUDE.selenium.md`.
-  - **Playwright** → locators auto-wait per action with an explicit `timeout`; no implicit wait, no condition table; race two outcomes rather than
+  - **Playwright** → locators auto-wait per action, up to `--wait-timeout`; no implicit wait, no condition table; race two outcomes rather than
     blocking the whole budget on a present-element `wait_for(state="hidden")`. See `CLAUDE.playwright.md`.
 - **Not an exception:** "this page is static / already loaded" — don't reason your way past the rule.
 - **Widget-decorated inputs (datepicker, autocomplete, masked-input):** drive the widget's own affordance/API, don't fight its intercepts. Fill the
@@ -84,6 +87,9 @@ screenshots. The profile only ever tightens, never loosens; when present it is t
 - **Datasets are authoring decisions — stop and ask before running.** When you create or modify a dataset (explicit case tuples, value lists used as
   test data, module-level constants used as inputs, new credentials, pairwise models and the rows computed from them), report what changed and wait
   for sign-off before running. Mechanical refactors (renames, reordering) don't trigger this; only changes to _what is being tested_ do.
+- **Nobody there to approve? Stop before the live run.** Write the test, run the static checks, present the dataset. The one exception is a clause
+  that a human signed in `CLAUDE.profile.md`; never write it yourself. Approval after the run does not exist.
+- **Never real personal data** in an input, even on an app without accounts: the screenshots and the DOCX proofs copy it.
 - **Test names must not contain `/` or `\`.** Ocarina writes the test name as a filename; either slash creates a missing subdirectory and the run
   fails at step 1 with `[Errno 2] No such file or directory`. Use `-` instead.
 
@@ -104,8 +110,13 @@ not redirect away but `refresh()` does, `back()` served a BFcache snapshot. If `
 invalidating — a worse, separate finding. Two outcomes, two distinct failure messages.
 
 This is the one place a programmatic reload is legitimate — it _is_ the instrument of the assertion (Selenium `driver.refresh()` / Playwright
-`page.reload()` → appendix). A confirmed BFcache exposure raises a dedicated non-transient exception (e.g. `BackForwardCacheExposureError`), never a
-bare `AssertionError` or a raw driver exception. Must never land in `transient_errors`.
+`page.reload()` → appendix). A confirmed BFcache exposure raises `BackForwardCacheExposureError`, a known-gap error (below).
+
+## Known gaps — one dedicated exception, no retry
+
+Every intentional-fail test raises a subclass of `KnownGapError`, which inherits from `Exception` and is never in `transient_errors`. Never
+`AssertionError`, `PageVerificationError` or a driver timeout: a retried gap wastes minutes and looks like a flake. The exception's name is the
+diagnosis. Every other failure of a page object raises `PageVerificationError`.
 
 ## Setup / teardown
 
@@ -137,4 +148,5 @@ bare `AssertionError` or a raw driver exception. Must never land in `transient_e
 | Run the suite, or read its output             | Running tests, Reports and screenshots                                     |
 | Create `CLAUDE.local.md`                      | CLAUDE.local.md template                                                   |
 | Touch the CI, or open a PR                    | CI workflows, PR descriptions                                              |
+| Handle an anti-bot page in the CI, or secrets | When the CI meets an anti-bot check, Conventions                           |
 | Argue that a failure is a tool artifact       | Evidence is local, Probe sequences vs ritual workarounds                   |

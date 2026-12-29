@@ -63,7 +63,7 @@ const broken: [string, string, () => void][] = [
   ['a description that is too long', `FRONTMATTER_QUALITY ${SKILL}`, () => change(SKILL, /\bUse when\b/, `${'long '.repeat(70)}Use when`)],
   ['a header that is not YAML', `FRONTMATTER_QUALITY ${SKILL}`, () => change(SKILL, 'name: pick-logs', 'name: pick-logs\nbad: a: b')],
   ['a wrong count', `STALE_COUNTS ${PAGE}`, () => change(PAGE, '### Pick (3)', '### Pick (4)')],
-  ['a wrong number of families', `STALE_COUNTS ${PAGE}`, () => change(PAGE, 'Ten families', 'Nine families')]
+  ['a wrong number of families', `STALE_COUNTS ${PAGE}`, () => change(PAGE, /\w+ families\./, 'Nine families')]
 ];
 
 for (const [name, expected, damage] of broken) {

@@ -296,8 +296,10 @@ copying the dance).
 ## Conventions
 
 - **Read the FRD first.** Element IDs, form field order, URL paths come from the FRD (whatever format your project uses).
-- **Public-demo SUTs: no env vars / dotenv.** CURA is a public demo; its URL and credentials live in `src/constants/` and are imported. For non-demo
-  SUTs, follow your project's secret-handling convention; never bake secrets into source.
+- **Public-demo SUTs: no env vars / dotenv.** CURA is a public demo; its URL and credentials live in `src/constants/` and are imported.
+- **Every other SUT: secrets come from the environment**, through Ocarina's `EnvGetters` (`ocarina.opinionated.infra.env`), with `Literal` keys that
+  mypy checks. Locally they are in a gitignored `.env`, in the CI in its secrets. Never in the source, never in a chat. Use accounts made for the
+  tests, with the fewest rights possible. The Playwright example has the pattern in `adapters/agnostic/env_getters.py`.
 - **URLs go in `src/constants/urls.py` as full URLs.** Never inline a URL in a scenario, page, or connector. POMs take a single
   `url: str = <DEFAULT_URL>` parameter, defaulted to the constant. Scenarios construct pages with just `Page(driver=driver)` and pass `url=...` only
   to override. Same rule for shared fixture data (credentials, hardcoded names) — extract to `src/constants/<topic>.py`.
@@ -399,6 +401,26 @@ that scope:
 The line is intent and shape: a functional test uses the application the way the UI permits; an active security test fabricates inputs the UI would
 never produce. "We tested that CURA accepts a duplicate booking" — fine. "We tested `' OR 1=1 --` in the username field" — not this kind of suite.
 Active security testing belongs in Burp / ZAP / sqlmap / a dedicated engagement.
+
+**Scripts in the page: the widget's API only.** `execute_script` and `page.evaluate` may call the API of a third-party widget, to enter a value that a
+human could enter through it. They must not change what protects the form: `required`, `disabled`, `readonly`, `maxlength`, `pattern`, a hidden field,
+the `action`. Suspect a gap in the server's validation? Document it from the source when the profile allows reading it, or as a manual note in the gap
+inventory. Never automate it.
+
+### When the CI meets an anti-bot check
+
+A runner in a datacenter often gets a challenge page that no real visitor sees. Confirm it with three signals before you blame the SUT:
+
+1. the failure screenshots show the challenge page, not the app;
+2. another browser passes in the same run, or the same browser passes on an ordinary connection;
+3. a real person does not meet it.
+
+**Never evade it**: no stealth plugin, no fingerprint patch, no solver, no cached copy of the page.
+
+| Who owns the protection | What to do                                                                                                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A third party           | Record it in the gap inventory as an **environment artifact**, with the evidence. Keep the browser in the matrix, red. No `continue-on-error`: it would hide the next real regression. A self-hosted runner is possible, if the owner agrees. |
+| The team or the client  | The owner adds a narrow exemption for a secret header. The suite reads it from the environment and sends it **to the SUT only**: see the appendix. The profile records the authorisation.                                                     |
 
 ### Throwaway probes — when source-reading and the suite don't agree
 
@@ -522,6 +544,25 @@ BFcache eligibility varies by browser and version — some browsers admit even `
 That divergence is the matrix's job to surface. In `ocarina-with-ai-example`, `HistoryPage.verify_back_button_did_not_restore_view` is the worked
 example, split across `post_logout_bfcache_exposure` and `post_logout_server_invalidation`.
 
+### Known gaps raise a dedicated exception, never a retried one
+
+The BFcache rule above holds for **every** intentional-fail test: it raises a subclass of `KnownGapError`, never `PageVerificationError`, a driver
+timeout, `AssertionError`, or anything listed in `transient_errors`.
+
+```python
+class KnownGapError(Exception):
+    """A confirmed defect of the SUT. Never in transient_errors: no retry."""
+
+
+class BackForwardCacheExposureError(KnownGapError):
+    """The browser restored an authenticated page after logout."""
+```
+
+- **Why**: a retried gap fails several times with full timeouts before the red that everyone expects, and the report shows retries, as for a flake.
+- `KnownGapError` inherits directly from `Exception`, so that no parent class can bring it into `transient_errors`.
+- In the page object, catch the driver's timeout and raise the gap error with a message that says what the SUT did.
+- **Any other failure of a page object** raises `PageVerificationError`, `verify()` included. No bare `AssertionError` in `src/pages/`.
+
 ### Scenario file structure
 
 **One scenario per file.** Hand-written multi-scenario files are not allowed — split them. The only exception is **data-driven families**, where a
@@ -575,9 +616,9 @@ disappearance, URL-changed to assert a redirect).
 
 How you wait is the biggest adapter difference, so the mechanics live in the appendix:
 
-- **Selenium** — explicit `WebDriverWait` with the matching `expected_condition`; the CLI sets the implicit wait; `find_elements` plural after
-  `verify()` is the one exception. The full condition table is in `CLAUDE.selenium.md`.
-- **Playwright** — locators auto-wait per action with an explicit `timeout`; there is no implicit wait and no condition table, but a present-element
+- **Selenium** — explicit `WebDriverWait` with the matching `expected_condition`; the implicit wait is 0; `find_elements` plural after `verify()` is
+  the one exception. The full condition table is in `CLAUDE.selenium.md`.
+- **Playwright** — locators auto-wait per action, up to `--wait-timeout`; there is no implicit wait and no condition table, but a present-element
   `wait_for(state="hidden")` can blow the whole budget — race the two outcomes. See `CLAUDE.playwright.md`.
 
 **Not an exception: "this page is static / already loaded / verify() ran first."** Don't skip the wait on reasoning about a specific page. The rule is
@@ -730,6 +771,17 @@ changed Q from A to B"), and wait for the user to review and approve — _then_ 
 - new credentials or usernames,
 - pairwise models, and the rows that a script computes from them: two approvals, one for the model and one for the rows.
 
+**When nobody is there to approve**, there are two paths and no other:
+
+1. **Stop before the live run** (the default). Write the constants, page objects and scenarios, run the static checks, then present the dataset.
+2. **Run only what is already approved**: datasets already in `src/constants/`, or a kind of data that a human pre-authorised in a signed clause of
+   `CLAUDE.profile.md`. Never write that clause yourself.
+
+"Run first, ask afterwards" is not a third path, even with fictitious values.
+
+**Never use real personal data as an input** (a real e-mail, phone number, funded wallet), even on an app that stores nothing: the screenshots and the
+DOCX proofs copy it, and they are shared.
+
 Mechanical refactors that don't change the data (renaming a field, reordering, restyling) don't trigger this — only changes to _what is being tested_.
 When in doubt, treat it as a dataset change and ask.
 
@@ -765,6 +817,9 @@ Two workflows are conventional:
 The e2e matrix uses `fail-fast: false` — a Firefox failure doesn't abort Chrome. **Never collapse the matrix to a single browser** to "simplify" a
 run; browser-specific back-navigation (BFcache, session) is exactly what the matrix catches. Both jobs must pass before calling the suite green.
 
+**Lost artifacts must be visible.** The log folder is `.ocarina_logs_<id>/`, so upload `.ocarina_logs*/`; and never set `if-no-files-found: ignore` on
+logs or reports. **The CI runs the same hooks as you**: `pre-commit run --all-files`, not a second copy of the `ruff` and `mypy` commands.
+
 If e2e is manual, it doesn't gate merges — it's explicit and expensive. To require it on a PR, dispatch from the branch and link the run in the PR
 description.
 
@@ -776,6 +831,9 @@ Two required sections, every PR:
 - **`## Test plan`** — checklist. `[x]` what you ran locally (`ruff format && ruff check && mypy`, full e2e cycle); `[ ]` what only the manual e2e
   workflow can confirm (artifact upload, cross-browser parity, fresh DOCX render). State the local result: `All N tests pass locally (X.Xs)`. The PR
   gate runs `lint-and-typecheck` only, so this is the sole functional signal until someone dispatches the e2e workflow.
+
+When the PR touches tests, page objects, connectors or gaps, the test plan also has: `[ ] Suite hygiene clean (suite_gardener.py --strict)`. The
+script is in the `audit-ai-setup` skill.
 
 ### Hierarchy slice (when test boundaries shift)
 

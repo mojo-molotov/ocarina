@@ -62,8 +62,12 @@ Playwright has **no implicit wait**. Locator actions (`click`, `fill`, `press`, 
 `timeout`; you don't assemble an expected-condition before each action the way Selenium does. So there is **no `WebDriverWait` table here** — the
 discipline is different:
 
-- **Pass an explicit `timeout` to every action** (the suite's `get_timeout()` in milliseconds). Don't rely on Playwright's 30 s default; honour the
-  CLI `--wait-timeout`.
+- **The default is already `--wait-timeout`**, not Playwright's 30 s: `PlaywrightDriver` sets it on its page. Pass a `timeout` (in milliseconds) only
+  when an action needs another one. A page that you open yourself, in a probe or a second tab, has the 30 s default.
+- **`goto` waits for `load`**, so for every font and advertisement. On an app where this flakes, use `wait_until="domcontentloaded"`, only if the
+  `verify()` that follows waits for a landmark of the rendered page. Measure before and after.
+- **To check that something is absent**, wait for the page to settle on a positive sign, then read once. Waiting for the text to appear and catching
+  the timeout costs the whole budget on every green run.
 - **For an explicit settle, use a locator wait or a function wait**, marshalled:
   - element appears → `page.locator(sel).first.wait_for(state="visible", timeout=…)`
   - element leaves → `wait_for(state="hidden", …)` (the suite wraps these as `wait_for_hidden`, `wait_for_h1_contains`, `wait_for_title_contains`)
@@ -138,6 +142,53 @@ When a widget visually hides the real input (a styled checkbox driven by its `<l
 acting. Fall back to setting value via `page.evaluate` only when no locator affordance works. Fill the widget-backed field _last_, or dismiss the
 widget overlay before the next field — same corollary as Selenium.
 
+## Downloads and local files
+
+```python
+with tempfile.TemporaryDirectory() as folder:  # never mkdtemp(): nobody deletes it
+    target = Path(folder) / download.suggested_filename  # the extension decides how the browser shows it
+    download.save_as(target)
+    uri = target.resolve().as_uri()  # never f"file://{path}": broken on Windows
+```
+
+Open a second tab with `page.context.new_page()`, and close it in a `finally`.
+
+## Console errors and blocked requests — a watcher
+
+A request blocked by the site's own Content-Security-Policy is invisible on the page. A watcher sees it, without any listener to detach:
+
+```python
+_SIGNALS = ("Content Security Policy", "Refused to connect", "Refused to load")
+
+
+def _report_csp(watcher: PlaywrightWatcher) -> None:
+    texts = watcher.driver.submit(
+        lambda page: [m.text for m in page.console_messages() if m.type == "error"]
+    )
+    fresh = [t for t in dict.fromkeys(texts) if t not in watcher.cache and any(s in t for s in _SIGNALS)]
+    if fresh:
+        watcher.cache.update(fresh)
+        watcher.report(f"CSP: {' | '.join(fresh)}", label="CSP")
+
+
+csp_watcher = create_playwright_watcher(callback=_report_csp, name="csp")
+```
+
+If you do attach a listener with `page.on`, keep its reference and call `page.remove_listener` when you no longer need it.
+
+## A secret header, for the SUT only
+
+For an exemption that the owner of the protection granted (`CLAUDE.md` → "When the CI meets an anti-bot check"). **Never `set_extra_http_headers`**:
+it sends the secret to every host of the page, third parties included.
+
+```python
+if token:  # from EnvGetters; absent locally
+    driver.submit(lambda page: page.route(
+        f"{SUT_ORIGIN}/**",
+        lambda route: route.continue_(headers={**route.request.headers, "X-Test-Runner-Token": token}),
+    ))
+```
+
 ## Back/forward navigation
 
 `CLAUDE.md` → "Shared back/forward navigation" says don't hand-roll the dance per POM. On Playwright, back/forward go through the marshalled page:
@@ -181,6 +232,12 @@ adapter's artefact flags. Headless is the default; `--not-headless` shows the UI
 Windows machine, the forced form exited `0` after refreshing only the small `winldd` helper: Firefox stayed broken, and "reinstalling changed nothing"
 was read as an OS block. Read the output, whatever the exit code: a `Downloading <browser> <version>` line must name the broken browser. If there is
 none, nothing was repaired: see `references/user-shell-hand-off.md` in the `setup-environment` skill.
+
+**On Windows**, set `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8` before a run: the logs are in UTF-8.
+
+**Typing**: `TestCampaign` takes the project's own `TestSuite` (`lib.ext.ocarina.adapters.playwright.test_suite`), not the one of `ocarina.dsl`.
+
+**The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 
 ## `CLAUDE.local.md` — Playwright per-machine config
 

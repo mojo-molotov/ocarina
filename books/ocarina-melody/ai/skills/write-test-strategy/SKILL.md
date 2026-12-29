@@ -98,8 +98,8 @@ Read `references/pass-fail-criteria.md` before this step: it has the details.
 
 Join the FRD's known-bugs section with the project's gap inventory. Schema:
 
-| Gap | Affected test | FRD ref |
-| --- | ------------- | ------- |
+| Gap | Affected test | Expected exception | FRD ref |
+| --- | ------------- | ------------------ | ------- |
 
 Each gap row points at the failing test by exact `name=` string. Reviewers grep for the test name and find the gap; reviewers reading the test code
 grep for the FRD ref and find the gap.
@@ -143,7 +143,8 @@ The doc drifts the moment the suite changes. Re-run when:
 - A new browser joins the CI matrix.
 - An environmental flake is documented in the gap inventory.
 
-A refresh need not rewrite the whole doc — surface the affected sections only.
+A refresh need not rewrite the whole doc, but it **regenerates** each affected section from the suite. Never add a block under an old one: the
+document ends up contradicting itself. The sections stay numbered 1 to 9, in order.
 
 ## Worked example
 

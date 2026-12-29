@@ -117,7 +117,7 @@ Surface refactor candidates; user applies.
 
 Question the environment before assuming a result is meaningful.
 
-- [question-state](question-state/SKILL.md) — nine surfaces of environmental state to interrogate before trusting a test outcome.
+- [question-state](question-state/SKILL.md) — ten surfaces of environmental state to interrogate before trusting a test outcome.
 
 ## Setup
 
@@ -125,6 +125,10 @@ Stand up or refresh the local working environment so the suite is runnable, lint
 
 - [setup-environment](setup-environment/SKILL.md) — venv + dev tooling + driver-adapter choice (Selenium or Playwright, both shipped) + the Ocarina skill battery copied into Claude Code's skills directory + the suite's adapter-resolved `CLAUDE.md` assembled (core + chosen appendix + the `CLAUDE.profile.md` engagement appendix if `profile-environment` produced one, regenerable) + `CLAUDE.local.md` driver paths + verify/create the strict `ruff` (`pyproject.toml`), `mypy` (`mypy.ini`), and `.pre-commit-config.yaml` config of the worked examples + the `ruff` / `mypy` / `pre-commit` quality loop + a smoke-check of the runner.
 - [profile-environment](profile-environment/SKILL.md) — profile the **engagement envelope** (the latitude the human grants the LLM) across seven dimensions — source access, live-system probing, data sensitivity, egress & confidentiality, the security-testing ceiling, autonomy & approval cadence, repo/CI/PR change surface — and emit a tracked `CLAUDE.profile.md` appendix `setup-environment` concatenates into `CLAUDE.md`. A **ratchet toward restriction**: only ever tightens the Holy Book's max-latitude defaults (open-source CURA demo) and the security hard line, never loosens them. Run at the start of any engagement that isn't the open public-demo case (a client site, an internal app, an NDA, live PII).
+
+## Audit
+
+- [audit-ai-setup](audit-ai-setup/SKILL.md) — health check of a suite and its AI setup: a script finds dead code, retried gap tests, contradicting documents, leaked local paths and lost CI artifacts; the skill compares the skills, the context and the profile with the Holy Book.
 
 ## Run
 
@@ -136,6 +140,7 @@ Surface the pre-run choices before a local dispatch; compose the command, hand i
 
 A few recurring chains:
 
+- Several `review-*` skills on the same PR or suite → merge their findings with the rules of `review-report` → `references/merge-several-reviews.md` (duplicates, severity, one summary table).
 - Risk-driven tests → `assess-product-risks` (matrix, approach per quadrant) → `design-pairwise-datasets` for the forms with many parameters (model approved, rows computed, rows approved) → `write-test-strategy` (coverage tables, risk ids).
 - Coverage of a form with many parameters → `extend-coverage` finds 3 or more interacting parameters → `design-pairwise-datasets`, with the existing rows as seeds → `write-test-strategy`.
 

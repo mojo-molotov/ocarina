@@ -93,6 +93,9 @@ If the test passes on one browser and fails on another, the divergence **is the 
 Once the hypothesis is one sentence, confirm it empirically: `write-a-probe`, exact target, N attempts. The probe converts "I think" into "5/5
 observed". A root cause without a probe — or a source citation, or a deterministic N-of-N count — is still a hypothesis.
 
+**Several causes still possible?** Compare them with `references/competing-hypotheses.md`: strength of the evidence, what contradicts each one,
+verdict.
+
 ## Step 8 — Build the causal chain
 
 Read `references/build-the-causal-chain.md` before this step: it has the details.

@@ -32,6 +32,7 @@ For every diagnostic, walk these in order — cheapest first.
 7. Driver / browser version skew
 8. Recently-updated browser or driver
 9. Time-bound contention
+10. An anti-bot page served to the CI
 
 Read `references/state-surfaces.md` before you start: it has the details.
 
@@ -84,10 +85,9 @@ first verification does not solve it:
 4. **Never ask to weaken the OS's security** (Defender exclusions, SmartScreen, Gatekeeper, execution policy) while an installation or `PATH` fault is
    still possible: a clean install and launch from the user's own shell comes first.
 
-**Repairing a Playwright browser: run the full `playwright install` from the activated venv, never `playwright install --force <browser>`.** On a
-Windows machine, the forced form exited `0` after refreshing only the small `winldd` helper: Firefox stayed broken, and "reinstalling changed nothing"
-was read as an OS block. Read the output, whatever the exit code: a `Downloading <browser> <version>` line must name the broken browser. If nothing
-was downloaded, nothing was repaired.
+**Check that a repair really acted**, whatever its exit code: read its output. For a Playwright browser, run the full `playwright install` from the
+activated venv, never `playwright install --force <browser>`, and look for a `Downloading <browser> <version>` line. The forced form can exit `0`
+after refreshing only a small helper (`winldd`), and the browser stays broken. Rule out a partial installation before you suspect the OS.
 
 The commands for each shell are in the `setup-environment` skill, under `references/user-shell-hand-off.md`.
 

@@ -128,3 +128,9 @@ The Heroku eco dyno is shared globally — anyone hitting CURA at the same time 
 with this suite. Same shape for any shared-tenancy hosting tier.
 
 Verification: easier to reproduce later or in a quiet window. If reproduction is intermittent and only at certain times, this is a candidate cause.
+
+### 10. An anti-bot page served to the CI
+
+One browser fails at the first step in the CI and passes locally. Look at the failure screenshots: a "verify you are human" page is not the SUT. The
+three signals to check and the two sanctioned paths are in `CLAUDE.md` → "When the CI meets an anti-bot check". Never evade the check, and never hide
+the job with `continue-on-error`.

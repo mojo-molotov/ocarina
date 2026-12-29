@@ -49,7 +49,7 @@ Each rule carries a one-line "_why_."
 
 ## `skills/`
 
-One Markdown file per skill, YAML frontmatter + body. Ten families.
+One Markdown file per skill, YAML frontmatter + body. Eleven families.
 
 ### Review (14)
 
@@ -132,6 +132,10 @@ Each produces a deliverable.
   `CLAUDE.local.md`, pre-commit loop, runner smoke-check.
 - `profile-environment`&nbsp;—&nbsp;profile the engagement's latitude (source, probing, data, egress, security, autonomy, change-surface); emit a
   `CLAUDE.profile.md` appendix that tightens the defaults, never loosens.
+
+### Audit (1)
+
+- `audit-ai-setup`&nbsp;—&nbsp;health check of a suite and its AI setup; a script finds dead code, retried gap tests and contradicting documents.
 
 ### Run (1)
 

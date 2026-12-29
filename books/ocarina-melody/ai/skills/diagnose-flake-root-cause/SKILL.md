@@ -72,6 +72,9 @@ The flake-equivalent of the deterministic probe. You have _not_ confirmed a caus
 "8/20 with the condition, 0/20 without" is a confirmed cause. An N-attempt determinism probe (`write-a-probe`, Template B) is the tool when the
 condition is reproducible outside the suite.
 
+**Several triggers still possible?** Compare them with the table of `diagnose-root-cause` → `references/competing-hypotheses.md`: strength of the
+evidence, what contradicts each one, verdict.
+
 ## Step 5 — Build the causal chain — rooted at a trigger condition
 
 Render the chain as Mermaid in the skill's surfaced report (its Markdown deliverable — not the repo, not Ocarina's `.reports/`). Unlike the

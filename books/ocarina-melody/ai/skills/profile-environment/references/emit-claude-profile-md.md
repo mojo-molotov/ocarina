@@ -38,3 +38,10 @@ obeys, e.g.:>
 
 - <dimensions left open — state them, so a reader knows they're deliberate, not forgotten>.
 ```
+
+## When the terms change during the engagement
+
+1. Update the profile: the new rule, the date, and the old one in a `<details>` block.
+2. Keep the paths of this machine out of it. They belong in `CLAUDE.local.md`, which is gitignored.
+3. Assemble the context again with `setup-environment`, Step 7. Never edit the generated part by hand.
+4. Correct what the change made false in the FRD and the strategy document, such as "closed source, never read".

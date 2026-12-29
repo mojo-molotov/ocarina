@@ -80,6 +80,9 @@ Future readers should see: _"the rendered button literally says `Go to Homepage`
 
 Read `references/run-the-verifications-record-the-answer.md` before this step: it has the details.
 
+**Then doubt it.** Read `references/doubt-the-signal.md` and do its seven checks before Step 5: who created the element, which controls exist, two
+causes at least, and for a gap test the proof that it can be green, with its own `KnownGapError`.
+
 ### Step 5 — Write the test against the verified answer
 
 Now and only now: the assertions, the locators, the expected text. Each assertion traces back to a verified observation.

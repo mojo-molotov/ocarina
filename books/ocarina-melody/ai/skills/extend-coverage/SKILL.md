@@ -39,6 +39,8 @@ fields**: the same skill puts one invalid value in each row, because the app wou
 
 Read `references/adjacency-dimensions.md` before you start: it has the details.
 
+**Dimension 5**: name the `KnownGapError` subclass that the new gap test would raise. It must not be in `transient_errors`.
+
 ## Procedure
 
 ### 1. Read the strategy and the test inventory

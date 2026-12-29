@@ -98,9 +98,9 @@ For a reactive SPA where the rendered DOM is not in the initial HTML, or when th
 for elements and exposes network and console events directly. Install once: `pip install playwright && playwright install chromium`.
 
 ```python
-"""Probe: <question about SPA-rendered content or network behaviour>.
+"""Probe: <one-sentence question about SPA-rendered content, network, or console>.
 
-Throwaway — delete once the finding lands in <…>.
+Throwaway — delete once the finding lands in <test / comment / gap inventory / FRD>.
 """
 
 from __future__ import annotations
@@ -109,23 +109,73 @@ from playwright.sync_api import sync_playwright
 
 URL = "<sut-url>/<path>"
 
+
+def dump_controls(page) -> list[str]:
+    """Snapshot visible interactive controls to detect dynamic affordances."""
+    return page.evaluate(
+        """() => Array.from(
+            document.querySelectorAll('button, a, [role="button"], input, select, textarea')
+        )
+        .filter(el => el.offsetParent !== null)
+        .map(el => `${el.tagName.toLowerCase()}#${el.id}.${el.className} :: ${(el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().slice(0, 60)}`)"""
+    )
+
+
+def dump_element_provenance(page, selector: str) -> list[dict[str, str]]:
+    """Print outerHTML and parent chain before attributing matched elements to the SUT."""
+    return page.evaluate(
+        """(sel) => Array.from(document.querySelectorAll(sel)).map(el => ({
+            parent: el.parentElement
+                ? `${el.parentElement.tagName.toLowerCase()}.${el.parentElement.className}`
+                : '<none>',
+            outerHTML: el.outerHTML.slice(0, 400),
+        }))""",
+        selector,
+    )
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     page = browser.new_page()
 
-    calls: list[str] = []
-    page.on("response", lambda r: calls.append(f"{r.status} {r.request.method} {r.url}"))
-    page.on("pageerror", lambda e: print("JS error:", e))
+    responses: list[str] = []
+    failed_requests: list[str] = []
+    console_errors: list[str] = []
+    page_errors: list[str] = []
 
-    page.goto(URL, wait_until="networkidle")  # settles after hydration + fetch
-    # auto-waits for the real content marker — no explicit WebDriverWait needed:
-    print("rendered:", page.locator("<exact production selector>").inner_text())
-    print("network:")
-    for c in calls:
-        print(" ", c)
+    page.on("response", lambda r: responses.append(f"{r.status} {r.request.method} {r.url}"))
+    page.on(
+        "requestfailed",
+        lambda req: failed_requests.append(f"{req.method} {req.url} -> {req.failure}"),
+    )
+    page.on(
+        "console",
+        lambda msg: console_errors.append(f"[{msg.type}] {msg.text}")
+        if msg.type in {"error", "warning"}
+        else None,
+    )
+    page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+
+    page.goto(URL, wait_until="domcontentloaded")
+    # Wait for the real post-hydration content marker before inspecting DOM:
+    # page.locator("<exact hydrated selector>").first.wait_for(state="visible")
+
+    before_controls = set(dump_controls(page))
+    # ... perform exact interaction ...
+    after_controls = set(dump_controls(page))
+
+    print("newly visible controls:", sorted(after_controls - before_controls))
+    print("failed requests:", failed_requests)
+    print("console errors/warnings:", console_errors)
+    print("page errors:", page_errors)
+    print("responses:", responses)
 
     browser.close()
 ```
+
+- `failed requests` and `console` show what the page hides, such as a request blocked by the site's own Content-Security-Policy.
+- `newly visible controls` shows the buttons that appear only after an input.
+- Call `dump_element_provenance(page, "<selector>")` before you say that the app created an element.
 
 > ⚠️ Playwright is the right **observation** tool, but it is **not** the production engine. A probe that reproduces a production _interaction path_
 > (the synthetic-click question, the dispatcher question) must still use Selenium with the exact production target — see the rules. Reach for

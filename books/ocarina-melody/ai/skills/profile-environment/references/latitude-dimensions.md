@@ -35,6 +35,11 @@ against the live system" rather than silently proceeding as if it had probed —
   must impose redaction/masking, restrict where reports may go, and forbid real values in test names, log messages, and datasets (which `CLAUDE.md`
   already routes through `src/constants/` — but now those constants are secrets, not public literals).
 
+**On every engagement**, no real personal data in the inputs, even when the app has no account and no database: the proofs copy them.
+
+**From "synthetic" on**, secrets come from the environment through `EnvGetters`, with a gitignored `.env` locally and the CI's secrets in the
+pipeline, and the accounts are made for the tests with the fewest rights possible.
+
 **Why it matters:** the report pipeline is built to be _shared_ (DOCX proofs, JSON results, PR artifacts). Under real data that sharing becomes
 exfiltration. This is the dimension most likely to cause real harm, so it's the one to ask about most carefully.
 
@@ -71,6 +76,12 @@ licence to go hunting for gaps on an engagement that didn't ask for them.
 - **Sign-off before runs** — the LLM may author, but running anything against the live SUT needs a human present / explicit go-ahead (common when runs
   cost money, touch shared state, or are monitored).
 - **Surface-only** — the LLM proposes; a human applies every edit. No autonomous writes to the suite at all.
+
+**Ask about the runs without a human present** (away, batch, overnight). By default, the LLM stops before any live run with a new dataset. The human
+may sign a clause that pre-authorises a precise kind of data, for example fictitious values on forms that store nothing. The LLM never writes this
+clause itself, and an approval after the run does not exist.
+
+**Ask who owns the anti-bot protection**, if there is one. An exemption by a secret header needs the owner's agreement, recorded here.
 
 **Why it matters:** this is the literal human↔LLM interaction contract the engagement wants. The default cadence is tuned for a throwaway demo where a
 bad run costs nothing; raise the stakes and the human wants more gates. Stating the cadence once, up front, beats re-negotiating it on every action.
