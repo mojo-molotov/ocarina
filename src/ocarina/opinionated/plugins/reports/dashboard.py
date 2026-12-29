@@ -1,6 +1,8 @@
 """Hand the run manifests over to the dashboard, a separate Node.js tool.
 
-Ocarina does not need Node.js. Without it, this plugin says so and the run goes on.
+Ocarina does not need Node.js. Without the dashboard, this plugin says so and the run
+goes on. It only runs the version that the project has installed, with
+``npm install --save-dev @ocarina/dashboard``: it never asks the npm registry.
 
 Example:
     # One plugin after the other: the dashboard reads the manifest.
@@ -12,24 +14,32 @@ Example:
 
 import shutil
 import subprocess
-from typing import TYPE_CHECKING, Final
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from pathlib import Path
 
     from ocarina.ports.ilogger import ILogger
 
-DEFAULT_COMMAND: Final = ("npx", "--no-install", "ocarina-dashboard")
-"""Runs the version that the project has installed, and downloads nothing."""
+
+def _installed() -> str | None:
+    """Find the dashboard in the project's ``node_modules``, or in a parent's."""
+    here = Path.cwd()
+    for folder in (here, *here.parents):
+        bin_folder = folder / "node_modules" / ".bin"
+        if found := shutil.which("ocarina-dashboard", path=str(bin_folder)):
+            return found
+    return None
 
 
-def generate_dashboard(
+def generate_dashboard(  # noqa: PLR0913
     *,
     manifests_dir: Path,
     output_dir: Path,
     logger: ILogger,
-    command: Sequence[str] = DEFAULT_COMMAND,
+    options: Sequence[str] = (),
+    command: Sequence[str] | None = None,
     timeout: float = 300,
 ) -> None:
     """Build the static site of the runs.
@@ -38,19 +48,31 @@ def generate_dashboard(
         manifests_dir: Where ``generate_run_manifest`` writes.
         output_dir:    Where the site goes. The previous runs stay there.
         logger:        Logger for progress and error reporting.
-        command:       How to call the dashboard. Add ``--theme`` or ``--keep`` here.
+        options:       ``--theme``, ``--keep`` or ``--no-copy-badges``.
+        command:       Another way to call the dashboard. Default: the version in
+                       the project's ``node_modules``.
         timeout:       Seconds before giving up. Default: 300.
 
     """
-    program, *arguments = command
-    executable = shutil.which(program)
+    if command is None:
+        program, arguments, executable = "@ocarina/dashboard", [], _installed()
+    else:
+        program, *arguments = command
+        executable = shutil.which(program)
     if executable is None:
         msg = f"No dashboard: {program} is not installed."
         logger.warning(msg)
         return
     try:
         done = subprocess.run(  # noqa: S603 — the project chooses the command.
-            [executable, *arguments, str(manifests_dir), "--output", str(output_dir)],
+            [
+                executable,
+                *arguments,
+                str(manifests_dir),
+                "--output",
+                str(output_dir),
+                *options,
+            ],
             capture_output=True,
             check=False,
             encoding="utf-8",
