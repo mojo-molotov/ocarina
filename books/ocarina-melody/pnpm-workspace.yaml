@@ -13,3 +13,8 @@ peerDependencyRules:
   ignoreMissing:
     - '@algolia/client-search'
     - search-insights
+# The packages that use these ask for versions with known flaws. To remove once they no longer do.
+overrides:
+  immutable@5: ^5.1.8
+  semver@7: ^7.8.6
+  sharp: ^0.35.5
