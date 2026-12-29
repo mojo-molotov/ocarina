@@ -28,4 +28,6 @@
 - Every button is at least 44 px high, and nothing needs a mouse over it.
 - **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.
 - **The menu is also used with a mouse**, in a narrow window: each row answers to hover, press and keyboard focus over its whole width.
+- **The gutters of the bar are measured on what is drawn**, not on the boxes: an icon has 13 px of nothing on each side of its 44 px. The same gutter everywhere in a group.
+- The bar names no product: the way home is an icon, and the theme's `title` is only in the browser's tab.
 - **To look at a change of the bar**, resize a window from 320 to 1400 px and back, then again with a text of 200 %. A few screen sizes are not enough: the faults are between them.

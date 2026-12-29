@@ -40,16 +40,16 @@ pre{margin:0;font:.875rem/1.55 var(--oc-mono);white-space:pre-wrap;overflow-wrap
 .top{position:sticky;top:0;z-index:30;background:var(--oc-surface);border-bottom:1px solid var(--oc-border)}
 /* Always in sight: going to it with the keyboard must not scroll the page. */
 .top :is(a,button){scroll-margin-top:calc(-1*var(--top-h) - 16px)}
-.top-inner{display:flex;align-items:center;gap:24px;min-height:var(--top-h)}
-.brand{display:flex;align-items:baseline;gap:8px;flex:none;min-width:0;white-space:nowrap}
-.brand a{overflow:hidden;text-overflow:ellipsis;font-weight:700;line-height:44px;text-decoration:none}
-.brand-view{display:none;font-size:.92rem;color:var(--oc-ink-soft)}
-.brand-view::before{content:'/';margin-inline-end:8px;color:var(--oc-muted)}
+.top-inner{display:flex;align-items:center;gap:14px;min-height:var(--top-h)}
+.brand{display:flex;align-items:center;gap:4px;flex:none;margin-inline:-12px;white-space:nowrap}
+.home{display:inline-flex;align-items:center;justify-content:center}
+.brand-view{display:none;font-weight:600}
 .nav-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:1 0 auto}
 .nav-tabs{display:flex}
 .nav-tabs button{min-height:var(--top-h);padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--oc-ink-soft);font-size:.92rem;font-weight:500;white-space:nowrap;transition:color .1s ease}
 .nav-tabs button[aria-selected=true]{color:var(--oc-ink);font-weight:600;box-shadow:inset 0 -2px var(--oc-accent)}
-.top-meta{display:flex;align-items:center;gap:16px;flex:none;margin-inline-start:auto}
+/* One gutter on the right, between what is drawn: the icons bring their own, inside their 44 px. */
+.top-meta{display:flex;align-items:center;gap:28px;flex:none;margin-inline-start:auto}
 .run-when,.verdict-when{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums}
 .run-when{white-space:nowrap}
 .verdict-when{display:none}
@@ -64,8 +64,7 @@ html:not(.js) .run-when{white-space:normal}
 
 :is([data-nav=short],[data-nav=menu]) .run-when{display:none}
 :is([data-nav=short],[data-nav=menu]) .verdict-when{display:block}
-[data-nav=menu] .top-inner{gap:12px;justify-content:space-between}
-[data-nav=menu] .brand{flex:0 1 auto}
+[data-nav=menu] .top-inner{justify-content:space-between}
 [data-nav=menu] .brand-view{display:inline}
 [data-nav=menu] .menu-btn{display:inline-flex}
 [data-nav=menu] .nav-panel{position:absolute;inset:100% 0 auto;display:none;max-height:calc(100dvh - var(--top-h));overflow-y:auto;padding:8px 0;background:var(--oc-surface);border-block:1px solid var(--oc-border);box-shadow:0 12px 24px color-mix(in srgb,var(--oc-ink) 14%,transparent)}

@@ -478,12 +478,16 @@ describe('build', () => {
     }
   });
 
-  test('gives the bar a name, a menu and a way past it, and the verdict to the tab', async () => {
+  test('gives the bar a way home, a menu and a way past it, and the verdict to the tab', async () => {
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     const page = await read('index.html');
     assert.match(page, /<a class="skip-link" href="#content">/);
     assert.match(page, /<main id="content"/);
-    assert.match(page, /<p class="brand">\s*<a href="(\.\/)?index\.html">Ocarina<\/a>/);
+    assert.match(
+      page,
+      /<a\s+class="icon-btn home"\s+href="(\.\/)?index\.html"\s+aria-label="Latest run"/,
+    );
+    assert.match(page, /<title>The test passed · Ocarina<\/title>/);
     assert.match(page, /data-menu-toggle\s+aria-controls="nav-panel"\s+aria-expanded="false"/);
     assert.match(page, /id="nav-panel"/);
     assert.match(page, /<link rel="icon" href="data:image\/svg\+xml,/);
@@ -745,7 +749,7 @@ describe('command line', () => {
     );
     assert.match(stdout, /index\.html \(1 run\)/);
     assert.match(stderr, /hard to read.*dark: failed on bg/);
-    assert.match(await read('index.html'), /<title>The test passed, Shop<\/title>/);
+    assert.match(await read('index.html'), /<title>The test passed · Shop<\/title>/);
   });
 
   test('fails with a message, without a stack', async () => {

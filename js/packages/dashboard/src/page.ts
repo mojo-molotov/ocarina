@@ -1775,7 +1775,7 @@ export function renderPage(options: PageOptions): string {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <title>${verdict(summary)}, ${theme.title}</title>
+        <title>${verdict(summary)} · ${theme.title}</title>
         <meta name="description" content="${subSentence}" />
         <meta name="theme-color" content="${theme.light.surface}" />
         <link rel="icon" href="${favicon(meta.cls, theme)}" />
@@ -1788,7 +1788,22 @@ export function renderPage(options: PageOptions): string {
         <header class="top">
           <div class="top-inner">
             <p class="brand">
-              <a href="${root}index.html">${theme.title}</a>
+              <a
+                class="icon-btn home"
+                href="${root}index.html"
+                aria-label="Latest run"
+                title="Latest run"
+              >
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 9.2 10 3.2 17 9.2M4.9 7.8V16.4H15.1V7.8M8.2 16.4V11.6H11.8V16.4"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
               <span class="brand-view" data-current-view></span>
             </p>
             <div class="nav-panel" id="nav-panel">

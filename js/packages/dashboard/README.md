@@ -38,7 +38,7 @@ Run manifests, that `generate_run_manifest` writes. Without `EventLogger`, a man
 npx @ocarina/dashboard .reports/runs --output site --theme theme.json
 ```
 
-Everything is optional. The colors: `bg`, `surface`, `surface-alt`, `ink`, `ink-soft`, `muted`, `border`, `accent`, `accent-ink`, and one for each result: `passed`, `failed`, `skipped`, `flaky`, `crash`, `warning`. A color that makes a text hard to read gives a warning.
+Everything is optional. `title` is the name in the browser's tab, after the result: "4 tests failed out of 36 · My shop". The colors: `bg`, `surface`, `surface-alt`, `ink`, `ink-soft`, `muted`, `border`, `accent`, `accent-ink`, and one for each result: `passed`, `failed`, `skipped`, `flaky`, `crash`, `warning`. A color that makes a text hard to read gives a warning.
 
 ## For your own tools
 
