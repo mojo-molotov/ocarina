@@ -61,6 +61,7 @@ jobs:
           include-hidden-files: true # the skill catalogues are in .well-known
           if-no-files-found: error
           retention-days: 7
+          overwrite: true # a release builds the books twice: to check them, then to publish them
 
   symphony:
     name: La Symphonie d'Ocarina
@@ -112,3 +113,4 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+          overwrite: true # a release builds the books twice: to check them, then to publish them
