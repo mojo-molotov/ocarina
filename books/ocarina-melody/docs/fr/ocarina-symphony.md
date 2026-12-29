@@ -17,7 +17,7 @@ _La Symphonie d'Ocarina_.
 
 Un compagnon canonique, lisible par la machine — pointez-y directement votre modèle&nbsp;:
 
-[llms.txt de ocarina-symphony](https://mojo-molotov.github.io/ocarina/symphony/llms.txt)
+[llms.txt d'ocarina-symphony](https://mojo-molotov.github.io/ocarina/symphony/llms.txt)
 
 <llm-exclude>
 
