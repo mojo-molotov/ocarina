@@ -109,7 +109,7 @@ main>*{min-width:0}
 /* Filter bar — strict 44px height & symmetric gaps across every control */
 .tests-section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.filters{display:grid;gap:8px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
@@ -147,13 +147,11 @@ main>*{min-width:0}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
 .shown>*,.shown::after{grid-area:1/1}
-/* On a wide screen, two rows: what to look for, then the filters, their count, and the reset at the end. */
-@media(min-width:1024px){
-  .filter-bar{row-gap:0}
-  .filter-bar::after{content:'';order:1;flex-basis:100%}
-  .views,.shown,.reset-btn{order:2;margin-top:10px}
-  .reset-btn{order:3;margin-inline-start:auto}
-}
+/* The count and the reset are one block, at the far right. The filters wrap beside it: it is never alone on a
+   line. Only on a phone, too narrow for both, it follows the last filter. */
+.bar-end{display:flex;align-items:center;gap:14px;flex:none;margin-inline-start:auto}
+@media(max-width:640px){.views{display:contents}}
+@media(min-width:641px){.status-bar{flex-wrap:nowrap;align-items:flex-start}.views{flex:1}}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 
@@ -902,6 +900,8 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
           <option value="chrono">Sort: Execution order</option>
         </select></label
       >
+    </div>
+    <div class="filter-bar status-bar">
       <div class="views" role="group" aria-label="Filter by status">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
                 All <span class="pill-n">36</span>
@@ -941,30 +941,32 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
                   </button>
               <span id="tip-all" hidden>Every test of this run. A test can be in several filters: a flaky test is also in Passed.</span><span id="tip-failed" hidden>The test ended in failure, even if it was tried again. Start here.</span><span id="tip-flaky" hidden>The test failed, then passed when it was tried again. The app or the test is unstable. Also counted in Passed.</span><span id="tip-warned" hidden>The test reported something unusual, such as a slow page. A warning alone never makes a test fail.</span><span id="tip-passed" hidden>The test ended well, on the first attempt or on a later one.</span>
             </div>
-      <button
-        type="button"
-        class="reset-btn"
-        data-reset
-        aria-label="Reset filters"
-        aria-disabled="true"
-        aria-describedby="tip-reset"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path
-            d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-      <span id="tip-reset" hidden></span>
-      <span id="tip-copy" hidden>A copy of the test. Ocarina adds some when there are more workers than tests in a suite.</span>
-      <p class="shown" data-widest="36 of 36 shown">
-        <span role="status">36 of 36 shown</span>
-      </p>
+      <div class="bar-end">
+        <p class="shown" data-widest="36 of 36 shown">
+          <span role="status">36 of 36 shown</span>
+        </p>
+        <button
+          type="button"
+          class="reset-btn"
+          data-reset
+          aria-label="Reset filters"
+          aria-disabled="true"
+          aria-describedby="tip-reset"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
+    <span id="tip-reset" hidden></span>
+    <span id="tip-copy" hidden>A copy of the test. Ocarina adds some when there are more workers than tests in a suite.</span>
   </form></div>
     <div class="tests-view" data-panel="tests">
       <div class="block block-failed" data-group="failed">
@@ -11733,13 +11735,14 @@ const state = {
     sort: 'status',
     layout: storage.read(LAYOUT_KEY) === 'split' ? 'split' : 'list',
     selectedId: '',
-    splitPage: 1,
+    splitPage: 0,
     sortedListPage: 1,
     view: '',
     q: '',
-    /** A test with one of them is shown. They are not in the address. */
+    /** A test with one of them is shown. */
     tags: [],
     screensPage: 1,
+    runsPage: 1,
     slowPage: 1,
 };
 const groupPages = new Map();
@@ -11748,7 +11751,7 @@ let cleanupAltView = null;
 const resetPages = () => {
     groupPages.clear();
     suitePages.clear();
-    state.splitPage = 1;
+    state.splitPage = 0;
     state.sortedListPage = 1;
     state.screensPage = 1;
     state.slowPage = 1;
@@ -11863,6 +11866,7 @@ function createPager(totalItems, pageSize, currentPage, onChange, noun = 'items'
             if (disabled || target === page)
                 return;
             onChange(target);
+            writeAddress(true);
         });
         return btn;
     };
@@ -11939,9 +11943,6 @@ const openTestById = (id) => {
     state.tags = [];
     state.selectedId = id;
     if (useSplitNow()) {
-        const idx = tests.findIndex((t) => t.id === id);
-        if (idx >= 0)
-            state.splitPage = Math.floor(idx / PAGE_SIZE_SPLIT) + 1;
         save();
         return;
     }
@@ -11974,7 +11975,8 @@ function renderSplitView(visible) {
         selectedIdx = 0;
         state.selectedId = visible[0]?.id ?? '';
     }
-    state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
+    if (state.splitPage === 0)
+        state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
     const left = document.createElement('div');
     left.className = 'split-left';
     const list = document.createElement('div');
@@ -12107,6 +12109,7 @@ function renderSplitView(visible) {
         state.splitPage = Math.floor(idx / PAGE_SIZE_SPLIT) + 1;
         drawList();
         drawDetail();
+        writeAddress(false);
     };
     left.append(list);
     wrap.append(left, detail);
@@ -12154,7 +12157,7 @@ function renderCampaignsView(visible) {
         const orderedSuites = [...suitesMap.entries()].sort(([, a], [, b]) => b.filter((t) => t.status === 'failed').length -
             a.filter((t) => t.status === 'failed').length);
         for (const [suiteName, items] of orderedSuites) {
-            const suiteKey = `${campaignName}\0${suiteName}`;
+            const suiteKey = `${campaignName} › ${suiteName}`;
             const failed = items.filter((t) => t.status === 'failed').length;
             const skipped = items.filter((t) => t.status === 'skipped').length;
             const passed = items.filter((t) => t.status === 'passed').length;
@@ -13372,6 +13375,7 @@ function renderScreensView(visible) {
     return wrap;
 }
 // Paginate history table when more than PAGE_SIZE_HISTORY runs are kept.
+let drawRuns = null;
 (() => {
     const historySection = one('#history');
     if (!historySection)
@@ -13379,25 +13383,26 @@ function renderScreensView(visible) {
     const rows = all('tbody tr', historySection);
     if (rows.length <= PAGE_SIZE_HISTORY)
         return;
-    let page = 1;
     const scrollWrap = one('.scroll', historySection);
     const drawHistoryPage = () => {
         one('[data-pager]', historySection)?.remove();
         const totalPages = Math.ceil(rows.length / PAGE_SIZE_HISTORY);
-        page = Math.min(totalPages, Math.max(1, page));
+        const page = Math.min(totalPages, Math.max(1, state.runsPage));
+        state.runsPage = page;
         const start = (page - 1) * PAGE_SIZE_HISTORY;
         const end = start + PAGE_SIZE_HISTORY;
         rows.forEach((row, idx) => {
             row.classList.toggle('is-paged-out', idx < start || idx >= end);
         });
         const pager = createPager(rows.length, PAGE_SIZE_HISTORY, page, (nextPage) => {
-            page = nextPage;
+            state.runsPage = nextPage;
             drawHistoryPage();
             scrollIntoViewIfAbove(historySection);
         }, 'runs');
         if (pager && scrollWrap)
             scrollWrap.after(pager);
     };
+    drawRuns = drawHistoryPage;
     drawHistoryPage();
 })();
 /** The button names a single tag and counts several. A count is that of the other filters. */
@@ -13537,24 +13542,55 @@ function show() {
 }
 /** The view that the address names: changing it adds a step to the browser's Back button. */
 let savedMode = 'tests';
-function save() {
+/** Which page of which list: `page` for the only list of a view, `page.passed` for one of several. */
+function pagesNow() {
+    const several = (pages) => [...pages].map(([key, page]) => [`page.${key}`, page]);
+    if (state.mode === 'campaigns')
+        return several(suitePages);
+    if (state.mode === 'screens')
+        return [['page', state.screensPage]];
+    if (state.mode !== 'tests')
+        return [['page', state.slowPage]];
+    if (useSplitNow())
+        return [['page', state.splitPage]];
+    return state.sort === 'status' ? several(groupPages) : [['page', state.sortedListPage]];
+}
+/** What is shown, as an address. What a page shows anyway is never written. */
+function addressNow() {
     const entries = [];
     if (state.mode !== 'tests')
         entries.push(['mode', state.mode]);
+    if (state.layout === 'split')
+        entries.push(['layout', 'split']);
     if (state.sort !== 'status')
         entries.push(['sort', state.sort]);
     if (state.view !== '')
         entries.push(['view', state.view]);
+    for (const tag of [...state.tags].sort())
+        entries.push(['tag', tag]);
     if (state.q !== '')
         entries.push(['q', state.q]);
+    if (useSplitNow() && state.selectedId !== '')
+        entries.push(['test', state.selectedId]);
+    for (const [name, page] of [...pagesNow(), ['runs', state.runsPage]]) {
+        if (page > 1)
+            entries.push([name, String(page)]);
+    }
     const hash = new URLSearchParams(entries).toString();
-    const address = hash === '' ? location.pathname + location.search : `#${hash}`;
-    if (state.mode === savedMode)
-        history.replaceState(null, '', address);
+    return hash === '' ? location.pathname + location.search : `#${hash}`;
+}
+/** Another view or another page adds a step to the Back button. A filter does not. */
+function writeAddress(step) {
+    if (step)
+        history.pushState(null, '', addressNow());
     else
-        history.pushState(null, '', address);
+        history.replaceState(null, '', addressNow());
+}
+function save() {
+    const step = state.mode !== savedMode;
     savedMode = state.mode;
     show();
+    writeAddress(step);
 }
 function clearFilters() {
     resetPages();
@@ -13568,7 +13604,7 @@ const isMode = (value) => value === 'tests' ||
     value === 'graphs' ||
     value === 'screens';
 /** `#t-…` opens a test, `#mode=campaigns&view=failed` sets view & filters. */
-function follow() {
+function follow(arriving = false) {
     const hash = location.hash.slice(1);
     if (hash.startsWith('t-')) {
         const details = document.getElementById(hash);
@@ -13598,12 +13634,35 @@ function follow() {
     const given = new URLSearchParams(hash);
     const m = given.get('mode');
     const s = given.get('sort');
+    const view = given.get('view') ?? '';
+    const pageOf = (name) => {
+        const text = given.get(name) ?? '';
+        return /^[1-9]\d{0,5}$/.test(text) ? Number(text) : 1;
+    };
     resetPages();
     state.mode = isMode(m) ? m : 'tests';
     savedMode = state.mode;
+    // Without a word on the layout, a page that opens takes the last one the reader chose.
+    if (given.has('layout') || !arriving) {
+        state.layout = given.get('layout') === 'split' ? 'split' : 'list';
+        syncLayoutButton();
+    }
     state.sort = isSortMode(s) ? s : 'status';
-    state.view = given.get('view') ?? '';
+    state.view = all('[data-view]').some((one) => one.getAttribute('data-view') === view) ? view : '';
+    const tags = given.getAll('tag');
+    state.tags = tagBoxes.map((box) => box.dataset['tag'] ?? '').filter((tag) => tags.includes(tag));
     state.q = given.get('q') ?? '';
+    state.selectedId = given.get('test') ?? '';
+    const page = pageOf('page');
+    state.splitPage = given.has('page') ? page : 0;
+    state.sortedListPage = state.screensPage = state.slowPage = page;
+    for (const name of given.keys()) {
+        if (!name.startsWith('page.'))
+            continue;
+        (state.mode === 'campaigns' ? suitePages : groupPages).set(name.slice(5), pageOf(name));
+    }
+    state.runsPage = pageOf('runs');
+    drawRuns?.();
     show();
 }
 form?.addEventListener('submit', (event) => {
@@ -13858,6 +13917,7 @@ layoutToggle?.addEventListener('click', () => {
         return;
     }
     changeLayout();
+    writeAddress(false);
 });
 desktopSplitMedia.addEventListener('change', () => {
     // The list is the same at every width: only the split view comes and goes.
@@ -13878,7 +13938,11 @@ for (const details of all('.test > details')) {
             showFailures(details);
     });
 }
-follow();
+follow(true);
+// The address says what is shown, even after a wrong one. A link to a place stays as it is.
+if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.slice(1))) {
+    writeAddress(false);
+}
 // Screenshots.
 for (const image of all('.shot img')) {
     image.addEventListener('error', () => {

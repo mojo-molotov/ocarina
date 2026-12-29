@@ -108,7 +108,7 @@ main>*{min-width:0}
 /* Filter bar — strict 44px height & symmetric gaps across every control */
 .tests-section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.filters{display:grid;gap:8px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
@@ -146,13 +146,11 @@ main>*{min-width:0}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
 .shown>*,.shown::after{grid-area:1/1}
-/* On a wide screen, two rows: what to look for, then the filters, their count, and the reset at the end. */
-@media(min-width:1024px){
-  .filter-bar{row-gap:0}
-  .filter-bar::after{content:'';order:1;flex-basis:100%}
-  .views,.shown,.reset-btn{order:2;margin-top:10px}
-  .reset-btn{order:3;margin-inline-start:auto}
-}
+/* The count and the reset are one block, at the far right. The filters wrap beside it: it is never alone on a
+   line. Only on a phone, too narrow for both, it follows the last filter. */
+.bar-end{display:flex;align-items:center;gap:14px;flex:none;margin-inline-start:auto}
+@media(max-width:640px){.views{display:contents}}
+@media(min-width:641px){.status-bar{flex-wrap:nowrap;align-items:flex-start}.views{flex:1}}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 

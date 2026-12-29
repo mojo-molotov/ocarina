@@ -1266,6 +1266,8 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
           <option value="chrono">Sort: Execution order</option>
         </select></label
       >
+    </div>
+    <div class="filter-bar status-bar">
       ${
         activeViews.length === 0
           ? null
@@ -1290,30 +1292,32 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
               )}
             </div>`
       }
-      <button
-        type="button"
-        class="reset-btn"
-        data-reset
-        aria-label="Reset filters"
-        aria-disabled="true"
-        aria-describedby="tip-reset"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path
-            d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
-      <span id="tip-reset" hidden></span>
-      <span id="tip-copy" hidden>${COPY_TIP}</span>
-      <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
-        <span role="status">${summary.total} of ${summary.total} shown</span>
-      </p>
+      <div class="bar-end">
+        <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
+          <span role="status">${summary.total} of ${summary.total} shown</span>
+        </p>
+        <button
+          type="button"
+          class="reset-btn"
+          data-reset
+          aria-label="Reset filters"
+          aria-disabled="true"
+          aria-describedby="tip-reset"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
     </div>
+    <span id="tip-reset" hidden></span>
+    <span id="tip-copy" hidden>${COPY_TIP}</span>
   </form>`;
 };
 

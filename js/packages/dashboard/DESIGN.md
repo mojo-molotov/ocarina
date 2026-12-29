@@ -26,7 +26,9 @@
 - **The similarity is that of the original screenshots.** It is computed before any compression, and kept in `fingerprints.json`: a lossy image can hide the pixel that changed.
 - **Only images are copied**, checked by their content: a path in a manifest could lead to any file, and the site may be public.
 - **The viewer opens on the whole screenshot**, never enlarged past its own size. Only when that would make a strip narrower than 320 px, for a very long page, it scrolls instead.
-- **Several tags show the tests that have one or the other**; the other filters still narrow the list. They are not in the address. The number beside a tag counts the tests that pass the other filters.
+- **The count and the reset are one block at the far right of the filter bar.** The filters wrap beside it, never the block itself.
+- **Several tags show the tests that have one or the other**; the other filters still narrow the list. The number beside a tag counts the tests that pass the other filters.
+- **The address says what is shown**: the tab, the layout, the filters, the tags, the sort, the search, and the page of each list, as `#mode=campaigns&tag=auth&tag=smoke&page=2`. Defaults are not written, and a wrong value is ignored. Another tab or page adds a step to Back; a filter does not.
 - **Resizing the window never closes what the reader opened**, nor loses the test being read.
 - **No tooltip without a mouse**, not even the browser's own `title`: a tap would leave it over the page. What it says is never needed to understand.
 - Dates are in UTC, and say so.

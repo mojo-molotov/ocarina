@@ -355,25 +355,28 @@ const state: {
   sort: SortMode;
   layout: 'list' | 'split';
   selectedId: string;
+  /** 0: the page that holds the selected test. */
   splitPage: number;
   sortedListPage: number;
   view: string;
   q: string;
   tags: string[];
   screensPage: number;
+  runsPage: number;
   slowPage: number;
 } = {
   mode: 'tests',
   sort: 'status',
   layout: storage.read(LAYOUT_KEY) === 'split' ? 'split' : 'list',
   selectedId: '',
-  splitPage: 1,
+  splitPage: 0,
   sortedListPage: 1,
   view: '',
   q: '',
-  /** A test with one of them is shown. They are not in the address. */
+  /** A test with one of them is shown. */
   tags: [],
   screensPage: 1,
+  runsPage: 1,
   slowPage: 1,
 };
 
@@ -384,7 +387,7 @@ let cleanupAltView: (() => void) | null = null;
 const resetPages = (): void => {
   groupPages.clear();
   suitePages.clear();
-  state.splitPage = 1;
+  state.splitPage = 0;
   state.sortedListPage = 1;
   state.screensPage = 1;
   state.slowPage = 1;
@@ -512,6 +515,7 @@ function createPager(
     btn.addEventListener('click', () => {
       if (disabled || target === page) return;
       onChange(target);
+      writeAddress(true);
     });
     return btn;
   };
@@ -597,8 +601,6 @@ const openTestById = (id: string): void => {
   state.tags = [];
   state.selectedId = id;
   if (useSplitNow()) {
-    const idx = tests.findIndex((t) => t.id === id);
-    if (idx >= 0) state.splitPage = Math.floor(idx / PAGE_SIZE_SPLIT) + 1;
     save();
     return;
   }
@@ -630,7 +632,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     selectedIdx = 0;
     state.selectedId = visible[0]?.id ?? '';
   }
-  state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
+  if (state.splitPage === 0) state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
 
   const left = document.createElement('div');
   left.className = 'split-left';
@@ -779,6 +781,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     state.splitPage = Math.floor(idx / PAGE_SIZE_SPLIT) + 1;
     drawList();
     drawDetail();
+    writeAddress(false);
   };
 
   left.append(list);
@@ -835,7 +838,7 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
     );
 
     for (const [suiteName, items] of orderedSuites) {
-      const suiteKey = `${campaignName}\0${suiteName}`;
+      const suiteKey = `${campaignName} › ${suiteName}`;
       const failed = items.filter((t) => t.status === 'failed').length;
       const skipped = items.filter((t) => t.status === 'skipped').length;
       const passed = items.filter((t) => t.status === 'passed').length;
@@ -2213,17 +2216,18 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
 }
 
 // Paginate history table when more than PAGE_SIZE_HISTORY runs are kept.
+let drawRuns: (() => void) | null = null;
 (() => {
   const historySection = one<HTMLElement>('#history');
   if (!historySection) return;
   const rows = all<HTMLTableRowElement>('tbody tr', historySection);
   if (rows.length <= PAGE_SIZE_HISTORY) return;
-  let page = 1;
   const scrollWrap = one<HTMLElement>('.scroll', historySection);
   const drawHistoryPage = (): void => {
     one('[data-pager]', historySection)?.remove();
     const totalPages = Math.ceil(rows.length / PAGE_SIZE_HISTORY);
-    page = Math.min(totalPages, Math.max(1, page));
+    const page = Math.min(totalPages, Math.max(1, state.runsPage));
+    state.runsPage = page;
     const start = (page - 1) * PAGE_SIZE_HISTORY;
     const end = start + PAGE_SIZE_HISTORY;
     rows.forEach((row, idx) => {
@@ -2234,7 +2238,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
       PAGE_SIZE_HISTORY,
       page,
       (nextPage) => {
-        page = nextPage;
+        state.runsPage = nextPage;
         drawHistoryPage();
         scrollIntoViewIfAbove(historySection);
       },
@@ -2242,6 +2246,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     );
     if (pager && scrollWrap) scrollWrap.after(pager);
   };
+  drawRuns = drawHistoryPage;
   drawHistoryPage();
 })();
 
@@ -2374,18 +2379,45 @@ function show(): void {
 /** The view that the address names: changing it adds a step to the browser's Back button. */
 let savedMode: Mode = 'tests';
 
-function save(): void {
+/** Which page of which list: `page` for the only list of a view, `page.passed` for one of several. */
+function pagesNow(): [string, number][] {
+  const several = (pages: ReadonlyMap<string, number>): [string, number][] =>
+    [...pages].map(([key, page]) => [`page.${key}`, page]);
+  if (state.mode === 'campaigns') return several(suitePages);
+  if (state.mode === 'screens') return [['page', state.screensPage]];
+  if (state.mode !== 'tests') return [['page', state.slowPage]];
+  if (useSplitNow()) return [['page', state.splitPage]];
+  return state.sort === 'status' ? several(groupPages) : [['page', state.sortedListPage]];
+}
+
+/** What is shown, as an address. What a page shows anyway is never written. */
+function addressNow(): string {
   const entries: [string, string][] = [];
   if (state.mode !== 'tests') entries.push(['mode', state.mode]);
+  if (state.layout === 'split') entries.push(['layout', 'split']);
   if (state.sort !== 'status') entries.push(['sort', state.sort]);
   if (state.view !== '') entries.push(['view', state.view]);
+  for (const tag of [...state.tags].sort()) entries.push(['tag', tag]);
   if (state.q !== '') entries.push(['q', state.q]);
+  if (useSplitNow() && state.selectedId !== '') entries.push(['test', state.selectedId]);
+  for (const [name, page] of [...pagesNow(), ['runs', state.runsPage] as const]) {
+    if (page > 1) entries.push([name, String(page)]);
+  }
   const hash = new URLSearchParams(entries).toString();
-  const address = hash === '' ? location.pathname + location.search : `#${hash}`;
-  if (state.mode === savedMode) history.replaceState(null, '', address);
-  else history.pushState(null, '', address);
+  return hash === '' ? location.pathname + location.search : `#${hash}`;
+}
+
+/** Another view or another page adds a step to the Back button. A filter does not. */
+function writeAddress(step: boolean): void {
+  if (step) history.pushState(null, '', addressNow());
+  else history.replaceState(null, '', addressNow());
+}
+
+function save(): void {
+  const step = state.mode !== savedMode;
   savedMode = state.mode;
   show();
+  writeAddress(step);
 }
 
 function clearFilters(): void {
@@ -2403,7 +2435,7 @@ const isMode = (value: string | null): value is Mode =>
   value === 'screens';
 
 /** `#t-…` opens a test, `#mode=campaigns&view=failed` sets view & filters. */
-function follow(): void {
+function follow(arriving = false): void {
   const hash = location.hash.slice(1);
   if (hash.startsWith('t-')) {
     const details = document.getElementById(hash);
@@ -2430,12 +2462,34 @@ function follow(): void {
   const given = new URLSearchParams(hash);
   const m = given.get('mode');
   const s = given.get('sort');
+  const view = given.get('view') ?? '';
+  const pageOf = (name: string): number => {
+    const text = given.get(name) ?? '';
+    return /^[1-9]\d{0,5}$/.test(text) ? Number(text) : 1;
+  };
   resetPages();
   state.mode = isMode(m) ? m : 'tests';
   savedMode = state.mode;
+  // Without a word on the layout, a page that opens takes the last one the reader chose.
+  if (given.has('layout') || !arriving) {
+    state.layout = given.get('layout') === 'split' ? 'split' : 'list';
+    syncLayoutButton();
+  }
   state.sort = isSortMode(s) ? s : 'status';
-  state.view = given.get('view') ?? '';
+  state.view = all('[data-view]').some((one) => one.getAttribute('data-view') === view) ? view : '';
+  const tags = given.getAll('tag');
+  state.tags = tagBoxes.map((box) => box.dataset['tag'] ?? '').filter((tag) => tags.includes(tag));
   state.q = given.get('q') ?? '';
+  state.selectedId = given.get('test') ?? '';
+  const page = pageOf('page');
+  state.splitPage = given.has('page') ? page : 0;
+  state.sortedListPage = state.screensPage = state.slowPage = page;
+  for (const name of given.keys()) {
+    if (!name.startsWith('page.')) continue;
+    (state.mode === 'campaigns' ? suitePages : groupPages).set(name.slice(5), pageOf(name));
+  }
+  state.runsPage = pageOf('runs');
+  drawRuns?.();
   show();
 }
 
@@ -2671,6 +2725,7 @@ layoutToggle?.addEventListener('click', () => {
     return;
   }
   changeLayout();
+  writeAddress(false);
 });
 desktopSplitMedia.addEventListener('change', () => {
   // The list is the same at every width: only the split view comes and goes.
@@ -2688,7 +2743,11 @@ for (const details of all<HTMLDetailsElement>('.test > details')) {
     if (details.open) showFailures(details);
   });
 }
-follow();
+follow(true);
+// The address says what is shown, even after a wrong one. A link to a place stays as it is.
+if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.slice(1))) {
+  writeAddress(false);
+}
 
 // Screenshots.
 
