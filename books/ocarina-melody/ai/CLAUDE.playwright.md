@@ -5,8 +5,9 @@ Driver-level rules for a suite wired on **Ocarina's Playwright adapter** (shippe
 to. When a rule here and a principle in `CLAUDE.md` disagree, the principle wins — this is the Playwright realisation of it, not a fork.
 
 Use this appendix when `CLAUDE.local.md` records the adapter as `playwright`. The Selenium realisation of the same principles is in
-`CLAUDE.selenium.md`. The worked example for this adapter is <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example> (the "Igoristan" SUT). Verify
-any symbol below against the installed Ocarina or that clone before relying on it — see `understand-ocarina`.
+`CLAUDE.selenium.md`. The worked example for this adapter is
+<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example> (the "Igoristan" SUT). Verify any symbol below against
+the installed Ocarina or that clone before relying on it — see `understand-ocarina`.
 
 ## Adapter surface (names this adapter binds)
 
