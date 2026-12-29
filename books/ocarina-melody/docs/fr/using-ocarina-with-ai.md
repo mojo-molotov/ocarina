@@ -12,183 +12,231 @@ head:
 
 # Utiliser Ocarina avec l'IA
 
-Un setup de travail&nbsp;:&nbsp;un cycle de test complet construit avec Claude Code et Ocarina, contre la démo publique Katalon CURA.
+Un agent comme _Claude Code_ sait écrire un test Ocarina. Il sait aussi inventer, avec le même aplomb, le comportement de l'application qu'il teste.
 
-[📖 Munissez-vous de l'exemple avec IA comme référence.](https://github.com/mojo-molotov/ocarina-with-ai-example)
+Le typage d'Ocarina attrape une partie de ses erreurs&nbsp;:&nbsp;une étape appelée sur la mauvaise page ne _compile_ pas. Mais aucun compilateur ne
+sait si un formulaire refuse une date passée. Pour ça, le livre fournit deux choses à l'agent&nbsp;:&nbsp;**des règles**, qu'il lit à chaque
+conversation, et **des skills**, des procédures écrites qu'il ouvre quand il en a besoin.
 
-## Les trois pierres ancestrales
+Le tout a été construit en testant CURA, l'application de démonstration publique de Katalon.  
+[📖 Le projet complet est ici, à garder ouvert à côté.](https://github.com/mojo-molotov/ocarina-with-ai-example)
 
-1. `CLAUDE.md` à la racine du projet.
-2. `skills/` avec un `<nom>/SKILL.md` par procédure.
-3. Règle de vérification&nbsp;:&nbsp;toute affirmation sur le SUT vient d'une observation (sonde, `gh api`, `curl -v`), jamais d'une inférence.
+## Un agent qui devine
 
-## `CLAUDE.md`
+Pendant ce projet, un commentaire est apparu dans le code de test&nbsp;:
 
-Deux variantes. `CLAUDE.slim.md` contient les règles&nbsp;:&nbsp;c'est la version par défaut, chargée à chaque tour. `CLAUDE.md` est complet (raisons,
-organisation du projet, hiérarchie, forme CI, gabarit de PR)&nbsp;:&nbsp;on l'ouvre à la demande, pour l'onboarding et les revues. En cas de
-divergence, le complet l'emporte.
+```python
+# CSRF token consumed after first booking  # <- [!] Supposé, jamais observé.
+```
 
-Une annexe par driver&nbsp;:&nbsp;`CLAUDE.selenium.md` ou `CLAUDE.playwright.md`. `setup-environment` la joint au texte slim dans le `CLAUDE.md` du
-projet, ou dans `AGENTS.md`.
+L'explication était crédible&nbsp;:&nbsp;le code source de CURA, public sur GitHub, ajoute bien un token au formulaire. Les tests se sont donc mis à
+se déconnecter puis à se reconnecter entre deux réservations, pour "rafraîchir le token", et le commentaire a été recopié d'un fichier à l'autre.
 
-Les étapes d'onboarding (venv, `pip install`, la batterie de skills copiée dans Claude Code, `ruff`&nbsp;/&nbsp;`mypy`&nbsp;/&nbsp;`pre-commit`,
-smoke-check du runner) vivent dans `setup-environment`.
+Mais la version en ligne n'est pas celle de GitHub.  
+Voici tous les champs de son formulaire&nbsp;:
 
-Les règles&nbsp;:
+```text
+facility / hospital_readmission / programs / visit_date / comment
+```
 
-**Les tests de sécurité sont fonctionnels et statiques, jamais actifs.** Pas de payloads, pas de requêtes forgées, pas de manipulation du DOM via
-DevTools. Les scénarios black-hat passent par une UI normale.
+**Il n'y a pas de token.**  
+Tout ce code contournait un problème imaginaire.
 
-**Utiliser des constantes.** Les valeurs nommées ne sont pas inlinées.
+De là vient la règle dont découlent toutes les autres&nbsp;:&nbsp;**ce que l'on affirme sur l'application, on l'a observé.** Lire le code source donne
+une piste. Pour la confirmer, l'agent regarde la page en ligne ou écrit une _sonde_, un petit script jetable qui rejoue l'action et affiche ce qui se
+passe. Et quand il ne sait pas, il le dit.
 
-**Les datasets sont des décisions humaines.** Proposer, PAS exécuter.
+## Installation
 
-**Vérifier empiriquement le comportement du SUT.** Sonde, `gh api`, ou `curl -v`. Jamais d'inférence. Re-dériver à chaque fois&nbsp;:&nbsp;une sonde
-ne répond que pour ce qu'elle a exécuté&nbsp;;&nbsp;un diagnostic antérieur ne répond que pour cette exécution-là.
+On commence par cloner le livre à côté de son projet de test&nbsp;:
 
-Chaque règle contient un "_pourquoi_" d'une ligne.
+```bash
+git clone https://github.com/mojo-molotov/ocarina-holy-book.git
+```
 
-## `skills/`
+Ensuite, on ouvre l'agent dans le projet de test, et on lui demande&nbsp;:
 
-Un fichier Markdown par skill, frontmatter YAML + corps. Onze familles.
+> Lis `../ocarina-holy-book/ai/skills/setup-environment/SKILL.md` et suis-le.
+
+Il demande s'il faut partir sur Selenium ou Playwright, prépare l'environnement Python, copie les skills (dans le projet ou dans son dossier
+personnel, au choix) et assemble les règles. À la fin, le projet contient ceci&nbsp;:
+
+```text
+mon-projet/
+├── .claude/skills/     # * Les procédures.
+├── CLAUDE.md           # * Les règles, adaptées au driver.
+├── CLAUDE.local.md     # * Les chemins de sa machine, hors de Git.
+└── CLAUDE.profile.md   # * Les limites de la mission, s'il y en a.
+```
+
+Avec un autre agent que Claude Code, les règles vont dans `AGENTS.md`.
+
+### Chez un client
+
+Par défaut, les règles sont celles d'une démo publique&nbsp;:&nbsp;l'agent peut lire le code source, sonder l'application en direct et utiliser des
+identifiants connus de tous. **Chez un client, c'est rarement le cas.**
+
+On lui demande alors de lancer `profile-environment`. Il pose des questions sur la mission (l'accès au code, les données personnelles, ce qu'il a le
+droit de lancer seul) et écrit les réponses dans `CLAUDE.profile.md`. Ce fichier ne peut que **restreindre** les règles. Il ne les assouplit jamais.
+
+## Au quotidien
+
+Il n'y a pas de commande à retenir&nbsp;:&nbsp;on décrit la situation, et l'agent choisit le skill.
+
+### Un test est rouge
+
+> Le dernier run est rouge, regarde pourquoi.
+
+L'agent ouvre le rapport, les logs et les captures d'écran, puis trie les échecs avec `review-report`. Sur CURA, il tombe par exemple sur
+celui-ci&nbsp;:
+
+```text
+✅  History section loaded
+🛑  History not ordered most-recent date first
+AssertionError: History ordering: expected '06/05/2027' before '27/12/2026', got indices 1 vs 0
+```
+
+Le test a raison&nbsp;:&nbsp;CURA affiche l'historique dans l'ordre des réservations, et non des dates de visite. C'est un défaut connu, et **ce test
+est rouge exprès**. Il le restera tant que l'application n'est pas corrigée, donc l'agent n'a pas le droit de le faire passer au vert.
+
+Si l'échec est inattendu, `diagnose-root-cause` prend la suite et cherche la cause, sans croire le diagnostic de la veille sur parole.
+
+### Un test est rouge une fois sur dix
+
+> Ce test échoue de temps en temps, trouve pourquoi.
+
+Le relancer jusqu'à ce qu'il passe ne nous apprend rien. `diagnose-flake-root-cause` mesure donc d'abord son taux d'échec, puis cherche ce qui le fait
+varier&nbsp;:&nbsp;le navigateur, le nombre de workers, un autre test qui passe juste avant.
+
+### La spec a changé
+
+> On ne peut plus réserver deux fois le même créneau.
+
+Avec `update-frd-and-tests`, l'agent corrige d'abord les spécifications du projet, puis les tests qui en dépendent. Dans cet ordre, la spec reste la
+référence, et les tests ne racontent pas une autre histoire qu'elle.
+
+### On cherche ce qui manque
+
+> Qu'est-ce qu'on ne teste pas encore&nbsp;?
+
+`extend-coverage` part des tests existants et propose les suivants. Pour les idées plus tordues, il y a les skills _black-hat_&nbsp;:&nbsp;réserver
+deux fois de suite, revenir en arrière après une déconnexion, enchaîner des étapes valides qui n'ont aucun sens ensemble.
+
+Tout passe par l'interface, comme le ferait un utilisateur. **Pas d'injection, pas de requête forgée**&nbsp;:&nbsp;ces tests-là sont un autre métier.
+
+### On prépare une PR
+
+> Relis cette branche avant que je la pousse.
+
+Les skills `review-*` cherchent chacun un seul type de problème&nbsp;:&nbsp;du code mort, une URL écrite en dur, un commentaire qui ne dit plus la
+vérité. `pr-report` rédige ensuite la description.
+
+## Ce qui reste entre nos mains
+
+L'agent propose, et **c'est nous qui décidons**&nbsp;:
+
+- **des données de test.** Choisir une date ou un identifiant, c'est choisir ce que l'on teste. L'agent présente donc ses jeux de données avant de
+  lancer quoi que ce soit&nbsp;;
+- **de ce qui est corrigé.** Un skill de relecture rend une liste et s'arrête là&nbsp;;
+- **de la spec.** L'agent signale une contradiction, mais ne choisit pas qui a raison.
+
+Et l'IA ne tourne pas dans la CI. Un pipeline doit donner deux fois la même réponse, donc on analyse ses échecs sur sa machine, une fois le run
+terminé.
+
+## Tous les skills
+
+Leurs noms sont en anglais, comme leur contenu. Onze familles.
 
 ### Review (14)
 
-Lectures statiques&nbsp;;&nbsp;remontent des constats.
+Ils lisent le code ou un rapport et rendent une liste de constats.
 
-- `review-spec-gaps`&nbsp;—&nbsp;questions de clarification sur les SFD.
-- `review-watcher-misuse`&nbsp;—&nbsp;`watcher.report(...)` principe de « négatif uniquement ».
-- `review-compartmentalisation-leaks`&nbsp;—&nbsp;URLs, sélecteurs, nombres magiques aux mauvais endroits.
-- `review-dead-code`&nbsp;—&nbsp;connecteurs&nbsp;/&nbsp;POMs&nbsp;/&nbsp;scénarios&nbsp;/&nbsp;suites&nbsp;/&nbsp;fragments&nbsp;/&nbsp;constantes
-  non utilisés&nbsp;;&nbsp;au cas par cas&nbsp;:&nbsp;supprimer, mettre en incubateur (`<racine-source>/incubator/`, arbre de dépendances préservé),
-  ou conserver.
-- `review-hierarchy-naming`&nbsp;—&nbsp;parent ⊃ enfant de même nom dans l'arbre du cycle (le plus souvent
-  `Campaign("X") ⊃ Suite("X")`)&nbsp;;&nbsp;renommer l'enfant pour son vrai périmètre de segment (la hiérarchie est stricte&nbsp;—&nbsp;pas
-  d'aplatissement possible).
-- `review-report`&nbsp;—&nbsp;classifie chaque FAIL&nbsp;/&nbsp;SKIP d'une exécution.
-- Et&nbsp;:&nbsp;`review-type-ignore`, `review-match-candidates`, `review-unverified-transitions`, `review-submit-dispatchers`,
-  `review-comment-drift`, `review-suite-stability`, `review-intent-collisions`, `review-watcher-emissions`.
+- `review-report` trie les échecs d'une exécution.
+- `review-spec-gaps` cherche ce que la spec ne dit pas, et en fait des questions.
+- `review-dead-code` trouve le code que plus aucun test n'utilise.
+- `review-compartmentalisation-leaks` trouve les URLs, sélecteurs et nombres écrits au mauvais endroit.
+- `review-hierarchy-naming` repère une suite qui porte le même nom que sa campagne.
+- `review-comment-drift` compare les commentaires avec ce que fait le code.
+- `review-type-ignore` demande des comptes à chaque `# type: ignore`.
+- `review-match-candidates` trouve les `if`/`elif` qui seraient plus clairs avec `match`.
+- `review-unverified-transitions` trouve les changements de page que personne ne vérifie.
+- `review-submit-dispatchers` trouve les formulaires que l'on envoie toujours au clic, jamais avec la touche Entrée.
+- `review-intent-collisions` trouve les tests verts qui ne tiennent que grâce à un bug, et casseront le jour où il sera corrigé.
+- `review-suite-stability` relance la suite plusieurs fois et compare les résultats.
+- `review-watcher-misuse` vérifie que les watchers ne signalent que des problèmes.
+- `review-watcher-emissions` relit ce qu'ils ont signalé, même quand le test est vert.
 
 ### Analyse (6)
 
-- `diagnose-root-cause`&nbsp;—&nbsp;cause racine d'un échec déterministe, re-dérivée à partir de cette exécution.
-- `diagnose-flake-root-cause`&nbsp;—&nbsp;cause racine d'un échec intermittent&nbsp;;&nbsp;la preuve, c'est le taux d'échec. Pilote les expériences
-  `analyse-*`.
-- `analyse-flakiness`&nbsp;—&nbsp;élargit le filet des erreurs transitoires&nbsp;;&nbsp;les morts chroniques sont de vraies flakes.
-- `analyse-fixture-flakiness`&nbsp;—&nbsp;instrumente setup/teardown&nbsp;;&nbsp;rend visibles les contaminations entre tests.
-- `analyse-watcher-flakiness`&nbsp;—&nbsp;analyse la fiabilité des watchers.
-- `analyse-screenshot-flakiness`&nbsp;—&nbsp;regroupe par `(test, étape, navigateur)`, détecte les différences.
+Ils cherchent la cause d'un échec.
+
+- `diagnose-root-cause` pour un test qui échoue à chaque fois.
+- `diagnose-flake-root-cause` pour un test qui échoue de temps en temps.
+- `analyse-flakiness`, `analyse-fixture-flakiness`, `analyse-watcher-flakiness` et `analyse-screenshot-flakiness` sont ses expériences&nbsp;:&nbsp;sur
+  les erreurs passagères, la préparation des tests, les watchers et les captures d'écran.
 
 ### Black-hat (6)
 
-- `business-logic-vulnerability-ideation`&nbsp;—&nbsp;faire tomber le produit.
-- `incoherence-attack-ideation`&nbsp;—&nbsp;chaque étape légale prise isolément, incohérent quand combinées pour construire un ensemble invalide.
-- `persistence-attack-ideation`&nbsp;—&nbsp;tentatives répétées sur une action bloquée.
-- `permission-appropriateness-audit`&nbsp;—&nbsp;le modèle d'accès est-il lui-même approprié&nbsp;?
-- `bfcache-exposure-ideation`&nbsp;—&nbsp;attaques BFCache.
-- `lateral-resource-ideation`&nbsp;—&nbsp;IDOR via la barre d'adresse uniquement.
+Ils imaginent ce qu'un utilisateur malin, pressé ou têtu ferait avec l'interface.
+
+- `business-logic-vulnerability-ideation` détourne les règles métier.
+- `incoherence-attack-ideation` combine des étapes valides en un ensemble absurde.
+- `persistence-attack-ideation` insiste sur une action refusée.
+- `lateral-resource-ideation` change un identifiant dans la barre d'adresse.
+- `bfcache-exposure-ideation` revient en arrière après une déconnexion.
+- `permission-appropriateness-audit` se demande si les droits accordés sont les bons.
 
 ### Comprehend (5)
 
-- `assess-test-base`&nbsp;—&nbsp;catalogue la base de test.
-- `assess-impact`&nbsp;—&nbsp;part d'un changement et suit tout ce qu'il touche.
-- `assess-ecosystem`&nbsp;—&nbsp;recherche publique bornée, plafonnée par budget de tokens.
-- `understand-sut-constraints`&nbsp;—&nbsp;bornes SUT qui cassent les tests parallèles.
-- `understand-ocarina`&nbsp;—&nbsp;parcourt la doc.
+Pour arriver sur un projet que l'on ne connaît pas.
+
+- `assess-test-base` dresse l'inventaire des tests.
+- `assess-impact` suit tout ce qu'un changement va toucher.
+- `assess-ecosystem` cherche dans la documentation publique, avec un budget fixé d'avance.
+- `understand-sut-constraints` trouve les limites de l'application qui gênent les tests en parallèle.
+- `understand-ocarina` cherche la réponse dans ce livre.
 
 ### Pick (3)
 
-Par mtime, jamais par nom de fichier.
-
-- `pick-screenshots`, `pick-logs`, `pick-reports`.
+- `pick-logs`, `pick-screenshots` et `pick-reports` retrouvent les fichiers du dernier run.
 
 ### Author (11)
 
-Chacun produit un livrable.
+Ils produisent un document, un jeu de données ou des tests.
 
-- `empiricism`&nbsp;—&nbsp;vérifier avant d'encoder&nbsp;;&nbsp;ne pas écraser un test gap en échec intentionnel.
-- `write-a-probe`&nbsp;—&nbsp;script jetable, gitignored.
-- `write-test-strategy`&nbsp;—&nbsp;génère le document de stratégie de test à partir de la suite (scope, types, tables de couverture, arbre du cycle,
-  pass/fail, gaps, matrice CI).
-- `plan-test-effort`&nbsp;—&nbsp;plan d'effort de test « premier jet », naïf&nbsp;;&nbsp;criticité (critique/majeure/mineure), registre de risques
-  léger, poids S&nbsp;/&nbsp;M&nbsp;/&nbsp;L, questions ouvertes pour la passe approfondie.
-- `assess-product-risks`&nbsp;—&nbsp;matrice de risques avec les parties prenantes (PRISMA), et l'effort de test pour chaque quadrant.
-- `design-pairwise-datasets`&nbsp;—&nbsp;jeu de données compact pour 3 paramètres liés ou plus&nbsp;;&nbsp;un script calcule et prouve les lignes.
-- `extend-coverage`&nbsp;—&nbsp;étend la couverture à partir du patrimoine existant.
-- `update-frd-and-tests`&nbsp;—&nbsp;propage une mise à jour de spec dans la SFD interne au projet&nbsp;;&nbsp;les systèmes amont (Confluence, Jira,
-  …) restent en lecture seule.
-- `manual-reproduction-guide`&nbsp;—&nbsp;repro exécutable par un humain.
-- `manage-backlog`&nbsp;—&nbsp;`BACKLOG.md`.
-- `pr-report`&nbsp;—&nbsp;rapport de PR adapté au type.
+- `empiricism` vérifie un comportement avant de l'écrire dans un test.
+- `write-a-probe` écrit une sonde, puis la supprime une fois la réponse notée.
+- `write-test-strategy` rédige la stratégie de test à partir de la suite.
+- `plan-test-effort` donne une première estimation de l'effort de test.
+- `assess-product-risks` construit la matrice des risques avec l'équipe, selon la méthode PRISMA.
+- `design-pairwise-datasets` réduit les combinaisons quand un formulaire a trop de paramètres.
+- `extend-coverage` propose les prochains tests.
+- `update-frd-and-tests` répercute un changement de spec.
+- `manual-reproduction-guide` explique comment reproduire un bug à la main.
+- `manage-backlog` tient à jour `BACKLOG.md`.
+- `pr-report` rédige la description d'une PR.
 
 ### Refactor (2)
 
-- `refactor-fragmentation`&nbsp;—&nbsp;DRY selon préférence utilisateur.
-- `introduce-pom-retries`&nbsp;—&nbsp;retries internes aux POMs, avec dédoublement (first-try + with-retries).
+- `refactor-fragmentation` regroupe les étapes que plusieurs scénarios répètent.
+- `introduce-pom-retries` ajoute des rejeux à l'intérieur d'un POM.
 
 ### State (1)
 
-- `question-state`&nbsp;—&nbsp;interroger l'environnement avant de croire un résultat.
+- `question-state` vérifie l'état de la machine et de l'application avant de croire un résultat.
 
 ### Setup (2)
 
-- `setup-environment`&nbsp;—&nbsp;venv, outillage de dev, la batterie de skills Ocarina copiée dans le répertoire de skills de Claude Code, chemins de
-  drivers dans `CLAUDE.local.md`, boucle pré-commit, smoke-check du runner.
-- `profile-environment`&nbsp;—&nbsp;profiler la marge de manœuvre accordée sur la mission (accès au code, sondage en direct, sensibilité des données,
-  confidentialité, sécurité, autonomie, périmètre de modification)&nbsp;;&nbsp;génère une annexe `CLAUDE.profile.md` qui resserre les réglages par
-  défaut, sans jamais les assouplir.
+- `setup-environment` installe l'environnement, les skills et les règles.
+- `profile-environment` fixe les limites de la mission.
 
 ### Audit (1)
 
-- `audit-ai-setup`&nbsp;—&nbsp;bilan de santé d'une suite et de son outillage IA&nbsp;;&nbsp;un script trouve le code mort, les tests gap rejoués et
-  les documents qui se contredisent.
+- `audit-ai-setup` fait le bilan d'une suite et de ses règles, à lancer de temps en temps.
 
 ### Run (1)
 
-- `propose-visual-review`&nbsp;—&nbsp;avant un lancement local, propose `--not-headless` (regarder le navigateur exécuter) vs headless (comme en CI).
-  Compose la commande&nbsp;;&nbsp;l'utilisateur la lance.
-
-## Chaînes récurrentes
-
-**Cycle en échec&nbsp;:**&nbsp;`review-report`&nbsp;→&nbsp;`analyse-*`&nbsp;→&nbsp;`write-a-probe`&nbsp;→&nbsp;trouvailles propagées dans
-`IDENTIFIED_GAPS.md` /&nbsp;les SFD&nbsp;/&nbsp;un commentaire de scénario&nbsp;→&nbsp;sonde supprimée.
-
-**Scénario black-hat prometteur&nbsp;:**&nbsp;`empiricism`&nbsp;→&nbsp;`extend-coverage` (souvent en échec intentionnel).
-
-**Changement de spec&nbsp;:**&nbsp;`update-frd-and-tests` (SFD d'abord, tests ensuite). Les tests gap sont reformulés, pas basculés.
-
-**Nouvelle primitive Ocarina&nbsp;:**&nbsp;`understand-ocarina` d'abord, écriture ensuite.
-
-**Lorsque l'on est sur le point de lancer une exécution&nbsp;:**&nbsp;`propose-visual-review`&nbsp;—&nbsp;headed (`--not-headless`) ou headless (comme
-en CI)&nbsp;? Compose la commande&nbsp;;&nbsp;l'utilisateur la lance.
-
-## Discipline
-
-**Remonter, ne pas appliquer.** Les skills produisent&nbsp;;&nbsp;l'utilisateur décide.
-
-**Empirique plutôt qu'assertif.** Toute affirmation SUT est observée, citée, datée. Phrase rituelle&nbsp;:&nbsp;_«&nbsp;Juste remarque, je suppose. Je
-vérifie empiriquement.&nbsp;»_
-
-**Les tests gap sont reformulés, pas basculés au vert.** Inverser l'assertion, renommer, déplacer la ligne dans le doc de stratégie, consigner la date
-dans `IDENTIFIED_GAPS.md`. Le tout via `update-frd-and-tests`.
-
-**Les signaux des watchers sont toujours négatifs.** Un watcher qui émet _«&nbsp;login réussi&nbsp;»_ casse le contrat.
-
-**Distribué quand une ressource est partagée.** Dès que plusieurs workers se partagent une ressource plafonnée par le SUT (sessions, créneaux,
-quotas), la coordination passe par des primitives distribuées. Sinon, un cache local en mémoire suffit&nbsp;—&nbsp;à condition que les clés soient
-garanties uniques et que leur génération soit thread-safe.
-
-**La marge de manœuvre ne peut que se resserrer.** Au départ, tout est ouvert comme sur une démo&nbsp;:&nbsp;code lisible, sondage en direct,
-identifiants publics. `profile-environment` la réduit selon la mission, sans jamais assouplir les règles de sécurité.
-
-**Mtime, pas nom de fichier.** Les suffixes UUID sont aléatoires&nbsp;;&nbsp;`pick-*` trie par mtime.
-
-## Ce que ce setup n'est pas
-
-- Ne génère pas de tests de façon autonome.
-- Ne patche pas les hallucinations en CI&nbsp;;&nbsp;un échec déclenche `review-report`&nbsp;+&nbsp;`analyse-*`.
-- Ne réécrit pas la spec&nbsp;;&nbsp;seul `update-frd-and-tests` le fait, avec une ligne de révision.
-- Ne fait pas de tests de sécurité actifs. Jamais.
+- `propose-visual-review` prépare la commande de lancement, avec ou sans navigateur visible. On la lance soi-même.
 
 ## Ressources exposées
 

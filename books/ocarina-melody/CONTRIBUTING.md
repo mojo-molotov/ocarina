@@ -33,3 +33,17 @@ Start from what an agent really did, never from a score given by a model.
    same context. [Issue #6](https://github.com/mojo-molotov/ocarina-holy-book/issues/6) shows such an experiment, with its mistakes.
 
 This is done by hand, on a maintainer's machine. No model runs in the CI.
+
+## Writing a page
+
+A page of the book speaks to someone who has never seen the subject. Before writing, read two neighbouring pages in the same language and reuse their
+way of introducing things.
+
+1. **Start from the reader's problem**, then a real case: a comment, a log, an error that really happened, with the snippet. A list of features is not
+   an opening.
+2. **Follow what the reader does**, in their words ("A test is red"), and name the skill or the function after.
+3. **Write whole sentences** that say how each one follows from the last (so, but, otherwise). A row of fragments is a note to oneself.
+4. **Explain a term where it first appears**, or do without it. Internal words (SUT, gap test, headed) stay in the skills.
+5. **Put the catalogue last**, one plain line per entry: what it does for the reader, not how it works.
+6. **Check every fact against its source.** An output is copied from a real run.
+7. **Read it aloud, in both languages.** Each version is written for its readers, not translated word for word.
