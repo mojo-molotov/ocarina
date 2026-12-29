@@ -355,9 +355,16 @@ describe('build', () => {
     // Flaky test that passed on retry is green (Passed) with a visible Flaky warning.
     assert.match(page, /Passed on attempt 2 \(flaky\)/);
     // Tooltips explain statuses cleanly without cluttering the footer.
-    assert.match(page, /title="Failed on an earlier attempt, then passed on retry/);
-    assert.match(page, /title="Test ran and the application or test failed an expectation"/);
+    assert.match(page, /title="The test failed, then passed when it was tried again/);
+    assert.match(page, /title="The test ended in failure, even if it was tried again/);
     assert.doesNotMatch(page, /What each status means/);
+    // Every filter has its explanation.
+    const views = page.match(/<button[^>]*data-view=[^>]*>/g) ?? [];
+    assert.ok(views.length >= 4);
+    for (const view of views) {
+      const id = /aria-describedby="([^"]+)"/.exec(view)?.[1] ?? 'none';
+      assert.match(page, new RegExp(`id="${id}" hidden>[^<]{20,}<`));
+    }
   });
 
   test('compares the current run against the previous run', async () => {

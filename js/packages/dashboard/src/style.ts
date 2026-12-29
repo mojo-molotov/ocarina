@@ -97,6 +97,7 @@ main>*{min-width:0}
 .views .warned .pill-n{color:var(--oc-warning)}
 .views [aria-pressed=true]{background:var(--oc-accent);color:var(--oc-accent-ink);border-color:var(--oc-accent)}
 .views [aria-pressed=true] .pill-n{color:inherit}
+.filter-tip{position:fixed;z-index:20;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-ink) 28%,transparent)}
 .clear-btn{height:44px;padding:0 14px;font-size:.9rem;font-weight:600;background:transparent}
 .shown{font-size:.875rem;color:var(--oc-ink-soft)}
 .shown:empty{display:none}

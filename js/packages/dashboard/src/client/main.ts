@@ -2350,6 +2350,49 @@ for (const button of all<HTMLElement>('[data-view]')) {
     save();
   });
 }
+// What a filter means: on hover with a mouse, on focus with the keyboard. Escape hides it.
+{
+  const tip = document.createElement('div');
+  tip.className = 'filter-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.hidden = true;
+  document.body.append(tip);
+  let timer = 0;
+  const hide = (): void => {
+    window.clearTimeout(timer);
+    tip.hidden = true;
+  };
+  const show = (button: HTMLElement): void => {
+    const text = document.getElementById(button.getAttribute('aria-describedby') ?? '');
+    if (!text) return;
+    tip.textContent = text.textContent;
+    tip.hidden = false;
+    const box = button.getBoundingClientRect();
+    const left = Math.min(box.left, document.documentElement.clientWidth - tip.offsetWidth - 12);
+    const below = box.bottom + 8;
+    const fits = below + tip.offsetHeight <= window.innerHeight;
+    tip.style.left = `${String(Math.max(12, left))}px`;
+    tip.style.top = `${String(fits ? below : box.top - tip.offsetHeight - 8)}px`;
+  };
+  for (const button of all<HTMLElement>('[data-view]')) {
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        show(button);
+      }, 150);
+    });
+    button.addEventListener('pointerleave', hide);
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible')) show(button);
+    });
+    button.addEventListener('blur', hide);
+  }
+  addEventListener('scroll', hide, { passive: true });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hide();
+  });
+}
 one('[data-clear]')?.addEventListener('click', () => {
   clearFilters();
   search?.focus();

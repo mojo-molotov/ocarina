@@ -496,14 +496,18 @@ function rowNote(test: TestCase, attempts: readonly AttemptView[]): Html | null 
   return null;
 }
 
+/** What each word means. A test can be in several filters: each text says where it is counted too. */
 const STATUS_TIP: Record<string, string> = {
-  failed: 'Test ran and the application or test failed an expectation',
-  flaky: 'Failed on an earlier attempt, then passed on retry (counted as passed)',
+  all: 'Every test of this run. A test can be in several filters: a flaky test is also in Passed.',
+  failed: 'The test ended in failure, even if it was tried again. Start here.',
+  flaky:
+    'The test failed, then passed when it was tried again. The app or the test is unstable. Also counted in Passed.',
   crashed:
-    'Browser closed unexpectedly and the test was retried (environment issue, not an app bug)',
-  warned: 'Test passed, but logged a warning worth checking',
-  skipped: 'Test did not run, or its setup failed before testing started',
-  passed: 'Test passed',
+    'The browser itself stopped working during the test. The browser or the machine is the cause, not the app.',
+  warned:
+    'The test reported something unusual, such as a slow page. A warning alone never makes a test fail.',
+  skipped: 'The test never ran, or its setup failed before it could start.',
+  passed: 'The test ended well, on the first attempt or on a later one.',
 };
 
 function rowTag(test: TestCase): Html | null {
@@ -1398,7 +1402,7 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
         activeViews.length === 0
           ? null
           : html`<div class="views" role="group" aria-label="Filter by status">
-              <button type="button" data-view="" aria-pressed="true">
+              <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
                 All <span class="pill-n">${summary.total}</span>
               </button>
               ${activeViews.map(
@@ -1408,10 +1412,13 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
                     data-view="${view}"
                     aria-pressed="false"
                     class="filter-btn ${view}"
-                    title="${STATUS_TIP[view] ?? ''}"
+                    aria-describedby="tip-${view}"
                   >
                     ${label} <span class="pill-n">${summary[view]}</span>
                   </button>`,
+              )}
+              ${['all', ...activeViews.map(([view]) => view)].map(
+                (view) => html`<span id="tip-${view}" hidden>${STATUS_TIP[view] ?? ''}</span>`,
               )}
             </div>`
       }
