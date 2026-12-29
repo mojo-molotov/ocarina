@@ -10,9 +10,7 @@ Pour toute question sur l'écosystème, **commencez par `answer`** : c'est le po
 
 ## Voir aussi
 
-- [La Mélodie d'Ocarina](https://mojo-molotov.github.io/ocarina/melody/fr/): La documentation d'utilisation du framework : installation, prise en main, premiers scénarios.
-- [`llms.txt` de la Mélodie](https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt): L'index de la Mélodie, en français.
-- [`llms-full.txt` de la Mélodie](https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt): Toute la Mélodie en français, dans un seul fichier.
+- [La Mélodie d'Ocarina](https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt): Comment utiliser Ocarina : installation, premiers scénarios, tests instables, agents IA et leurs skills.
 - [`ocarina` sur GitHub](https://github.com/mojo-molotov/ocarina): Le code source du framework (DSL, orchestration, infra) : ~4 060 SLOC (~8 700 lignes brutes dans `src/`), une seule dépendance à l'exécution, licence MIT.
 - [`ocarina-example` sur GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example): La suite de bout en bout de référence, qui teste l'Igoristan.
 - [`ocarina-with-ai-example` sur GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example): La suite qui teste CURA, coécrite avec Claude Code.

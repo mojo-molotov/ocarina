@@ -26,6 +26,10 @@ A test:
       "error_type": null, "error_message": null, "cause": null,
       "retried": true, "flaky": true,
       "retries": [...],          # same as in ``results_to_json``
+      "log": [                   # every attempt, in order: what each step said
+        {"kind": "success", "message": "Opened the page!", "at": "...",
+         "attempt": 1, "step": 1, "error_type": null, "error_message": null}
+      ],
       "warnings": [{"message": "...", "at": "...", "attempt": 1, "step": 2}],
       "screenshots": [{"path": "...", "at": "...", "attempt": 1, "step": 2}],
       "watcher_emissions": [
@@ -34,8 +38,8 @@ A test:
       ]
     }
 
-What is not known is ``null``, never 0. The warnings, the screenshots and the
-watchers come from the ``EventLogger``: without its events, they are ``null``.
+What is not known is ``null``, never 0. The log, the warnings, the screenshots and
+the watchers come from the ``EventLogger``: without its events, they are ``null``.
 
 """
 
@@ -100,6 +104,27 @@ def _timeline(attempts: Sequence[Attempt]) -> dict[str, Any]:
         "finished_at": finished_at.isoformat(),
         "duration_s": round((finished_at - started_at).total_seconds(), 3),
     }
+
+
+def _log(events: Iterable[Event]) -> list[dict[str, Any]]:
+    """Keep what every attempt said, the passed ones too.
+
+    The screenshots and the watchers have their own lists. The name of the test is
+    already known.
+    """
+    return [
+        {
+            "kind": event.kind,
+            "message": event.message,
+            "at": event.at.isoformat(),
+            "attempt": event.attempt,
+            "step": event.step,
+            "error_type": event.error_type,
+            "error_message": event.error_message,
+        }
+        for event in events
+        if event.watcher is None and event.kind not in {"screenshot", "test_name"}
+    ]
 
 
 def _warnings(events: Iterable[Event]) -> list[dict[str, Any]]:
@@ -178,6 +203,7 @@ def _test(
         "retried": is_retried(attempts),
         "flaky": is_flaky(attempts) if attempts else False,
         "retries": [retry_to_serializable(attempt) for attempt in attempts[:-1]],
+        "log": None if events is None else _log(events),
         "warnings": None if events is None else _warnings(events),
         "screenshots": None if events is None else _screenshots(events, base),
         "watcher_emissions": (

@@ -47,7 +47,7 @@ series_order: 2
                 │
                 ▼
        ┌───────────────────┐ La documentation publique. VitePress + FR/EN
-       │ ocarina-holy-book │ + LLM-first (llms.txt, CLAUDE.md, skills).
+       │ ocarina-melody    │ + LLM-first (llms.txt, CLAUDE.md, skills).
        └───────────────────┘ — PROUVE qu'on peut écrire de la doc qui sert
                                humain ET IA, sans plateforme tierce.
 ```

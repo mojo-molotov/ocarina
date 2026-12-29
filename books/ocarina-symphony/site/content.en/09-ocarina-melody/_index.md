@@ -55,7 +55,7 @@ docs/
 ├── handling-flakiness.md                                         # First real-world hurdles
 ├── extensibility.md                                              # Extensibility
 ├── using-ocarina-with-ai.md                                      # Using Ocarina with AI
-└── from-ocarina-to-igor.md                                       # From Ocarina to Igor
+└── ocarina-symphony.md                                           # The Symphony of Ocarina
 ```
 
 Each page also exists in FR (`docs/fr/`).

@@ -93,6 +93,7 @@ def _flaky(folder: Path, *, failures: int) -> TestScenario[FakeDriver]:
 
         def shoot() -> None:
             assert reported.wait(timeout=5)
+            logger.success("First step done")
             _take_screenshot(folder)(driver, logger, "PASS")
 
         first = (
@@ -179,6 +180,14 @@ def test_retried_test_keeps_everything(tmp_path: Path) -> None:
     assert (test["status"], test["retried"], test["flaky"]) == ("passed", True, True)
     assert test["step"] == 2  # noqa: PLR2004
     assert [retry["error_type"] for retry in test["retries"]] == ["SlowPageError"]
+    assert [
+        (line["attempt"], line["step"], line["kind"], line["message"])
+        for line in test["log"]
+    ] == [
+        (1, 1, "success", "First step done"),
+        (1, 2, "warning", "flaky -- Test died! Life: 1/2"),
+        (2, 1, "success", "First step done"),
+    ]
     assert [(w["message"], w["attempt"]) for w in test["warnings"]] == [
         ("flaky -- Test died! Life: 1/2", 1)
     ]
@@ -269,7 +278,7 @@ def test_statuses_and_reasons(tmp_path: Path) -> None:
         "unprepared": ("skipped", None, "ConnectionError", "no database"),
     }
     assert by_name["skipped"]["started_at"] is None
-    assert by_name["skipped"]["screenshots"] == []
+    assert by_name["skipped"]["screenshots"] == by_name["skipped"]["log"] == []
 
 
 @allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
@@ -284,6 +293,7 @@ def test_unknown_is_null(tmp_path: Path) -> None:
 
     manifest = _manifest(results, tmp_path, run=run)
 
+    assert _tests(manifest)["t"]["log"] is None
     assert _tests(manifest)["t"]["warnings"] is None
     assert _tests(manifest)["t"]["screenshots"] is None
     assert _tests(manifest)["t"]["watcher_emissions"] is None

@@ -1,0 +1,15 @@
+# Ocarina
+
+> Ocarina is a browser-testing framework for Python. Two books cover it: the Melody teaches how to use it, the Symphony explains how it is built, and why.
+
+Each book has its own `llms.txt`, which lists its pages as Markdown. Read the one that fits the question.
+
+## Books
+
+- [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/llms.txt): Installing Ocarina, writing and running tests, handling flaky ones, working with an AI agent.
+- [The Symphony of Ocarina](https://mojo-molotov.github.io/ocarina/symphony/llms.txt): The source code, the example suites, the site they test, the CI, and the reasons behind each decision.
+
+## Books in French
+
+- [La Mélodie d'Ocarina](https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt): The Melody, in French.
+- [La Symphonie d'Ocarina](https://mojo-molotov.github.io/ocarina/symphony/fr/llms.txt): The Symphony, in French.
