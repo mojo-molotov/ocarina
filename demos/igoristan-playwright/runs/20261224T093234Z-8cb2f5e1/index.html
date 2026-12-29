@@ -120,6 +120,7 @@ main>*{min-width:0}
 .bar{display:flex;gap:3px;height:8px;width:100%;border-radius:99px;overflow:hidden;background:var(--oc-surface-alt)}
 .bar span{min-width:5px;background:var(--oc-ink)}
 .bar .passed{background:var(--oc-passed)}.bar .failed{background:var(--oc-failed)}.bar .skipped{background:var(--oc-skipped)}
+.raw-json{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;padding:0 14px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);font-size:.875rem;font-weight:600;text-decoration:none}
 .meter-text{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums}
 
 /* Filter bar — strict 44px height & symmetric gaps across every control */
@@ -473,8 +474,8 @@ main>*{min-width:0}
 .passed-campaign h3{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;color:var(--oc-ink-soft)}
 
 /* Campaigns view */
-.alt-view{display:grid;gap:16px}
-.camp-block{display:grid;gap:10px}
+.alt-view{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.camp-block{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .camp-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .camp-head h2{color:var(--oc-ink);font-size:1rem;text-transform:none;letter-spacing:0}
 .suite-card{background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);overflow:hidden}
@@ -489,14 +490,24 @@ main>*{min-width:0}
 .suite-mini{width:80px;height:7px;display:flex;gap:2px;border-radius:99px;overflow:hidden;background:var(--oc-surface-alt)}
 .suite-mini .passed{background:var(--oc-passed)}.suite-mini .failed{background:var(--oc-failed)}.suite-mini .skipped{background:var(--oc-skipped)}
 .suite-card[open]>.suite-head{border-bottom:1px solid var(--oc-border);background:var(--oc-surface-alt)}
-.suite-body{display:grid;gap:10px;padding:14px;background:var(--oc-bg)}
-.suite-rows{display:grid;gap:8px}
-.suite-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:11px 14px;min-height:46px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);text-decoration:none}
+.suite-body{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;background:var(--oc-bg)}
+.suite-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.suite-row{min-width:0;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
+.suite-row>summary{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;padding:11px 14px;min-height:46px;cursor:pointer;list-style:none}
+.suite-row>summary::-webkit-details-marker{display:none}
+.suite-row>summary>.row-right{padding-top:0}
+.suite-row[open]>summary{border-bottom:1px solid var(--oc-border)}
+.suite-row[open]>summary .suite-row-sub{display:none}
+.suite-row[open]>summary .chev{transform:rotate(90deg)}
 .suite-row.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 35%,var(--oc-border))}
 .suite-row-main{display:grid;gap:2px;min-width:0;flex:1 1 200px}
 .suite-row-name{font-weight:600;font-size:.95rem;overflow-wrap:break-word}
 .suite-row-ic{margin-inline-end:6px;font-weight:700}
 .suite-row.is-failed .suite-row-ic{color:var(--oc-failed)}.suite-row.is-passed .suite-row-ic{color:var(--oc-passed)}.suite-row.is-flaky .suite-row-ic{color:var(--oc-flaky)}.suite-row.is-warning .suite-row-ic{color:var(--oc-warning)}.suite-row.is-crash .suite-row-ic{color:var(--oc-crash)}.suite-row.is-skipped .suite-row-ic{color:var(--oc-skipped)}
+.opened-test{min-width:0;scroll-margin-top:calc(var(--top-h) + 16px)}
+.gallery>.opened-test{grid-column:1/-1}
+.opened-sub{font-size:.875rem;color:var(--oc-ink-soft);overflow-wrap:break-word}
+[data-opens][aria-current=true]{outline:2px solid var(--oc-accent);outline-offset:1px}
 .suite-row-sub{font-size:.875rem;color:var(--oc-ink-soft);overflow-wrap:break-word}
 .suite-row.is-failed .suite-row-sub{color:var(--oc-failed)}
 
@@ -510,7 +521,7 @@ main>*{min-width:0}
 .pager-gap{display:inline-flex;align-items:center;justify-content:center;min-width:24px;color:var(--oc-muted);font-size:.875rem}
 
 /* Timeline view: Worker lanes (Allure-inspired) + Run flow (figatellultimate-inspired) + Slowest tests */
-.wt-card,.flow-card,.slow-card,.graph-card{display:grid;align-content:start;gap:14px;padding:18px 20px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
+.wt-card,.flow-card,.slow-card,.graph-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:14px;padding:18px 20px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .card-title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .card-title-row h2,.flow-head-text h2,.slow-head h2,.graph-card h2{color:var(--oc-ink);font-size:1.02rem;text-transform:none;letter-spacing:0}
 .card-sub{font-size:.875rem;color:var(--oc-ink-soft)}
@@ -596,7 +607,11 @@ main>*{min-width:0}
 
 .slow-head{display:grid;gap:2px}
 .tl-list{display:grid;gap:10px}
-.tl-row{display:grid;grid-template-rows:auto 1fr auto;gap:7px;padding:12px 16px;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius);text-decoration:none}
+.tl-row{min-width:0;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
+.tl-row>summary{display:grid;grid-template-rows:auto 1fr auto;gap:7px;padding:12px 16px;cursor:pointer;list-style:none}
+.tl-row>summary::-webkit-details-marker{display:none}
+.tl-row[open]{background:var(--oc-surface)}
+.tl-row[open]>summary{border-bottom:1px solid var(--oc-border)}
 .tl-row.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 34%,var(--oc-border))}
 .tl-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .tl-name{font-weight:600;font-size:.95rem;overflow-wrap:break-word}
@@ -645,7 +660,7 @@ main>*{min-width:0}
 .gal-group+.gal-group{margin-top:10px}
 .gal-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 .gal-head.is-failed h2{color:var(--oc-failed)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.gallery{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
 .gal-card{display:grid;grid-row:span 2;grid-template-rows:subgrid;gap:0;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);overflow:hidden}
 .gal-card.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 45%,var(--oc-border))}
 .gal-meta{display:grid;align-content:start;gap:4px;padding:12px 14px}
@@ -682,9 +697,10 @@ tbody th{font-weight:500}
 .flaky-list .name{font-weight:600}
 .flaky-list li>:nth-child(3){text-align:end;font-variant-numeric:tabular-nums}
 
-/* Footer */
+/* Footer: the link to every run is alone, at the far right. */
 footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);font-size:.9rem;color:var(--oc-ink-soft)}
-.foot-meta{padding-top:24px;border-top:1px solid var(--oc-border);overflow-wrap:anywhere;color:var(--oc-muted);font-size:.875rem}
+.foot-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 48px;padding-top:24px;border-top:1px solid var(--oc-border);overflow-wrap:anywhere;color:var(--oc-muted);font-size:.875rem}
+.foot-meta a{margin-inline-start:auto;font-weight:600}
 
 /* Screenshot zoom lightbox */
 .zoom{overflow:hidden;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:var(--oc-bg);color:var(--oc-ink)}
@@ -692,10 +708,19 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
 .zoom-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
 .zoom-head h2{flex:1 1 200px;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
 .zoom-head [aria-disabled=true]{opacity:.5}
+.zoom-sim{flex:none;margin:0 8px 0 0}
+.zoom-sim .frame-sim{display:inline-block;padding:3px 10px;font-size:.875rem}
 .zoom-stage{grid-area:2 / 1;display:grid;overflow:auto;padding:16px}
 .zoom-number{grid-area:2 / 1;place-self:center;z-index:1;pointer-events:none;padding:.12em .3em;border-radius:.16em;background:color-mix(in srgb,var(--oc-ink) 82%,transparent);color:var(--oc-bg);font:700 clamp(5rem,24vmin,13rem)/1 var(--oc-text);font-variant-numeric:tabular-nums;white-space:nowrap;animation:zoom-number 1.3s ease-in forwards}
 .zoom-number span{font-size:.4em;font-weight:600}
-.zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;max-width:min(460px,calc(100% - 32px));margin:24px 24px 0 16px;padding:18px 22px;border:2px solid var(--oc-bg);border-radius:var(--oc-radius);background:var(--oc-ink);color:var(--oc-bg);font-size:1.125rem;font-weight:600;line-height:1.4;box-shadow:0 8px 32px color-mix(in srgb,var(--oc-shadow) calc(45%*var(--oc-shadow-strength)),transparent);animation:toast-in .6s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .5s ease-in 7s forwards}
+.zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:min(400px,calc(100vw - 32px));margin:20px 16px 0;padding:14px 10px 14px 16px;border:1px solid var(--oc-border);border-radius:calc(var(--oc-radius) + 4px);background:var(--oc-surface);color:var(--oc-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--oc-shadow) calc(10%*var(--oc-shadow-strength)),transparent),0 12px 32px color-mix(in srgb,var(--oc-shadow) calc(22%*var(--oc-shadow-strength)),transparent);animation:toast-in .5s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .4s ease-in 7s forwards}
+/* Being read: it waits. */
+.zoom-toast:is(:hover,:focus-within):not(.is-leaving){animation-play-state:paused}
+.toast-mark{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:4px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);color:var(--oc-ink-soft);font-size:.8rem;font-weight:700;line-height:1}
+.zoom-toast.is-failed .toast-mark{color:var(--oc-failed)}
+.toast-text{display:grid;gap:2px;flex:1 1 auto;min-width:0;padding-block:4px;font-size:.9rem;line-height:1.45;color:var(--oc-ink-soft)}
+.toast-text strong{font-size:.95rem;font-weight:600;color:var(--oc-ink)}
+.toast-close{flex:none;width:36px;height:36px;min-height:0;padding:0;margin-block:-2px;border:0;background:none;color:var(--oc-muted);font-size:1.25rem;line-height:1}
 /* Its own name: a browser would go on with the toast-out that is already counting. */
 .zoom-toast.is-leaving{animation:toast-leave .45s ease-in forwards}
 @keyframes toast-in{from{transform:translateX(calc(100% + 48px))}}
@@ -723,9 +748,13 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .passed-campaign .test-list,.suite-rows,.tl-list{display:flex;flex-wrap:wrap}
   :is(.passed-campaign .test-list,.suite-rows,.tl-list)>*{flex:1 1 calc(50% - 6px);min-width:0}
   .passed-campaign .test:has(>details[open]){flex-basis:100%}
+  /* An open test and its neighbour go one above the other. No other pair changes. */
+  :is(.suite-rows,.tl-list)>:is([open],:nth-child(odd):has(+[open]),[open]:nth-child(odd)+*){flex-basis:100%}
 }
 @media(max-width:760px){
-  .verdict-stats{justify-items:start;width:100%;flex-basis:100%}
+  .verdict-stats{grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;width:100%;flex-basis:100%}
+  .verdict-stats>.bar{grid-column:1/-1}
+  .verdict-stats>.raw-json{grid-column:2;margin-top:0}
   .search-field{flex-basis:100%}
   .filter-bar>.search-field>.field-label{order:0}
   .tag-field,.sort-field{flex:1 1 130px}
@@ -735,8 +764,13 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .test>details>summary{padding:13px 14px}
   .story{padding:14px}
   .suite-mini{display:none}
+  .suite-body{padding:8px}
   .fail-callout{grid-template-columns:minmax(0,1fr)}
   .zoom-head h2{flex-basis:100%}
+  /* Whatever is left of the buttons' line: the score wraps inside, never under them. */
+  .zoom-sim{order:1;flex:1 1 40px;min-width:0;margin:0;text-align:end}
+  .zoom-sim .frame-sim{max-width:100%;padding:2px 8px;white-space:normal;text-align:center;line-height:1.25;font-size:.8125rem;border-radius:var(--oc-radius)}
+  .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .fail-callout>.copy-btn{grid-column:1;grid-row:auto;justify-self:start}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
@@ -744,12 +778,13 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .step-head{grid-template-columns:minmax(0,1fr);gap:4px}
   .step-line-top{display:grid;gap:2px}
 }
+@media(max-width:380px){.zoom-head{gap:8px 5px}.zoom-sim .frame-sim{padding:2px 4px;font-size:.72rem}}
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
-  .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .icon-btn:hover,.toast-close:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
+  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   @media(max-width:640px){.views button:not([aria-pressed=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
@@ -769,7 +804,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .views [aria-pressed=true],.pager-btn[aria-current=page],.pipe-controls .pipe-play{forced-color-adjust:none;background:Highlight;color:HighlightText}
   .nav-tabs button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-4px}
 }
-@media print{.js-only,.skip-link,.top-link,.controls{display:none}.top{position:static}.verdict,.block,.test{break-inside:avoid}}
+@media print{.raw-json,.js-only,.skip-link,.top-link,.controls{display:none}.top{position:static}.verdict,.block,.test{break-inside:avoid}}
 
         </style>
       </head>
@@ -864,15 +899,15 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   </p>
             </div>
             <div class="verdict-stats">
-                    <div
+              <div
     class="bar"
     role="img"
     aria-label="47 passed, 0 skipped, 0 failed"
   >
     <span class="passed" style="flex-grow:47"></span>
-  </div>
-                    <span class="meter-text">47 passed</span>
-                  </div>
+  </div> <span class="meter-text">47 passed</span>
+              <a class="raw-json" href="../../runs/20261224T093234Z-8cb2f5e1/data.json">Raw JSON</a>
+            </div>
           </section>
           <section
     id="tests"
@@ -984,7 +1019,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
     data-hero="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:55 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:55 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:55 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:55 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:33:55 UTC"
   >
     <details id="t-e1b6c42ae5">
@@ -1195,11 +1230,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Login - NoSicilianAllowed: Step 2, 09:33:55 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:55 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:55</span
+      >Step 2 · 09:33:55</span
     >
     
   </li><li class="film-frame">
@@ -1207,11 +1242,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Login - NoSicilianAllowed: Step 4, 09:33:55 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 4, 09:33:55 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:55</span
+      >Step 4 · 09:33:55</span
     >
     
   </li>
@@ -1375,7 +1410,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/e9015b5c7b6ed3203df3d87c3df3bf93.png"
     data-hero-context="Step 3: Entered the API key!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;],[&quot;../../screenshots/e9015b5c7b6ed3203df3d87c3df3bf93.png&quot;,&quot;Step 3, 09:32:37 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;,null],[&quot;../../screenshots/e9015b5c7b6ed3203df3d87c3df3bf93.png&quot;,&quot;Step 3, 09:32:37 UTC&quot;,98]]"
     data-hero-label="Step 3, 09:32:37 UTC"
   >
     <details id="t-75b0ed2f56">
@@ -1421,11 +1456,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Enter API key: Step 2, 09:32:37 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:32:37 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:37</span
+      >Step 2 · 09:32:37</span
     >
     
   </li><li class="film-frame">
@@ -1433,11 +1468,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/e9015b5c7b6ed3203df3d87c3df3bf93.png"
             data-title="Enter API key: Step 3, 09:32:37 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/e9015b5c7b6ed3203df3d87c3df3bf93.png" alt="Step 3, 09:32:37 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:32:37</span
+      >Step 3 · 09:32:37</span
     >
     <span class="frame-sim">98% similar</span>
   </li>
@@ -1598,7 +1633,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/163e4673cfe863077ad93ec8d4a2f520.png"
     data-hero-context="Step 5: Added a Corsicamon!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;],[&quot;../../screenshots/35079a1ca9f3c9ca857afa9309970e8a.png&quot;,&quot;Step 5, 09:35:49 UTC&quot;],[&quot;../../screenshots/163e4673cfe863077ad93ec8d4a2f520.png&quot;,&quot;Step 5, 09:35:51 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;,null],[&quot;../../screenshots/35079a1ca9f3c9ca857afa9309970e8a.png&quot;,&quot;Step 5, 09:35:49 UTC&quot;,null],[&quot;../../screenshots/163e4673cfe863077ad93ec8d4a2f520.png&quot;,&quot;Step 5, 09:35:51 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:35:51 UTC"
   >
     <details id="t-9fdae23040">
@@ -1634,11 +1669,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Add Corsicamon: Step 2, 09:35:18 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:18</span
+      >Step 2 · 09:35:18</span
     >
     
   </li><li class="film-frame">
@@ -1646,11 +1681,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/35079a1ca9f3c9ca857afa9309970e8a.png"
             data-title="Add Corsicamon: Step 5, 09:35:49 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/35079a1ca9f3c9ca857afa9309970e8a.png" alt="Step 5, 09:35:49 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:35:49</span
+      >Step 5 · 09:35:49</span
     >
     
   </li><li class="film-frame">
@@ -1658,11 +1693,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/163e4673cfe863077ad93ec8d4a2f520.png"
             data-title="Add Corsicamon: Step 5, 09:35:51 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/163e4673cfe863077ad93ec8d4a2f520.png" alt="Step 5, 09:35:51 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 5 · 09:35:51</span
+      >Step 5 · 09:35:51</span
     >
     
   </li>
@@ -1902,7 +1937,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/7dec1b410b5b4e6508e1db1fc2e25295.png"
     data-hero-context="Step 2: Verified the homepage!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/7dec1b410b5b4e6508e1db1fc2e25295.png&quot;,&quot;Step 2, 09:32:35 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/7dec1b410b5b4e6508e1db1fc2e25295.png&quot;,&quot;Step 2, 09:32:35 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:32:35 UTC"
   >
     <details id="t-131cc005f6">
@@ -1952,11 +1987,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/7dec1b410b5b4e6508e1db1fc2e25295.png"
             data-title="Validate homepage (copy 1): Step 2, 09:32:35 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/7dec1b410b5b4e6508e1db1fc2e25295.png" alt="Step 2, 09:32:35 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:35</span
+      >Step 2 · 09:32:35</span
     >
     
   </li>
@@ -2069,7 +2104,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/c7cdfb2dcd6c3a5bc1e993b5a1683b35.png"
     data-hero-context="Step 2: Verified the homepage!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/c7cdfb2dcd6c3a5bc1e993b5a1683b35.png&quot;,&quot;Step 2, 09:32:36 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/c7cdfb2dcd6c3a5bc1e993b5a1683b35.png&quot;,&quot;Step 2, 09:32:36 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:32:36 UTC"
   >
     <details id="t-2ff49c4f99">
@@ -2119,11 +2154,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/c7cdfb2dcd6c3a5bc1e993b5a1683b35.png"
             data-title="Validate homepage (copy 2): Step 2, 09:32:36 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/c7cdfb2dcd6c3a5bc1e993b5a1683b35.png" alt="Step 2, 09:32:36 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:36</span
+      >Step 2 · 09:32:36</span
     >
     
   </li>
@@ -2236,7 +2271,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/ba4bbd59fb532dba7f939bd5c3c70dc6.png"
     data-hero-context="Step 2: Verified the homepage!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/ba4bbd59fb532dba7f939bd5c3c70dc6.png&quot;,&quot;Step 2, 09:32:36 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/ba4bbd59fb532dba7f939bd5c3c70dc6.png&quot;,&quot;Step 2, 09:32:36 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:32:36 UTC"
   >
     <details id="t-e3f031d016">
@@ -2266,11 +2301,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/ba4bbd59fb532dba7f939bd5c3c70dc6.png"
             data-title="Validate homepage: Step 2, 09:32:36 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/ba4bbd59fb532dba7f939bd5c3c70dc6.png" alt="Step 2, 09:32:36 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:36</span
+      >Step 2 · 09:32:36</span
     >
     
   </li>
@@ -2388,7 +2423,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
     data-hero-context="Step 2: Verified the Corsicamon enter API key page!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:32:37 UTC"
   >
     <details id="t-bf5874b9de">
@@ -2418,11 +2453,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Fail to enter API key: Step 2, 09:32:37 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:32:37 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:37</span
+      >Step 2 · 09:32:37</span
     >
     
   </li>
@@ -2550,7 +2585,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
     data-hero-context="Step 2: Verified the Corsicamon enter API key page!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:32:37 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:32:37 UTC"
   >
     <details id="t-524d504ab7">
@@ -2600,11 +2635,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Enter API key (copy 1): Step 2, 09:32:37 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:32:37 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:37</span
+      >Step 2 · 09:32:37</span
     >
     
   </li>
@@ -2760,7 +2795,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:56 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:32:56 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:56 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:32:56 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:32:56 UTC"
   >
     <details id="t-256cd70cf8">
@@ -2790,11 +2825,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Connect to the dashboard, without OTP: Step 2, 09:32:56 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:32:56 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:56</span
+      >Step 2 · 09:32:56</span
     >
     
   </li><li class="film-frame">
@@ -2802,11 +2837,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Connect to the dashboard, without OTP: Step 4, 09:32:56 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 4, 09:32:56 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:32:56</span
+      >Step 4 · 09:32:56</span
     >
     
   </li>
@@ -2971,7 +3006,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/bbbf090c0e641e2c837fa8399fc7f82d.png"
     data-hero-context="Step 4: Verified the homepage!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:57 UTC&quot;],[&quot;../../screenshots/bbbf090c0e641e2c837fa8399fc7f82d.png&quot;,&quot;Step 4, 09:32:58 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:57 UTC&quot;,null],[&quot;../../screenshots/bbbf090c0e641e2c837fa8399fc7f82d.png&quot;,&quot;Step 4, 09:32:58 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:32:58 UTC"
   >
     <details id="t-e4644094ba">
@@ -3001,11 +3036,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Use the go back to Igoristan button: Step 2, 09:32:57 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:32:57 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:57</span
+      >Step 2 · 09:32:57</span
     >
     
   </li><li class="film-frame">
@@ -3013,11 +3048,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/bbbf090c0e641e2c837fa8399fc7f82d.png"
             data-title="Use the go back to Igoristan button: Step 4, 09:32:58 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/bbbf090c0e641e2c837fa8399fc7f82d.png" alt="Step 4, 09:32:58 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:32:58</span
+      >Step 4 · 09:32:58</span
     >
     
   </li>
@@ -3165,7 +3200,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/7ec970f8ed70e809fe4e80f513ea4d3d.png"
     data-hero-context="Step 8: Verified the dashboard protected page!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:57 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 6, 09:33:00 UTC&quot;],[&quot;../../screenshots/7ec970f8ed70e809fe4e80f513ea4d3d.png&quot;,&quot;Step 8, 09:33:03 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:32:57 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 6, 09:33:00 UTC&quot;,null],[&quot;../../screenshots/7ec970f8ed70e809fe4e80f513ea4d3d.png&quot;,&quot;Step 8, 09:33:03 UTC&quot;,99]]"
     data-hero-label="Step 8, 09:33:03 UTC"
   >
     <details id="t-b3967f307f">
@@ -3205,11 +3240,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Connect to the dashboard, with OTP: Step 2, 09:32:57 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:32:57 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:32:57</span
+      >Step 2 · 09:32:57</span
     >
     
   </li><li class="film-frame">
@@ -3217,11 +3252,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Connect to the dashboard, with OTP: Step 6, 09:33:00 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 6, 09:33:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 6 · 09:33:00</span
+      >Step 6 · 09:33:00</span
     >
     
   </li><li class="film-frame">
@@ -3229,11 +3264,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/7ec970f8ed70e809fe4e80f513ea4d3d.png"
             data-title="Connect to the dashboard, with OTP: Step 8, 09:33:03 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/7ec970f8ed70e809fe4e80f513ea4d3d.png" alt="Step 8, 09:33:03 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 8 · 09:33:03</span
+      >Step 8 · 09:33:03</span
     >
     <span class="frame-sim">99% similar</span>
   </li>
@@ -3527,7 +3562,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
     data-hero="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
     data-hero-context="Step 14: Verified the dashboard login page!"
     data-hero-number="5"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:11 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:12 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:14 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:15 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:18 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:11 UTC&quot;,null],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:12 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:14 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:15 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:18 UTC&quot;,100]]"
     data-hero-label="Step 14, 09:33:18 UTC"
   >
     <details id="t-9db40fe798">
@@ -3567,11 +3602,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing empty form: Step 2, 09:33:11 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:11 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:11</span
+      >Step 2 · 09:33:11</span
     >
     
   </li><li class="film-frame">
@@ -3579,11 +3614,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing empty form: Step 5, 09:33:12 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 5, 09:33:12 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:33:12</span
+      >Step 5 · 09:33:12</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -3591,11 +3626,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing empty form: Step 8, 09:33:14 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 8, 09:33:14 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 8 · 09:33:14</span
+      >Step 8 · 09:33:14</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -3603,11 +3638,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing empty form: Step 11, 09:33:15 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 11, 09:33:15 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 11 · 09:33:15</span
+      >Step 11 · 09:33:15</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -3615,11 +3650,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/nested
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing empty form: Step 14, 09:33:18 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 14, 09:33:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 14 · 09:33:18</span
+      >Step 14 · 09:33:18</span
     >
     <span class="frame-sim">100% similar</span>
   </li>
@@ -3971,7 +4006,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
     data-hero-context="Step 14: Verified the dashboard login page!"
     data-hero-number="5"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:10 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:12 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:15 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:18 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:19 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:10 UTC&quot;,null],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:12 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:15 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:18 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:19 UTC&quot;,100]]"
     data-hero-label="Step 14, 09:33:19 UTC"
   >
     <details id="t-434cc20a7f">
@@ -4011,11 +4046,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without password: Step 2, 09:33:10 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:10 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:10</span
+      >Step 2 · 09:33:10</span
     >
     
   </li><li class="film-frame">
@@ -4023,11 +4058,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without password: Step 5, 09:33:12 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 5, 09:33:12 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:33:12</span
+      >Step 5 · 09:33:12</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4035,11 +4070,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without password: Step 8, 09:33:15 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 8, 09:33:15 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 8 · 09:33:15</span
+      >Step 8 · 09:33:15</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4047,11 +4082,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without password: Step 11, 09:33:18 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 11, 09:33:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 11 · 09:33:18</span
+      >Step 11 · 09:33:18</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4059,11 +4094,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without password: Step 14, 09:33:19 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 14, 09:33:19 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 14 · 09:33:19</span
+      >Step 14 · 09:33:19</span
     >
     <span class="frame-sim">100% similar</span>
   </li>
@@ -4415,7 +4450,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
     data-hero-context="Step 14: Verified the dashboard login page!"
     data-hero-number="5"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:10 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:13 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:16 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:18 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:20 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:10 UTC&quot;,null],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 5, 09:33:13 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:16 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 11, 09:33:18 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 14, 09:33:20 UTC&quot;,100]]"
     data-hero-label="Step 14, 09:33:20 UTC"
   >
     <details id="t-f8066f4041">
@@ -4455,11 +4490,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without username: Step 2, 09:33:10 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:10 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:10</span
+      >Step 2 · 09:33:10</span
     >
     
   </li><li class="film-frame">
@@ -4467,11 +4502,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without username: Step 5, 09:33:13 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 5, 09:33:13 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:33:13</span
+      >Step 5 · 09:33:13</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4479,11 +4514,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without username: Step 8, 09:33:16 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 8, 09:33:16 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 8 · 09:33:16</span
+      >Step 8 · 09:33:16</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4491,11 +4526,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without username: Step 11, 09:33:18 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 11, 09:33:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 11 · 09:33:18</span
+      >Step 11 · 09:33:18</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -4503,11 +4538,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="No page change when pushing login form without username: Step 14, 09:33:20 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 14, 09:33:20 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 14 · 09:33:20</span
+      >Step 14 · 09:33:20</span
     >
     <span class="frame-sim">100% similar</span>
   </li>
@@ -4859,7 +4894,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/51a9e30ec6121e7dc506e33cdaa8edea.png"
     data-hero-context="Step 4: Found the invalid creds error message!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:21 UTC&quot;],[&quot;../../screenshots/51a9e30ec6121e7dc506e33cdaa8edea.png&quot;,&quot;Step 4, 09:33:21 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:21 UTC&quot;,null],[&quot;../../screenshots/51a9e30ec6121e7dc506e33cdaa8edea.png&quot;,&quot;Step 4, 09:33:21 UTC&quot;,98]]"
     data-hero-label="Step 4, 09:33:21 UTC"
   >
     <details id="t-65108055e0">
@@ -4899,11 +4934,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="An error message is displayed on login fail: Step 2, 09:33:21 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:21 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:21</span
+      >Step 2 · 09:33:21</span
     >
     
   </li><li class="film-frame">
@@ -4911,11 +4946,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/51a9e30ec6121e7dc506e33cdaa8edea.png"
             data-title="An error message is displayed on login fail: Step 4, 09:33:21 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/51a9e30ec6121e7dc506e33cdaa8edea.png" alt="Step 4, 09:33:21 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:21</span
+      >Step 4 · 09:33:21</span
     >
     <span class="frame-sim">98% similar</span>
   </li>
@@ -5063,7 +5098,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png"
     data-hero-context="Step 14: Found the missing OTP auth message!"
     data-hero-number="7"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:22 UTC&quot;],[&quot;../../screenshots/21d7a7703f4181d7a7a032250d3ce8e3.png&quot;,&quot;Step 4, 09:33:22 UTC&quot;],[&quot;../../screenshots/b493f9b6a4c088c28a275d209d24bd4e.png&quot;,&quot;Step 6, 09:33:22 UTC&quot;],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 8, 09:33:22 UTC&quot;],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 10, 09:33:22 UTC&quot;],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 12, 09:33:22 UTC&quot;],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 14, 09:33:22 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:22 UTC&quot;,null],[&quot;../../screenshots/21d7a7703f4181d7a7a032250d3ce8e3.png&quot;,&quot;Step 4, 09:33:22 UTC&quot;,null],[&quot;../../screenshots/b493f9b6a4c088c28a275d209d24bd4e.png&quot;,&quot;Step 6, 09:33:22 UTC&quot;,98],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 8, 09:33:22 UTC&quot;,99],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 10, 09:33:22 UTC&quot;,100],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 12, 09:33:22 UTC&quot;,100],[&quot;../../screenshots/00a684f4fa00294b9f7ef9389462477b.png&quot;,&quot;Step 14, 09:33:22 UTC&quot;,100]]"
     data-hero-label="Step 14, 09:33:22 UTC"
   >
     <details id="t-a5ff411b47">
@@ -5103,11 +5138,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 2, 09:33:22 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:22</span
+      >Step 2 · 09:33:22</span
     >
     
   </li><li class="film-frame">
@@ -5115,11 +5150,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/21d7a7703f4181d7a7a032250d3ce8e3.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 4, 09:33:22 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/21d7a7703f4181d7a7a032250d3ce8e3.png" alt="Step 4, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:22</span
+      >Step 4 · 09:33:22</span
     >
     
   </li><li class="film-frame">
@@ -5127,11 +5162,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/b493f9b6a4c088c28a275d209d24bd4e.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 6, 09:33:22 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/b493f9b6a4c088c28a275d209d24bd4e.png" alt="Step 6, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 6 · 09:33:22</span
+      >Step 6 · 09:33:22</span
     >
     <span class="frame-sim">98% similar</span>
   </li><li class="film-frame">
@@ -5139,11 +5174,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 8, 09:33:22 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png" alt="Step 8, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 8 · 09:33:22</span
+      >Step 8 · 09:33:22</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -5151,11 +5186,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 10, 09:33:22 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png" alt="Step 10, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 10 · 09:33:22</span
+      >Step 10 · 09:33:22</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5163,11 +5198,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 12, 09:33:22 UTC"
-            data-shot="6"
+            data-shot=""
             ><img src="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png" alt="Step 12, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>6</b> · Step 12 · 09:33:22</span
+      >Step 12 · 09:33:22</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5175,11 +5210,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png"
             data-title="Can&#39;t access the protected page without OTP (using the UI): Step 14, 09:33:22 UTC"
-            data-shot="7"
+            data-shot=""
             ><img src="../../screenshots/00a684f4fa00294b9f7ef9389462477b.png" alt="Step 14, 09:33:22 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>7</b> · Step 14 · 09:33:22</span
+      >Step 14 · 09:33:22</span
     >
     <span class="frame-sim">100% similar</span>
   </li>
@@ -5534,7 +5569,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
     data-hero-context="Step 10: Verified the dashboard login page: the user has been redirected!"
     data-hero-number="5"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:24 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 4, 09:33:29 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 6, 09:33:31 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:34 UTC&quot;],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 10, 09:33:35 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:24 UTC&quot;,null],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 4, 09:33:29 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 6, 09:33:31 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 8, 09:33:34 UTC&quot;,100],[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 10, 09:33:35 UTC&quot;,100]]"
     data-hero-label="Step 10, 09:33:35 UTC"
   >
     <details id="t-a0602714ac">
@@ -5574,11 +5609,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without login (using URL): Step 2, 09:33:24 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:24 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:24</span
+      >Step 2 · 09:33:24</span
     >
     
   </li><li class="film-frame">
@@ -5586,11 +5621,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without login (using URL): Step 4, 09:33:29 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 4, 09:33:29 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:29</span
+      >Step 4 · 09:33:29</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5598,11 +5633,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without login (using URL): Step 6, 09:33:31 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 6, 09:33:31 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 6 · 09:33:31</span
+      >Step 6 · 09:33:31</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5610,11 +5645,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without login (using URL): Step 8, 09:33:34 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 8, 09:33:34 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 8 · 09:33:34</span
+      >Step 8 · 09:33:34</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5622,11 +5657,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without login (using URL): Step 10, 09:33:35 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 10, 09:33:35 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 10 · 09:33:35</span
+      >Step 10 · 09:33:35</span
     >
     <span class="frame-sim">100% similar</span>
   </li>
@@ -5888,7 +5923,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
     data-hero="../../screenshots/4911212e60dd4ad1adfc6ee17256e73c.png"
     data-hero-context="Step 14: Verified the dashboard welcome page: the user has been redirected!"
     data-hero-number="7"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:24 UTC&quot;],[&quot;../../screenshots/8f54077c6324b5d1239da69ea3dc25ba.png&quot;,&quot;Step 4, 09:33:24 UTC&quot;],[&quot;../../screenshots/70f970d91088384de6ef2b86f8500846.png&quot;,&quot;Step 6, 09:33:27 UTC&quot;],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 8, 09:33:31 UTC&quot;],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 10, 09:33:34 UTC&quot;],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 12, 09:33:40 UTC&quot;],[&quot;../../screenshots/4911212e60dd4ad1adfc6ee17256e73c.png&quot;,&quot;Step 14, 09:33:43 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:24 UTC&quot;,null],[&quot;../../screenshots/8f54077c6324b5d1239da69ea3dc25ba.png&quot;,&quot;Step 4, 09:33:24 UTC&quot;,null],[&quot;../../screenshots/70f970d91088384de6ef2b86f8500846.png&quot;,&quot;Step 6, 09:33:27 UTC&quot;,99],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 8, 09:33:31 UTC&quot;,99],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 10, 09:33:34 UTC&quot;,100],[&quot;../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png&quot;,&quot;Step 12, 09:33:40 UTC&quot;,100],[&quot;../../screenshots/4911212e60dd4ad1adfc6ee17256e73c.png&quot;,&quot;Step 14, 09:33:43 UTC&quot;,99]]"
     data-hero-label="Step 14, 09:33:43 UTC"
   >
     <details id="t-3f555dfb14">
@@ -5928,11 +5963,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 2, 09:33:24 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:24 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:24</span
+      >Step 2 · 09:33:24</span
     >
     
   </li><li class="film-frame">
@@ -5940,11 +5975,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/8f54077c6324b5d1239da69ea3dc25ba.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 4, 09:33:24 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/8f54077c6324b5d1239da69ea3dc25ba.png" alt="Step 4, 09:33:24 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:24</span
+      >Step 4 · 09:33:24</span
     >
     
   </li><li class="film-frame">
@@ -5952,11 +5987,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/70f970d91088384de6ef2b86f8500846.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 6, 09:33:27 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/70f970d91088384de6ef2b86f8500846.png" alt="Step 6, 09:33:27 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 6 · 09:33:27</span
+      >Step 6 · 09:33:27</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -5964,11 +5999,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 8, 09:33:31 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png" alt="Step 8, 09:33:31 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 8 · 09:33:31</span
+      >Step 8 · 09:33:31</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -5976,11 +6011,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 10, 09:33:34 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png" alt="Step 10, 09:33:34 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 10 · 09:33:34</span
+      >Step 10 · 09:33:34</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -5988,11 +6023,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 12, 09:33:40 UTC"
-            data-shot="6"
+            data-shot=""
             ><img src="../../screenshots/b9772af36bdc7f9c14b0c8d8052ffb11.png" alt="Step 12, 09:33:40 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>6</b> · Step 12 · 09:33:40</span
+      >Step 12 · 09:33:40</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -6000,11 +6035,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/4911212e60dd4ad1adfc6ee17256e73c.png"
             data-title="Can&#39;t access the protected page without OTP (using the URL): Step 14, 09:33:43 UTC"
-            data-shot="7"
+            data-shot=""
             ><img src="../../screenshots/4911212e60dd4ad1adfc6ee17256e73c.png" alt="Step 14, 09:33:43 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>7</b> · Step 14 · 09:33:43</span
+      >Step 14 · 09:33:43</span
     >
     <span class="frame-sim">99% similar</span>
   </li>
@@ -6359,7 +6394,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
     data-hero="../../screenshots/c369290f0527866abdedd2d7d4bb9f6e.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:46 UTC&quot;],[&quot;../../screenshots/c369290f0527866abdedd2d7d4bb9f6e.png&quot;,&quot;Step 4, 09:33:47 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:46 UTC&quot;,null],[&quot;../../screenshots/c369290f0527866abdedd2d7d4bb9f6e.png&quot;,&quot;Step 4, 09:33:47 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:33:47 UTC"
   >
     <details id="t-70e8ea4eab">
@@ -6389,11 +6424,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Login - Napoleon: Step 2, 09:33:46 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:46 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:46</span
+      >Step 2 · 09:33:46</span
     >
     
   </li><li class="film-frame">
@@ -6401,11 +6436,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard
             class="shot"
             href="../../screenshots/c369290f0527866abdedd2d7d4bb9f6e.png"
             data-title="Login - Napoleon: Step 4, 09:33:47 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/c369290f0527866abdedd2d7d4bb9f6e.png" alt="Step 4, 09:33:47 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:47</span
+      >Step 4 · 09:33:47</span
     >
     
   </li>
@@ -6570,7 +6605,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:49 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:49 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:49 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:49 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:33:49 UTC"
   >
     <details id="t-b94d64d02b">
@@ -6600,11 +6635,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Login - any: Step 2, 09:33:49 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:49 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:49</span
+      >Step 2 · 09:33:49</span
     >
     
   </li><li class="film-frame">
@@ -6612,11 +6647,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Login - any: Step 4, 09:33:49 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 4, 09:33:49 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:49</span
+      >Step 4 · 09:33:49</span
     >
     
   </li>
@@ -6781,7 +6816,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:50 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:50 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:50 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:50 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:33:50 UTC"
   >
     <details id="t-0ecae13543">
@@ -6811,11 +6846,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Login - anonymous: Step 2, 09:33:50 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:50 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:50</span
+      >Step 2 · 09:33:50</span
     >
     
   </li><li class="film-frame">
@@ -6823,11 +6858,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Login - anonymous: Step 4, 09:33:50 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 4, 09:33:50 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:50</span
+      >Step 4 · 09:33:50</span
     >
     
   </li>
@@ -6992,7 +7027,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
     data-hero-context="Step 4: Verified the dashboard welcome page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:58 UTC&quot;],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:58 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png&quot;,&quot;Step 2, 09:33:58 UTC&quot;,null],[&quot;../../screenshots/d161c42acaf235298a5de1cc29d1332c.png&quot;,&quot;Step 4, 09:33:58 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:33:58 UTC"
   >
     <details id="t-cf5ee49a09">
@@ -7022,11 +7057,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png"
             data-title="Login - TheEmpire: Step 2, 09:33:58 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/5ceaa082d51a0ffc9ad818185ab97557.png" alt="Step 2, 09:33:58 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:33:58</span
+      >Step 2 · 09:33:58</span
     >
     
   </li><li class="film-frame">
@@ -7034,11 +7069,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png"
             data-title="Login - TheEmpire: Step 4, 09:33:58 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/d161c42acaf235298a5de1cc29d1332c.png" alt="Step 4, 09:33:58 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:33:58</span
+      >Step 4 · 09:33:58</span
     >
     
   </li>
@@ -7211,7 +7246,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
     data-hero="../../screenshots/e102864b4fd9cf4277af67b54f20fff2.png"
     data-hero-context="Step 2: Verified the random error page!"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/e102864b4fd9cf4277af67b54f20fff2.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/e102864b4fd9cf4277af67b54f20fff2.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:34:00 UTC"
   >
     <details id="t-a38f5e01dc">
@@ -7241,11 +7276,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             class="shot"
             href="../../screenshots/e102864b4fd9cf4277af67b54f20fff2.png"
             data-title="Random error page render: Step 2, 09:34:00 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/e102864b4fd9cf4277af67b54f20fff2.png" alt="Step 2, 09:34:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:00</span
+      >Step 2 · 09:34:00</span
     >
     
   </li>
@@ -7355,7 +7390,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/random-error
     data-hero="../../screenshots/a7249819d1a0e5d12d890c9066ae29ac.png"
     data-hero-context="Step 5: Verified the homepage!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/562cffe84edf619f4a98507eee747dae.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;],[&quot;../../screenshots/4673bd4bb0cc91992a6e79f4361b68ad.png&quot;,&quot;Step 3, 09:34:05 UTC&quot;],[&quot;../../screenshots/a7249819d1a0e5d12d890c9066ae29ac.png&quot;,&quot;Step 5, 09:34:06 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/562cffe84edf619f4a98507eee747dae.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;,null],[&quot;../../screenshots/4673bd4bb0cc91992a6e79f4361b68ad.png&quot;,&quot;Step 3, 09:34:05 UTC&quot;,null],[&quot;../../screenshots/a7249819d1a0e5d12d890c9066ae29ac.png&quot;,&quot;Step 5, 09:34:06 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:34:06 UTC"
   >
     <details id="t-776d336321">
@@ -7405,11 +7440,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/random-error
             class="shot"
             href="../../screenshots/562cffe84edf619f4a98507eee747dae.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button (copy 1): Step 2, 09:34:00 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/562cffe84edf619f4a98507eee747dae.png" alt="Step 2, 09:34:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:00</span
+      >Step 2 · 09:34:00</span
     >
     
   </li><li class="film-frame">
@@ -7417,11 +7452,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/random-error
             class="shot"
             href="../../screenshots/4673bd4bb0cc91992a6e79f4361b68ad.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button (copy 1): Step 3, 09:34:05 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/4673bd4bb0cc91992a6e79f4361b68ad.png" alt="Step 3, 09:34:05 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:34:05</span
+      >Step 3 · 09:34:05</span
     >
     
   </li><li class="film-frame">
@@ -7429,11 +7464,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/random-error
             class="shot"
             href="../../screenshots/a7249819d1a0e5d12d890c9066ae29ac.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button (copy 1): Step 5, 09:34:06 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/a7249819d1a0e5d12d890c9066ae29ac.png" alt="Step 5, 09:34:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 5 · 09:34:06</span
+      >Step 5 · 09:34:06</span
     >
     
   </li>
@@ -7604,7 +7639,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/bfd7c5835ac1c7a9b389fd05f81de90b.png"
     data-hero-context="Step 5: Verified the homepage!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/c0e2dc754d61dcb9304064a405341173.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;],[&quot;../../screenshots/5290b5b7a184d4648702dc36b912f65a.png&quot;,&quot;Step 3, 09:34:05 UTC&quot;],[&quot;../../screenshots/bfd7c5835ac1c7a9b389fd05f81de90b.png&quot;,&quot;Step 5, 09:34:06 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/c0e2dc754d61dcb9304064a405341173.png&quot;,&quot;Step 2, 09:34:00 UTC&quot;,null],[&quot;../../screenshots/5290b5b7a184d4648702dc36b912f65a.png&quot;,&quot;Step 3, 09:34:05 UTC&quot;,null],[&quot;../../screenshots/bfd7c5835ac1c7a9b389fd05f81de90b.png&quot;,&quot;Step 5, 09:34:06 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:34:06 UTC"
   >
     <details id="t-1c3c0dc100">
@@ -7634,11 +7669,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/c0e2dc754d61dcb9304064a405341173.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button: Step 2, 09:34:00 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/c0e2dc754d61dcb9304064a405341173.png" alt="Step 2, 09:34:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:00</span
+      >Step 2 · 09:34:00</span
     >
     
   </li><li class="film-frame">
@@ -7646,11 +7681,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/5290b5b7a184d4648702dc36b912f65a.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button: Step 3, 09:34:05 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/5290b5b7a184d4648702dc36b912f65a.png" alt="Step 3, 09:34:05 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:34:05</span
+      >Step 3 · 09:34:05</span
     >
     
   </li><li class="film-frame">
@@ -7658,11 +7693,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/bfd7c5835ac1c7a9b389fd05f81de90b.png"
             data-title="Random Loaders page full load + use the go back to Igoristan button: Step 5, 09:34:06 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/bfd7c5835ac1c7a9b389fd05f81de90b.png" alt="Step 5, 09:34:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 5 · 09:34:06</span
+      >Step 5 · 09:34:06</span
     >
     
   </li>
@@ -7830,7 +7865,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/bdb68c25bb10f16c42dce8cc0e375a00.png"
     data-hero-context="Step 2: Test OK - CORS"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/bdb68c25bb10f16c42dce8cc0e375a00.png&quot;,&quot;Step 2, 09:34:08 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/bdb68c25bb10f16c42dce8cc0e375a00.png&quot;,&quot;Step 2, 09:34:08 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:34:08 UTC"
   >
     <details id="t-18165f7f56">
@@ -7880,11 +7915,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/bdb68c25bb10f16c42dce8cc0e375a00.png"
             data-title="Madness page render (copy 1): Step 2, 09:34:08 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/bdb68c25bb10f16c42dce8cc0e375a00.png" alt="Step 2, 09:34:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:08</span
+      >Step 2 · 09:34:08</span
     >
     
   </li>
@@ -7997,7 +8032,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/madness/
     data-hero="../../screenshots/b6dab055ad8c2efbc9b5c1880c61fa6b.png"
     data-hero-context="Step 2: Test OK - CORS"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/b6dab055ad8c2efbc9b5c1880c61fa6b.png&quot;,&quot;Step 2, 09:34:09 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/b6dab055ad8c2efbc9b5c1880c61fa6b.png&quot;,&quot;Step 2, 09:34:09 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:34:09 UTC"
   >
     <details id="t-643ccc72ac">
@@ -8027,11 +8062,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/madness/
             class="shot"
             href="../../screenshots/b6dab055ad8c2efbc9b5c1880c61fa6b.png"
             data-title="Madness page render: Step 2, 09:34:09 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/b6dab055ad8c2efbc9b5c1880c61fa6b.png" alt="Step 2, 09:34:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:09</span
+      >Step 2 · 09:34:09</span
     >
     
   </li>
@@ -8141,7 +8176,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/madness/
     data-hero="../../screenshots/072fa25bd1a7e00ecbf4783c092c3a87.png"
     data-hero-context="Step 2: Test OK - BSOD"
     data-hero-number="1"
-    data-gallery="[[&quot;../../screenshots/072fa25bd1a7e00ecbf4783c092c3a87.png&quot;,&quot;Step 2, 09:34:12 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/072fa25bd1a7e00ecbf4783c092c3a87.png&quot;,&quot;Step 2, 09:34:12 UTC&quot;,null]]"
     data-hero-label="Step 2, 09:34:12 UTC"
   >
     <details id="t-71225bf749">
@@ -8171,11 +8206,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/madness/
             class="shot"
             href="../../screenshots/072fa25bd1a7e00ecbf4783c092c3a87.png"
             data-title="DSED page render: Step 2, 09:34:12 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/072fa25bd1a7e00ecbf4783c092c3a87.png" alt="Step 2, 09:34:12 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:12</span
+      >Step 2 · 09:34:12</span
     >
     
   </li>
@@ -8285,7 +8320,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
     data-hero="../../screenshots/221523b10bb3da473ff6ece5ed0d985e.png"
     data-hero-context="Step 3: Sent the chaotic form!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;],[&quot;../../screenshots/221523b10bb3da473ff6ece5ed0d985e.png&quot;,&quot;Step 3, 09:34:44 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;,null],[&quot;../../screenshots/221523b10bb3da473ff6ece5ed0d985e.png&quot;,&quot;Step 3, 09:34:44 UTC&quot;,null]]"
     data-hero-label="Step 3, 09:34:44 UTC"
   >
     <details id="t-0906af1e00">
@@ -8315,11 +8350,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png"
             data-title="Send the chaotic form: Step 2, 09:34:14 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png" alt="Step 2, 09:34:14 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:14</span
+      >Step 2 · 09:34:14</span
     >
     
   </li><li class="film-frame">
@@ -8327,11 +8362,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/221523b10bb3da473ff6ece5ed0d985e.png"
             data-title="Send the chaotic form: Step 3, 09:34:44 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/221523b10bb3da473ff6ece5ed0d985e.png" alt="Step 3, 09:34:44 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:34:44</span
+      >Step 3 · 09:34:44</span
     >
     
   </li>
@@ -8512,7 +8547,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
     data-hero="../../screenshots/60b3c3b87ee9c7003fa10a698cfdeae7.png"
     data-hero-context="Step 3: Sent the chaotic form!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;],[&quot;../../screenshots/60b3c3b87ee9c7003fa10a698cfdeae7.png&quot;,&quot;Step 3, 09:34:50 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;,null],[&quot;../../screenshots/60b3c3b87ee9c7003fa10a698cfdeae7.png&quot;,&quot;Step 3, 09:34:50 UTC&quot;,98]]"
     data-hero-label="Step 3, 09:34:50 UTC"
   >
     <details id="t-dea9cadb03">
@@ -8572,11 +8607,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png"
             data-title="Send the chaotic form (copy 1): Step 2, 09:34:14 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png" alt="Step 2, 09:34:14 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:14</span
+      >Step 2 · 09:34:14</span
     >
     
   </li><li class="film-frame">
@@ -8584,11 +8619,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/60b3c3b87ee9c7003fa10a698cfdeae7.png"
             data-title="Send the chaotic form (copy 1): Step 3, 09:34:50 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/60b3c3b87ee9c7003fa10a698cfdeae7.png" alt="Step 3, 09:34:50 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:34:50</span
+      >Step 3 · 09:34:50</span
     >
     <span class="frame-sim">98% similar</span>
   </li>
@@ -8738,7 +8773,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
     data-hero="../../screenshots/bc9747b52a68466648bb5bbdd8755107.png"
     data-hero-context="Step 3: Sent the chaotic form!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;],[&quot;../../screenshots/bc9747b52a68466648bb5bbdd8755107.png&quot;,&quot;Step 3, 09:34:52 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png&quot;,&quot;Step 2, 09:34:14 UTC&quot;,null],[&quot;../../screenshots/bc9747b52a68466648bb5bbdd8755107.png&quot;,&quot;Step 3, 09:34:52 UTC&quot;,98]]"
     data-hero-label="Step 3, 09:34:52 UTC"
   >
     <details id="t-39d9ce16cb">
@@ -8798,11 +8833,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png"
             data-title="Send the chaotic form (copy 2): Step 2, 09:34:14 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/3a076d1c9ea5d47ce28deeb5f5c04aab.png" alt="Step 2, 09:34:14 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:14</span
+      >Step 2 · 09:34:14</span
     >
     
   </li><li class="film-frame">
@@ -8810,11 +8845,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/bc9747b52a68466648bb5bbdd8755107.png"
             data-title="Send the chaotic form (copy 2): Step 3, 09:34:52 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/bc9747b52a68466648bb5bbdd8755107.png" alt="Step 3, 09:34:52 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:34:52</span
+      >Step 3 · 09:34:52</span
     >
     <span class="frame-sim">98% similar</span>
   </li>
@@ -8998,7 +9033,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
     data-hero="../../screenshots/a40ab0bb16919a08199cf47e0559f340.png"
     data-hero-context="Step 4: Verified the BSOD page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/9913ec2bd703640ba74de724cae17c58.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;],[&quot;../../screenshots/a40ab0bb16919a08199cf47e0559f340.png&quot;,&quot;Step 4, 09:34:58 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/9913ec2bd703640ba74de724cae17c58.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;,null],[&quot;../../screenshots/a40ab0bb16919a08199cf47e0559f340.png&quot;,&quot;Step 4, 09:34:58 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:34:58 UTC"
   >
     <details id="t-030e977b81">
@@ -9048,11 +9083,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/9913ec2bd703640ba74de724cae17c58.png"
             data-title="Traverse random pages (copy 1): Step 2, 09:34:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/9913ec2bd703640ba74de724cae17c58.png" alt="Step 2, 09:34:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:53</span
+      >Step 2 · 09:34:53</span
     >
     
   </li><li class="film-frame">
@@ -9060,11 +9095,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/chaotic-form/
             class="shot"
             href="../../screenshots/a40ab0bb16919a08199cf47e0559f340.png"
             data-title="Traverse random pages (copy 1): Step 4, 09:34:58 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/a40ab0bb16919a08199cf47e0559f340.png" alt="Step 4, 09:34:58 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:34:58</span
+      >Step 4 · 09:34:58</span
     >
     
   </li>
@@ -9215,7 +9250,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
     data-hero="../../screenshots/2ec6e97bb0bc77166d12979c4e89bbbd.png"
     data-hero-context="Step 4: Verified the BSOD page!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/25b1695d3ed2546ca8aa71221deba224.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;],[&quot;../../screenshots/2ec6e97bb0bc77166d12979c4e89bbbd.png&quot;,&quot;Step 4, 09:34:58 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/25b1695d3ed2546ca8aa71221deba224.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;,null],[&quot;../../screenshots/2ec6e97bb0bc77166d12979c4e89bbbd.png&quot;,&quot;Step 4, 09:34:58 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:34:58 UTC"
   >
     <details id="t-a1c9a164c5">
@@ -9245,11 +9280,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/25b1695d3ed2546ca8aa71221deba224.png"
             data-title="Traverse random pages: Step 2, 09:34:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/25b1695d3ed2546ca8aa71221deba224.png" alt="Step 2, 09:34:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:53</span
+      >Step 2 · 09:34:53</span
     >
     
   </li><li class="film-frame">
@@ -9257,11 +9292,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/2ec6e97bb0bc77166d12979c4e89bbbd.png"
             data-title="Traverse random pages: Step 4, 09:34:58 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/2ec6e97bb0bc77166d12979c4e89bbbd.png" alt="Step 4, 09:34:58 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:34:58</span
+      >Step 4 · 09:34:58</span
     >
     
   </li>
@@ -9409,7 +9444,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
     data-hero="../../screenshots/b639ac40d5fba703c8dd25f41067c590.png"
     data-hero-context="Step 6: Verified the homepage!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/25b1695d3ed2546ca8aa71221deba224.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;],[&quot;../../screenshots/b5ce3705348dc7d2645ba236d7307603.png&quot;,&quot;Step 4, 09:35:00 UTC&quot;],[&quot;../../screenshots/b639ac40d5fba703c8dd25f41067c590.png&quot;,&quot;Step 6, 09:35:00 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/25b1695d3ed2546ca8aa71221deba224.png&quot;,&quot;Step 2, 09:34:53 UTC&quot;,null],[&quot;../../screenshots/b5ce3705348dc7d2645ba236d7307603.png&quot;,&quot;Step 4, 09:35:00 UTC&quot;,null],[&quot;../../screenshots/b639ac40d5fba703c8dd25f41067c590.png&quot;,&quot;Step 6, 09:35:00 UTC&quot;,null]]"
     data-hero-label="Step 6, 09:35:00 UTC"
   >
     <details id="t-022f2bcab4">
@@ -9459,11 +9494,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/25b1695d3ed2546ca8aa71221deba224.png"
             data-title="Traverse random pages (copy 2): Step 2, 09:34:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/25b1695d3ed2546ca8aa71221deba224.png" alt="Step 2, 09:34:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:34:53</span
+      >Step 2 · 09:34:53</span
     >
     
   </li><li class="film-frame">
@@ -9471,11 +9506,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/b5ce3705348dc7d2645ba236d7307603.png"
             data-title="Traverse random pages (copy 2): Step 4, 09:35:00 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/b5ce3705348dc7d2645ba236d7307603.png" alt="Step 4, 09:35:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:35:00</span
+      >Step 4 · 09:35:00</span
     >
     
   </li><li class="film-frame">
@@ -9483,11 +9518,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detec
             class="shot"
             href="../../screenshots/b639ac40d5fba703c8dd25f41067c590.png"
             data-title="Traverse random pages (copy 2): Step 6, 09:35:00 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/b639ac40d5fba703c8dd25f41067c590.png" alt="Step 6, 09:35:00 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 6 · 09:35:00</span
+      >Step 6 · 09:35:00</span
     >
     
   </li>
@@ -9684,7 +9719,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/ff7451cf63beb96ddc10c81da1f7fa10.png"
     data-hero-context="Step 6: The dropzone is empty!"
     data-hero-number="5"
-    data-gallery="[[&quot;../../screenshots/73cefb52aa78b780c4663acea47a328b.png&quot;,&quot;Step 2, 09:35:03 UTC&quot;],[&quot;../../screenshots/995e283f939f2dfe6f0f31256a3781eb.png&quot;,&quot;Step 3, 09:35:04 UTC&quot;],[&quot;../../screenshots/babe8a4ab2f80f6eea903e830a72939e.png&quot;,&quot;Step 4, 09:35:04 UTC&quot;],[&quot;../../screenshots/de2ba02050c02173edfbc9b81b091fbe.png&quot;,&quot;Step 5, 09:35:05 UTC&quot;],[&quot;../../screenshots/ff7451cf63beb96ddc10c81da1f7fa10.png&quot;,&quot;Step 6, 09:35:08 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/73cefb52aa78b780c4663acea47a328b.png&quot;,&quot;Step 2, 09:35:03 UTC&quot;,null],[&quot;../../screenshots/995e283f939f2dfe6f0f31256a3781eb.png&quot;,&quot;Step 3, 09:35:04 UTC&quot;,null],[&quot;../../screenshots/babe8a4ab2f80f6eea903e830a72939e.png&quot;,&quot;Step 4, 09:35:04 UTC&quot;,null],[&quot;../../screenshots/de2ba02050c02173edfbc9b81b091fbe.png&quot;,&quot;Step 5, 09:35:05 UTC&quot;,null],[&quot;../../screenshots/ff7451cf63beb96ddc10c81da1f7fa10.png&quot;,&quot;Step 6, 09:35:08 UTC&quot;,null]]"
     data-hero-label="Step 6, 09:35:08 UTC"
   >
     <details id="t-ae0fc00d3c">
@@ -9714,11 +9749,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/73cefb52aa78b780c4663acea47a328b.png"
             data-title="Upload some files: Step 2, 09:35:03 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/73cefb52aa78b780c4663acea47a328b.png" alt="Step 2, 09:35:03 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:03</span
+      >Step 2 · 09:35:03</span
     >
     
   </li><li class="film-frame">
@@ -9726,11 +9761,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/995e283f939f2dfe6f0f31256a3781eb.png"
             data-title="Upload some files: Step 3, 09:35:04 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/995e283f939f2dfe6f0f31256a3781eb.png" alt="Step 3, 09:35:04 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:04</span
+      >Step 3 · 09:35:04</span
     >
     
   </li><li class="film-frame">
@@ -9738,11 +9773,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/babe8a4ab2f80f6eea903e830a72939e.png"
             data-title="Upload some files: Step 4, 09:35:04 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/babe8a4ab2f80f6eea903e830a72939e.png" alt="Step 4, 09:35:04 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 4 · 09:35:04</span
+      >Step 4 · 09:35:04</span
     >
     
   </li><li class="film-frame">
@@ -9750,11 +9785,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/de2ba02050c02173edfbc9b81b091fbe.png"
             data-title="Upload some files: Step 5, 09:35:05 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/de2ba02050c02173edfbc9b81b091fbe.png" alt="Step 5, 09:35:05 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 5 · 09:35:05</span
+      >Step 5 · 09:35:05</span
     >
     
   </li><li class="film-frame">
@@ -9762,11 +9797,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/ff7451cf63beb96ddc10c81da1f7fa10.png"
             data-title="Upload some files: Step 6, 09:35:08 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/ff7451cf63beb96ddc10c81da1f7fa10.png" alt="Step 6, 09:35:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 6 · 09:35:08</span
+      >Step 6 · 09:35:08</span
     >
     
   </li>
@@ -9952,7 +9987,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/cab16ca02e6ff784924fe5cd85d0070f.png"
     data-hero-context="Step 4: Verified the homepage!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/ada3cde6470412c8cfb63c4ff97b4b88.png&quot;,&quot;Step 2, 09:35:08 UTC&quot;],[&quot;../../screenshots/cab16ca02e6ff784924fe5cd85d0070f.png&quot;,&quot;Step 4, 09:35:09 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/ada3cde6470412c8cfb63c4ff97b4b88.png&quot;,&quot;Step 2, 09:35:08 UTC&quot;,null],[&quot;../../screenshots/cab16ca02e6ff784924fe5cd85d0070f.png&quot;,&quot;Step 4, 09:35:09 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:35:09 UTC"
   >
     <details id="t-bef40fdaf3">
@@ -9982,11 +10017,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/ada3cde6470412c8cfb63c4ff97b4b88.png"
             data-title="Use the go back to Igoristan button: Step 2, 09:35:08 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/ada3cde6470412c8cfb63c4ff97b4b88.png" alt="Step 2, 09:35:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:08</span
+      >Step 2 · 09:35:08</span
     >
     
   </li><li class="film-frame">
@@ -9994,11 +10029,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/cab16ca02e6ff784924fe5cd85d0070f.png"
             data-title="Use the go back to Igoristan button: Step 4, 09:35:09 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/cab16ca02e6ff784924fe5cd85d0070f.png" alt="Step 4, 09:35:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:35:09</span
+      >Step 4 · 09:35:09</span
     >
     
   </li>
@@ -10146,7 +10181,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/681c70783d2ce850f9fd7bd54a78821f.png"
     data-hero-context="Step 9: The dropzone is empty!"
     data-hero-number="8"
-    data-gallery="[[&quot;../../screenshots/bdaae04cf30983f47da13deedf8dfbc0.png&quot;,&quot;Step 2, 09:35:03 UTC&quot;],[&quot;../../screenshots/42b7bc503ff23417983e5b2405f52262.png&quot;,&quot;Step 3, 09:35:04 UTC&quot;],[&quot;../../screenshots/97cfafe298bb7bb5903e212e060e394b.png&quot;,&quot;Step 4, 09:35:05 UTC&quot;],[&quot;../../screenshots/cd90fc6413ad66a971b9db75cbf90a51.png&quot;,&quot;Step 5, 09:35:06 UTC&quot;],[&quot;../../screenshots/3ab463db0e04e2123474e232f4c74f26.png&quot;,&quot;Step 6, 09:35:06 UTC&quot;],[&quot;../../screenshots/c6f748ab1c06d768642caf11da74eb55.png&quot;,&quot;Step 7, 09:35:07 UTC&quot;],[&quot;../../screenshots/89890d7f976aa76d6cc538f213b13743.png&quot;,&quot;Step 8, 09:35:07 UTC&quot;],[&quot;../../screenshots/681c70783d2ce850f9fd7bd54a78821f.png&quot;,&quot;Step 9, 09:35:10 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/bdaae04cf30983f47da13deedf8dfbc0.png&quot;,&quot;Step 2, 09:35:03 UTC&quot;,null],[&quot;../../screenshots/42b7bc503ff23417983e5b2405f52262.png&quot;,&quot;Step 3, 09:35:04 UTC&quot;,null],[&quot;../../screenshots/97cfafe298bb7bb5903e212e060e394b.png&quot;,&quot;Step 4, 09:35:05 UTC&quot;,98],[&quot;../../screenshots/cd90fc6413ad66a971b9db75cbf90a51.png&quot;,&quot;Step 5, 09:35:06 UTC&quot;,99],[&quot;../../screenshots/3ab463db0e04e2123474e232f4c74f26.png&quot;,&quot;Step 6, 09:35:06 UTC&quot;,99],[&quot;../../screenshots/c6f748ab1c06d768642caf11da74eb55.png&quot;,&quot;Step 7, 09:35:07 UTC&quot;,99],[&quot;../../screenshots/89890d7f976aa76d6cc538f213b13743.png&quot;,&quot;Step 8, 09:35:07 UTC&quot;,null],[&quot;../../screenshots/681c70783d2ce850f9fd7bd54a78821f.png&quot;,&quot;Step 9, 09:35:10 UTC&quot;,null]]"
     data-hero-label="Step 9, 09:35:10 UTC"
   >
     <details id="t-e79443733d">
@@ -10186,11 +10221,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/bdaae04cf30983f47da13deedf8dfbc0.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 2, 09:35:03 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/bdaae04cf30983f47da13deedf8dfbc0.png" alt="Step 2, 09:35:03 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:03</span
+      >Step 2 · 09:35:03</span
     >
     
   </li><li class="film-frame">
@@ -10198,11 +10233,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/42b7bc503ff23417983e5b2405f52262.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 3, 09:35:04 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/42b7bc503ff23417983e5b2405f52262.png" alt="Step 3, 09:35:04 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:04</span
+      >Step 3 · 09:35:04</span
     >
     
   </li><li class="film-frame">
@@ -10210,11 +10245,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/97cfafe298bb7bb5903e212e060e394b.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 4, 09:35:05 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/97cfafe298bb7bb5903e212e060e394b.png" alt="Step 4, 09:35:05 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 4 · 09:35:05</span
+      >Step 4 · 09:35:05</span
     >
     <span class="frame-sim">98% similar</span>
   </li><li class="film-frame">
@@ -10222,11 +10257,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/cd90fc6413ad66a971b9db75cbf90a51.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 5, 09:35:06 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/cd90fc6413ad66a971b9db75cbf90a51.png" alt="Step 5, 09:35:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 5 · 09:35:06</span
+      >Step 5 · 09:35:06</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10234,11 +10269,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/3ab463db0e04e2123474e232f4c74f26.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 6, 09:35:06 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/3ab463db0e04e2123474e232f4c74f26.png" alt="Step 6, 09:35:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 6 · 09:35:06</span
+      >Step 6 · 09:35:06</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10246,11 +10281,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/c6f748ab1c06d768642caf11da74eb55.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 7, 09:35:07 UTC"
-            data-shot="6"
+            data-shot=""
             ><img src="../../screenshots/c6f748ab1c06d768642caf11da74eb55.png" alt="Step 7, 09:35:07 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>6</b> · Step 7 · 09:35:07</span
+      >Step 7 · 09:35:07</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10258,11 +10293,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/89890d7f976aa76d6cc538f213b13743.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 8, 09:35:07 UTC"
-            data-shot="7"
+            data-shot=""
             ><img src="../../screenshots/89890d7f976aa76d6cc538f213b13743.png" alt="Step 8, 09:35:07 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>7</b> · Step 8 · 09:35:07</span
+      >Step 8 · 09:35:07</span
     >
     
   </li><li class="film-frame">
@@ -10270,11 +10305,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/681c70783d2ce850f9fd7bd54a78821f.png"
             data-title="Upload some files, also playing with the upload cancel button: Step 9, 09:35:10 UTC"
-            data-shot="8"
+            data-shot=""
             ><img src="../../screenshots/681c70783d2ce850f9fd7bd54a78821f.png" alt="Step 9, 09:35:10 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>8</b> · Step 9 · 09:35:10</span
+      >Step 9 · 09:35:10</span
     >
     
   </li>
@@ -10517,7 +10552,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/0197e65fd671da56c28363b511b900fd.png"
     data-hero-context="Step 18: The dropzone is empty!"
     data-hero-number="17"
-    data-gallery="[[&quot;../../screenshots/34216f4eaa0efe538433c7d5411c8248.png&quot;,&quot;Step 2, 09:35:02 UTC&quot;],[&quot;../../screenshots/4b1db4cd64c17e045b82d84ee28082d6.png&quot;,&quot;Step 3, 09:35:03 UTC&quot;],[&quot;../../screenshots/f3d5fdbe0da69a24a3ef10810271eda4.png&quot;,&quot;Step 4, 09:35:04 UTC&quot;],[&quot;../../screenshots/1e87f1853f550d18f7dd5f19feb5d3f3.png&quot;,&quot;Step 5, 09:35:05 UTC&quot;],[&quot;../../screenshots/2b9a668e3b018667c93a8e075bc8125f.png&quot;,&quot;Step 6, 09:35:06 UTC&quot;],[&quot;../../screenshots/beabcb385fb5130cffdfd4d017aec71c.png&quot;,&quot;Step 7, 09:35:06 UTC&quot;],[&quot;../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png&quot;,&quot;Step 8, 09:35:07 UTC&quot;],[&quot;../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png&quot;,&quot;Step 9, 09:35:07 UTC&quot;],[&quot;../../screenshots/6b1bd6d811727110df5f431af2b8770e.png&quot;,&quot;Step 10, 09:35:08 UTC&quot;],[&quot;../../screenshots/a28c5853db9abdf8cb9f202d8ce49a78.png&quot;,&quot;Step 11, 09:35:08 UTC&quot;],[&quot;../../screenshots/acfde6061aa829876904995f549a2935.png&quot;,&quot;Step 12, 09:35:09 UTC&quot;],[&quot;../../screenshots/d114789adb056f436bf55849845daa83.png&quot;,&quot;Step 13, 09:35:09 UTC&quot;],[&quot;../../screenshots/b842f6be3c7aa2287e85df2fda147081.png&quot;,&quot;Step 14, 09:35:09 UTC&quot;],[&quot;../../screenshots/b64ec4a93f05925ed1282b8fe37a6dd6.png&quot;,&quot;Step 15, 09:35:10 UTC&quot;],[&quot;../../screenshots/6401d5424c11d328577bf8edbbf52916.png&quot;,&quot;Step 16, 09:35:10 UTC&quot;],[&quot;../../screenshots/37856144e85f699ce1d0925604955b8e.png&quot;,&quot;Step 17, 09:35:11 UTC&quot;],[&quot;../../screenshots/0197e65fd671da56c28363b511b900fd.png&quot;,&quot;Step 18, 09:35:14 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/34216f4eaa0efe538433c7d5411c8248.png&quot;,&quot;Step 2, 09:35:02 UTC&quot;,null],[&quot;../../screenshots/4b1db4cd64c17e045b82d84ee28082d6.png&quot;,&quot;Step 3, 09:35:03 UTC&quot;,null],[&quot;../../screenshots/f3d5fdbe0da69a24a3ef10810271eda4.png&quot;,&quot;Step 4, 09:35:04 UTC&quot;,null],[&quot;../../screenshots/1e87f1853f550d18f7dd5f19feb5d3f3.png&quot;,&quot;Step 5, 09:35:05 UTC&quot;,99],[&quot;../../screenshots/2b9a668e3b018667c93a8e075bc8125f.png&quot;,&quot;Step 6, 09:35:06 UTC&quot;,null],[&quot;../../screenshots/beabcb385fb5130cffdfd4d017aec71c.png&quot;,&quot;Step 7, 09:35:06 UTC&quot;,99],[&quot;../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png&quot;,&quot;Step 8, 09:35:07 UTC&quot;,null],[&quot;../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png&quot;,&quot;Step 9, 09:35:07 UTC&quot;,100],[&quot;../../screenshots/6b1bd6d811727110df5f431af2b8770e.png&quot;,&quot;Step 10, 09:35:08 UTC&quot;,null],[&quot;../../screenshots/a28c5853db9abdf8cb9f202d8ce49a78.png&quot;,&quot;Step 11, 09:35:08 UTC&quot;,null],[&quot;../../screenshots/acfde6061aa829876904995f549a2935.png&quot;,&quot;Step 12, 09:35:09 UTC&quot;,99],[&quot;../../screenshots/d114789adb056f436bf55849845daa83.png&quot;,&quot;Step 13, 09:35:09 UTC&quot;,null],[&quot;../../screenshots/b842f6be3c7aa2287e85df2fda147081.png&quot;,&quot;Step 14, 09:35:09 UTC&quot;,99],[&quot;../../screenshots/b64ec4a93f05925ed1282b8fe37a6dd6.png&quot;,&quot;Step 15, 09:35:10 UTC&quot;,null],[&quot;../../screenshots/6401d5424c11d328577bf8edbbf52916.png&quot;,&quot;Step 16, 09:35:10 UTC&quot;,null],[&quot;../../screenshots/37856144e85f699ce1d0925604955b8e.png&quot;,&quot;Step 17, 09:35:11 UTC&quot;,null],[&quot;../../screenshots/0197e65fd671da56c28363b511b900fd.png&quot;,&quot;Step 18, 09:35:14 UTC&quot;,null]]"
     data-hero-label="Step 18, 09:35:14 UTC"
   >
     <details id="t-6e95212796">
@@ -10557,11 +10592,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/34216f4eaa0efe538433c7d5411c8248.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 2, 09:35:02 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/34216f4eaa0efe538433c7d5411c8248.png" alt="Step 2, 09:35:02 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:02</span
+      >Step 2 · 09:35:02</span
     >
     
   </li><li class="film-frame">
@@ -10569,11 +10604,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/4b1db4cd64c17e045b82d84ee28082d6.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 3, 09:35:03 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/4b1db4cd64c17e045b82d84ee28082d6.png" alt="Step 3, 09:35:03 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:03</span
+      >Step 3 · 09:35:03</span
     >
     
   </li><li class="film-frame">
@@ -10581,11 +10616,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/f3d5fdbe0da69a24a3ef10810271eda4.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 4, 09:35:04 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/f3d5fdbe0da69a24a3ef10810271eda4.png" alt="Step 4, 09:35:04 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 4 · 09:35:04</span
+      >Step 4 · 09:35:04</span
     >
     
   </li><li class="film-frame">
@@ -10593,11 +10628,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/1e87f1853f550d18f7dd5f19feb5d3f3.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 5, 09:35:05 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/1e87f1853f550d18f7dd5f19feb5d3f3.png" alt="Step 5, 09:35:05 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 5 · 09:35:05</span
+      >Step 5 · 09:35:05</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10605,11 +10640,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/2b9a668e3b018667c93a8e075bc8125f.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 6, 09:35:06 UTC"
-            data-shot="5"
+            data-shot=""
             ><img src="../../screenshots/2b9a668e3b018667c93a8e075bc8125f.png" alt="Step 6, 09:35:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>5</b> · Step 6 · 09:35:06</span
+      >Step 6 · 09:35:06</span
     >
     
   </li><li class="film-frame">
@@ -10617,11 +10652,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/beabcb385fb5130cffdfd4d017aec71c.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 7, 09:35:06 UTC"
-            data-shot="6"
+            data-shot=""
             ><img src="../../screenshots/beabcb385fb5130cffdfd4d017aec71c.png" alt="Step 7, 09:35:06 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>6</b> · Step 7 · 09:35:06</span
+      >Step 7 · 09:35:06</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10629,11 +10664,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 8, 09:35:07 UTC"
-            data-shot="7"
+            data-shot=""
             ><img src="../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png" alt="Step 8, 09:35:07 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>7</b> · Step 8 · 09:35:07</span
+      >Step 8 · 09:35:07</span
     >
     
   </li><li class="film-frame">
@@ -10641,11 +10676,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 9, 09:35:07 UTC"
-            data-shot="8"
+            data-shot=""
             ><img src="../../screenshots/a04f157a250e55bed3e583d6a570c0bf.png" alt="Step 9, 09:35:07 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>8</b> · Step 9 · 09:35:07</span
+      >Step 9 · 09:35:07</span
     >
     <span class="frame-sim">100% similar</span>
   </li><li class="film-frame">
@@ -10653,11 +10688,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/6b1bd6d811727110df5f431af2b8770e.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 10, 09:35:08 UTC"
-            data-shot="9"
+            data-shot=""
             ><img src="../../screenshots/6b1bd6d811727110df5f431af2b8770e.png" alt="Step 10, 09:35:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>9</b> · Step 10 · 09:35:08</span
+      >Step 10 · 09:35:08</span
     >
     
   </li><li class="film-frame">
@@ -10665,11 +10700,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/a28c5853db9abdf8cb9f202d8ce49a78.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 11, 09:35:08 UTC"
-            data-shot="10"
+            data-shot=""
             ><img src="../../screenshots/a28c5853db9abdf8cb9f202d8ce49a78.png" alt="Step 11, 09:35:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>10</b> · Step 11 · 09:35:08</span
+      >Step 11 · 09:35:08</span
     >
     
   </li><li class="film-frame">
@@ -10677,11 +10712,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/acfde6061aa829876904995f549a2935.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 12, 09:35:09 UTC"
-            data-shot="11"
+            data-shot=""
             ><img src="../../screenshots/acfde6061aa829876904995f549a2935.png" alt="Step 12, 09:35:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>11</b> · Step 12 · 09:35:09</span
+      >Step 12 · 09:35:09</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10689,11 +10724,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/d114789adb056f436bf55849845daa83.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 13, 09:35:09 UTC"
-            data-shot="12"
+            data-shot=""
             ><img src="../../screenshots/d114789adb056f436bf55849845daa83.png" alt="Step 13, 09:35:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>12</b> · Step 13 · 09:35:09</span
+      >Step 13 · 09:35:09</span
     >
     
   </li><li class="film-frame">
@@ -10701,11 +10736,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/b842f6be3c7aa2287e85df2fda147081.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 14, 09:35:09 UTC"
-            data-shot="13"
+            data-shot=""
             ><img src="../../screenshots/b842f6be3c7aa2287e85df2fda147081.png" alt="Step 14, 09:35:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>13</b> · Step 14 · 09:35:09</span
+      >Step 14 · 09:35:09</span
     >
     <span class="frame-sim">99% similar</span>
   </li><li class="film-frame">
@@ -10713,11 +10748,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/b64ec4a93f05925ed1282b8fe37a6dd6.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 15, 09:35:10 UTC"
-            data-shot="14"
+            data-shot=""
             ><img src="../../screenshots/b64ec4a93f05925ed1282b8fe37a6dd6.png" alt="Step 15, 09:35:10 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>14</b> · Step 15 · 09:35:10</span
+      >Step 15 · 09:35:10</span
     >
     
   </li><li class="film-frame">
@@ -10725,11 +10760,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/6401d5424c11d328577bf8edbbf52916.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 16, 09:35:10 UTC"
-            data-shot="15"
+            data-shot=""
             ><img src="../../screenshots/6401d5424c11d328577bf8edbbf52916.png" alt="Step 16, 09:35:10 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>15</b> · Step 16 · 09:35:10</span
+      >Step 16 · 09:35:10</span
     >
     
   </li><li class="film-frame">
@@ -10737,11 +10772,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/37856144e85f699ce1d0925604955b8e.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 17, 09:35:11 UTC"
-            data-shot="16"
+            data-shot=""
             ><img src="../../screenshots/37856144e85f699ce1d0925604955b8e.png" alt="Step 17, 09:35:11 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>16</b> · Step 17 · 09:35:11</span
+      >Step 17 · 09:35:11</span
     >
     
   </li><li class="film-frame">
@@ -10749,11 +10784,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/0197e65fd671da56c28363b511b900fd.png"
             data-title="Upload some files, also playing with the delete image buttons: Step 18, 09:35:14 UTC"
-            data-shot="17"
+            data-shot=""
             ><img src="../../screenshots/0197e65fd671da56c28363b511b900fd.png" alt="Step 18, 09:35:14 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>17</b> · Step 18 · 09:35:14</span
+      >Step 18 · 09:35:14</span
     >
     
   </li>
@@ -11167,7 +11202,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/ae02ba79af65720d3f81cc29ab941ae2.png"
     data-hero-context="Step 3: Added (too much) images to the sacred upload form!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/1f838756ac4e3667266711350573ecdb.png&quot;,&quot;Step 2, 09:35:15 UTC&quot;],[&quot;../../screenshots/ae02ba79af65720d3f81cc29ab941ae2.png&quot;,&quot;Step 3, 09:35:16 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/1f838756ac4e3667266711350573ecdb.png&quot;,&quot;Step 2, 09:35:15 UTC&quot;,null],[&quot;../../screenshots/ae02ba79af65720d3f81cc29ab941ae2.png&quot;,&quot;Step 3, 09:35:16 UTC&quot;,null]]"
     data-hero-label="Step 3, 09:35:16 UTC"
   >
     <details id="t-9d59546395">
@@ -11197,11 +11232,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/1f838756ac4e3667266711350573ecdb.png"
             data-title="Try to put too much files in the dropzone: Step 2, 09:35:15 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/1f838756ac4e3667266711350573ecdb.png" alt="Step 2, 09:35:15 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:15</span
+      >Step 2 · 09:35:15</span
     >
     
   </li><li class="film-frame">
@@ -11209,11 +11244,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/ae02ba79af65720d3f81cc29ab941ae2.png"
             data-title="Try to put too much files in the dropzone: Step 3, 09:35:16 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/ae02ba79af65720d3f81cc29ab941ae2.png" alt="Step 3, 09:35:16 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:16</span
+      >Step 3 · 09:35:16</span
     >
     
   </li>
@@ -11342,7 +11377,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/ab193b4229afe40981fc5a0fa3679587.png"
     data-hero-context="Step 3: Added (too much) images to the sacred upload form!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/a8390fe8875523d9df7762ac5913c6b4.png&quot;,&quot;Step 2, 09:35:16 UTC&quot;],[&quot;../../screenshots/ab193b4229afe40981fc5a0fa3679587.png&quot;,&quot;Step 3, 09:35:17 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a8390fe8875523d9df7762ac5913c6b4.png&quot;,&quot;Step 2, 09:35:16 UTC&quot;,null],[&quot;../../screenshots/ab193b4229afe40981fc5a0fa3679587.png&quot;,&quot;Step 3, 09:35:17 UTC&quot;,null]]"
     data-hero-label="Step 3, 09:35:17 UTC"
   >
     <details id="t-3ca9aeb9f8">
@@ -11392,11 +11427,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/a8390fe8875523d9df7762ac5913c6b4.png"
             data-title="Try to put too much files in the dropzone (copy 1): Step 2, 09:35:16 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a8390fe8875523d9df7762ac5913c6b4.png" alt="Step 2, 09:35:16 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:16</span
+      >Step 2 · 09:35:16</span
     >
     
   </li><li class="film-frame">
@@ -11404,11 +11439,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/ab193b4229afe40981fc5a0fa3679587.png"
             data-title="Try to put too much files in the dropzone (copy 1): Step 3, 09:35:17 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/ab193b4229afe40981fc5a0fa3679587.png" alt="Step 3, 09:35:17 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:17</span
+      >Step 3 · 09:35:17</span
     >
     
   </li>
@@ -11540,7 +11575,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/c703b65392efd9370dcf10e926679c94.png"
     data-hero-context="Step 4: Added (too much) images to the sacred upload form!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/cfc9b1ef983d6e7d35a6fbda26956fa5.png&quot;,&quot;Step 2, 09:35:16 UTC&quot;],[&quot;../../screenshots/ce194a58735fcbf838c3b701ca7e36a5.png&quot;,&quot;Step 3, 09:35:16 UTC&quot;],[&quot;../../screenshots/c703b65392efd9370dcf10e926679c94.png&quot;,&quot;Step 4, 09:35:17 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/cfc9b1ef983d6e7d35a6fbda26956fa5.png&quot;,&quot;Step 2, 09:35:16 UTC&quot;,null],[&quot;../../screenshots/ce194a58735fcbf838c3b701ca7e36a5.png&quot;,&quot;Step 3, 09:35:16 UTC&quot;,null],[&quot;../../screenshots/c703b65392efd9370dcf10e926679c94.png&quot;,&quot;Step 4, 09:35:17 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:35:17 UTC"
   >
     <details id="t-84e24509ae">
@@ -11570,11 +11605,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/cfc9b1ef983d6e7d35a6fbda26956fa5.png"
             data-title="Put 1 file in the dropzone, then try to drop too much files: Step 2, 09:35:16 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/cfc9b1ef983d6e7d35a6fbda26956fa5.png" alt="Step 2, 09:35:16 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:16</span
+      >Step 2 · 09:35:16</span
     >
     
   </li><li class="film-frame">
@@ -11582,11 +11617,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/ce194a58735fcbf838c3b701ca7e36a5.png"
             data-title="Put 1 file in the dropzone, then try to drop too much files: Step 3, 09:35:16 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/ce194a58735fcbf838c3b701ca7e36a5.png" alt="Step 3, 09:35:16 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:16</span
+      >Step 3 · 09:35:16</span
     >
     
   </li><li class="film-frame">
@@ -11594,11 +11629,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/c703b65392efd9370dcf10e926679c94.png"
             data-title="Put 1 file in the dropzone, then try to drop too much files: Step 4, 09:35:17 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/c703b65392efd9370dcf10e926679c94.png" alt="Step 4, 09:35:17 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 4 · 09:35:17</span
+      >Step 4 · 09:35:17</span
     >
     
   </li>
@@ -11754,7 +11789,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
     data-hero="../../screenshots/deca0602f901f869add009e0a93df109.png"
     data-hero-context="Step 4: Verified the homepage!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;],[&quot;../../screenshots/209611e1e5ba85c5a2cf6740a2848330.png&quot;,&quot;Step 3, 09:35:19 UTC&quot;],[&quot;../../screenshots/deca0602f901f869add009e0a93df109.png&quot;,&quot;Step 4, 09:35:19 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;,null],[&quot;../../screenshots/209611e1e5ba85c5a2cf6740a2848330.png&quot;,&quot;Step 3, 09:35:19 UTC&quot;,null],[&quot;../../screenshots/deca0602f901f869add009e0a93df109.png&quot;,&quot;Step 4, 09:35:19 UTC&quot;,null]]"
     data-hero-label="Step 4, 09:35:19 UTC"
   >
     <details id="t-4d790469f4">
@@ -11784,11 +11819,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Go back to Igoristan without entering the API key: Step 2, 09:35:18 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:18</span
+      >Step 2 · 09:35:18</span
     >
     
   </li><li class="film-frame">
@@ -11796,11 +11831,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/209611e1e5ba85c5a2cf6740a2848330.png"
             data-title="Go back to Igoristan without entering the API key: Step 3, 09:35:19 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/209611e1e5ba85c5a2cf6740a2848330.png" alt="Step 3, 09:35:19 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 3 · 09:35:19</span
+      >Step 3 · 09:35:19</span
     >
     
   </li><li class="film-frame">
@@ -11808,11 +11843,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/sacred-upload/
             class="shot"
             href="../../screenshots/deca0602f901f869add009e0a93df109.png"
             data-title="Go back to Igoristan without entering the API key: Step 4, 09:35:19 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/deca0602f901f869add009e0a93df109.png" alt="Step 4, 09:35:19 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 4 · 09:35:19</span
+      >Step 4 · 09:35:19</span
     >
     
   </li>
@@ -11962,7 +11997,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/1091836c5ef91c477c105cf59ef81363.png"
     data-hero-context="Step 5: Verified the homepage!"
     data-hero-number="3"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;],[&quot;../../screenshots/3042d73498f98503ecf87a79c6074339.png&quot;,&quot;Step 4, 09:35:34 UTC&quot;],[&quot;../../screenshots/1091836c5ef91c477c105cf59ef81363.png&quot;,&quot;Step 5, 09:35:34 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:18 UTC&quot;,null],[&quot;../../screenshots/3042d73498f98503ecf87a79c6074339.png&quot;,&quot;Step 4, 09:35:34 UTC&quot;,null],[&quot;../../screenshots/1091836c5ef91c477c105cf59ef81363.png&quot;,&quot;Step 5, 09:35:34 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:35:34 UTC"
   >
     <details id="t-c855f29762">
@@ -11992,11 +12027,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Enter the API key then go back to Igoristan: Step 2, 09:35:18 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:18 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:18</span
+      >Step 2 · 09:35:18</span
     >
     
   </li><li class="film-frame">
@@ -12004,11 +12039,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/3042d73498f98503ecf87a79c6074339.png"
             data-title="Enter the API key then go back to Igoristan: Step 4, 09:35:34 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/3042d73498f98503ecf87a79c6074339.png" alt="Step 4, 09:35:34 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 4 · 09:35:34</span
+      >Step 4 · 09:35:34</span
     >
     
   </li><li class="film-frame">
@@ -12016,11 +12051,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/1091836c5ef91c477c105cf59ef81363.png"
             data-title="Enter the API key then go back to Igoristan: Step 5, 09:35:34 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/1091836c5ef91c477c105cf59ef81363.png" alt="Step 5, 09:35:34 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 5 · 09:35:34</span
+      >Step 5 · 09:35:34</span
     >
     
   </li>
@@ -12205,7 +12240,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/
     data-hero="../../screenshots/e071790e5ed1056a6af56e04ac3f805e.png"
     data-hero-context="Step 7: The &#39;Enter ID&#39; field has been reset after this new draw!"
     data-hero-number="4"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:19 UTC&quot;],[&quot;../../screenshots/326e10064d71436866121d87568e1d20.png&quot;,&quot;Step 5, 09:35:35 UTC&quot;],[&quot;../../screenshots/a0accfe8936d4003ec6a3b2621b814e5.png&quot;,&quot;Step 6, 09:35:38 UTC&quot;],[&quot;../../screenshots/e071790e5ed1056a6af56e04ac3f805e.png&quot;,&quot;Step 7, 09:35:39 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:19 UTC&quot;,null],[&quot;../../screenshots/326e10064d71436866121d87568e1d20.png&quot;,&quot;Step 5, 09:35:35 UTC&quot;,null],[&quot;../../screenshots/a0accfe8936d4003ec6a3b2621b814e5.png&quot;,&quot;Step 6, 09:35:38 UTC&quot;,null],[&quot;../../screenshots/e071790e5ed1056a6af56e04ac3f805e.png&quot;,&quot;Step 7, 09:35:39 UTC&quot;,null]]"
     data-hero-label="Step 7, 09:35:39 UTC"
   >
     <details id="t-01d5225fc5">
@@ -12235,11 +12270,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Make a new draw: Step 2, 09:35:19 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:19 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:19</span
+      >Step 2 · 09:35:19</span
     >
     
   </li><li class="film-frame">
@@ -12247,11 +12282,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/326e10064d71436866121d87568e1d20.png"
             data-title="Make a new draw: Step 5, 09:35:35 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/326e10064d71436866121d87568e1d20.png" alt="Step 5, 09:35:35 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:35:35</span
+      >Step 5 · 09:35:35</span
     >
     
   </li><li class="film-frame">
@@ -12259,11 +12294,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/a0accfe8936d4003ec6a3b2621b814e5.png"
             data-title="Make a new draw: Step 6, 09:35:38 UTC"
-            data-shot="3"
+            data-shot=""
             ><img src="../../screenshots/a0accfe8936d4003ec6a3b2621b814e5.png" alt="Step 6, 09:35:38 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>3</b> · Step 6 · 09:35:38</span
+      >Step 6 · 09:35:38</span
     >
     
   </li><li class="film-frame">
@@ -12271,11 +12306,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/
             class="shot"
             href="../../screenshots/e071790e5ed1056a6af56e04ac3f805e.png"
             data-title="Make a new draw: Step 7, 09:35:39 UTC"
-            data-shot="4"
+            data-shot=""
             ><img src="../../screenshots/e071790e5ed1056a6af56e04ac3f805e.png" alt="Step 7, 09:35:39 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>4</b> · Step 7 · 09:35:39</span
+      >Step 7 · 09:35:39</span
     >
     
   </li>
@@ -12515,7 +12550,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/3331815661b6f5118f93224c59b1162b.png"
     data-hero-context="Step 5: Entered invalid Corsicamon ID!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;],[&quot;../../screenshots/3331815661b6f5118f93224c59b1162b.png&quot;,&quot;Step 5, 09:36:08 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;,null],[&quot;../../screenshots/3331815661b6f5118f93224c59b1162b.png&quot;,&quot;Step 5, 09:36:08 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:36:08 UTC"
   >
     <details id="t-362c745c31">
@@ -12565,11 +12600,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Fail to add Corsicamon (invalid ID) (copy 1): Step 2, 09:35:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:53</span
+      >Step 2 · 09:35:53</span
     >
     
   </li><li class="film-frame">
@@ -12577,11 +12612,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/3331815661b6f5118f93224c59b1162b.png"
             data-title="Fail to add Corsicamon (invalid ID) (copy 1): Step 5, 09:36:08 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/3331815661b6f5118f93224c59b1162b.png" alt="Step 5, 09:36:08 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:36:08</span
+      >Step 5 · 09:36:08</span
     >
     
   </li>
@@ -12767,7 +12802,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/c8696e64bc4008d785ee0e6dbf494db3.png"
     data-hero-context="Step 5: Entered invalid Corsicamon ID!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;],[&quot;../../screenshots/c8696e64bc4008d785ee0e6dbf494db3.png&quot;,&quot;Step 5, 09:36:09 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;,null],[&quot;../../screenshots/c8696e64bc4008d785ee0e6dbf494db3.png&quot;,&quot;Step 5, 09:36:09 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:36:09 UTC"
   >
     <details id="t-baeb52137a">
@@ -12797,11 +12832,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Fail to add Corsicamon (invalid ID): Step 2, 09:35:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:53</span
+      >Step 2 · 09:35:53</span
     >
     
   </li><li class="film-frame">
@@ -12809,11 +12844,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/c8696e64bc4008d785ee0e6dbf494db3.png"
             data-title="Fail to add Corsicamon (invalid ID): Step 5, 09:36:09 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/c8696e64bc4008d785ee0e6dbf494db3.png" alt="Step 5, 09:36:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:36:09</span
+      >Step 5 · 09:36:09</span
     >
     
   </li>
@@ -12996,7 +13031,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     data-hero="../../screenshots/dab6f027cf351a396ba8f73c9523ca54.png"
     data-hero-context="Step 5: Entered already in draw Corsicamon ID!"
     data-hero-number="2"
-    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;],[&quot;../../screenshots/dab6f027cf351a396ba8f73c9523ca54.png&quot;,&quot;Step 5, 09:36:09 UTC&quot;]]"
+    data-gallery="[[&quot;../../screenshots/a1c36bc121fd2a570de175958429a017.png&quot;,&quot;Step 2, 09:35:53 UTC&quot;,null],[&quot;../../screenshots/dab6f027cf351a396ba8f73c9523ca54.png&quot;,&quot;Step 5, 09:36:09 UTC&quot;,null]]"
     data-hero-label="Step 5, 09:36:09 UTC"
   >
     <details id="t-acc51ec70d">
@@ -13026,11 +13061,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/a1c36bc121fd2a570de175958429a017.png"
             data-title="Fail to add Corsicamon (already in draw ID): Step 2, 09:35:53 UTC"
-            data-shot="1"
+            data-shot=""
             ><img src="../../screenshots/a1c36bc121fd2a570de175958429a017.png" alt="Step 2, 09:35:53 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>1</b> · Step 2 · 09:35:53</span
+      >Step 2 · 09:35:53</span
     >
     
   </li><li class="film-frame">
@@ -13038,11 +13073,11 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
             class="shot"
             href="../../screenshots/dab6f027cf351a396ba8f73c9523ca54.png"
             data-title="Fail to add Corsicamon (already in draw ID): Step 5, 09:36:09 UTC"
-            data-shot="2"
+            data-shot=""
             ><img src="../../screenshots/dab6f027cf351a396ba8f73c9523ca54.png" alt="Step 5, 09:36:09 UTC" loading="lazy" decoding="async" /></a
           >
     <span class="film-cap"
-      ><b>2</b> · Step 5 · 09:36:09</span
+      >Step 5 · 09:36:09</span
     >
     
   </li>
@@ -13575,10 +13610,10 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
       </section>
         </main>
         <footer>
-          <p class="foot-meta">
-            Ran in chromium via playwright, 3 workers, headless. Run 20261224T093234Z-8cb2f5e1.
-            <a href="../../runs/20261224T093234Z-8cb2f5e1/data.json">Run data</a> · <a href="../../reports.json">All runs</a>
-          </p>
+          <div class="foot-meta">
+            <p>Ran in chromium via playwright, 3 workers, headless. Run 20261224T093234Z-8cb2f5e1.</p>
+            <a href="../../reports.json">All runs</a>
+          </div>
         </footer>
         <script type="module">
           /** What the page does once JavaScript is there: theme, views, step filmstrip, filters in the URL, zoom. */
@@ -13825,10 +13860,7 @@ const layoutToggle = one('[data-layout-toggle]');
 const desktopSplitMedia = matchMedia('(min-width: 1024px)');
 const runWorkersRaw = section?.dataset['runWorkers'] ?? '';
 const runWorkers = runWorkersRaw === '' ? null : Number(runWorkersRaw);
-const galleryOf = (test) => JSON.parse(test?.dataset['gallery'] ?? '[]').map(([src, label]) => ({
-    src,
-    label,
-}));
+const galleryOf = (test) => JSON.parse(test?.dataset['gallery'] ?? '[]').map(([src, label, similar]) => ({ src, label, similar }));
 const parseMs = (iso) => {
     if (!iso)
         return null;
@@ -14081,40 +14113,152 @@ function paginateTestsView() {
             container.append(pager);
     }
 }
-const openTestById = (id) => {
-    if (!id)
-        return;
-    resetPages();
-    state.mode = 'tests';
-    state.sort = 'status';
-    state.view = '';
-    state.q = '';
-    state.tags = [];
-    state.selectedId = id;
-    if (useSplitNow()) {
-        save();
-        return;
+/** A working copy of what a test holds, for a view that shows it in its own place. */
+function storyOf(test) {
+    const source = one('.story', test.element);
+    if (!source)
+        return null;
+    const story = source.cloneNode(true);
+    story.dataset['storyOf'] = test.id;
+    wireStoryInteractive(story);
+    // What is opened here is also opened in the list, and is found again after a change of layout.
+    const panels = all('details', source);
+    all('details', story).forEach((panel, at) => {
+        panel.addEventListener('toggle', () => {
+            const twin = panels[at];
+            if (twin)
+                twin.open = panel.open;
+        });
+    });
+    return story;
+}
+/** Under its summary, the row shows what the test holds: the view, its sort and its filters stay. */
+function opensInPlace(row, test) {
+    const head = one(':scope > summary', row);
+    const fill = () => {
+        if (!row.open || one(':scope > .story', row))
+            return;
+        const story = storyOf(test);
+        if (!story)
+            return;
+        row.append(story);
+        showFailures(story);
+    };
+    row.addEventListener('toggle', fill);
+    head?.addEventListener('click', (event) => {
+        // An open test takes the whole width, which can move it down a row: it stays under the pointer.
+        event.preventDefault();
+        const { top } = head.getBoundingClientRect();
+        row.open = !row.open;
+        fill();
+        const moved = head.getBoundingClientRect().top - top;
+        if (Math.abs(moved) >= 1)
+            scrollBy({ top: moved, behavior: 'instant' });
+    });
+}
+function testRow(test, subText) {
+    const accent = accentOf(test);
+    const row = document.createElement('details');
+    row.className = `suite-row is-${accent}`;
+    const head = document.createElement('summary');
+    const main = document.createElement('div');
+    main.className = 'suite-row-main';
+    const rowName = document.createElement('span');
+    rowName.className = 'suite-row-name';
+    const ic = document.createElement('span');
+    ic.className = 'suite-row-ic';
+    ic.setAttribute('aria-hidden', 'true');
+    ic.textContent =
+        accent === 'failed'
+            ? '✕'
+            : accent === 'skipped'
+                ? '–'
+                : accent === 'flaky' || accent === 'warning' || accent === 'crash'
+                    ? '⚠️'
+                    : '✓';
+    rowName.append(ic, ...nameNodes(test));
+    main.append(rowName);
+    if (subText) {
+        const sub = document.createElement('span');
+        sub.className = 'suite-row-sub';
+        sub.textContent = subText;
+        main.append(sub);
     }
-    const details = document.getElementById(id);
-    const testEl = details?.closest('.test') ?? null;
-    const group = testEl?.closest('[data-group]') ?? null;
-    if (testEl && group) {
-        const key = group.dataset['group'] ?? '';
-        const idx = all('.test', group).indexOf(testEl);
-        if (idx >= 0)
-            groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
-    }
-    save();
-    if (!(details instanceof HTMLDetailsElement))
-        return;
-    for (let parent = details.parentElement; parent; parent = parent.parentElement) {
-        if (parent instanceof HTMLDetailsElement)
-            parent.open = true;
-    }
-    details.open = true;
-    details.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    one('summary', details)?.focus({ preventScroll: true });
-};
+    const right = document.createElement('div');
+    right.className = 'row-right';
+    const dur = document.createElement('span');
+    dur.className = 'took';
+    dur.textContent = test.tookText;
+    const chev = document.createElement('span');
+    chev.className = 'chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '›';
+    right.append(dur, chev);
+    head.append(main, right);
+    row.append(head);
+    opensInPlace(row, test);
+    return row;
+}
+/**
+ * For what is too small to hold a test, such as a block of the time axis: the test opens in a place of the
+ * same card. Its link is marked, a second click closes it, and closing gives the focus back.
+ */
+function openedPlace(card, put) {
+    const place = document.createElement('div');
+    place.className = 'opened-test';
+    let shown = null;
+    let from = null;
+    const mark = () => {
+        for (const link of all('[data-opens]', card)) {
+            if (link.dataset['opens'] === shown?.id)
+                link.setAttribute('aria-current', 'true');
+            else
+                link.removeAttribute('aria-current');
+        }
+    };
+    const close = () => {
+        const back = from?.isConnected === true
+            ? from
+            : all('[data-opens]', card).find((link) => link.dataset['opens'] === shown?.id);
+        shown = null;
+        place.remove();
+        mark();
+        back?.focus({ preventScroll: true });
+        back?.scrollIntoView({ block: 'nearest' });
+    };
+    const toggle = (test, opener) => {
+        if (shown === test) {
+            close();
+            return;
+        }
+        shown = test;
+        from = opener;
+        const row = testRow(test, '');
+        const sub = document.createElement('span');
+        sub.className = 'opened-sub';
+        sub.textContent = `${statusLabelOf(test)} · ${test.campaign} › ${test.suite}`;
+        one('.suite-row-main', row)?.append(sub);
+        place.replaceChildren(row);
+        put(place, opener);
+        row.open = true;
+        const head = one('summary', row);
+        // Before the row's own listener: here, closing takes the test away.
+        row.addEventListener('click', (event) => {
+            if (!(event.target instanceof Node) || !head?.contains(event.target))
+                return;
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+        }, true);
+        mark();
+        head?.focus({ preventScroll: true });
+        const { top } = place.getBoundingClientRect();
+        const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
+        if (top < bar || top > window.innerHeight * 0.6)
+            place.scrollIntoView({ block: 'start' });
+    };
+    return { toggle, mark };
+}
 /** Desktop split view: paginated test list on the left, sticky test detail on the right. */
 function renderSplitView(visible) {
     const wrap = document.createElement('div');
@@ -14177,22 +14321,11 @@ function renderSplitView(visible) {
         nav.append(pos, prevBtn, nextBtn);
         head.append(titleBox, nav);
         detail.append(head);
-        const sourceStory = one('.story', current.element);
-        if (sourceStory) {
-            const cloned = sourceStory.cloneNode(true);
-            detail.append(cloned);
-            wireStoryInteractive(cloned);
-            // What is opened here is also opened in the list, and is found again after a change of layout.
-            const panels = all('details', sourceStory);
-            all('details', cloned).forEach((panel, at) => {
-                panel.addEventListener('toggle', () => {
-                    const twin = panels[at];
-                    if (twin)
-                        twin.open = panel.open;
-                });
-            });
+        const story = storyOf(current);
+        if (story) {
+            detail.append(story);
             requestAnimationFrame(() => {
-                showFailures(cloned);
+                showFailures(story);
             });
         }
         detail.scrollTop = 0;
@@ -14370,44 +14503,8 @@ function renderCampaignsView(visible) {
                 const slice = orderedItems.slice(start, start + PAGE_SIZE_SUITE);
                 const rowsWrap = document.createElement('div');
                 rowsWrap.className = 'suite-rows';
-                for (const t of slice) {
-                    const accent = accentOf(t);
-                    const link = document.createElement('a');
-                    link.className = `suite-row is-${accent}`;
-                    link.href = `#${t.id}`;
-                    link.addEventListener('click', (event) => {
-                        event.preventDefault();
-                        openTestById(t.id);
-                    });
-                    const main = document.createElement('div');
-                    main.className = 'suite-row-main';
-                    const rowName = document.createElement('span');
-                    rowName.className = 'suite-row-name';
-                    const ic = document.createElement('span');
-                    ic.className = 'suite-row-ic';
-                    ic.setAttribute('aria-hidden', 'true');
-                    ic.textContent =
-                        accent === 'failed'
-                            ? '✕'
-                            : accent === 'skipped'
-                                ? '–'
-                                : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-                                    ? '⚠️'
-                                    : '✓';
-                    rowName.append(ic, ...nameNodes(t));
-                    main.append(rowName);
-                    if (t.why) {
-                        const sub = document.createElement('span');
-                        sub.className = 'suite-row-sub';
-                        sub.textContent = t.why;
-                        main.append(sub);
-                    }
-                    const dur = document.createElement('span');
-                    dur.className = 'took';
-                    dur.textContent = t.tookText;
-                    link.append(main, dur);
-                    rowsWrap.append(link);
-                }
+                for (const t of slice)
+                    rowsWrap.append(testRow(t, t.why));
                 body.append(rowsWrap);
                 const pager = createPager(items.length, PAGE_SIZE_SUITE, page, (nextPage) => {
                     suitePages.set(suiteKey, nextPage);
@@ -14498,6 +14595,9 @@ function renderTimelineView(visible) {
         }
         const wtCard = document.createElement('section');
         wtCard.className = 'wt-card';
+        const onAxis = openedPlace(wtCard, (place) => {
+            wtCard.append(place);
+        });
         const wtHead = document.createElement('div');
         wtHead.className = 'card-title-row';
         const wth2 = document.createElement('h2');
@@ -14522,6 +14622,7 @@ function renderTimelineView(visible) {
                 const seg = document.createElement('a');
                 seg.className = `wt-seg is-${accentOf(t)}`;
                 seg.href = `#${t.id}`;
+                seg.dataset['opens'] = t.id;
                 seg.style.left = `${leftPct.toFixed(2)}%`;
                 seg.style.width = `${widthPct.toFixed(2)}%`;
                 seg.setAttribute('aria-label', `${t.name} (${statusLabelOf(t)}, ${t.tookText || 'Unknown'})`);
@@ -14533,7 +14634,7 @@ function renderTimelineView(visible) {
                 seg.addEventListener('click', (event) => {
                     event.preventDefault();
                     hideTip();
-                    openTestById(t.id);
+                    onAxis.toggle(t, seg);
                 });
                 track.append(seg);
             }
@@ -14570,6 +14671,11 @@ function renderTimelineView(visible) {
         }
         wtCard.append(wtHead, lanesEl, axis, legend);
         wrap.append(wtCard);
+        const card = document.createElement('section');
+        card.className = 'flow-card';
+        const inFlow = openedPlace(card, (place) => {
+            card.append(place);
+        });
         // 2. Run flow playback (figatellultimate-inspired, one event at a time, slow enough to read).
         const events = [];
         for (const t of timed) {
@@ -14696,12 +14802,14 @@ function renderTimelineView(visible) {
                 const li = document.createElement('li');
                 const link = document.createElement('a');
                 link.href = `#${t.id}`;
+                link.dataset['opens'] = t.id;
                 if (t.status === 'failed')
                     link.className = 'is-failed';
                 link.addEventListener('click', (event) => {
                     event.preventDefault();
                     hideTip();
-                    openTestById(t.id);
+                    stop();
+                    inFlow.toggle(t, link);
                 });
                 const nameSpan = document.createElement('span');
                 nameSpan.className = 'pipe-item-name';
@@ -14785,10 +14893,12 @@ function renderTimelineView(visible) {
                     const a = document.createElement('a');
                     a.className = 'pipe-running-item';
                     a.href = `#${t.id}`;
+                    a.dataset['opens'] = t.id;
                     a.addEventListener('click', (event) => {
                         event.preventDefault();
                         hideTip();
-                        openTestById(t.id);
+                        stop();
+                        inFlow.toggle(t, a);
                     });
                     const strong = document.createElement('strong');
                     strong.append(...nameNodes(t));
@@ -14814,6 +14924,7 @@ function renderTimelineView(visible) {
                     makeGroup('issues', `${issueStageTitle} (${String(snap.issues.length)})`, snap.issues, 'issues'),
                 ];
             stages.append(makeStage('Queued', 'queued', snap.queued.length, 'All tests started', queuedContent), makeStage('Running', 'running', snap.running.length, 'Nothing running', runningContent), makeStage('Passed', 'passed', snap.passed.length, 'None passed yet', passedContent), makeStage(issueStageTitle, 'failed', snap.issues.length, hasSkipped ? 'No failures or skips' : 'No failures', issuesContent));
+            inFlow.mark();
             seen = currentVisible;
             current = at;
             range.value = String(atMs(at));
@@ -14896,8 +15007,6 @@ function renderTimelineView(visible) {
             event.preventDefault();
             step(delta);
         });
-        const card = document.createElement('section');
-        card.className = 'flow-card';
         const head = document.createElement('div');
         head.className = 'flow-head';
         const headText = document.createElement('div');
@@ -14989,13 +15098,9 @@ function renderTimelineView(visible) {
             const start = (page - 1) * PAGE_SIZE_SLOW;
             const slice = sorted.slice(start, start + PAGE_SIZE_SLOW);
             for (const t of slice) {
-                const link = document.createElement('a');
-                link.className = `tl-row is-${accentOf(t)}`;
-                link.href = `#${t.id}`;
-                link.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    openTestById(t.id);
-                });
+                const row = document.createElement('details');
+                row.className = `tl-row is-${accentOf(t)}`;
+                const head = document.createElement('summary');
                 const top = document.createElement('div');
                 top.className = 'tl-top';
                 const name = document.createElement('span');
@@ -15016,8 +15121,10 @@ function renderTimelineView(visible) {
                 barEl.style.left = '0';
                 barEl.style.width = `${String(pct)}%`;
                 track.append(barEl);
-                link.append(top, meta, track);
-                listWrap.append(link);
+                head.append(top, meta, track);
+                row.append(head);
+                opensInPlace(row, t);
+                listWrap.append(row);
             }
             const pager = createPager(sorted.length, PAGE_SIZE_SLOW, page, (nextPage) => {
                 state.slowPage = nextPage;
@@ -15372,39 +15479,8 @@ function renderSortedTestsView(visible) {
         const list = document.createElement('div');
         list.className = 'test-list';
         for (const t of slice) {
-            const accent = accentOf(t);
-            const link = document.createElement('a');
-            link.className = `suite-row is-${accent}`;
-            link.href = `#${t.id}`;
-            link.addEventListener('click', (event) => {
-                event.preventDefault();
-                openTestById(t.id);
-            });
-            const main = document.createElement('div');
-            main.className = 'suite-row-main';
-            const rowName = document.createElement('span');
-            rowName.className = 'suite-row-name';
-            const ic = document.createElement('span');
-            ic.className = 'suite-row-ic';
-            ic.setAttribute('aria-hidden', 'true');
-            ic.textContent =
-                accent === 'failed'
-                    ? '✕'
-                    : accent === 'skipped'
-                        ? '–'
-                        : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-                            ? '⚠️'
-                            : '✓';
-            rowName.append(ic, ...nameNodes(t));
-            const sub = document.createElement('span');
-            sub.className = 'suite-row-sub';
-            sub.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${t.why ? ` — ${t.why}` : ''}`;
-            main.append(rowName, sub);
-            const dur = document.createElement('span');
-            dur.className = 'took';
-            dur.textContent = t.tookText;
-            link.append(main, dur);
-            list.append(link);
+            const why = t.why ? ` — ${t.why}` : '';
+            list.append(testRow(t, `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${why}`));
         }
         wrap.append(list);
         const pager = createPager(ordered.length, PAGE_SIZE_TESTS, page, (nextPage) => {
@@ -15438,6 +15514,16 @@ function renderScreensView(visible) {
         : sortEntries(withScreens);
     const wrap = document.createElement('div');
     wrap.className = 'alt-view';
+    const underCards = openedPlace(wrap, (place, opener) => {
+        // After the last card of the same row: no card moves sideways.
+        const card = opener.closest('.gal-card');
+        place.remove();
+        const cards = all('.gal-card', card?.parentElement ?? wrap);
+        cards
+            .filter((one) => one.offsetTop === card?.offsetTop)
+            .at(-1)
+            ?.after(place);
+    });
     const drawScreensPage = () => {
         wrap.replaceChildren();
         const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE_SCREENS));
@@ -15462,10 +15548,11 @@ function renderScreensView(visible) {
             const title = document.createElement('a');
             title.className = 'gal-title';
             title.href = `#${t.id}`;
+            title.dataset['opens'] = t.id;
             title.append(...nameNodes(t));
             title.addEventListener('click', (event) => {
                 event.preventDefault();
-                openTestById(t.id);
+                underCards.toggle(t, title);
             });
             meta.append(title);
             if (t.status === 'failed')
@@ -16165,22 +16252,24 @@ if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.s
     writeAddress(false);
 }
 // Screenshots.
-for (const image of all('.shot img')) {
-    image.addEventListener('error', () => {
-        const missing = document.createElement('span');
-        missing.className = 'missing';
-        missing.textContent = 'Screenshot missing';
-        image.closest('.shot')?.replaceWith(missing);
-    });
-}
+// Heard on the way down, since the error of an image does not bubble: the copies of a test are covered too.
+document.addEventListener('error', (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement))
+        return;
+    const missing = document.createElement('span');
+    missing.className = 'missing';
+    missing.textContent = 'Screenshot missing';
+    image.closest('.shot')?.replaceWith(missing);
+}, true);
 /** Why the viewer opens on the screenshot that stands for the test, and not on the first one. */
 const whyHere = (t) => t.status === 'failed'
-    ? 'This is the page when the test failed'
-    : 'This is the last page of the test';
+    ? { failed: true, text: 'This is the page when the test failed.' }
+    : { failed: false, text: 'This is the last page of the test.' };
 /** Opens the viewer on the screenshot that was selected, among all those of its test. */
 function zoomFrom(opener) {
-    const inSplit = opener.closest('.split-detail') !== null;
-    const entry = tests.find((t) => inSplit ? t.id === state.selectedId : t.element.contains(opener));
+    const copyOf = opener.closest('[data-story-of]')?.dataset['storyOf'];
+    const entry = tests.find((t) => copyOf === undefined ? t.element.contains(opener) : t.id === copyOf);
     const number = Number(opener.dataset['shot'] ?? '');
     if (entry && number >= 1 && number <= entry.gallery.length) {
         zoom(entry.name, entry.gallery, number - 1, opener);
@@ -16188,11 +16277,11 @@ function zoomFrom(opener) {
     }
     // Seen by a watcher: not one of the numbered screenshots of the test.
     const label = opener.dataset['title'] ?? '';
-    zoom('', [{ src: opener.href, label }], 0, opener);
+    zoom('', [{ src: opener.href, label, similar: null }], 0, opener);
 }
 /** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
 const SMALLEST_SHOT = 320;
-function zoom(testName, group, first, returnTo, why = '') {
+function zoom(testName, group, first, returnTo, why) {
     let index = first;
     /** 1 is the size at which the viewer opens: the whole screenshot. */
     let level = 1;
@@ -16209,6 +16298,8 @@ function zoom(testName, group, first, returnTo, why = '') {
     stage.setAttribute('aria-label', 'Screenshot');
     const image = document.createElement('img');
     stage.append(image);
+    const score = document.createElement('p');
+    score.className = 'zoom-sim';
     const draw = () => {
         const shot = group[index];
         if (!shot)
@@ -16217,6 +16308,17 @@ function zoom(testName, group, first, returnTo, why = '') {
         title.textContent =
             group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
         dialog.setAttribute('aria-label', name);
+        // Its place in the bar is kept: from one screenshot to the next, no button moves.
+        score.hidden = shot.similar === null;
+        if (shot.similar !== null) {
+            const to = document.createElement('span');
+            to.className = 'sim-to';
+            to.textContent = ' to the one before';
+            const pill = document.createElement('span');
+            pill.className = 'frame-sim';
+            pill.append(`${String(shot.similar)}% similar`, to);
+            score.replaceChildren(pill);
+        }
         image.src = shot.src;
         image.alt = name;
         // Marked, never disabled: a disabled button would lose the focus.
@@ -16311,7 +16413,7 @@ function zoom(testName, group, first, returnTo, why = '') {
     const close = button('Close', '×', () => {
         dialog.close();
     });
-    head.append(title, previous, next, out, more, close);
+    head.append(title, score, previous, next, out, more, close);
     dialog.append(head, stage);
     dialog.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowLeft' && turns())
@@ -16333,15 +16435,34 @@ function zoom(testName, group, first, returnTo, why = '') {
     new ResizeObserver(fit).observe(stage);
     flash();
     if (why && first > 0) {
-        const text = document.createElement('p');
-        text.className = 'zoom-toast';
-        text.setAttribute('role', 'status');
-        text.addEventListener('animationend', (event) => {
-            if (event.animationName !== 'toast-in')
-                text.remove();
+        const toast = document.createElement('div');
+        toast.className = `zoom-toast is-${why.failed ? 'failed' : 'last'}`;
+        toast.addEventListener('animationend', (event) => {
+            if (event.target !== toast || event.animationName === 'toast-in')
+                return;
+            // The focus never falls back to the page behind the viewer.
+            if (toast.contains(document.activeElement))
+                close.focus();
+            toast.remove();
         });
-        dialog.append(text);
-        text.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}. ${why}.`;
+        const mark = document.createElement('span');
+        mark.className = 'toast-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = why.failed ? '✕' : '✓';
+        const said = document.createElement('div');
+        said.className = 'toast-text';
+        said.setAttribute('role', 'status');
+        const dismiss = button('Dismiss', '×', () => {
+            toast.classList.add('is-leaving');
+        });
+        dismiss.className = 'toast-close';
+        toast.append(mark, said, dismiss);
+        dialog.append(toast);
+        const lead = document.createElement('strong');
+        lead.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}`;
+        const more = document.createElement('span');
+        more.textContent = why.text;
+        said.append(lead, ' ', more);
     }
     close.focus();
 }
