@@ -21,4 +21,5 @@ def create_prerequisites_campaign(
         suites=[
             create_authentication_baseline_suite(drivers_pool=drivers_pool),
         ],
+        tags=["smoke", "auth"],
     )

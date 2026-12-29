@@ -6,13 +6,14 @@ from ocarina.dsl.testing.oc_test_suite import TestSuite as OriginalTestSuite
 from ocarina.infra.selenium.create_screenshotter import (
     create_selenium_screenshotter,
 )
-from ocarina.opinionated.loggers.create_matching_logger import create_matching_logger
 
 from constants.transient_errors import transient_errors
+from lib.ext.ocarina.adapters.agnostic.run import create_recording_logger
 from lib.ext.ocarina.adapters.selenium.cli_getters import (
     get_exclude,
     get_logger_mode,
     get_only,
+    get_tags,
 )
 
 if TYPE_CHECKING:
@@ -49,12 +50,13 @@ class TestSuite(OriginalTestSuite["WebDriver"]):
         create_logger: Thunk[ILogger] | None = None,
         autoscreen_on_fail: bool = True,
         saturate_workers: bool | None = None,
+        tags: Sequence[str] = (),
     ) -> None:
         """Initialize the TestSuite."""
         if create_logger is None:
 
             def _create_logger() -> ILogger:
-                return create_matching_logger(get_logger_mode())
+                return create_recording_logger(get_logger_mode())
 
             create_logger = _create_logger
 
@@ -70,4 +72,6 @@ class TestSuite(OriginalTestSuite["WebDriver"]):
             take_screenshot=_take_screenshot_on_fail,
             transient_errors=transient_errors,
             saturate_workers=saturate_workers,
+            tags=tags,
+            only_tags=get_tags(),
         )

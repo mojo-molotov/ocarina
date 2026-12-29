@@ -109,4 +109,5 @@ test_post_logout_server_invalidation = create_selenium_test(
         test_chain=_scenario_post_logout_server_invalidation(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-02"],
 )

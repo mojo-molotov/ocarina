@@ -224,6 +224,19 @@ E2E Cycle
 
 The smoke gate contains exactly one test: valid login. If the demo account cannot authenticate, nothing else is worth running.
 
+### Tags
+
+Two kinds, to run a part of the cycle with `--tag` and to filter the reports:
+
+- **The area**, on a campaign or a suite: `smoke`, `auth`, `session`, `booking`, `history`, `profile`, `journey`.
+- **The risk**, on each test that covers it: `RI-02` to `RI-10`, from `RISK_MATRIX.md`. `RI-01` and `RI-04` have no test, on purpose.
+
+```bash
+python -u src/main.py --driver-path <path/to/driver> --browser firefox --tag smoke RI-06
+```
+
+Keep `smoke` in the list: without it, the gate does not run. A tag that no test has stops the run.
+
 The `rapid logout-relogin` session-integrity probe lives in the `Session management` suite and runs at the standard `--workers` value. (It was briefly
 isolated in a `max_workers=1` campaign on the theory that its chrome failures were dyno contention — they were not: chrome's password manager was
 raising a breach-detection modal on the public demo credential, which the chrome driver adapter now disables. With the modal gone the probe passes at

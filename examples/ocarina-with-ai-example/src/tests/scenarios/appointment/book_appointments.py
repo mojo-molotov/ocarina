@@ -131,6 +131,7 @@ book_appointment_tests = [
         name=_test_name(case),
         test_scenario=_create_book_appointment_scenario(case),
         pre_test_scenarios_fragments=[login_as_demo_user],
+        tags=["RI-05"],
     )
     for case in booking_cases
 ]

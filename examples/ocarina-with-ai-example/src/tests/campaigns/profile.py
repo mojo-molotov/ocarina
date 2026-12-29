@@ -17,4 +17,5 @@ def create_profile_campaign(
     return TestCampaign(
         name="Profile",
         suites=[create_profile_suite(drivers_pool=drivers_pool)],
+        tags=["profile"],
     )

@@ -100,4 +100,5 @@ test_past_date_booking = create_selenium_test(
         test_chain=_scenario_past_date_booking(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-06"],
 )
