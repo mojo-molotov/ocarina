@@ -2254,8 +2254,8 @@ let drawRuns: (() => void) | null = null;
   drawHistoryPage();
 })();
 
-/** The button names the chosen tags. The number of a tag is that of the other filters. */
-function drawTags(counts: ReadonlyMap<string, number>): void {
+/** The button names the chosen tags. The number of a tag is what the list would hold with it checked too. */
+function drawTags(countOf: (tag: string) => number): void {
   if (!tagButton) return;
   tagButton.textContent = state.tags.length === 0 ? 'Any' : state.tags.join(', ');
   tagButton.classList.toggle('is-on', state.tags.length > 0);
@@ -2264,7 +2264,7 @@ function drawTags(counts: ReadonlyMap<string, number>): void {
     const tag = box.dataset['tag'] ?? '';
     box.checked = state.tags.includes(tag);
     const count = box.closest('.tag-option')?.querySelector('.tag-n');
-    if (count) count.textContent = String(counts.get(tag) ?? 0);
+    if (count) count.textContent = String(countOf(tag));
   }
 }
 
@@ -2277,14 +2277,17 @@ function show(): void {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
   const visibleTests: TestEntry[] = [];
-  const tagCounts = new Map<string, number>();
+  const added = new Map<string, number>();
+  let already = 0;
   for (const test of tests) {
     const others =
       (state.view === '' || test.views.includes(state.view)) &&
       words.every((word) => test.text.includes(word));
-    if (others) for (const tag of test.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-    const visible =
-      others && (state.tags.length === 0 || state.tags.some((tag) => test.tags.includes(tag)));
+    const chosen = others && state.tags.some((tag) => test.tags.includes(tag));
+    const visible = chosen || (others && state.tags.length === 0);
+    // A test that a checked tag already brings is in every number; the others are in those of their tags.
+    if (chosen) already += 1;
+    else if (others) for (const tag of test.tags) added.set(tag, (added.get(tag) ?? 0) + 1);
     test.element.hidden = !visible;
     if (visible) visibleTests.push(test);
   }
@@ -2314,7 +2317,7 @@ function show(): void {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
   }
   if (search && search.value !== state.q) search.value = state.q;
-  drawTags(tagCounts);
+  drawTags((tag) => already + (added.get(tag) ?? 0));
   if (sortSelect) sortSelect.value = state.sort;
   // Disabled, not hidden: nothing moves in the bar.
   if (sortSelect) sortSelect.disabled = state.mode === 'timeline' || state.mode === 'graphs';
