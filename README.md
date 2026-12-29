@@ -44,8 +44,8 @@ playwright install
 
 ## Learn
 
-- [La Mélodie d'Ocarina](https://mojo-molotov.github.io/ocarina/melody/) teaches you to use it. Start here.
-- [La Symphonie d'Ocarina](https://mojo-molotov.github.io/ocarina/symphony/) explains how it is built, and why.
+- [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/) teaches you to use it. Start here.
+- [The Symphony of Ocarina](https://mojo-molotov.github.io/ocarina/symphony/) explains how it is built, and why.
 - [Reference](https://github.com/mojo-molotov/ocarina/blob/main/REFERENCE.md): the command line, the reports, Playwright's particularities.
 
 Three complete projects to copy from:

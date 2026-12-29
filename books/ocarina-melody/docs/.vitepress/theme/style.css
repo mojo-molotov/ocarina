@@ -126,7 +126,7 @@ html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
    right even after the list is collapsed. Animate the used width itself:
    min-width alone jumps on close, because the title text is narrower than
    the reserved column. The inner title is also capped at sidebar-width - 4rem
-   (208px), which cuts "La Mélodie d'Ocarina". */
+   (208px), which cuts "The Melody of Ocarina". */
 @media (min-width: 60rem) {
   .VPNavBar.has-sidebar .title {
     max-width: none !important;

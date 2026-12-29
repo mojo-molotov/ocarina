@@ -42,7 +42,7 @@ The proofs go to `.reports/`: a Word document per test, and the results in JSON.
 - [RISK_MATRIX.md](RISK_MATRIX.md): what would hurt a clinic most, and how hard each case is tested.
 - [CURA_TEST_STRATEGY.md](CURA_TEST_STRATEGY.md): what is tested, and why in this order.
 - [LAYOUT.md](LAYOUT.md): where everything is.
-- [CLAUDE.md](CLAUDE.md): the rules the AI follows. They come from [La Mélodie d'Ocarina](https://mojo-molotov.github.io/ocarina/melody/using-ocarina-with-ai.html).
+- [CLAUDE.md](CLAUDE.md): the rules the AI follows. They come from [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/using-ocarina-with-ai.html).
 
 ## License
 

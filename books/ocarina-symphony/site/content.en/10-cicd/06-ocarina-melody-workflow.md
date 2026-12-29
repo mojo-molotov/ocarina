@@ -17,8 +17,8 @@ GitHub Pages gives **one site per repository**, and replaces it entirely each ti
 
 | Address                   | Content                |
 | ------------------------- | ---------------------- |
-| `/ocarina/melody/`        | La Mélodie d'Ocarina   |
-| `/ocarina/symphony/`      | La Symphonie d'Ocarina |
+| `/ocarina/melody/`        | The Melody of Ocarina   |
+| `/ocarina/symphony/`      | The Symphony of Ocarina |
 | `/ocarina/allure-report/` | The tests of Ocarina   |
 
 Publishing one of them alone would delete the other two. That is why no other workflow publishes the site.
@@ -27,7 +27,7 @@ Publishing one of them alone would delete the other two. That is why no other wo
 
 It runs on each push and pull request that touches `books/`. Other workflows call it too, so that there is a single way to build a book.
 
-For La Mélodie: format, lint, types, the check of the skills, their tests, then the VitePress build. For La Symphonie: Hugo, the Pagefind index, then the minified pages. If a check fails, nothing is built.
+For The Melody: format, lint, types, the check of the skills, their tests, then the VitePress build. For The Symphony: Hugo, the Pagefind index, then the minified pages. If a check fails, nothing is built.
 
 Four details matter:
 

@@ -15,7 +15,7 @@ examples. The skill routes to the right source by the question, then falls throu
 
 ## The documentation tiers
 
-1. Tier 1 — La Mélodie d'Ocarina (LLM-oriented reference, public)
+1. Tier 1 — The Melody of Ocarina (LLM-oriented reference, public)
 2. Tier 1B — the book `ocarina-symphony` (intent, cartography, philosophy, public)
 3. Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)
 4. Tier 3 — Ocarina source clone (`<gitignored>/ocarina/`)

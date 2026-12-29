@@ -86,7 +86,7 @@ export default defineConfig({
         returnToTopLabel: 'Return to top'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
-      title: "La Mélodie d'Ocarina",
+      title: 'The Melody of Ocarina',
       label: 'English',
       lang: 'en'
     },

@@ -56,7 +56,7 @@ The font filenames in `register_fonts()` must match what was provided. The emoji
 
 Two compressed PDFs in `OUTPUT_DIR` (`pub/` by default, which the site publishes):
 
-- `ocarina-en.pdf` — _La Mélodie d'Ocarina_
+- `ocarina-en.pdf` — _The Melody of Ocarina_
 - `ocarina-fr.pdf` — _La Mélodie d'Ocarina_
 
 ---
@@ -233,7 +233,7 @@ see this fault: look at the page.
 
 PyYAML parses `YYYY-MM-DD` as `datetime.date`, not `str`. Use `.isoformat()` before sorting to avoid `TypeError`.
 
-This order is the order of the book, from "What is Ocarina?" to "La Symphonie d'Ocarina". The page turn on the site follows it too (`bookOrder`, in
+This order is the order of the book, from "What is Ocarina?" to "The Symphony of Ocarina". The page turn on the site follows it too (`bookOrder`, in
 `docs/.vitepress/theme/page-turn.ts`): change both together. The article list on the site shows the newest first, which is a choice of ergonomics, not
 the order of the book.
 

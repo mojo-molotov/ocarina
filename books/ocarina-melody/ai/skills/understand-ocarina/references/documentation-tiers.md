@@ -9,7 +9,7 @@ Two public doc sites are the primary surface; they answer **different classes of
 Many real questions touch both ("how does `match_page` work _and why does it retry the way it does_"): get the contract from the Melody and the
 rationale from the book. Below each primary site is its own clone-and-build fallback; the source and example clones sit beneath both.
 
-### Tier 1 — La Mélodie d'Ocarina (LLM-oriented reference, public)
+### Tier 1 — The Melody of Ocarina (LLM-oriented reference, public)
 
 The canonical LLM-facing **reference**, hosted at:
 

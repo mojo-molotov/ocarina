@@ -40,7 +40,7 @@ output : Claude loads, by question class:
 
 `SKILL.md`:
 
-> **Tier 1&nbsp;—&nbsp;La Mélodie d'Ocarina (reference, public).** What a primitive _is_ — signature, contract, lifecycle. Reach via `WebFetch` for specific pages once the page-list is known.
+> **Tier 1&nbsp;—&nbsp;The Melody of Ocarina (reference, public).** What a primitive _is_ — signature, contract, lifecycle. Reach via `WebFetch` for specific pages once the page-list is known.
 >
 > **Tier 1B&nbsp;—&nbsp;the ocarina-symphony book (intent / cartography / philosophy, public).** Why Ocarina is shaped this way and how the ecosystem repos relate. The two doc sites are routed by question class, not a fixed order; a question with both halves consults both.
 >

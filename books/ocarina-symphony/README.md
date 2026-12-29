@@ -1,10 +1,10 @@
-# La Symphonie d'Ocarina
+# The Symphony of Ocarina
 
 How [Ocarina](https://github.com/mojo-molotov/ocarina) is built, and why. In English and in French.
 
 **[Read it.](https://mojo-molotov.github.io/ocarina/symphony/)**
 
-[La Mélodie](https://mojo-molotov.github.io/ocarina/melody/) teaches you to use Ocarina. This book takes it apart: the framework, its examples, the site it is tested against, and the ideas behind them.
+[The Melody](https://mojo-molotov.github.io/ocarina/melody/) teaches you to use Ocarina. This book takes it apart: the framework, its examples, the site it is tested against, and the ideas behind them.
 
 To work on it, you need Hugo extended 0.161 and Node.js, for the search:
 

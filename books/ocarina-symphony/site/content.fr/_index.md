@@ -1,11 +1,11 @@
 ---
-title: "Ocarina — précis"
+title: "La Symphonie d'Ocarina"
 description: "Le précis Ocarina : un parcours complet du framework, de l'écosystème et de la philosophie, de la big picture aux références."
 weight: 0
 date: 2026-05-20
 ---
 
-# Ocarina&nbsp;—&nbsp;précis
+# La Symphonie d'Ocarina
 
 _Hey kid wanna be a puter wizard?_
 

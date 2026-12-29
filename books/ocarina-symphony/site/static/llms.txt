@@ -1,4 +1,4 @@
-# Ocarina — manual
+# The Symphony of Ocarina
 
 > A multi-chapter primer reverse-engineering the Ocarina test-framework ecosystem (six public projects): framework internals, canonical examples, AI integration, CI/CD, and the philosophy behind every refusal.
 

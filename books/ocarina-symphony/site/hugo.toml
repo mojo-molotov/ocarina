@@ -13,7 +13,7 @@ enableRobotsTXT = true
   label = "English"
   contentDir = "content.en"
   weight = 1
-  title = "Ocarina — manual"
+  title = "The Symphony of Ocarina"
 
   # The agent catalogs exist once, at the site's root: English home only.
   # This table replaces [outputs] below, it does not merge with it.
@@ -27,7 +27,7 @@ enableRobotsTXT = true
   label = "Français"
   contentDir = "content.fr"
   weight = 2
-  title = "Ocarina — précis"
+  title = "La Symphonie d'Ocarina"
 
 # Every page also has a Markdown version, at <page>/index.md (https://llmstxt.org).
 [outputs]

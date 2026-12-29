@@ -36,7 +36,7 @@ Spec: <https://llmstxt.org/> (proposed in 2024).
 Typical format:
 
 ```
-# La Mélodie d'Ocarina
+# The Melody of Ocarina
 
 > Ocarina is Igor's automated web browser testing framework.
 

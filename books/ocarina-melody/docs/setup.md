@@ -12,8 +12,8 @@ date: 2026-04-26
 > **Note:** this book is intended to help you get familiar with the provided `ocarina-example` project, which remains **the source of truth** to refer
 > to in all circumstances.
 
-> ⚠️ _La Mélodie d'Ocarina_ is NOT and will never be "plug-and-play." Ocarina requires a good level of maturity to use. As such, we will only focus on
-> what can genuinely be tricky.
+> ⚠️ _The Melody of Ocarina_ is NOT and will never be "plug-and-play." Ocarina requires a good level of maturity to use. As such, we will only focus
+> on what can genuinely be tricky.
 
 This page explains the _journey_. After that, practice will be necessary.  
 [📖 Get the canonical example as a reference.](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example)  

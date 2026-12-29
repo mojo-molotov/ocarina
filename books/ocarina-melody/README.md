@@ -1,4 +1,4 @@
-# La Mélodie d'Ocarina
+# The Melody of Ocarina
 
 The book that teaches [Ocarina](https://github.com/mojo-molotov/ocarina), in English and in French.
 

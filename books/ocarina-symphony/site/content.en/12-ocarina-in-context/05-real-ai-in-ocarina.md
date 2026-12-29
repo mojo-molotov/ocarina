@@ -23,7 +23,7 @@ tags: ["typing"]
 
 > _Note: CNNs were invented by Yann LeCun as early as 1989 (MNIST). AlexNet (Krizhevsky, Sutskever, Hinton, Toronto, 2012) was the industrial breakthrough. LeCun, Hinton, and Bengio share the 2018 Turing Award for their foundational contributions to deep learning._
 
-When La Mélodie d'Ocarina talks about "_AI_", it talks about **layers 3 and 4**: pre-trained transformer-based LLMs, and the agentic loops that invoke them.
+When The Melody of Ocarina talks about "_AI_", it talks about **layers 3 and 4**: pre-trained transformer-based LLMs, and the agentic loops that invoke them.
 
 ### _Attention is All You Need_
 

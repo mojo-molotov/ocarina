@@ -1,10 +1,10 @@
 ---
-title: "Ocarina — manual"
+title: "The Symphony of Ocarina"
 description: "The Ocarina compendium: a complete tour of the framework, the ecosystem and the philosophy, from the big picture to the references."
 date: 2026-05-20
 ---
 
-# Ocarina&nbsp;—&nbsp;manual
+# The Symphony of Ocarina
 
 _Hey kid, wanna be a 'puter wizard?_
 
@@ -21,7 +21,7 @@ _Hey kid, wanna be a 'puter wizard?_
 |  06   | `tests-workers`, the Vercel Edge backend                                                        | [`06-tests-workers/`](06-tests-workers/README.md)           |
 |  07   | `ocarina-example`, the canonical suite                                                          | [`07-ocarina-example/`](07-ocarina-example/README.md)       |
 |  08   | `ocarina-with-ai-example`, the AI suite                                                         | [`08-ai-example/`](08-ai-example/README.md)                 |
-|  09   | Melody, public documentation                                                                 | [`09-ocarina-melody/`](09-ocarina-melody/README.md)                   |
+|  09   | The Melody, public documentation                                                                 | [`09-ocarina-melody/`](09-ocarina-melody/README.md)                   |
 |  10   | CI/CD across the whole ecosystem                                                                | [`10-cicd/`](10-cicd/README.md)                             |
 |  11   | The independence of testers                                                                     | [`11-independence/`](11-independence/README.md)             |
 |  12   | Ocarina in context (testing industry, ecosystem coherence, SaaS, λ-calculus & ROP, AI & typing) | [`12-ocarina-in-context/`](12-ocarina-in-context/README.md) |

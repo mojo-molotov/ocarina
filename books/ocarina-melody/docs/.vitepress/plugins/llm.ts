@@ -12,12 +12,12 @@ const IGNORE = ['**/index.md'];
 
 const BASE_URL = 'https://mojo-molotov.github.io/ocarina/melody';
 
-const TITLE = "La Mélodie d'Ocarina";
+const TITLE = 'The Melody of Ocarina';
 
 const SUMMARY =
   "Ocarina is a browser-testing framework, and one piece of a wider stack alongside sibling projects. This file lists this book's pages as Markdown; the Related projects section at the bottom links bridges to the neighbouring repos' canonical docs.";
 
-const FULL_SUMMARY = "Full Markdown text of La Mélodie d'Ocarina. Each page follows a Source line that names its Markdown URL.";
+const FULL_SUMMARY = 'Full Markdown text of The Melody of Ocarina. Each page follows a Source line that names its Markdown URL.';
 
 const DETAILS = [
   'Each documentation link is the Markdown version of the page. Follow it for the full text.',
@@ -179,16 +179,16 @@ function groupByLocale(pages: Page[]): Record<Locale, Page[]> {
   };
 }
 
-function localeTitle(locale: Locale): string {
-  return locale === 'fr' ? `${TITLE} (Français)` : `${TITLE} (English)`;
-}
-
 function linkText(value: string): string {
   return value.replaceAll(/[\\[\]`]/g, (character) => `\\${character}`);
 }
 
 function extractTitle(content: string): string | null {
   return content.match(/^#\s+(.+)$/m)?.[1] ?? null;
+}
+
+function localeTitle(locale: Locale): string {
+  return locale === 'fr' ? "La Mélodie d'Ocarina" : TITLE;
 }
 
 function oneLine(value: string): string {

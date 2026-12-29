@@ -24,7 +24,7 @@ This opens no browser. For the real tests, on the live sites, run the `Examples`
 When you change what a user of Ocarina writes:
 
 1. change the three examples in the same pull request;
-2. change the pages of La Mélodie that show it;
+2. change the pages of The Melody of Ocarina that show it;
 3. write it in `CHANGELOG.md`, under `Unreleased`.
 
 ## One version for everything
