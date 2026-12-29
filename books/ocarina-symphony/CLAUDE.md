@@ -78,8 +78,7 @@ Watch for these traps (real ones that slipped through before):
 
 Rule: after translating, reread the French alone. If a phrase sounds like
 English wearing French words, rewrite it. Keep the project's own established
-vocabulary (e.g. "un rouge"/"un vert" for test status, "flake"/"flakiness",
-"smoke-gate") — that is house lexicon, not calque.
+vocabulary (e.g. "flake"/"flakiness", "smoke-gate") — that is house lexicon, not calque.
 
 Rule: do **two to five anti-calque passes** before presenting French — never
 ship a first draft. A single pass reliably leaves calque in. On each pass,
@@ -89,6 +88,26 @@ calques ("écrit un chemin", "ramener à un multiplicateur"), and English
 code-jargon metaphors ("chemin" for a code path, "long pole"). Rewrite each,
 then pass again — repeat until a read-through trips on nothing. Only then is it
 ready. Do not make the reader be the one who catches the calque.
+
+## French prose: the author's remarks
+
+Made by the author on real pages. They hold for every French page.
+
+- **A title says where the page goes.** Reading it alone, somebody new must grasp
+  the ideas and what links them. No pair of abstract nouns.
+  - ❌ "Tentatives et causes d'échec"
+  - ✅ "Un test, plusieurs tentatives : pourquoi ça n'a pas marché du premier coup"
+- **No color for a test's result**, neither as a noun nor as an adjective.
+  - ❌ "un vert qui a échoué", "obtenir ce vert", "le test est rouge"
+  - ✅ "un succès", "obtenir ce succès", "le test échoue"
+  - In English too, prefer "a pass", "the test fails" to "a green", "a red".
+- **A sequence is written with arrows**, never with commas, in both languages,
+  with no-break spaces: `erreur&nbsp;500&nbsp;→&nbsp;succès`. Something that
+  repeats is said in words ("erreur 500 à chaque tentative"), not listed twice.
+- **"au fuseau horaire UTC"**, not "en UTC".
+- **No comment from the wings** ("Tant mieux :", "surprend parfois"): state the fact.
+- **The row that the text comments on comes last in its table**, right above the
+  text, and the text says what to conclude from it.
 
 ## Vocabulary: concurrent programming
 

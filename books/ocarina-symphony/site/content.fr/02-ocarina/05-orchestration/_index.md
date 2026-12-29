@@ -14,16 +14,17 @@ sidebar:
 
 ## Plan
 
-|  #  | Fichier                                                  | Sujet                                                                                                                                                      |
-| :-: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-test.md`](01-test.md)                               | La classe `Test[Driver]`&nbsp;—&nbsp;`spawn`, fragments pre/post, skip.                                                                                    |
-| 02  | [`02-test-executor.md`](02-test-executor.md)             | `TestExecutor`&nbsp;—&nbsp;exécution d'**une** tentative, ordre&nbsp;: setup&nbsp;→&nbsp;watchers.start →&nbsp;chain →&nbsp;watchers.stop →&nbsp;teardown. |
-| 03  | [`03-test-flow-retries.md`](03-test-flow-retries.md)     | `TestFlow`&nbsp;—&nbsp;boucle de rejeu (1+max_retries), backoff linéaire, gestion des setup-failures.                                                      |
-| 04  | [`04-test-suite.md`](04-test-suite.md)                   | `TestSuite`&nbsp;—&nbsp;parallélisation avec `ThreadPoolExecutor`, filtrage IDs, garde-fous.                                                               |
-| 05  | [`05-saturation.md`](05-saturation.md)                   | Saturation des workers&nbsp;: clonage aléatoire `[COPY N]`. Pourquoi et comment.                                                                           |
-| 06  | [`06-test-campaign.md`](06-test-campaign.md)             | `TestCampaign`&nbsp;—&nbsp;séquence de suites, `campaign_has_failed`.                                                                                      |
-| 07  | [`07-test-cycle-modes.md`](07-test-cycle-modes.md)       | `TestCycle`&nbsp;—&nbsp;smoke + main, modes `fail-fast` vs `wait-for-all`, `has_test_cycle_failed`.                                                        |
-| 08  | [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md) | `filter_tests_by_ids`&nbsp;—&nbsp;`--only`/`--exclude`, mutex, ignore les unknown IDs.                                                                     |
+|  #  | Fichier                                                                  | Sujet                                                                                                                                                      |
+| :-: | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [`01-test.md`](01-test.md)                                               | La classe `Test[Driver]`&nbsp;—&nbsp;`spawn`, fragments pre/post, skip.                                                                                    |
+| 02  | [`02-test-executor.md`](02-test-executor.md)                             | `TestExecutor`&nbsp;—&nbsp;exécution d'**une** tentative, ordre&nbsp;: setup&nbsp;→&nbsp;watchers.start →&nbsp;chain →&nbsp;watchers.stop →&nbsp;teardown. |
+| 03  | [`03-test-flow-retries.md`](03-test-flow-retries.md)                     | `TestFlow`&nbsp;—&nbsp;boucle de rejeu (1+max_retries), backoff linéaire, gestion des setup-failures.                                                      |
+| 04  | [`04-test-suite.md`](04-test-suite.md)                                   | `TestSuite`&nbsp;—&nbsp;parallélisation avec `ThreadPoolExecutor`, filtrage IDs, garde-fous.                                                               |
+| 05  | [`05-saturation.md`](05-saturation.md)                                   | Saturation des workers&nbsp;: clonage aléatoire `[COPY N]`. Pourquoi et comment.                                                                           |
+| 06  | [`06-test-campaign.md`](06-test-campaign.md)                             | `TestCampaign`&nbsp;—&nbsp;séquence de suites, `campaign_has_failed`.                                                                                      |
+| 07  | [`07-test-cycle-modes.md`](07-test-cycle-modes.md)                       | `TestCycle`&nbsp;—&nbsp;smoke + main, modes `fail-fast` vs `wait-for-all`, `has_test_cycle_failed`.                                                        |
+| 08  | [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)                 | `filter_tests_by_ids`&nbsp;—&nbsp;`--only`/`--exclude`, mutex, ignore les unknown IDs.                                                                     |
+| 09  | [`09-attempts-and-failure-causes.md`](09-attempts-and-failure-causes.md) | `Attempt`, `classify_failure`&nbsp;—&nbsp;ce qu'on garde de chaque tentative, crash du navigateur ou non, rejoué ou flaky.                                 |
 
 ## Schéma
 

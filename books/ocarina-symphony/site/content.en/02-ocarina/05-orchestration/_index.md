@@ -14,16 +14,17 @@ sidebar:
 
 ## Plan
 
-|  #  | File                                                     | Subject                                                                                                                    |
-| :-: | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 01  | [`01-test.md`](01-test.md)                               | The `Test[Driver]` class&nbsp;—&nbsp;`spawn`, pre/post fragments, skip.                                                    |
-| 02  | [`02-test-executor.md`](02-test-executor.md)             | `TestExecutor`&nbsp;—&nbsp;execution of **one** attempt, order: setup → watchers.start → chain → watchers.stop → teardown. |
-| 03  | [`03-test-flow-retries.md`](03-test-flow-retries.md)     | `TestFlow`&nbsp;—&nbsp;retry loop (1 + max_retries), linear backoff, setup-failure handling.                               |
-| 04  | [`04-test-suite.md`](04-test-suite.md)                   | `TestSuite`&nbsp;—&nbsp;parallelization with `ThreadPoolExecutor`, ID filtering, guardrails.                               |
-| 05  | [`05-saturation.md`](05-saturation.md)                   | Worker saturation: random cloning `[COPY N]`. Why and how.                                                                 |
-| 06  | [`06-test-campaign.md`](06-test-campaign.md)             | `TestCampaign`&nbsp;—&nbsp;sequence of suites, `campaign_has_failed`.                                                      |
-| 07  | [`07-test-cycle-modes.md`](07-test-cycle-modes.md)       | `TestCycle`&nbsp;—&nbsp;smoke + main, `fail-fast` vs `wait-for-all` modes, `has_test_cycle_failed`.                        |
-| 08  | [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md) | `filter_tests_by_ids`&nbsp;—&nbsp;`--only`/`--exclude`, mutex, ignores unknown IDs.                                        |
+|  #  | File                                                                     | Subject                                                                                                                    |
+| :-: | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| 01  | [`01-test.md`](01-test.md)                                               | The `Test[Driver]` class&nbsp;—&nbsp;`spawn`, pre/post fragments, skip.                                                    |
+| 02  | [`02-test-executor.md`](02-test-executor.md)                             | `TestExecutor`&nbsp;—&nbsp;execution of **one** attempt, order: setup → watchers.start → chain → watchers.stop → teardown. |
+| 03  | [`03-test-flow-retries.md`](03-test-flow-retries.md)                     | `TestFlow`&nbsp;—&nbsp;retry loop (1 + max_retries), linear backoff, setup-failure handling.                               |
+| 04  | [`04-test-suite.md`](04-test-suite.md)                                   | `TestSuite`&nbsp;—&nbsp;parallelization with `ThreadPoolExecutor`, ID filtering, guardrails.                               |
+| 05  | [`05-saturation.md`](05-saturation.md)                                   | Worker saturation: random cloning `[COPY N]`. Why and how.                                                                 |
+| 06  | [`06-test-campaign.md`](06-test-campaign.md)                             | `TestCampaign`&nbsp;—&nbsp;sequence of suites, `campaign_has_failed`.                                                      |
+| 07  | [`07-test-cycle-modes.md`](07-test-cycle-modes.md)                       | `TestCycle`&nbsp;—&nbsp;smoke + main, `fail-fast` vs `wait-for-all` modes, `has_test_cycle_failed`.                        |
+| 08  | [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)                 | `filter_tests_by_ids`&nbsp;—&nbsp;`--only`/`--exclude`, mutex, ignores unknown IDs.                                        |
+| 09  | [`09-attempts-and-failure-causes.md`](09-attempts-and-failure-causes.md) | `Attempt`, `classify_failure`&nbsp;—&nbsp;what each attempt leaves behind, browser crash or not, retried or flaky.         |
 
 ## Diagram
 
