@@ -68,15 +68,12 @@ jobs:
             ~\AppData\Local\ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
 
+      # No --with-deps: the runner already has the system packages, and apt took some 10 s each time.
       - name: Install Playwright browsers
         shell: bash
         run: |
           . $VENV_ACTIVATE
-          if [ "${{ runner.os }}" = "Linux" ]; then
-            playwright install --with-deps chromium
-          else
-            playwright install chromium
-          fi
+          playwright install chromium
 
       - name: Check coding style
         run: |
