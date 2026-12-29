@@ -26,6 +26,8 @@ export interface BuildOptions {
   theme?: Theme;
   /** How many runs to keep. Default: 20. */
   keep?: number;
+  /** Show the copies of a test with an icon and a number. Default: true. */
+  copyBadges?: boolean;
   /** Called for what is missing but does not stop the build. */
   warn?: (message: string) => void;
 }
@@ -135,6 +137,7 @@ export function flakyTests(manifests: readonly Manifest[]): FlakyEntry[] {
             campaign: campaign.name,
             suite: suite.name,
             name: test.name,
+            copy: test.copy,
             flaky: 0,
             runs: 0,
           };
@@ -149,6 +152,18 @@ export function flakyTests(manifests: readonly Manifest[]): FlakyEntry[] {
     .filter((entry) => entry.flaky > 0)
     .sort((a, b) => b.flaky / b.runs - a.flaky / a.runs || b.flaky - a.flaky);
 }
+
+/** For the pages only: `data.json` always says which tests are copies. */
+const withoutCopies = (manifest: Manifest): Manifest => ({
+  ...manifest,
+  campaigns: manifest.campaigns.map((campaign) => ({
+    ...campaign,
+    suites: campaign.suites.map((suite) => ({
+      ...suite,
+      tests: suite.tests.map((test) => ({ ...test, copy: null })),
+    })),
+  })),
+});
 
 const picturesOf = (manifest: Manifest): (string | null)[] =>
   manifest.campaigns.flatMap((campaign) =>
@@ -173,7 +188,7 @@ async function prune(output: string, kept: readonly Manifest[]): Promise<void> {
 }
 
 export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
-  const { inputs, output, keep = 20, warn = () => undefined } = options;
+  const { inputs, output, keep = 20, copyBadges = true, warn = () => undefined } = options;
   if (!Number.isInteger(keep) || keep < 1) throw new Error('keep must be 1 or more');
   const theme = resolveTheme(options.theme);
 
@@ -205,7 +220,8 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     duration_s: manifest.run.duration_s,
     summary: summarize(manifest),
   }));
-  const flaky = flakyTests(kept);
+  const shown = (manifest: Manifest): Manifest => (copyBadges ? manifest : withoutCopies(manifest));
+  const flaky = flakyTests(kept.map(shown));
   const fingerprints = new Map<string, Uint8Array>();
   for (const picture of new Set(kept.flatMap(picturesOf))) {
     if (picture === null) continue;
@@ -214,7 +230,7 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     if (fp !== null) fingerprints.set(picture, fp);
   }
   const page = (manifest: Manifest, root: string): string =>
-    renderPage({ manifest, theme, root, runs, flaky, script, fingerprints });
+    renderPage({ manifest: shown(manifest), theme, root, runs, flaky, script, fingerprints });
 
   for (const manifest of kept) {
     const folder = join(output, 'runs', manifest.run.run_id);

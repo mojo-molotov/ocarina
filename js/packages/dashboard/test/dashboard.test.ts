@@ -450,6 +450,42 @@ describe('build', () => {
     assert.doesNotMatch(page, /last lines|Rebuilt from/);
   });
 
+  test('shows the copies of a test with a badge, unless told not to', async () => {
+    const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
+    const cases = [
+      aTest('Login', { copy: null }),
+      aTest('[COPY 1] Login', { ...flaky, id: 'Login' }), // An older manifest does not say it.
+      aTest('[TWIN2] Login', { id: 'Login', copy: { number: 2, indicator: '[TWIN2]' } }),
+      aTest('[COPY 9] is my name', { copy: null }),
+    ];
+    const input = await save(aRun('r', cases));
+    const names = async (): Promise<string[]> =>
+      [
+        ...(await read('index.html')).matchAll(/data-name="([^"]*)"\s+data-copy-number="(\d*)"/g),
+      ].map(([, name = '', copy = '']) => `${name}|${copy}`);
+    await buildDashboard({ inputs: [input], output });
+    assert.deepEqual((await names()).sort(), [
+      'Login|',
+      'Login|1',
+      'Login|2',
+      '[COPY 9] is my name|',
+    ]);
+    const page = await read('index.html');
+    assert.equal(page.match(/class="copy-badge"/g)?.length, 2);
+    assert.doesNotMatch(page, /\sdata-copy="1"/, 'data-copy belongs to the button that copies');
+
+    await buildDashboard({ inputs: [input], output, copyBadges: false });
+    assert.ok((await names()).includes('[TWIN2] Login|'));
+    assert.doesNotMatch(await read('index.html'), /class="copy-badge"/);
+    const data = JSON.parse(await read('runs/r/data.json')) as {
+      campaigns: { suites: { tests: { copy: unknown }[] }[] }[];
+    };
+    assert.deepEqual(
+      data.campaigns[0]?.suites[0]?.tests.map(({ copy }) => copy),
+      [null, { number: 1, indicator: '[COPY 1]' }, { number: 2, indicator: '[TWIN2]' }, null],
+    );
+  });
+
   test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
     const a = pngFingerprint(aPng());
     const b = pngFingerprint(aPng(1));

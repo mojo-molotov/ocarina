@@ -150,7 +150,6 @@ const form = one<HTMLFormElement>('.filters');
 const search = one<HTMLInputElement>('[name=q]');
 const tagSelect = one<HTMLSelectElement>('[name=tag]');
 const sortSelect = one<HTMLSelectElement>('[name=sort]');
-const sortField = sortSelect?.closest<HTMLElement>('.sort-field') ?? null;
 const resetButton = one<HTMLButtonElement>('[data-reset]');
 const resetTip = document.getElementById('tip-reset');
 const passedGroup = one<HTMLDetailsElement>('[data-passed-group]');
@@ -179,6 +178,8 @@ interface TestEntry {
   element: HTMLElement;
   id: string;
   name: string;
+  baseName: string;
+  badge: Element | null;
   campaign: string;
   suite: string;
   status: string;
@@ -205,13 +206,27 @@ const parseMs = (iso: string | undefined): number | null => {
   return Number.isNaN(ms) ? null : ms;
 };
 
+/** `name` where only text can go: a badge says which copy it is everywhere else. */
+function namesOf(element: HTMLElement): Pick<TestEntry, 'name' | 'baseName' | 'badge'> {
+  const baseName = element.dataset['name'] ?? '';
+  const copy = element.dataset['copyNumber'] ?? '';
+  return {
+    name: copy === '' ? baseName : `${baseName} (copy ${copy})`,
+    baseName,
+    badge: one('.copy-badge', element),
+  };
+}
+
+const nameNodes = ({ badge, baseName }: TestEntry): (Node | string)[] =>
+  badge === null ? [baseName] : [badge.cloneNode(true), baseName];
+
 const tests: TestEntry[] = all<HTMLElement>('.test').map((element) => {
   const details = one<HTMLDetailsElement>('details', element);
   const durRaw = element.dataset['duration'] ?? '';
   return {
     element,
     id: details?.id ?? '',
-    name: one('.name', element)?.textContent?.trim() ?? '',
+    ...namesOf(element),
     campaign: element.dataset['campaign'] ?? '',
     suite: element.dataset['suite'] ?? '',
     status: element.dataset['status'] ?? 'passed',
@@ -229,6 +244,7 @@ const tests: TestEntry[] = all<HTMLElement>('.test').map((element) => {
     tags: JSON.parse(element.dataset['tags'] ?? '[]') as string[],
     text: [
       one('.name', element)?.textContent,
+      namesOf(element).name,
       one('.crumb', element)?.textContent,
       one('.row-why', element)?.textContent,
       ...all('.story-plain, .error-pre, .warnings, .step-story', element).map(
@@ -540,7 +556,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     crumb.className = 'split-detail-crumb';
     crumb.textContent = `${statusLabelOf(current)} · ${current.campaign} › ${current.suite}${current.tookText ? ` · ${current.tookText}` : ''}`;
     const h2 = document.createElement('h2');
-    h2.textContent = current.name;
+    h2.append(...nameNodes(current));
     titleBox.append(crumb, h2);
 
     const nav = document.createElement('div');
@@ -617,7 +633,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
           : accent === 'skipped'
             ? '–'
             : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-              ? '⚠'
+              ? '⚠️'
               : '✓';
       st.textContent = `${ic} ${statusLabelOf(t)}`;
       const dur = document.createElement('span');
@@ -627,7 +643,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
 
       const name = document.createElement('span');
       name.className = 'split-item-name';
-      name.textContent = t.name;
+      name.append(...nameNodes(t));
 
       const sub = document.createElement('span');
       sub.className = 'split-item-sub';
@@ -801,9 +817,9 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
               : accent === 'skipped'
                 ? '–'
                 : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-                  ? '⚠'
+                  ? '⚠️'
                   : '✓';
-          rowName.append(ic, t.name);
+          rowName.append(ic, ...nameNodes(t));
           main.append(rowName);
           if (t.why) {
             const sub = document.createElement('span');
@@ -1164,7 +1180,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         });
         const nameSpan = document.createElement('span');
         nameSpan.className = 'pipe-item-name';
-        nameSpan.textContent = t.name;
+        nameSpan.append(...nameNodes(t));
         const metaSpan = document.createElement('span');
         metaSpan.className = 'pipe-item-meta';
         metaSpan.textContent = t.tookText || statusLabelOf(t);
@@ -1265,7 +1281,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
             openTestById(t.id);
           });
           const strong = document.createElement('strong');
-          strong.textContent = t.name;
+          strong.append(...nameNodes(t));
           const sub = document.createElement('span');
           sub.textContent = `${t.campaign} › ${t.suite}`;
           a.append(strong, sub);
@@ -1509,7 +1525,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         top.className = 'tl-top';
         const name = document.createElement('span');
         name.className = 'tl-name';
-        name.textContent = t.name;
+        name.append(...nameNodes(t));
         const dur = document.createElement('span');
         dur.className = 'tl-dur';
         dur.textContent = t.tookText || 'Unknown';
@@ -1932,9 +1948,9 @@ function renderSortedTestsView(visible: readonly TestEntry[]): HTMLElement {
           : accent === 'skipped'
             ? '–'
             : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-              ? '⚠'
+              ? '⚠️'
               : '✓';
-      rowName.append(ic, t.name);
+      rowName.append(ic, ...nameNodes(t));
       const sub = document.createElement('span');
       sub.className = 'suite-row-sub';
       sub.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${t.why ? ` — ${t.why}` : ''}`;
@@ -2016,7 +2032,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
       const title = document.createElement('a');
       title.className = 'gal-title';
       title.href = `#${t.id}`;
-      title.textContent = t.name;
+      title.append(...nameNodes(t));
       title.addEventListener('click', (event) => {
         event.preventDefault();
         openTestById(t.id);
@@ -2165,7 +2181,8 @@ function show(): void {
   if (search && search.value !== state.q) search.value = state.q;
   if (tagSelect) tagSelect.value = state.tag;
   if (sortSelect) sortSelect.value = state.sort;
-  if (sortField) sortField.hidden = state.mode === 'timeline' || state.mode === 'graphs';
+  // Disabled, not hidden: nothing moves in the bar.
+  if (sortSelect) sortSelect.disabled = state.mode === 'timeline' || state.mode === 'graphs';
   const pristine = !filtering && state.sort === 'status';
   resetButton?.setAttribute('aria-disabled', String(pristine));
   if (resetTip) {
@@ -2173,7 +2190,7 @@ function show(): void {
       ? 'Nothing to reset: every test is shown.'
       : 'Reset: shows every test again, without search, filter or sort.';
   }
-  const status = one('.shown');
+  const status = one('.shown [role=status]');
   if (status) {
     status.textContent = `${String(visibleTests.length)} of ${String(tests.length)} shown`;
   }
@@ -2365,7 +2382,9 @@ for (const button of all<HTMLElement>('[data-view]')) {
     tip.hidden = true;
   };
   const show = (button: HTMLElement): void => {
-    const text = document.getElementById(button.getAttribute('aria-describedby') ?? '');
+    const text = document.getElementById(
+      button.getAttribute('aria-describedby') ?? button.dataset['tip'] ?? '',
+    );
     if (!text) return;
     tip.textContent = text.textContent;
     tip.hidden = false;
@@ -2391,6 +2410,20 @@ for (const button of all<HTMLElement>('[data-view]')) {
     });
     button.addEventListener('blur', hide);
   }
+  // The badges of the copies come and go with the views.
+  const badgeOf = (event: Event): HTMLElement | null =>
+    event.target instanceof Element ? event.target.closest<HTMLElement>('.copy-badge') : null;
+  document.addEventListener('pointerover', (event) => {
+    const badge = badgeOf(event);
+    if (!badge || event.pointerType !== 'mouse') return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      show(badge);
+    }, 150);
+  });
+  document.addEventListener('pointerout', (event) => {
+    if (badgeOf(event)) hide();
+  });
   addEventListener('scroll', hide, { passive: true });
   addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hide();

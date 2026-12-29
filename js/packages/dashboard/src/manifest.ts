@@ -63,8 +63,17 @@ export interface AttemptLog {
   text: string;
 }
 
+/** Which copy of a test it is. Ocarina adds copies when there are more workers than tests. */
+export interface TestCopy {
+  number: number;
+  /** What the name starts with, such as `[COPY 1]`. */
+  indicator: string;
+}
+
 export interface TestCase {
   name: string;
+  /** null for the original. */
+  copy: TestCopy | null;
   id: string;
   tags: string[];
   status: Status;
@@ -207,8 +216,23 @@ class Reader {
   }
 }
 
+/** Older manifests do not say it: then, it is read at the start of the name. */
+function readCopy(test: Reader): TestCopy | null {
+  const name = test.text('name');
+  if (test.get('copy') === null) return null;
+  if (test.get('copy') === undefined) {
+    const [indicator, number] = /^\[COPY ?(\d+)\]/.exec(name) ?? [];
+    return indicator === undefined ? null : { number: Number(number), indicator };
+  }
+  const copy = test.child('copy');
+  const indicator = copy.text('indicator');
+  const number = copy.maybe('number', 'number');
+  return number === null || !name.startsWith(indicator) ? null : { number, indicator };
+}
+
 const readTest = (test: Reader): TestCase => ({
   name: test.text('name'),
+  copy: readCopy(test),
   id: test.text('id'),
   tags: test.texts('tags'),
   status: test.oneOf('status', ['passed', 'failed', 'skipped']),

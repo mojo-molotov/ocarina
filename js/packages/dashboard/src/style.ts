@@ -12,7 +12,7 @@ const soft = (token: string, pct = 9): string =>
 
 export const STYLE = `
 *{box-sizing:border-box}
-html{scroll-padding-top:20px}
+html{scroll-padding-top:20px;scrollbar-gutter:stable}
 body{margin:0;background:var(--oc-bg);color:var(--oc-ink);font:${fluid(15, 16)}/1.55 var(--oc-text);-webkit-font-smoothing:antialiased}
 [hidden],.is-paged-out{display:none!important}
 html:not(.js) .js-only{display:none}
@@ -98,8 +98,11 @@ main>*{min-width:0}
 .views [aria-pressed=true] .pill-n{color:inherit}
 .filter-tip{position:fixed;z-index:20;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-ink) 28%,transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
-.reset-btn[aria-disabled=true]{opacity:.45;cursor:default}
-.shown{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
+.shown{display:inline-grid;font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
+.shown::after{content:attr(data-widest) / '';visibility:hidden}
+.shown>*,.shown::after{grid-area:1/1}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 
@@ -129,6 +132,8 @@ main>*{min-width:0}
 .row-flag.is-crash{color:var(--oc-crash)}
 .row-flag.is-warning{color:var(--oc-warning)}
 .crumb{color:var(--oc-muted)}
+.copy-badge{display:inline-flex;align-items:center;gap:4px;margin-inline-end:8px;padding:0 7px 0 6px;border-radius:99px;background:var(--oc-surface-alt);color:var(--oc-ink-soft);font-size:.8rem;font-weight:700;line-height:1.6;font-variant-numeric:tabular-nums;vertical-align:.08em;white-space:nowrap}
+.copy-badge svg{flex:none}
 .test .name{font-size:1.04rem;font-weight:600;line-height:1.35;overflow-wrap:break-word}
 .test.is-compact .name{font-size:.96rem;font-weight:500}
 .row-why{font-size:.94rem;color:var(--oc-ink-soft);overflow-wrap:break-word;margin-top:1px}
@@ -275,9 +280,9 @@ main>*{min-width:0}
 .film-cap{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .film-cap b{color:var(--oc-ink)}
 .film-frame.is-fail .film-cap{color:var(--oc-failed);font-weight:600}
-.sim-warning{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;padding:10px 14px;background:${soft('warning', 8)};border:1px solid color-mix(in srgb,var(--oc-warning) 35%,var(--oc-border));border-radius:var(--oc-radius);font-size:.875rem;line-height:1.45;color:var(--oc-ink-soft)}
-.sim-warning .ic{margin:0;color:var(--oc-warning)}
-.sim-title{font-weight:700;color:var(--oc-warning)}
+.sim-warning{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;max-width:52ch;font-size:.9rem;line-height:1.45;color:var(--oc-ink-soft)}
+.sim-icon{font-size:1.15rem;line-height:1.3}
+.sim-title{font-weight:600;color:var(--oc-ink)}
 .frame-sim{justify-self:start;white-space:nowrap;padding:1px 7px;border:1px solid color-mix(in srgb,var(--oc-warning) 35%,var(--oc-border));border-radius:99px;background:${soft('warning', 8)};font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--oc-warning)}
 
 .warnings{display:grid;gap:8px}
@@ -593,7 +598,10 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
   .pipe{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr) minmax(0,1.25fr) minmax(0,.95fr)}
 }
 @media(min-width:960px){
-  .passed-campaign .test-list,.suite-rows,.tl-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Two by two. Without a neighbour, because it is open or the last one, a test takes the whole row. */
+  .passed-campaign .test-list,.suite-rows,.tl-list{display:flex;flex-wrap:wrap}
+  :is(.passed-campaign .test-list,.suite-rows,.tl-list)>*{flex:1 1 calc(50% - 6px);min-width:0}
+  .passed-campaign .test:has(>details[open]){flex-basis:100%}
 }
 @media(max-width:900px){
   .top-inner{flex-wrap:wrap;padding-block:4px}

@@ -10,6 +10,7 @@ const HELP = `Usage: ocarina-dashboard <manifests...> --output <folder>
   --output <folder>  Where the site goes. Its previous runs are kept
   --theme <file>     JSON file: title, light, dark, fonts, radius
   --keep <n>         Number of runs to keep (default: 20)
+  --no-copy-badges   Leave [COPY 1] in the names, instead of an icon and a number
   --help             Show this help
 `;
 
@@ -20,6 +21,7 @@ async function main(): Promise<void> {
       output: { type: 'string' },
       theme: { type: 'string' },
       keep: { type: 'string', default: '20' },
+      'no-copy-badges': { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
   });
@@ -41,6 +43,7 @@ async function main(): Promise<void> {
     output: values.output,
     theme,
     keep: Number(values.keep),
+    copyBadges: !values['no-copy-badges'],
     warn,
   });
   process.stdout.write(`${index} (${String(runs.length)} ${runs.length === 1 ? 'run' : 'runs'})\n`);

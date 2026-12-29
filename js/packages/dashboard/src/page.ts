@@ -13,6 +13,7 @@ import {
   type Summary,
   type TestCase,
   testsOf,
+  type TestCopy,
 } from './manifest.ts';
 import { fingerprintSimilarity } from './similarity.ts';
 import { STYLE } from './style.ts';
@@ -30,6 +31,7 @@ export interface FlakyEntry {
   campaign: string;
   suite: string;
   name: string;
+  copy: TestCopy | null;
   /** Runs where it was flaky, and runs where it ran. */
   flaky: number;
   runs: number;
@@ -275,12 +277,52 @@ function splitKeyScreenshot(
   return { key: all[keyIndex] ?? null, keyIndex, all };
 }
 
+interface Named {
+  name: string;
+  copy: TestCopy | null;
+}
+
+const baseName = ({ name, copy }: Named): string =>
+  copy === null ? name : name.slice(copy.indicator.length).trimStart();
+
+/** The name where only text can go. */
+const plainName = (test: Named): string =>
+  test.copy === null ? test.name : `${baseName(test)} (copy ${String(test.copy.number)})`;
+
+const COPY_TIP =
+  'A copy of the test. Ocarina adds some when there are more workers than tests in a suite.';
+
+const nameOf = (test: Named): Html =>
+  test.copy === null
+    ? html`${test.name}`
+    : html`<span class="copy-badge" data-tip="tip-copy"
+          ><svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <rect
+              x="1.2"
+              y="1.2"
+              width="8.2"
+              height="8.2"
+              rx="1.8"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M12.8 5.2V11a1.8 1.8 0 0 1-1.8 1.8H5.2"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            /></svg
+          ><span class="sr-only">Copy </span>${test.copy.number}<span class="sr-only">
+            of
+          </span></span
+        >${baseName(test)}`;
+
 const SIMILARITY_THRESHOLD = 98;
 
 /** Images that are the same need no second look. Those that only look alike do. */
 const similarityNote = (similar: number, total: number, identical: boolean): Html =>
   html`<div class="sim-warning">
-    <span class="ic" aria-hidden="true">⚠</span>
+    <span class="sim-icon" aria-hidden="true">⚠️</span>
     <div>
       <p class="sim-title">
         ${
@@ -364,7 +406,7 @@ function filmstrip(
             failed,
             note: percent === null ? null : similarityTag(percent),
           },
-          test.name,
+          plainName(test),
           root,
         );
       })}
@@ -416,7 +458,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
           <p><b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC: ${emission.message}</p>
           ${thumbGrid(
             emission.screenshots.map((path) => ({ path, label: `Seen by ${emission.watcher}` })),
-            test.name,
+            plainName(test),
             root,
           )}
         </div>`,
@@ -522,7 +564,7 @@ const isErrorKind = (kind: LogKind): boolean =>
 
 const kindIcon = (kind: LogKind): { icon: string; cls: string } => {
   if (isErrorKind(kind)) return { icon: '✕', cls: 'is-failed' };
-  if (kind === 'warning') return { icon: '⚠', cls: 'is-warning' };
+  if (kind === 'warning') return { icon: '⚠️', cls: 'is-warning' };
   if (kind === 'success') return { icon: '✓', cls: 'is-passed' };
   if (kind === 'info') return { icon: 'ℹ', cls: 'is-info' };
   return { icon: '·', cls: 'is-debug' };
@@ -587,7 +629,7 @@ function renderStepStory(
       const stepIcon = isBroken
         ? { icon: '✕', cls: 'is-failed' }
         : isWarned
-          ? { icon: '⚠', cls: 'is-warning' }
+          ? { icon: '⚠️', cls: 'is-warning' }
           : group.tone === 'passed'
             ? { icon: '✓', cls: 'is-passed' }
             : { icon: 'ℹ', cls: 'is-info' };
@@ -760,7 +802,7 @@ function renderLoggedStory(
                   path,
                   label: `Seen by ${emission.watcher}`,
                 })),
-                test.name,
+                plainName(test),
                 root,
               )}
             </div>`,
@@ -830,7 +872,7 @@ function renderLoggedStory(
         <p><b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC: ${emission.message}</p>
         ${thumbGrid(
           emission.screenshots.map((path) => ({ path, label: `Seen by ${emission.watcher}` })),
-          test.name,
+          plainName(test),
           root,
         )}
       </div>`,
@@ -1000,7 +1042,7 @@ function testStory(
                     path,
                     label: `Seen by ${emission.watcher}`,
                   })),
-                  test.name,
+                  plainName(test),
                   root,
                 )}
               </div>`,
@@ -1107,6 +1149,8 @@ function testItem(
     class="test is-${test.status} accent-${accent}${compact ? ' is-compact' : ''}"
     data-views="${viewsOf(test).join(' ')}"
     data-tags="${JSON.stringify(test.tags)}"
+    data-name="${baseName(test)}"
+    data-copy-number="${test.copy?.number ?? ''}"
     data-campaign="${campaign}"
     data-suite="${suite}"
     data-status="${test.status}"
@@ -1126,7 +1170,7 @@ function testItem(
             ${compact ? null : rowTag(test)}
             <span class="crumb">${campaign} › ${suite}</span>
           </div>
-          <span class="name">${test.name}</span>
+          <span class="name">${nameOf(test)}</span>
           ${note}
         </div>
         <div class="row-right">
@@ -1237,7 +1281,10 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
         </svg>
       </button>
       <span id="tip-reset" hidden></span>
-      <p class="shown" role="status">${summary.total} of ${summary.total} shown</p>
+      <span id="tip-copy" hidden>${COPY_TIP}</span>
+      <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
+        <span role="status">${summary.total} of ${summary.total} shown</span>
+      </p>
     </div>
   </form>`;
 };
@@ -1687,7 +1734,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
                   ${flaky.map(
                     (entry) =>
                       html`<li>
-                        <span class="name">${entry.name}</span>
+                        <span class="name">${nameOf(entry)}</span>
                         <span class="muted">${entry.campaign} › ${entry.suite}</span>
                         <span>Flaky in ${entry.flaky} of ${plural(entry.runs, 'run')}</span>
                       </li>`,

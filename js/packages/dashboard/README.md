@@ -8,6 +8,8 @@ npx @ocarina/dashboard .reports/runs --output site
 
 Open `site/index.html`. Build again into the same folder after the next run: the previous runs stay, 20 by default (`--keep`).
 
+When there are more workers than tests in a suite, Ocarina adds copies: `[COPY 1] Login`. The pages show them with an icon and a number. `--no-copy-badges`, or `copyBadges: false` in `buildDashboard`, leaves the names as they are.
+
 ## What it needs
 
 Run manifests, that `generate_run_manifest` writes. Without `EventLogger`, a manifest has no screenshots.
