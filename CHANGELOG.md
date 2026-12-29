@@ -4,6 +4,8 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+## 1.2.0 (2026-12-29)
+
 - **Retries are visible.** The report keeps each failed attempt with its error, its times and the end of its log. The summary counts the retried and flaky tests, and tells a browser crash from an unstable test.
 - **Start, end and duration** of each test in the reports.
 - **Run manifest**: `generate_run_manifest` writes one JSON file per run, with its tests, copies, attempts, their full logs, warnings, screenshots, what the watchers saw, and what each step of each attempt said.
