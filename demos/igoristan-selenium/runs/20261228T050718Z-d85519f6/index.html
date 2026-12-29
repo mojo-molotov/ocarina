@@ -73,7 +73,10 @@ html:not(.js) .run-when{white-space:normal}
 [data-nav=menu] .nav-panel.is-open{display:block}
 [data-nav=menu] .nav-tabs{flex-direction:column}
 [data-nav=menu] :is(.nav-tabs button,.top-link){display:flex;justify-content:flex-start;width:100%;min-height:48px;padding-inline:clamp(1rem,0.4130rem + 2.609vw,2.5rem);font-size:1rem}
-[data-nav=menu] .nav-tabs button[aria-selected=true]{background:var(--oc-surface-alt);box-shadow:inset 3px 0 var(--oc-accent)}
+[data-nav=menu] .nav-tabs button[aria-selected=true]{font-weight:700;box-shadow:inset 3px 0 var(--oc-accent)}
+[data-nav=menu] :is(.nav-tabs button,.top-link){transition:background-color .1s ease,color .1s ease}
+[data-nav=menu] :is(.nav-tabs button,.top-link):focus-visible{outline-offset:-3px}
+[data-nav=menu] :is(.nav-tabs button,.top-link):active{background:color-mix(in srgb,var(--oc-ink) 16%,var(--oc-surface))!important}
 [data-nav=menu] .top-meta:has(.top-link){display:block;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--oc-border)}
 
 .skip-link{position:absolute;left:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
@@ -652,7 +655,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   .step-line-top{display:grid;gap:2px}
 }
 @media(hover:hover) and (pointer:fine){
-  .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink)}
+  .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
   .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-ink) 6%,transparent)}
@@ -661,6 +664,9 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   .pipe-list a:hover{background:var(--oc-surface-alt);text-decoration:underline}
   .film-frame:not(.is-fail) .shot:hover{border-color:var(--oc-muted)}
   .top-link:hover,.gal-title:hover{color:var(--oc-ink);text-decoration:underline}
+  /* In the menu, hover fills the row. The mark on the side is for the current view only. */
+  [data-nav=menu] :is(.nav-tabs button,.top-link):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface));color:var(--oc-ink);text-decoration:none}
+  [data-nav=menu] .nav-tabs button:not([aria-selected=true]):hover{box-shadow:none}
 }
 @media(forced-colors:active){
   .bar{border:1px solid CanvasText}
