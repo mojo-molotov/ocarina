@@ -10,9 +10,7 @@ For any question about the ecosystem, **start with `answer`** — it is the orch
 
 ## Related
 
-- [Melody — public Ocarina documentation](https://mojo-molotov.github.io/ocarina/melody/): User-facing docs (setup, onboarding, first scenarios) for the `ocarina` framework.
-- [Melody `llms.txt`](https://mojo-molotov.github.io/ocarina/melody/llms.txt): Companion LLM sitemap for the Melody.
-- [Melody `llms-full.txt`](https://mojo-molotov.github.io/ocarina/melody/llms-full.txt): Melody contents flattened into a single file.
+- [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/llms.txt): How to use Ocarina: installation, first scenarios, flaky tests, AI agents and their skills.
 - [`ocarina` on GitHub](https://github.com/mojo-molotov/ocarina): Python framework source (DSL, orchestration, infra) — ~4,060 SLOC (~8,700 raw lines in `src/`), one runtime dependency, MIT; auditable directly.
 - [`ocarina-example` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example): Canonical end-to-end suite against Igoristan.
 - [`ocarina-with-ai-example` on GitHub](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example): End-to-end suite against CURA, co-written with Claude Code.

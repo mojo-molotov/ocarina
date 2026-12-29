@@ -16,7 +16,7 @@
       "name" $dir
       "description" $meta.description
       "digest" (printf "sha256:%s" (sha256 $source))
-      "url" (printf "skills/%s/SKILL.md" $dir | absURL)
+      "url" (printf ".well-known/agent-skills/%s/SKILL.md" $dir | absURL)
       "listing" $listing) -}}
   {{- end -}}
 {{- end -}}
