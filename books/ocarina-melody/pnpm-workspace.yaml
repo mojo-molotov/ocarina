@@ -16,5 +16,6 @@ peerDependencyRules:
 # The packages that use these ask for versions with known flaws. To remove once they no longer do.
 overrides:
   immutable@5: ^5.1.8
+  katex: '>=0.18.2 <0.18.11' # 0.18.11 was published by accident, with breaking changes
   semver@7: ^7.8.6
   sharp: ^0.35.5
