@@ -26,6 +26,7 @@ A test:
       "error_type": null, "error_message": null, "cause": null,
       "retried": true, "flaky": true,
       "retries": [...],          # same as in ``results_to_json``
+      "warnings": [{"message": "...", "at": "...", "attempt": 1, "step": 2}],
       "screenshots": [{"path": "...", "at": "...", "attempt": 1, "step": 2}],
       "watcher_emissions": [
         {"watcher": "...", "message": "...", "at": "...", "attempt": 1,
@@ -33,8 +34,8 @@ A test:
       ]
     }
 
-What is not known is ``null``, never 0. The screenshots and the watchers come from
-the ``EventLogger``: without its events, both lists are ``null``.
+What is not known is ``null``, never 0. The warnings, the screenshots and the
+watchers come from the ``EventLogger``: without its events, they are ``null``.
 
 """
 
@@ -101,6 +102,20 @@ def _timeline(attempts: Sequence[Attempt]) -> dict[str, Any]:
     }
 
 
+def _warnings(events: Iterable[Event]) -> list[dict[str, Any]]:
+    """Keep what a green result would hide, such as a known flake that was met."""
+    return [
+        {
+            "message": event.message,
+            "at": event.at.isoformat(),
+            "attempt": event.attempt,
+            "step": event.step,
+        }
+        for event in events
+        if event.kind == "warning" and event.watcher is None
+    ]
+
+
 def _screenshots(events: Iterable[Event], base: Path) -> list[dict[str, Any]]:
     return [
         {
@@ -163,6 +178,7 @@ def _test(
         "retried": is_retried(attempts),
         "flaky": is_flaky(attempts) if attempts else False,
         "retries": [retry_to_serializable(attempt) for attempt in attempts[:-1]],
+        "warnings": None if events is None else _warnings(events),
         "screenshots": None if events is None else _screenshots(events, base),
         "watcher_emissions": (
             None if events is None else _watcher_emissions(events, base)

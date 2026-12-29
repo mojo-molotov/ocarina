@@ -126,8 +126,8 @@ def bump(root: Path, version: str) -> None:
             re.compile(r'^  "version": "[^"]+"', re.MULTILINE),
             f'  "version": "{version}"',
         )
-        folder = manifest.parent.relative_to(root / "js").as_posix()
-        locked["packages"][folder]["version"] = version
+        key = manifest.parent.relative_to(root / "js").as_posix()
+        locked["packages"][key]["version"] = version
     lock.write_text(
         json.dumps(locked, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",

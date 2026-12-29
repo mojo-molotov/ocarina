@@ -179,6 +179,9 @@ def test_retried_test_keeps_everything(tmp_path: Path) -> None:
     assert (test["status"], test["retried"], test["flaky"]) == ("passed", True, True)
     assert test["step"] == 2  # noqa: PLR2004
     assert [retry["error_type"] for retry in test["retries"]] == ["SlowPageError"]
+    assert [(w["message"], w["attempt"]) for w in test["warnings"]] == [
+        ("flaky -- Test died! Life: 1/2", 1)
+    ]
     assert [(s["attempt"], s["step"]) for s in test["screenshots"]] == [(1, 1), (2, 1)]
     assert [
         (w["watcher"], w["message"], w["attempt"], len(w["screenshots"]))
@@ -281,6 +284,7 @@ def test_unknown_is_null(tmp_path: Path) -> None:
 
     manifest = _manifest(results, tmp_path, run=run)
 
+    assert _tests(manifest)["t"]["warnings"] is None
     assert _tests(manifest)["t"]["screenshots"] is None
     assert _tests(manifest)["t"]["watcher_emissions"] is None
     assert manifest["run"]["logs_dir"] == "../logs"

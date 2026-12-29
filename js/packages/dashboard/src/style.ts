@@ -48,7 +48,7 @@ footer{padding-block:32px;color:var(--oc-muted);font-size:.875rem;overflow-wrap:
 .failures,.flaky-list{display:grid;gap:8px}
 .failures li,.flaky-list li{display:grid;gap:4px;padding:12px 16px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);overflow-wrap:anywhere}
 .failures a{font-weight:600}
-.why b{color:var(--oc-failed)}
+.why b{color:var(--oc-failed)}.muted+.failures{margin-top:12px}.warned .why b{color:var(--oc-warning)}
 .filters{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-bottom:16px}
 .filters label{display:grid;gap:4px;font-size:.875rem;color:var(--oc-ink-soft);flex:1 1 200px;max-width:320px;min-width:0}
 .views{display:flex;flex-wrap:wrap;gap:8px;flex:1 0 100%}
@@ -75,6 +75,7 @@ footer{padding-block:32px;color:var(--oc-muted);font-size:.875rem;overflow-wrap:
 .badge.failed{color:var(--oc-failed);background:${soft('failed')}}
 .badge.skipped,.badge.plain{color:var(--oc-skipped);background:var(--oc-surface)}
 .badge.flaky{color:var(--oc-flaky);background:${soft('flaky')}}
+.badge.warning{color:var(--oc-warning);background:${soft('warning')}}
 .badge.crash{color:var(--oc-crash);background:${soft('crash')}}
 .detail{display:grid;gap:16px;padding:8px ${fluid(12, 32)} 24px}
 .detail>*{min-width:0}
@@ -88,6 +89,12 @@ footer{padding-block:32px;color:var(--oc-muted);font-size:.875rem;overflow-wrap:
 .attempt h4{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .attempt h4 .muted{font-weight:400}
 .error{padding:12px;background:${soft('failed')};border-radius:var(--oc-radius)}
+.warnings{display:grid;gap:8px}
+.warnings li{padding:12px;background:${soft('warning')};border-inline-start:4px solid var(--oc-warning);border-radius:var(--oc-radius)}
+.warnings p{white-space:pre-wrap;overflow-wrap:anywhere}
+.warnings b{color:var(--oc-warning)}
+.log mark{background:none}
+.log .warning{color:var(--oc-warning);font-weight:600}.log .error{padding:0;color:var(--oc-failed)}
 .log summary{padding-inline:0}
 .log pre{padding:12px;background:var(--oc-surface-alt);border-radius:var(--oc-radius)}
 .emission{display:grid;gap:8px;overflow-wrap:anywhere}

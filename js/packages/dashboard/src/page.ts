@@ -59,6 +59,25 @@ export const testAnchor = (campaign: string, suite: string, test: string): strin
 // eslint-disable-next-line no-control-regex
 const withoutAnsi = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, '');
 
+/** How Ocarina's loggers start a line. A message goes on until the next one. */
+const LOG_LINE = /^.*?(💥|🛑|⚠️|ℹ️|🐞|🧪|✅) {2}/u;
+const LOUD: Record<string, string> = { '💥': 'error', '🛑': 'error', '⚠️': 'warning' };
+
+/** The log, with its warnings and errors easy to find. */
+function logLines(log: string): Html[] {
+  let kind: string | undefined;
+  return withoutAnsi(log)
+    .split('\n')
+    .map((line, i) => {
+      const mark = LOG_LINE.exec(line)?.[1];
+      if (mark !== undefined) kind = LOUD[mark];
+      const start = i === 0 ? '' : '\n';
+      return kind === undefined
+        ? html`${start}${line}`
+        : html`${start}<mark class="${kind}">${line}</mark>`;
+    });
+}
+
 const badge = (kind: string, label: string): Html =>
   html`<span class="badge ${kind}">${label}</span>`;
 
@@ -130,6 +149,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
     path: shot.path,
     label: `${shot.step === null ? '' : `Step ${String(shot.step)}, `}${time(shot.at)}`,
   }));
+  const warnings = (test.warnings ?? []).filter(mine);
   const emissions = (test.watcher_emissions ?? []).filter(mine);
   return html`<li class="attempt">
     <h4>
@@ -141,11 +161,24 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
     </h4>
     ${attempt.error === null ? null : html`<pre class="error" tabindex="0"><b>${attempt.error}</b>${'\n'}${attempt.message}</pre>`}
     ${
+      warnings.length === 0
+        ? null
+        : html`<ul class="warnings">
+            ${warnings.map(
+              (warning) =>
+                html`<li>
+                  <b>Warning at ${time(warning.at)}</b>
+                  <p>${withoutAnsi(warning.message)}</p>
+                </li>`,
+            )}
+          </ul>`
+    }
+    ${
       attempt.log === null
         ? null
         : html`<details class="log">
             <summary>End of the log</summary>
-            <pre tabindex="0">${withoutAnsi(attempt.log)}</pre>
+            <pre tabindex="0">${logLines(attempt.log)}</pre>
           </details>`
     }
     ${shots(pictures, test.name, root)}
@@ -167,6 +200,7 @@ const viewsOf = (test: TestCase): string[] => [
   test.status,
   ...(test.flaky ? ['flaky'] : []),
   ...(hasCrash(test) ? ['crashed'] : []),
+  ...(test.warnings?.length ? ['warned'] : []),
 ];
 
 function testItem(campaign: string, suite: string, test: TestCase, root: string): Html {
@@ -190,6 +224,7 @@ function testItem(campaign: string, suite: string, test: TestCase, root: string)
         <span class="marks"
           >${test.flaky ? badge('flaky', 'Flaky') : null}
           ${hasCrash(test) ? badge('crash', 'Browser crash') : null}
+          ${test.warnings?.length ? badge('warning', plural(test.warnings.length, 'warning')) : null}
           <span class="took"
             >${test.duration_s === null ? null : duration(test.duration_s)}</span
           ></span
@@ -303,6 +338,7 @@ const VIEWS = [
   ['failed', 'Failed'],
   ['flaky', 'Flaky'],
   ['crashed', 'Browser crash'],
+  ['warned', 'Warnings'],
   ['skipped', 'Skipped'],
   ['passed', 'Passed'],
 ] as const;
@@ -327,6 +363,36 @@ const failures = (manifest: Manifest): Html | null => {
                 <span class="why"
                   ><b>${test.error_type}</b> ${test.error_message?.split('\n')[0]}</span
                 >
+              </li>`,
+          )}
+        </ul>
+      </section>`;
+};
+
+/** The tests that did not fail, yet met something to look at. */
+const warnings = (manifest: Manifest): Html | null => {
+  const items = manifest.campaigns.flatMap((campaign) =>
+    campaign.suites.flatMap((suite) =>
+      suite.tests
+        .filter((test) => test.status !== 'failed' && test.warnings?.length)
+        .map((test) => ({
+          name: test.name,
+          anchor: testAnchor(campaign.name, suite.name, test.name),
+          messages: (test.warnings ?? []).map(({ message }) => withoutAnsi(message).split('\n')[0]),
+        })),
+    ),
+  );
+  return items.length === 0
+    ? null
+    : html`<section>
+        <h2>Warnings</h2>
+        <p class="muted">These tests did not fail, but they met something to look at.</p>
+        <ul class="failures warned">
+          ${items.map(
+            ({ name, anchor, messages }) =>
+              html`<li>
+                <a href="#${anchor}">${name}</a>
+                <span class="why"><b>${plural(messages.length, 'warning')}</b> ${messages[0]}</span>
               </li>`,
           )}
         </ul>
@@ -376,6 +442,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
                 <th class="n">Skipped</th>
                 <th class="n">Flaky</th>
                 <th class="n">Browser crash</th>
+                <th class="n">Warnings</th>
                 <th class="n">Duration</th>
               </tr>
             </thead>
@@ -395,6 +462,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
                     <td class="n">${run.summary.skipped}</td>
                     <td class="n">${run.summary.flaky}</td>
                     <td class="n">${run.summary.crashed}</td>
+                    <td class="n">${run.summary.warned}</td>
                     <td class="n">${duration(run.duration_s)}</td>
                   </tr>`,
               )}
@@ -463,7 +531,7 @@ export function renderPage(options: PageOptions): string {
               )}
             </ul>
           </section>
-          ${failures(manifest)}
+          ${failures(manifest)} ${warnings(manifest)}
           <section>
             <h2 id="tests">Tests</h2>
             ${filters(manifest, summary)} ${tree(manifest, root)}

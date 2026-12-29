@@ -11,6 +11,12 @@ export interface Screenshot {
   step: number | null;
 }
 
+export interface Warning {
+  message: string;
+  at: string;
+  attempt: number | null;
+}
+
 export interface WatcherEmission {
   watcher: string;
   message: string;
@@ -44,7 +50,8 @@ export interface TestCase {
   retried: boolean;
   flaky: boolean;
   retries: Retry[];
-  /** null: the run did not record them. */
+  /** null: the run did not record them. The same for the two others. */
+  warnings: Warning[] | null;
   screenshots: Screenshot[] | null;
   watcher_emissions: WatcherEmission[] | null;
 }
@@ -192,6 +199,11 @@ const readTest = (test: Reader): TestCase => ({
     error_message: retry.text('error_message'),
     log_excerpt: retry.maybe('log_excerpt', 'string'),
   })),
+  warnings: test.maybeList('warnings', (warning) => ({
+    message: warning.text('message'),
+    at: warning.date('at'),
+    attempt: warning.maybe('attempt', 'number'),
+  })),
   screenshots: test.maybeList('screenshots', (shot) => ({
     path: shot.maybe('path', 'string'),
     at: shot.date('at'),
@@ -260,6 +272,7 @@ export interface Summary {
   skipped: number;
   flaky: number;
   crashed: number;
+  warned: number;
 }
 
 export function summarize(manifest: Manifest): Summary {
@@ -272,5 +285,6 @@ export function summarize(manifest: Manifest): Summary {
     skipped: count((test) => test.status === 'skipped'),
     flaky: count((test) => test.flaky),
     crashed: count(hasCrash),
+    warned: count((test) => (test.warnings ?? []).length > 0),
   };
 }

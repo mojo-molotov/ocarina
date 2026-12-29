@@ -15,6 +15,7 @@ const LIGHT = {
   failed: '#b42318',
   skipped: '#5e5e5a',
   flaky: '#854a0c',
+  warning: '#655600',
   crash: '#4a3fb0',
 };
 
@@ -35,6 +36,7 @@ const DARK: Tokens = {
   failed: '#f47c71',
   skipped: '#a3a39d',
   flaky: '#e8ae55',
+  warning: '#e2d254',
   crash: '#aaa2f5',
 };
 
@@ -140,6 +142,7 @@ const TEXTS = [
   'failed',
   'skipped',
   'flaky',
+  'warning',
   'crash',
 ] as const;
 const GROUNDS = ['bg', 'surface', 'surface-alt'] as const;

@@ -29,6 +29,7 @@ const aTest = (name: string, more: object = {}): Record<string, unknown> => ({
   retried: false,
   flaky: false,
   retries: [],
+  warnings: [],
   screenshots: [],
   watcher_emissions: [],
   ...more,
@@ -97,6 +98,7 @@ describe('manifest', () => {
       failed: 1,
       skipped: 1,
       flaky: 1,
+      warned: 0,
       crashed: 2,
     });
   });
@@ -242,6 +244,22 @@ describe('build', () => {
     assert.deepEqual(await readdir(join(output, 'runs')), ['r']);
   });
 
+  test('shows the warnings of a green test, and marks them in a log', async () => {
+    const warned = aTest('green', {
+      warnings: [{ message: 'Refused <once>\nLife: 1/9', at: at(1), attempt: 1, step: 1 }],
+    });
+    const log = '[x] ✅  opened\n[x] ⚠️  refused\nLife: 1/9\n[x] ✅  sent';
+    const retried = aTest('red', { retries: [{ ...retry('app_or_test'), log_excerpt: log }] });
+    // A manifest from before the warnings.
+    const old = aTest('old', { warnings: undefined });
+    await buildDashboard({ inputs: [await save(aRun('r', [warned, retried, old]))], output });
+    const page = await read('index.html');
+    assert.match(page, /<h2>Warnings<\/h2>/);
+    assert.match(page, /Refused &lt;once&gt;/);
+    assert.match(page, /data-views="passed warned"/);
+    assert.equal(page.match(/<mark class="warning">/g)?.length, 2);
+    assert.doesNotMatch(page, /<mark[^>]*>[^<]*(opened|sent)/);
+  });
   test('ranks the flaky tests over the runs where they ran', () => {
     const runs = [
       aRun('1', [aTest('a', { flaky: true }), aTest('b', { flaky: true }), aTest('c')]),

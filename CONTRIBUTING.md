@@ -33,6 +33,14 @@ The Python package, the npm packages and the examples share one version. `python
 
 `python tooling/release.py check` says what is missing. It also wants one line for each book in the changelog: what changed in it, or why nothing had to.
 
+To release, run the `Release` workflow by hand, on `main`:
+
+1. `rehearse` packs and checks everything, on Ubuntu and Windows, and publishes nothing.
+2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
+3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
+
+If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
+
 ## The site
 
 `mojo-molotov.github.io/ocarina` holds the two books and the test report. The books are those of the last release, and their links to the code lead to that release. To fix a page sooner, run the `Pages` workflow by hand and choose `main`.
