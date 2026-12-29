@@ -163,7 +163,7 @@ drive_page(
 NONE of these fantasies compile. Ocarina is anti _smart ass_.
 
 A lot of teams fight over _coding styles_.  
-Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**. Only one mistake
+Ocarina is more clear-cut: if the style is not followed, it is not a _lint_ error, it is not a warning. It does not **compile**. But one mistake
 escapes the rule: that is the blind spot.
 
 Ocarina enforces the same template for everyone, and these errors surface directly in the editor via _mypy_: instant feedback.

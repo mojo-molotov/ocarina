@@ -166,7 +166,7 @@ AUCUNE de ces fantaisies ne compile. Ocarina est anti _petit malin_.
 
 Beaucoup se battent avec des _coding styles_.  
 Ocarina est plus tranché&nbsp;:&nbsp;si le style n'est pas respecté, ce n'est pas une erreur de _lint_, ce n'est pas un avertissement. Ça ne
-**compile** pas. Une seule erreur échappe à la règle&nbsp;:&nbsp;c'est l'angle mort.
+**compile** pas. Mais une seule erreur échappe à la règle&nbsp;:&nbsp;c'est l'angle mort.
 
 Ocarina force le même gabarit pour tout le monde, et ces erreurs apparaissent directement dans l'éditeur via _mypy_&nbsp;:&nbsp;feedback instantané.
 
