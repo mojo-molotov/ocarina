@@ -34,8 +34,9 @@ USER  ────────────────────────�
               test_cycle  = create_e2e_test_cycle(drivers_pool),
               run_plugins = lambda results: run_plugins(
                                 generate_docx_proof, generate_json_results,
+                                generate_run_manifest + generate_dashboard,
                                 exceptions_logger=...),
-              post_exec   = pretty_print_results + sys.exit(1) si fail
+              post_exec   = pretty_print_results + sys.exit(1) en cas d'échec
            )
               │
 OCARINA  ─────┼──────────────────────────────────────────────────────────
@@ -53,7 +54,7 @@ OCARINA  ─────┼─────────────────�
               │                             ├─ watchers.stop()
               │                             └─ teardown()               (toujours)
               ├─ campaigns (main)
-              │  (skippées si un smoke a fail)
+              │  (ignorées si un smoke test a échoué)
               │
 SUT   ────────┼────────────────────────────────────────────────────────────
               │
@@ -65,6 +66,7 @@ SUT   ────────┼───────────────�
        (6) run_plugins(results)
               ├─ generate_docx_proof  (lit l'arbre de logs, fabrique des .docx)
               ├─ generate_json_results (sérialise results en .json)
+              ├─ generate_run_manifest → generate_dashboard (JSON, puis site statique)
               ├─ d'autres si déclarés (parallélisés via ThreadPoolExecutor)
               │
               ▼
@@ -207,7 +209,9 @@ attempt = 1
 attempt 1  ────────►│ TestExecutor.execute(...)      │  → outcome
                     └────────────────────────────────┘
    │
+   ├─ DriverDiedError         → on recommence ; test SKIPPED si c'était la dernière
    ├─ outcome.skipped         → return (None, -1, id)
+   ├─ attempts.append(...)    → heures, erreur, cause, log de la tentative
    ├─ outcome.setup_failed    → setup_failures += 1
    ├─ outcome.should_retry &&
    │  attempt < max_attempts  → logger.cleanup(); time.sleep(attempt); continue
@@ -220,7 +224,7 @@ attempt N ────────► (idem)
    …
 
 if setup_failures >= max_attempts:
-    return (None, -1, id)        # ⚠️  test SKIPPED, pas FAILED
+    return (None, -1, id)        # ⚠️  test SKIPPED, et non FAILED
 return (last_result, last_steps_count, id)
 ```
 

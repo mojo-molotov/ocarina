@@ -19,6 +19,7 @@ tests/scenarios/
 ├── test_railway_and_action_chain.py         # create_act, drive_page, Result, ChainRunner
 ├── test_match_page.py                       # match_page / when (premières / dernières branches, exceptions)
 ├── test_validate.py                         # validate, assert_that, otherwise, then, chain_validations
+├── test_assertions.py                      # les prédicats fournis, avec des exemples choisis
 ├── test_invariants_properties.py            # hypothesis (cf. 06-hypothesis-properties)
 ├── test_drivers_pool.py                     # WebDriversPool (acquire, warmup, shutdown, semaphore leaks)
 ├── test_screenshotter.py                    # Screenshotter (single shot, burst, healthcheck, threadsafety)
@@ -27,22 +28,16 @@ tests/scenarios/
 ├── test_playwright_driver_actor.py          # acteur PlaywrightDriver (sync_playwright mocké, sans navigateur)
 ├── test_playwright_adapter.py               # smoke navigateur réel (skip si pas de Chromium installé)
 ├── test_test_suite.py                       # TestSuite (parallel, saturation, only/exclude, transient_errors)
+├── test_attempts.py                        # ce que laisse chaque tentative, et la cause des échecs
+├── test_is_infra_crash.py                  # les erreurs qui veulent dire que le navigateur est mort
+├── test_tags.py                            # les tags : hérités, filtrés, gardés dans les résultats
 ├── test_test_cycle_and_bootstrap.py         # TestCycle, mode fail-fast vs wait-for-all, bootstrap
 ├── test_loggers_and_reports.py              # PrintLogger, FileLogger, pretty_print, JSON
+├── test_run_manifest.py                    # les événements et le manifeste d'une exécution
+├── test_dashboard_plugin.py                # l'appel au dashboard, qui ne casse jamais une exécution
 ├── test_docx_tests_proofs.py                # generate_docx_proof (parse logs, insert images)
-└── test_env.py                              # smoke test : versions, Python 3.14+
+└── test_env.py                             # EnvGetters : les variables d'environnement, typées
 ```
-
-La liste s'est allongée depuis&nbsp;:
-
-| Fichier                    | Ce qu'il vérifie                                              |
-| -------------------------- | ------------------------------------------------------------- |
-| `test_attempts.py`         | Ce que laisse chaque tentative, et la cause des échecs        |
-| `test_tags.py`             | Les tags&nbsp;: hérités, filtrés, gardés dans les résultats   |
-| `test_run_manifest.py`     | Les événements et le manifeste d'un run                       |
-| `test_dashboard_plugin.py` | L'appel au dashboard, qui ne doit jamais faire échouer un run |
-| `test_is_infra_crash.py`   | Les erreurs qui veulent dire que le navigateur est mort       |
-| `test_assertions.py`       | Les invariants fournis, avec des exemples choisis             |
 
 Quant à `test_env.py`, il teste `EnvGetters`, qui lit les variables d'environnement.
 

@@ -62,16 +62,26 @@ Each project has its role:
             │                                                 │ x-api-key
             │                                                 │ (IGOR_API_KEY ≡ API_SECRET)
             │                                                 │
-            ▼
-   ┌──────────────────────────────┐
-   │  [DOCS]  ocarina-melody      │
-   │  VitePress EN + FR           │
-   │  AI skills, PDFs, llms.txt   │
-   │  GitHub Pages                │
-   └──────────────────────────────┘
+            │  pip install ocarina  ┌─────────────────────────┴───────────────────┐
+            ├──────────────────────►│ [PACKAGE]  ocarina-with-playwright-example  │
+            │                       │ The same suite against the Igoristan,       │
+            │                       │ with Playwright instead of Selenium         │
+            │                       └─────────────────────────────────────────────┘
+            │
+            │  generate_dashboard   ┌─────────────────────────────────────────────┐
+            ├──────────────────────►│ [PACKAGE]  @ocarina/dashboard               │
+            │                       │ A static site that shows the runs           │
+            │                       └─────────────────────────────────────────────┘
+            │
+            ├──────────────────────────────────────┐
+            ▼                                      ▼
+   ┌──────────────────────────────┐ ┌──────────────────────────────┐
+   │  [DOCS]  ocarina-melody      │ │  [DOCS]  ocarina-symphony    │
+   │  VitePress EN + FR           │ │  Hugo EN + FR, this book     │
+   │  AI skills, PDFs, llms.txt   │ │  AI skills, llms.txt         │
+   │  GitHub Pages                │ │  GitHub Pages                │
+   └──────────────────────────────┘ └──────────────────────────────┘
 ```
-
-The Playwright example, which tests the Igoristan too, the dashboard and the Symphony aren't on it.
 
 1. **`ocarina` → example suites**: plain pip dependency (`pip install ocarina`).
 2. **Example suites → SUT (Igoristan / CURA)**: browser automation, with Selenium or Playwright.

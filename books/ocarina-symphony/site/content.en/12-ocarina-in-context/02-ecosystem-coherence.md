@@ -35,6 +35,11 @@ series_order: 2
   └─────────────┬───────────┘ — PROVES AI + Ocarina can do real senior-tester
                 │               work.
                 ▼
+  ┌─────────────────────────────────┐ The same suite, with Playwright. Only the layer
+  │ ocarina-with-playwright-example │ that touches the browser changes.
+  └─────────────┬───────────────────┘ — PROVES the grammar doesn't depend
+                │                       on the tool.
+                ▼
        ┌──────────────┐ The deliberately chaotic SUT. The playground.
        │  igoristan   │ — PROVES you can test a pathological app without
        └────────┬─────┘   cheating.
@@ -48,8 +53,19 @@ series_order: 2
                 ▼
        ┌───────────────────┐ The public documentation. VitePress + FR/EN
        │ ocarina-melody    │ + LLM-first (llms.txt, CLAUDE.md, skills).
-       └───────────────────┘ — PROVES you can write docs that serve human AND
-                               AI, without a third-party platform.
+       └────────┬──────────┘ — PROVES you can write docs that serve human AND
+                │              AI, without a third-party platform.
+                │
+                ▼
+       ┌───────────────────┐ This book. Hugo + FR/EN. It tells the code
+       │ ocarina-symphony  │ and the reasons behind each refusal.
+       └────────┬──────────┘ — PROVES that every choice can be explained.
+                │
+                ▼
+       ┌───────────────────┐ The static site of the runs. Attempts, logs,
+       │ dashboard         │ screenshots. No server.
+       └───────────────────┘ — PROVES you don't need a SaaS
+                               for your reports.
 ```
 
 ## 2. One repo = one type of challenge
@@ -63,6 +79,8 @@ series_order: 2
 | `igoristan`                       | Build a _chaotic_ SUT                       | "_Not a demo on a twenty-HTML-line site&nbsp;—&nbsp;a demo on a real mess_" |
 | `tests-workers`                   | Be the substrate testers coordinate through | "You can be _stateless_ on the code side"                                   |
 | `ocarina-melody`                  | Document for humans _and_ AI                | "_Documentation is written for LLMs as much as for humans_"                 |
+| `ocarina-symphony`                | Explain a framework, choice by choice       | "A technical choice can be explained, or argued with"                       |
+| `@ocarina/dashboard`              | Show the results without a server           | "Files are enough"                                                          |
 
 Remove one of these repos and the ecosystem **loses an argument**. They are all **solidary**.
 

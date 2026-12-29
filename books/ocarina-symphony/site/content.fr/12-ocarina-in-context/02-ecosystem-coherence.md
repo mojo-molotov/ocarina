@@ -31,9 +31,14 @@ series_order: 2
                 │
                 ▼
   ┌─────────────────────────┐ Le pari IA. Co-écrit par Claude 99%. CURA
-  │ ocarina-with-ai-example │ Healthcheck comme SUT. Findings sourcés jusqu'au PHP.
+  │ ocarina-with-ai-example │ Healthcare comme SUT. Findings sourcés jusqu'au PHP.
   └─────────────┬───────────┘ — PROUVE que l'IA + Ocarina peut faire un
                 │               vrai travail de testeur senior.
+                ▼
+  ┌─────────────────────────────────┐ La même suite, avec Playwright. Seule change
+  │ ocarina-with-playwright-example │ la couche qui touche au navigateur.
+  └─────────────┬───────────────────┘ — PROUVE que la grammaire ne dépend pas
+                │                       de l'outil.
                 ▼
        ┌──────────────┐ Le SUT volontairement chaotique. Le terrain.
        │  igoristan   │ — PROUVE qu'on peut tester une appli pathologique
@@ -48,8 +53,19 @@ series_order: 2
                 ▼
        ┌───────────────────┐ La documentation publique. VitePress + FR/EN
        │ ocarina-melody    │ + LLM-first (llms.txt, CLAUDE.md, skills).
-       └───────────────────┘ — PROUVE qu'on peut écrire de la doc qui sert
-                               humain ET IA, sans plateforme tierce.
+       └────────┬──────────┘ — PROUVE qu'on peut écrire de la doc qui sert
+                │              humain ET IA, sans plateforme tierce.
+                │
+                ▼
+       ┌───────────────────┐ Ce livre. Hugo + FR/EN. Il raconte le code
+       │ ocarina-symphony  │ et les raisons de chaque refus.
+       └────────┬──────────┘ — PROUVE que chaque choix peut être expliqué.
+                │
+                ▼
+       ┌───────────────────┐ Le site statique des exécutions. Tentatives,
+       │ dashboard         │ logs, captures d'écran. Aucun serveur.
+       └───────────────────┘ — PROUVE qu'on peut se passer d'un SaaS
+                               pour ses rapports.
 ```
 
 ## 2. Un dépôt&nbsp;=&nbsp;un type de défi
@@ -63,6 +79,8 @@ series_order: 2
 | `igoristan`                       | Bâtir un SUT _chaotique_                             | «&nbsp;_Pas de démo sur un site qui fait vingt lignes d'HTML, une démo sur un vrai bordel_&nbsp;» |
 | `tests-workers`                   | Être le substrat par lequel les tests se coordonnent | «&nbsp;On peut être _stateless_ côté code&nbsp;»                                                  |
 | `ocarina-melody`                  | Documenter pour humains _et_ IA                      | «&nbsp;_La documentation s'adresse autant aux LLMs qu'aux humains_&nbsp;»                         |
+| `ocarina-symphony`                | Expliquer un framework, choix par choix              | «&nbsp;Un choix technique s'explique, ou se discute&nbsp;»                                        |
+| `@ocarina/dashboard`              | Montrer les résultats sans serveur                   | «&nbsp;Des fichiers suffisent&nbsp;»                                                              |
 
 Si on enlève l'un de ces dépôts, l'écosystème **perd un argument**.  
 Tous sont **solidaires**.

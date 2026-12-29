@@ -17,6 +17,8 @@ series_order: 5
 prompts/generate-books/
 ├── prompt.md                     # spec (lu par l'IA)
 ├── script.py                     # implémentation Python
+├── check.py                     # compare deux versions des PDFs
+├── requirements.txt             # versions des bibliothèques
 ├── NotoSans-Regular.ttf
 ├── NotoSans-Bold.ttf
 ├── NotoSans-Italic.ttf
@@ -27,8 +29,6 @@ prompts/generate-books/
 ├── NotoNaskhArabic-Regular.ttf
 └── NotoColorEmoji-Regular.ttf
 ```
-
-Deux fichiers les accompagnent&nbsp;: `requirements.txt` fixe les versions des bibliothèques, et `check.py` compare deux versions des PDFs page par page.
 
 ### 1. Un `prompt.md` + un `script.py`
 

@@ -70,7 +70,7 @@ src/ocarina/
 │   ├── ilogger.py                           # ILogger (ABC)
 │   ├── ireadable_log.py                     # IReadableLog (Protocol, facultatif)
 │   ├── iscoped_logger.py                    # IScopedLogger (Protocol, facultatif) + LogScope
-│   └── itake_screenshot.py                  # ITakeScreenshot[Driver] (Protocol)
+│   └── itake_screenshot.py                  # ITakeScreenshot[Driver] (alias de type)
 │
 ├── pom/                                     # Couche 3 : Page Object Model
 │   ├── __init__.py
@@ -158,7 +158,7 @@ src/ocarina/
 │
 └── opinionated/                             # Couche 6 : opt-in, tout ce qui est "joli mais remplaçable"
     ├── __init__.py
-    ├── consts/loggers_choices.py            # LOGGERS_CHOICES = ("terminal", "file", "terminal+file", "muted")
+    ├── consts/loggers_choices.py            # LOGGERS_CHOICES = ["mute", "terminal", "file", "terminal+file"]
     ├── infra/
     │   ├── __init__.py
     │   ├── env.py                           # EnvGetters (variables d'environnement typées)

@@ -11,15 +11,17 @@ series_order: 4
 
 > The Melody **actively publishes** the `CLAUDE.md` files. This lets an LLM fetch the project's docs without going through the repo.
 
-## The two files
+## The four files
 
 ```
 ai/
-├── CLAUDE.md       # full version (rules + project layout)
-└── CLAUDE.slim.md  # short version (rules only)
+├── CLAUDE.md             # full version (rules + project layout)
+├── CLAUDE.slim.md        # short version (rules only)
+├── CLAUDE.selenium.md    # rules for Selenium
+└── CLAUDE.playwright.md  # rules for Playwright
 ```
 
-Next to them, `CLAUDE.selenium.md` and `CLAUDE.playwright.md` hold what depends on the driver: how to wait for an element, write a selector, submit a form. `setup-environment` adds the right one after the rules.
+`CLAUDE.selenium.md` and `CLAUDE.playwright.md` hold what depends on the driver: how to wait for an element, write a selector, submit a form. `setup-environment` adds the right one after the rules.
 
 ## Public URLs
 

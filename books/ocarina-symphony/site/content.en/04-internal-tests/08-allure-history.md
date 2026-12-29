@@ -34,11 +34,11 @@ series_order: 8
    └───────────────┬───────────────────┘
                    ▼
    ┌───────────────────────────────────┐
-   │ job : deploy                      │
-   │  - download allure-report         │
-   │  - prepare pages-root/            │
-   │  - actions/upload-pages-artifact  │
-   │  - actions/deploy-pages           │
+   │ workflow: pages.yml (main)        │
+   │   - builds the two books          │
+   │   - gets allure-report            │
+   │   - actions/upload-pages-artifact │
+   │   - actions/deploy-pages          │
    └───────────────────────────────────┘
 ```
 
@@ -198,13 +198,13 @@ The `make test` target no longer copies `categories.json` into the results — t
 ```
 https://mojo-molotov.github.io/ocarina/allure-report/
 
-  ├─ Overview          (global graphs, trends history)
-  ├─ Categories        (Test defects, Invariant violations, Assertion errors, Skipped)
-  ├─ Suites            (by epic → feature → test)
-  ├─ Behaviors         (by tag)
-  ├─ Packages          (by Python module — useful for the maintainer)
-  └─ Timeline          (by worker thread, in temporal order)
+  ├─ Results             (all the tests, sorted by file)
+  ├─ Categories          (Test defects, Invariant violations, Assertion errors, Skipped)
+  ├─ Quality Gates       (empty: no threshold is set)
+  ├─ Global Attachments  (empty)
+  └─ Global Errors       (empty)
 ```
 
-The **trend** on the timeline is what the archiving makes possible.  
-You can see passing/failing/skipped evolve across the last N runs.
+In "_Results_", filters keep the tests of a tag, the flaky ones, or those whose result has just changed. That last filter needs the history: without it, Allure has nothing to compare.
+
+Beware of the "_Retried_" counter: each test runs on two systems and two versions of Python, and Allure counts these extra runs as retries.

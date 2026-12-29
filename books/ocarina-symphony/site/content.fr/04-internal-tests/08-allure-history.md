@@ -34,11 +34,11 @@ series_order: 8
    └───────────────┬───────────────────┘
                    ▼
    ┌───────────────────────────────────┐
-   │ job : deploy                      │
-   │  - download allure-report         │
-   │  - prepare pages-root/            │
-   │  - actions/upload-pages-artifact  │
-   │  - actions/deploy-pages           │
+   │ workflow : pages.yml (main)       │
+   │   - construit les deux livres     │
+   │   - récupère allure-report        │
+   │   - actions/upload-pages-artifact │
+   │   - actions/deploy-pages          │
    └───────────────────────────────────┘
 ```
 
@@ -198,13 +198,13 @@ La cible `make test` ne copie plus `categories.json` dans les résultats&nbsp;: 
 ```
 https://mojo-molotov.github.io/ocarina/allure-report/
 
-  ├─ Overview          (graphes globaux, trends history)
-  ├─ Categories        (Test defects, Invariant violations, Assertion errors, Skipped)
-  ├─ Suites            (par epic → feature → test)
-  ├─ Behaviors         (par tag)
-  ├─ Packages          (par module Python — utile pour le mainteneur)
-  └─ Timeline          (par worker thread, dans l'ordre temporel)
+  ├─ Results             (tous les tests, rangés par fichier)
+  ├─ Categories          (Test defects, Invariant violations, Assertion errors, Skipped)
+  ├─ Quality Gates       (vide : aucun seuil n'est fixé)
+  ├─ Global Attachments  (vide)
+  └─ Global Errors       (vide)
 ```
 
-La **trend** sur la timeline est rendue possible par l'historisation.  
-On voit l'évolution des passing/failing/skipped sur les N derniers runs.
+Dans «&nbsp;_Results_&nbsp;», des filtres gardent les tests d'un tag, les tests instables, ou ceux dont le résultat vient de changer. Ce dernier filtre a besoin de l'historique&nbsp;: sans lui, Allure n'a rien à comparer.
+
+Attention au compteur «&nbsp;_Retried_&nbsp;»&nbsp;: chaque test tourne sur deux systèmes et deux versions de Python, et Allure compte ces exécutions en plus comme des rejeux.

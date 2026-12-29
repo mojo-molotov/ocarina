@@ -11,15 +11,17 @@ series_order: 4
 
 > La Mélodie **publie activement** les fichiers `CLAUDE.md`. Cela permet à un LLM de récupérer la doc projet sans passer par le repo.
 
-## Les deux fichiers
+## Les quatre fichiers
 
 ```
 ai/
-├── CLAUDE.md       # version complète (règles + organisation projet)
-└── CLAUDE.slim.md  # version courte (règles uniquement)
+├── CLAUDE.md             # version complète (règles + organisation projet)
+├── CLAUDE.slim.md        # version courte (règles uniquement)
+├── CLAUDE.selenium.md    # règles propres à Selenium
+└── CLAUDE.playwright.md  # règles propres à Playwright
 ```
 
-À côté d'eux, `CLAUDE.selenium.md` et `CLAUDE.playwright.md` contiennent ce qui dépend du driver&nbsp;: comment attendre un élément, écrire un sélecteur, envoyer un formulaire. `setup-environment` ajoute le bon à la suite des règles.
+`CLAUDE.selenium.md` et `CLAUDE.playwright.md` contiennent ce qui dépend du driver&nbsp;: comment attendre un élément, écrire un sélecteur, envoyer un formulaire. `setup-environment` ajoute le bon à la suite des règles.
 
 ## URLs publiques
 

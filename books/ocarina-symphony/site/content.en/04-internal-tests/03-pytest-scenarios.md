@@ -19,6 +19,7 @@ tests/scenarios/
 ├── test_railway_and_action_chain.py         # create_act, drive_page, Result, ChainRunner
 ├── test_match_page.py                       # match_page / when (first/last branches, exceptions)
 ├── test_validate.py                         # validate, assert_that, otherwise, then, chain_validations
+├── test_assertions.py                      # the built-in predicates, with chosen examples
 ├── test_invariants_properties.py            # hypothesis (see 06-hypothesis-properties)
 ├── test_drivers_pool.py                     # WebDriversPool (acquire, warmup, shutdown, semaphore leaks)
 ├── test_screenshotter.py                    # Screenshotter (single shot, burst, healthcheck, threadsafety)
@@ -27,22 +28,16 @@ tests/scenarios/
 ├── test_playwright_driver_actor.py          # PlaywrightDriver actor (sync_playwright mocked, no browser)
 ├── test_playwright_adapter.py               # real-browser smoke (skipped if no Chromium installed)
 ├── test_test_suite.py                       # TestSuite (parallel, saturation, only/exclude, transient_errors)
+├── test_attempts.py                        # what each attempt leaves behind, and the cause of the failures
+├── test_is_infra_crash.py                  # the errors that mean the browser is dead
+├── test_tags.py                            # tags: inherited, filtered, kept in the results
 ├── test_test_cycle_and_bootstrap.py         # TestCycle, mode fail-fast vs wait-for-all, bootstrap
 ├── test_loggers_and_reports.py              # PrintLogger, FileLogger, pretty_print, JSON
+├── test_run_manifest.py                    # the events and the manifest of a run
+├── test_dashboard_plugin.py                # the call to the dashboard, which never breaks a run
 ├── test_docx_tests_proofs.py                # generate_docx_proof (parse logs, insert images)
-└── test_env.py                              # smoke test: versions, Python 3.14+
+└── test_env.py                             # EnvGetters: environment variables, typed
 ```
-
-The list has grown since:
-
-| File                       | What it checks                                                 |
-| -------------------------- | -------------------------------------------------------------- |
-| `test_attempts.py`         | What each attempt leaves behind, and the cause of the failures |
-| `test_tags.py`             | Tags: inherited, filtered, kept in the results                 |
-| `test_run_manifest.py`     | The events and the manifest of a run                           |
-| `test_dashboard_plugin.py` | The call to the dashboard, which must never fail a run         |
-| `test_is_infra_crash.py`   | The errors that mean the browser is dead                       |
-| `test_assertions.py`       | The built-in invariants, with chosen examples                  |
 
 As for `test_env.py`, it tests `EnvGetters`, which reads the environment variables.
 

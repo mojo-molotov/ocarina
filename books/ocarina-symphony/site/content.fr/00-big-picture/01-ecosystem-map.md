@@ -62,16 +62,26 @@ Chaque projet a son rôle&nbsp;:
             │                                                 │ x-api-key
             │                                                 │ (IGOR_API_KEY ≡ API_SECRET)
             │                                                 │
-            ▼
-   ┌──────────────────────────────┐
-   │  [DOCS]  ocarina-melody      │
-   │  VitePress FR + EN           │
-   │  Skills IA, PDF, llms.txt    │
-   │  GitHub Pages                │
-   └──────────────────────────────┘
+            │  pip install ocarina  ┌─────────────────────────┴───────────────────┐
+            ├──────────────────────►│ [PACKAGE]  ocarina-with-playwright-example  │
+            │                       │ La même suite contre l'Igoristan,           │
+            │                       │ avec Playwright à la place de Selenium      │
+            │                       └─────────────────────────────────────────────┘
+            │
+            │  generate_dashboard   ┌─────────────────────────────────────────────┐
+            ├──────────────────────►│ [PACKAGE]  @ocarina/dashboard               │
+            │                       │ Un site statique qui montre les exécutions  │
+            │                       └─────────────────────────────────────────────┘
+            │
+            ├──────────────────────────────────────┐
+            ▼                                      ▼
+   ┌──────────────────────────────┐ ┌──────────────────────────────┐
+   │  [DOCS]  ocarina-melody      │ │  [DOCS]  ocarina-symphony    │
+   │  VitePress FR + EN           │ │  Hugo FR + EN, ce livre      │
+   │  Skills IA, PDF, llms.txt    │ │  Skills IA, llms.txt         │
+   │  GitHub Pages                │ │  GitHub Pages                │
+   └──────────────────────────────┘ └──────────────────────────────┘
 ```
-
-L'exemple Playwright, qui teste lui aussi l'Igoristan, le dashboard et la Symphonie n'y figurent pas.
 
 1. **`ocarina`&nbsp;→&nbsp;suites d'exemples**&nbsp;: dépendance Python classique (`pip install ocarina`).
 2. **Suites d'exemples&nbsp;→&nbsp;SUT (Igoristan /&nbsp;CURA)**&nbsp;: pilotage du navigateur, avec Selenium ou Playwright.

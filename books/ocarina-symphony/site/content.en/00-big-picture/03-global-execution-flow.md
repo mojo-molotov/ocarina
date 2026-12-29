@@ -34,6 +34,7 @@ USER  ────────────────────────�
               test_cycle  = create_e2e_test_cycle(drivers_pool),
               run_plugins = lambda results: run_plugins(
                                 generate_docx_proof, generate_json_results,
+                                generate_run_manifest + generate_dashboard,
                                 exceptions_logger=...),
               post_exec   = pretty_print_results + sys.exit(1) on fail
            )
@@ -65,6 +66,7 @@ SUT   ────────┼───────────────�
        (6) run_plugins(results)
               ├─ generate_docx_proof  (reads the log tree, builds .docx files)
               ├─ generate_json_results (serializes results to .json)
+              ├─ generate_run_manifest → generate_dashboard (JSON, then a static site)
               ├─ others if declared (parallelized via ThreadPoolExecutor)
               │
               ▼
@@ -206,7 +208,9 @@ attempt = 1
 attempt 1  ────────►│ TestExecutor.execute(...)      │  → outcome
                     └────────────────────────────────┘
    │
+   ├─ DriverDiedError         → try again; test SKIPPED if it was the last attempt
    ├─ outcome.skipped         → return (None, -1, id)
+   ├─ attempts.append(...)    → times, error, cause, log of the attempt
    ├─ outcome.setup_failed    → setup_failures += 1
    ├─ outcome.should_retry &&
    │  attempt < max_attempts  → logger.cleanup(); time.sleep(attempt); continue
