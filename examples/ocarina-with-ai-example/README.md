@@ -34,7 +34,7 @@ pip install . --group dev
 python -u src/main.py --browser firefox --driver-path ./geckodriver --workers 3 --logger terminal+file
 ```
 
-The proofs go to `.reports/`: a Word document per test, and the results in JSON.
+The proofs go to `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) turns it into a site.
 
 ## What to read
 

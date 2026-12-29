@@ -136,7 +136,7 @@ Style: `/usr/bin/make check-coding-style` (mypy + ruff). `mypy src/` only covers
 
 ## Run artifacts (gitignored)
 
-`.reports/tests_docx_output/`, `.reports/tests_json_output/`, `.ocarina_logs/`, `.screenshots/`.
+`.reports/tests_docx_output/`, `.reports/tests_json_output/`, `.reports/runs/` (the whole run, for `@ocarina/dashboard`), `.ocarina_logs/`, `.screenshots/`.
 
 ## Reference
 

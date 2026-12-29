@@ -30,8 +30,13 @@ from ocarina.opinionated.plugins.reports.pretty_print_results import (
     pretty_print_results,
 )
 from ocarina.opinionated.plugins.reports.results_to_json import generate_json_results
+from ocarina.opinionated.plugins.reports.run_manifest import (
+    RunMetadata,
+    generate_run_manifest,
+)
 from ocarina.opinionated.plugins.reports.timing import timing
 
+from lib.ext.ocarina.adapters.agnostic.run import EVENTS, EVENTS_FILE, RUN_ID
 from lib.ext.ocarina.adapters.playwright.cli_getters import (
     get_browser,
     get_headless,
@@ -90,6 +95,25 @@ if __name__ == "__main__":
                     output_dir=Path.cwd() / ".reports" / "tests_json_output",
                     logger=create_matching_logger("terminal").set_domain_taxonomy(
                         ("Generate JSON report file plugin",)
+                    ),
+                ),
+                lambda: generate_run_manifest(
+                    results=results,
+                    run=RunMetadata(
+                        run_id=RUN_ID,
+                        adapter="playwright",
+                        browser=get_browser(),
+                        workers=get_max_workers(),
+                        headless=get_headless(),
+                        wait_timeout=get_timeout(),
+                        logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
+                        docx_dir=Path.cwd() / ".reports" / "tests_docx_output",
+                        events_file=EVENTS_FILE,
+                    ),
+                    events=EVENTS.events,
+                    output_dir=Path.cwd() / ".reports" / "runs",
+                    logger=create_matching_logger("terminal").set_domain_taxonomy(
+                        ("Generate run manifest plugin",)
                     ),
                 ),
                 exceptions_logger=PrintLogger()

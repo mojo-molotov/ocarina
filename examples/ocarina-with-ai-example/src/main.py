@@ -22,8 +22,13 @@ from ocarina.opinionated.plugins.reports.pretty_print_results import (
     pretty_print_results,
 )
 from ocarina.opinionated.plugins.reports.results_to_json import generate_json_results
+from ocarina.opinionated.plugins.reports.run_manifest import (
+    RunMetadata,
+    generate_run_manifest,
+)
 from ocarina.opinionated.plugins.reports.timing import timing
 
+from lib.ext.ocarina.adapters.agnostic.run import EVENTS, EVENTS_FILE, RUN_ID
 from lib.ext.ocarina.adapters.selenium.cli_getters import (
     get_browser,
     get_driver_path,
@@ -77,6 +82,25 @@ if __name__ == "__main__":
                     logger=create_matching_logger(
                         get_logger_mode()
                     ).set_domain_taxonomy(("JSON report",)),
+                ),
+                lambda: generate_run_manifest(
+                    results=results,
+                    run=RunMetadata(
+                        run_id=RUN_ID,
+                        adapter="selenium",
+                        browser=get_browser(),
+                        workers=get_max_workers(),
+                        headless=get_headless(),
+                        wait_timeout=get_timeout(),
+                        logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
+                        docx_dir=Path(".reports") / "docx",
+                        events_file=EVENTS_FILE,
+                    ),
+                    events=EVENTS.events,
+                    output_dir=Path(".reports") / "runs",
+                    logger=create_matching_logger(
+                        get_logger_mode()
+                    ).set_domain_taxonomy(("Generate run manifest plugin",)),
                 ),
                 exceptions_logger=create_matching_logger(
                     get_logger_mode()
