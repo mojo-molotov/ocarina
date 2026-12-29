@@ -59,7 +59,7 @@ The framework, the examples and the documentation live in **one repository**, `o
             │                                                 │
             ▼
    ┌──────────────────────────────┐
-   │  [DOCS]  ocarina-holy-book   │
+   │  [DOCS]  ocarina-melody      │
    │  VitePress EN + FR           │
    │  AI skills, PDFs, llms.txt   │
    │  GitHub Pages                │
