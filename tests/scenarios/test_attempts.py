@@ -285,3 +285,45 @@ def test_summary_shows_the_failed_attempts(capsys: pytest.CaptureFixture[str]) -
     assert "      ↻ Attempt 1: SlowPageError (app_or_test)" in lines
     assert "      ↻ Attempt 1: DriverDiedError (infra_crash)" in lines
     assert lines[-2:] == ["3 PASSED", "2 RETRIED, 1 FLAKY"]
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("Every attempt keeps its own log, the last one too")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_every_attempt_keeps_its_own_log(tmp_path: Path) -> None:
+    def create_logger() -> ILogger:
+        return FileLogger(base_dir=tmp_path, with_flush_effect=False)
+
+    _run(None, create_logger=create_logger)  # Another run, in the same folder.
+    (file,) = tmp_path.rglob("*.log")
+    assert "trace of None" in file.read_text(encoding="utf-8")
+
+    first, last = attempts_of(
+        _run(SlowPageError(), OtherPageError(), create_logger=create_logger)
+    )
+
+    assert first.log is not None
+    assert "trace of SlowPageError" in first.log
+    assert "trace of None" not in first.log
+    assert last.log is not None
+    assert "trace of OtherPageError" in last.log
+    assert "SlowPageError" not in last.log
+    assert last.log_excerpt is None
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("A log that can't be read never changes the result")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_unreadable_log_never_fails_a_test(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(_self: FileLogger) -> str:
+        raise PermissionError
+
+    monkeypatch.setattr(FileLogger, "read_log", broken)
+    entry = _run(None, create_logger=lambda: FileLogger(base_dir=tmp_path))
+
+    (attempt,) = attempts_of(entry)
+    assert (attempt.error, attempt.log) == (None, None)
