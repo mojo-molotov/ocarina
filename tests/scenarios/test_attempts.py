@@ -225,6 +225,40 @@ def test_failed_setup_is_recorded() -> None:
 @allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("No wait and no erased log after the last failed setup")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_last_failed_setup_is_not_followed_by_a_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    waits: list[float] = []
+    monkeypatch.setattr(
+        "ocarina.dsl.testing.internals.test_flow.time.sleep", waits.append
+    )
+
+    def setup() -> None:
+        raise SlowPageError
+
+    def factory(driver: FakeDriver, logger: ILogger) -> Scenario[FakeDriver]:  # noqa: ARG001
+        return Scenario(test_chain=[], setup=setup)
+
+    suite = make_suite(
+        "suite",
+        [make_test("test", scenario=factory)],
+        max_retries_per_test=2,
+        create_logger=lambda: FileLogger(base_dir=tmp_path, with_flush_effect=False),
+    )
+
+    result = suite.run(max_workers=1, saturate_workers=False)["test"]
+
+    assert result[0] is None
+    assert waits == [1, 2]
+    assert attempts_of(result)[-1].log_excerpt is None
+    (log,) = tmp_path.rglob("*.log")
+    assert "Setup failed (attempt 3/3)" in log.read_text(encoding="utf-8")
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.title("The cause is also looked for behind the page object's own error")  # type: ignore[no-untyped-call,untyped-decorator]
 def test_classification_follows_the_explicit_causes() -> None:
     wrapped = SlowPageError()
