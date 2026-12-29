@@ -45,6 +45,7 @@ type SeleniumCliStoreKeys = Literal[
     "force_delete_tmp_dirs",
     "only",
     "exclude",
+    "tag",
 ]
 
 _DEFAULT_WORKERS_AMOUNT = 5
@@ -191,6 +192,7 @@ def _create_store() -> CliStore[SeleniumCliStoreKeys]:
             "force_delete_tmp_dirs": field(validate=phantom_validate),
             "only": field(validate=phantom_validate),
             "exclude": field(validate=phantom_validate),
+            "tag": field(validate=phantom_validate),
         }
     )
 
@@ -267,6 +269,13 @@ def _create_cli(
                 metavar="ID",
                 help="Skip tests whose test_id is in this list",
             ),
+            CliArg(
+                "--tag",
+                nargs="+",
+                default=[],
+                metavar="TAG",
+                help="Run only tests that have at least one of these tags",
+            ),
         ],
         effects_factory=lambda ns: (
             lambda: store.set("driver_path", ns.driver_path),
@@ -281,6 +290,7 @@ def _create_cli(
             ),
             lambda: store.set("only", tuple(ns.only)),
             lambda: store.set("exclude", tuple(ns.exclude)),
+            lambda: store.set("tag", tuple(ns.tag)),
             _create_validate_only_exclude_mutex_effect(ns),
             _create_validate_dependent_args_effect(ns),
             _create_validate_driver_path(ns),

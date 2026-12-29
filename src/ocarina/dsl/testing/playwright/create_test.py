@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from ocarina.dsl.testing.oc_test import Test
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
 
     from ocarina.custom_types.oc_test import (
         TestName,
@@ -25,6 +25,7 @@ def create_playwright_test(  # noqa: PLR0913
     post_test_scenarios_fragments: Sequence[TestScenarioFragment[PlaywrightDriver]]
     | None = None,
     skipped: bool = False,
+    tags: Iterable[str] = (),
 ) -> Test[PlaywrightDriver]:
     """Create a Test bound to Ocarina's PlaywrightDriver."""
     return Test(
@@ -34,4 +35,5 @@ def create_playwright_test(  # noqa: PLR0913
         pre_test_scenarios_fragments=pre_test_scenarios_fragments,
         post_test_scenarios_fragments=post_test_scenarios_fragments,
         skipped=skipped,
+        tags=tags,
     )

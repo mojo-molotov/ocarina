@@ -9,6 +9,7 @@ Execution modes control whether smoke sequences stop on first failure or all run
 from typing import TYPE_CHECKING, Literal, final
 
 from ocarina.aggregates.tests_layers import is_test_result_fail
+from ocarina.custom_errors.test_framework.no_test_selected import NoTestSelectedError
 from ocarina.custom_invariants.testing.oc_test_campaigns_names import (
     validate_campaigns_names,
 )
@@ -116,8 +117,22 @@ class TestCycle[Driver]:
         Args:
             saturate_workers: Duplicate tests to reach max_workers. Default: True.
 
+        Raises:
+            NoTestSelectedError: If the suites filter by tags and nothing is left.
+
         """
         self._results.clear()
+
+        suites = [
+            suite
+            for campaign in (*self._smoke_campaigns, *self._campaigns)
+            for suite in campaign._suites  # noqa: SLF001
+        ]
+        if any(suite.has_tag_filter for suite in suites) and not any(
+            suite.test_names_and_ids for suite in suites
+        ):
+            msg = f"{self.name}: no test has any of the requested tags."
+            raise NoTestSelectedError(msg)
 
         def _run_smoke(*, fail_fast: bool) -> bool:
             failed = False

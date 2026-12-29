@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from ocarina.custom_types.thunk import Thunk
     from ocarina.dsl.testing.internals.test_executor import TestExecutor
     from ocarina.dsl.testing.oc_test import Test
+    from ocarina.dsl.testing.tags import Tags
     from ocarina.infra.act_counter import ActCounter
     from ocarina.infra.drivers_pool import WebDriversPool
     from ocarina.ports.ilogger import ILogger
@@ -116,11 +117,11 @@ class TestFlow[Driver]:
             log_excerpt=_log_excerpt(logger) if retried else None,
         )
 
-    def run(self, test: Test[Driver]) -> RecordedResult:
+    def run(self, test: Test[Driver], *, tags: Tags = frozenset()) -> RecordedResult:
         """Execute *test* with retry. Returns (TestResult, steps_count, test_id).
 
         Skipped tests and all-setup-failure tests return (None, -1, test_id).
-        The attempts are on the result, see ``RecordedResult``.
+        The attempts and the tags are on the result, see ``RecordedResult``.
         """
         max_attempts = 1 + self._max_retries
         setup_failures = 0
@@ -184,10 +185,12 @@ class TestFlow[Driver]:
                     f" of {max_attempts} attempts ({exc})."
                 )
                 logger_with_taxonomy.warning(msg)
-                return RecordedResult(None, -1, test.test_id, attempts=attempts)
+                return RecordedResult(
+                    None, -1, test.test_id, attempts=attempts, tags=tags
+                )
 
             if outcome.skipped:
-                return RecordedResult(None, -1, test.test_id)
+                return RecordedResult(None, -1, test.test_id, tags=tags)
 
             attempts.append(
                 self._record(
@@ -218,9 +221,9 @@ class TestFlow[Driver]:
                 f" {max_attempts} attempts. Fix the setup before retrying."
             )
             logger_with_taxonomy.warning(msg)
-            return RecordedResult(None, -1, test.test_id, attempts=attempts)
+            return RecordedResult(None, -1, test.test_id, attempts=attempts, tags=tags)
 
         self._act_counter.reset()
         return RecordedResult(
-            last_result, last_steps_count, test.test_id, attempts=attempts
+            last_result, last_steps_count, test.test_id, attempts=attempts, tags=tags
         )

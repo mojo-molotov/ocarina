@@ -11,3 +11,4 @@ Unset flags fall back to declared defaults (Playwright launcher)
   trace_dir=None
   only=()
   exclude=()
+  tag=()

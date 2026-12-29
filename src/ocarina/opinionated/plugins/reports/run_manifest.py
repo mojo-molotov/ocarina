@@ -19,6 +19,7 @@ Format (every path is relative to the manifest's own directory):
 A test:
     {
       "name": "[COPY 1] Login", "id": "Login",
+      "tags": ["RI-01", "quadrant:Q1"],  # with those of the suite and campaign
       "status": "passed" | "failed" | "skipped",
       "step": 4,                 # acts started in the last attempt
       "started_at": "...", "finished_at": "...", "duration_s": 12.0,
@@ -42,7 +43,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, final
 
-from ocarina.dsl.testing.attempts import attempts_of, is_flaky, is_retried
+from ocarina.dsl.testing.attempts import (
+    attempts_of,
+    is_flaky,
+    is_retried,
+    tags_of,
+)
 from ocarina.opinionated.plugins.reports.results_to_json import retry_to_serializable
 from ocarina.railway.result import is_fail
 
@@ -147,6 +153,7 @@ def _test(
     return {
         "name": name,
         "id": test_id,
+        "tags": sorted(tags_of(test)),
         "status": _status(test),
         "step": steps_count if steps_count >= 0 else None,
         **_timeline(attempts),

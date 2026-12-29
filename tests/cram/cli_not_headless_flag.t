@@ -12,3 +12,4 @@ Headless mode is the default; the flag opts out.
   logger=terminal+file
   only=()
   exclude=()
+  tag=()

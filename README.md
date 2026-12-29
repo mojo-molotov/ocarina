@@ -24,6 +24,7 @@ Notable features:
 - Hierarchical test orchestration: `Test` → `TestSuite` → `TestCampaign` → `TestCycle`.
 - Parallel execution with a thread-safe WebDriver pool.
 - Automatic retries on transient errors. Each failed attempt stays in the JSON report, with its times, its cause and the end of its log: a browser crash (`infra_crash`) is told apart from a flaky test (`app_or_test`).
+- Optional `tags` on a test, a suite or a campaign: `--tag quadrant:Q1` runs the riskiest tests first. A tag that no test has stops the run, instead of an empty green one. Tag the smoke campaign too, or it is left out.
 - Optional [run manifest](src/ocarina/opinionated/plugins/reports/run_manifest.py): one JSON file per run, with the status, times, retries, screenshots and watcher messages of each test. The last two come from the optional [`EventLogger`](src/ocarina/opinionated/loggers/event_logger.py), which records each log line as a JSON event.
 - Conditional branching via `match_page` for pages that can render in multiple states.
 - Fluent assertion chains via `validate`.
@@ -73,6 +74,7 @@ Parsed by [`create_selenium_auto_cli_store`](src/ocarina/opinionated/cli/seleniu
 | `--dont-force-delete-tmp-dirs` | off             | Skip the post-run cleanup of Selenium temp profiles on Windows. |
 | `--exclude`                    | []              | Exclude tests by IDs.                                           |
 | `--only`                       | []              | Select tests by IDs.                                            |
+| `--tag`                        | []              | Select tests by tags.                                           |
 
 ## CLI flags (opinionated Playwright launcher)
 
@@ -90,6 +92,7 @@ Parsed by [`create_playwright_auto_cli_store`](src/ocarina/opinionated/cli/playw
 | `--trace-dir`    | `None`          | If set, write a Playwright trace per driver (`playwright show-trace`). |
 | `--exclude`      | []              | Exclude tests by IDs.                                            |
 | `--only`         | []              | Select tests by IDs.                                             |
+| `--tag`          | []              | Select tests by tags.                                            |
 
 ### Playwright adapter notes
 
