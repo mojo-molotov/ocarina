@@ -202,6 +202,8 @@ class TestFlow[Driver]:
             if outcome.skipped:
                 return RecordedResult(None, -1, test.test_id, tags=tags, copy=test.copy)
 
+            # A failed setup always asks for a retry, even on the last attempt.
+            will_retry = outcome.should_retry and attempt < max_attempts
             attempts.append(
                 self._record(
                     attempt,
@@ -209,7 +211,7 @@ class TestFlow[Driver]:
                     error=outcome.error,
                     logger=logger_with_taxonomy,
                     log_start=log_start,
-                    retried=outcome.should_retry,
+                    retried=will_retry,
                 )
             )
 
@@ -219,7 +221,7 @@ class TestFlow[Driver]:
             last_result = outcome.result
             last_steps_count = outcome.steps_count
 
-            if outcome.should_retry and attempt <= max_attempts:
+            if will_retry:
                 logger_with_taxonomy.cleanup()
                 time.sleep(attempt)
                 continue
