@@ -569,27 +569,33 @@ class BackForwardCacheExposureError(KnownGapError):
 - In the page object, catch the driver's timeout and raise the gap error with a message that says what the SUT did.
 - **No bare `AssertionError`** in `src/pages/`: see the next rule for the other failures.
 
-### A wrong result is never retried
+### A flake never fails a journey, a wrong result is never retried
 
-A page object fails for one of three reasons, and only the first may be retried:
+**A test must not be turned away from its target by a random error.** A journey that meets a known flake warns, tries again and goes on: red means
+"the journey does not work", never "we were unlucky". To test the flake itself, write a separate test for it, without retries
+(`introduce-pom-retries`, the two-test split).
 
-| What happened                                                                                    | Error                         | Retried   |
-| ------------------------------------------------------------------------------------------------ | ----------------------------- | --------- |
-| The page did not arrive: `verify()` ran out of time                                              | `PageVerificationError`       | Yes       |
-| The page arrived and is wrong: another clinic, a missing booking, a page still open after logout | `UnexpectedResultError`       | **Never** |
-| A known gap                                                                                      | A subclass of `KnownGapError` | **Never** |
+So a check accuses the SUT only when it **sees** the fault:
+
+| What happened                                                                       | Error                         | Retried   |
+| ----------------------------------------------------------------------------------- | ----------------------------- | --------- |
+| Something did not show up in time: a page, a message, a redirect                    | `PageVerificationError`       | Yes       |
+| The page **shows** a wrong result: another clinic, a history on screen after logout | `UnexpectedResultError`       | **Never** |
+| A known flaky step is refused at every attempt of its `_with_retries` loop          | `UnexpectedResultError`       | **Never** |
+| A known gap                                                                         | A subclass of `KnownGapError` | **Never** |
 
 ```python
 class UnexpectedResultError(Exception):
-    """The page is there and shows a wrong result. Never retried."""
+    """The page shows a wrong result. Never retried."""
 ```
 
 - **Why**: a defect that shows a wrong value one time in three passes at the second attempt. The run is green, and nobody sees the defect.
 - `UnexpectedResultError` inherits directly from `Exception` and is never in `transient_errors`.
-- **Mind the raw timeout.** Selenium's `TimeoutException` is a `WebDriverException`, so it is retried. In a check whose timeout means "the SUT did the
-  wrong thing" (no redirect after logout, no refusal without a login), catch it and raise `UnexpectedResultError`.
-- **Slow page or wrong result?** The `on_failure` hook of `act` already names the HTTP error pages, which stay retried. For the rest, look at what is
-  on screen before you choose; when nothing decides, it is a wrong result.
+- **A timeout is not a proof.** The page can be slow, or another random error came first. When it runs out, look at what is on screen: the history is
+  displayed without a login → `UnexpectedResultError`; nothing decides → it stays retried. A real defect is still red after the last attempt.
+- **A green that needed several attempts is a warning to read**, not a clean green: `Test died! Life: 1/9` in the terminal.
+- **A loop that runs out**: compare its count with the rate of the flake. Ten refusals in a row of a form that refuses 17 % of the time happen twice
+  in 100 million: the step is broken. If bad luck can explain it, raise the count.
 
 ### Prove that a check can still fail
 
@@ -598,8 +604,9 @@ A green run shows that the suite passes. It does not show that it still catches 
 
 1. **Compare before and after, check by check**: which error it raised, which one it raises now, and whether each is retried. A check that failed at
    once and is now retried is a loss, even if every test keeps its colour.
-2. **Inject the fault**, on a throwaway copy: make the page object read a wrong value **once**, then run. The test must be red. Try it on the old code
-   too: it shows what the change did.
+2. **Inject the fault**, on a throwaway copy: make the page object read a wrong value **once**, then run. The test must be red. Then make an expected
+   element missing **once**: the test must warn and end green; missing **always**, it must be red. Try it on the old code too: it shows what the
+   change did.
 
 The same known reds as before, or zero findings from a script, are not that proof: neither looks at a defect that the SUT does not have today.
 
@@ -607,7 +614,9 @@ The same known reds as before, or zero findings from a script, are not that proo
 the suite then sees less, stop and report the rule.
 
 _History:_ a rule of this book asked for `PageVerificationError` everywhere. Applied to `ocarina-with-ai-example`, it made 15 checks of a result
-retryable: a wrong clinic on the confirmation could pass at the second attempt. The runs kept the same reds, and the checker had 0 findings.
+retryable: a wrong clinic on the confirmation could pass at the second attempt. The runs kept the same reds, and the checker had 0 findings. Its
+correction went too far the other way: every timeout became a wrong result, and one slow message turned a whole journey red. Prove **both** sides: a
+wrong value seen once is red, a flake met once is green with a warning.
 
 ### Scenario file structure
 

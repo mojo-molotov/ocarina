@@ -182,8 +182,8 @@ protects the form.
 
 ## The suite's own adapters
 
-- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. Every other check raises `UnexpectedResultError`, or its
-  `KnownGapError`. A raw `TimeoutException` is retried.
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A check that **sees** a wrong result raises `UnexpectedResultError`,
+  or its `KnownGapError`. A raw `TimeoutException` is retried, and that is right: it proves nothing.
 - **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
 - **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 - **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.

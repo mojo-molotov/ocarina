@@ -27,8 +27,8 @@ there are findings.
 - It follows names, not types. A function called through something else than its import can count for another one with the same name.
 - A strategy document may describe its tests with sentences. The missing tests are reported only when most of the exact names are there.
 - For a gap test, it looks at the last `act` of each scenario. An error raised by a function outside the page object is not followed.
-- `WRONG_VALUE_RETRIED` does not see a raw driver timeout, nor an error raised in an `except`. Read those by hand: does the timeout mean "the page is
-  slow" or "the result is wrong"?
+- `WRONG_VALUE_RETRIED` does not see a raw driver timeout, nor an error raised in an `except`. Read those by hand: a timeout is retried, unless the
+  page object then looks at the screen and sees the fault.
 
 - `SECRET_ON_SCREENSHOT` recognises a secret by the key given to `get_value` (`key`, `token`, `secret`). It does not look at videos or traces.
 
@@ -38,7 +38,8 @@ The checker knows some faults, not all, and a `Fix:` is advice. Its first advice
 wrong results retryable, and the checker then said that all was well. So, for each fix:
 
 - write what the check did before and does now: its error, and whether that error is retried;
-- when the way of failing changed, inject the fault once on a throwaway copy, and see the test go red;
+- when the way of failing changed, inject a wrong value once on a throwaway copy, and see the test go red; then a missing element once, and see it
+  warn and end green;
 - if a `Fix:` makes the suite see less, do not apply it: report it.
 
 ## Accept one finding

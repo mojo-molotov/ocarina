@@ -46,7 +46,7 @@ Properties of the wrapper, each load-bearing:
 
 - **It raises when the attempts run out.** Without the `else` of the `while`, the loop ends and the log announces "Connected… After 11 attempts" for a
   login that never worked. `UnexpectedResultError` is never in `transient_errors`: ten refusals in a row are not bad luck, and starting the whole test
-  over would only multiply them.
+  over would only multiply them. That holds when the count is well above the rate of the flake: check it (rate to the power of the count).
 - **It is a separate method, not a parameter.** The base method's signature and every existing call site stay untouched — the wrapper is purely
   additive. A `retries=0` default would still widen the base method's surface and invite callers to thread a count through it.
 - **`retries` is validated, not defaulted.** `validate(retries, name="retries").assert_that(is_positive)` — the wrapper exists _to_ retry, so a
