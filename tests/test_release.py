@@ -2,6 +2,7 @@
 
 # ruff: noqa: S101, D103, S603
 
+import hashlib
 import importlib.util
 import json
 import re
@@ -150,3 +151,22 @@ def test_links_point_to_the_release(tmp_path: Path) -> None:
     text = page.read_text("utf-8")
     assert "mojo-molotov/ocarina/blob/1.1.0/a.py" in text
     assert "other/ocarina/blob/main/a.py" in text
+
+
+def test_a_skill_keeps_the_digest_of_its_own_content(tmp_path: Path) -> None:
+    skills = tmp_path / ".well-known/agent-skills"
+    skill = skills / "answer/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_bytes(b"https://github.com/mojo-molotov/ocarina/blob/main/a.py")
+
+    def digest() -> str:
+        return f"sha256:{hashlib.sha256(skill.read_bytes()).hexdigest()}"
+
+    before = digest()
+    index = skills / "index.json"
+    index.write_text(
+        json.dumps({"skills": [{"name": "answer", "digest": before}]}), "utf-8"
+    )
+    release.pin_links(tmp_path, "1.1.0")
+    assert digest() != before
+    assert json.loads(index.read_text("utf-8"))["skills"][0]["digest"] == digest()
