@@ -381,8 +381,9 @@ describe('build', () => {
     );
     await buildDashboard({ inputs: [input], output });
     const page = await read('index.html');
-    assert.match(page, /2 of 3 screenshots look nearly\s+identical/);
-    assert.match(page, /burst mode/i);
+    assert.match(page, /2 of 3 screenshots look almost\s+the\s+same\s+as\s+the\s+one\s+before/);
+    assert.match(page, /in\s+a\s+burst/);
+    assert.equal(page.match(/100% similar/g)?.length, 2);
   });
 
   test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {

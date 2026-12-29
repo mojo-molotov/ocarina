@@ -147,7 +147,8 @@ const PAGE_SIZE_SUITE = 10;
 const PAGE_SIZE_SCREENS = 12;
 const PAGE_SIZE_SLOW = 8;
 const PAGE_SIZE_HISTORY = 10;
-const PLAY_INTERVAL_MS = 1500;
+/** Long enough to read the name of a test and see where it goes. Never the pace of the run itself. */
+const PLAY_INTERVAL_MS = 2500;
 
 const section = one<HTMLElement>('#tests');
 const form = one<HTMLFormElement>('.filters');
@@ -1007,7 +1008,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     wtCard.append(wtHead, lanesEl, axis, legend);
     wrap.append(wtCard);
 
-    // 2. Run flow playback (figatellultimate-inspired, deliberately calm 1.5s step).
+    // 2. Run flow playback (figatellultimate-inspired, one event at a time, slow enough to read).
     const events: FlowEvent[] = [];
     for (const t of timed) {
       const start = t.startedMs ?? 0;

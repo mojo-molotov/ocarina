@@ -208,6 +208,23 @@ function splitKeyScreenshot(
 
 const SIMILARITY_THRESHOLD = 98;
 
+const similarityNote = (similar: number, total: number): Html =>
+  html`<div class="sim-warning">
+    <span class="ic" aria-hidden="true">⚠</span>
+    <div>
+      <p class="sim-title">
+        ${similar} of ${total} screenshots look almost the same as the one before
+      </p>
+      <p>
+        Often normal when they are taken in a burst. Open them to be sure: a small change can hide
+        in a large page.
+      </p>
+    </div>
+  </div>`;
+
+const similarityTag = (percent: number): Html =>
+  html`<span class="frame-sim">${percent}% similar</span>`;
+
 function consecutiveSimilarities(
   shots: readonly Screenshot[],
   fingerprints?: ReadonlyMap<string, Uint8Array>,
@@ -299,18 +316,7 @@ function screenshotSequence(
     ${
       hasSequence
         ? html`<div class="filmstrip-wrap">
-            ${
-              similarCount === 0
-                ? null
-                : html`<p class="sim-warning">
-                    <span class="ic" aria-hidden="true">⚠</span
-                    ><strong
-                      >${String(similarCount)} of ${String(all.length)} screenshots look nearly
-                      identical (≥${String(SIMILARITY_THRESHOLD)}%)</strong
-                    >
-                    — normal in burst mode.
-                  </p>`
-            }
+            ${similarCount === 0 ? null : similarityNote(similarCount, all.length)}
             <p class="filmstrip-label">
               ${all.length} frames${test.step !== null ? ` up to step ${String(test.step)}` : ''}
             </p>
@@ -322,9 +328,7 @@ function screenshotSequence(
                 const chip = shortStepLabel(shot, isFailShot);
                 const simPct = sims[idx] ?? null;
                 const simTag =
-                  simPct !== null && simPct >= SIMILARITY_THRESHOLD
-                    ? html` <span class="frame-sim">≈${simPct}%</span>`
-                    : null;
+                  simPct !== null && simPct >= SIMILARITY_THRESHOLD ? similarityTag(simPct) : null;
                 if (isKey) {
                   // Do not emit a second <img> for the key frame already shown in the stage above.
                   return html`<li class="frame is-active${isFailShot ? ' is-fail' : ''}">
@@ -339,7 +343,7 @@ function screenshotSequence(
                       <span class="frame-current"
                         >${isFailShot ? '✕ Failure screen' : 'Final screen'}</span
                       >
-                      <span class="frame-cap">${chip} · ${time(shot.at)}${simTag}</span>
+                      <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
                     </button>
                   </li>`;
                 }
@@ -359,7 +363,7 @@ function screenshotSequence(
                     data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                     >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
                   >
-                  <span class="frame-cap">${chip} · ${time(shot.at)}${simTag}</span>
+                  <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
                 </li>`;
               })}
             </ul>
@@ -633,18 +637,7 @@ function renderStepShots(
     ${
       hasMultiple
         ? html`<div class="filmstrip-wrap">
-            ${
-              similarCount === 0
-                ? null
-                : html`<p class="sim-warning">
-                    <span class="ic" aria-hidden="true">⚠</span
-                    ><strong
-                      >${String(similarCount)} of ${String(shots.length)} screenshots look nearly
-                      identical (≥${String(SIMILARITY_THRESHOLD)}%)</strong
-                    >
-                    — normal in burst mode.
-                  </p>`
-            }
+            ${similarCount === 0 ? null : similarityNote(similarCount, shots.length)}
             <p class="filmstrip-label">${shots.length} frames at this step</p>
             <ul class="filmstrip">
               ${shots.map((shot, idx) => {
@@ -653,9 +646,7 @@ function renderStepShots(
                 const chip = shortStepLabel(shot, isKey);
                 const simPct = sims[idx] ?? null;
                 const simTag =
-                  simPct !== null && simPct >= SIMILARITY_THRESHOLD
-                    ? html` <span class="frame-sim">≈${simPct}%</span>`
-                    : null;
+                  simPct !== null && simPct >= SIMILARITY_THRESHOLD ? similarityTag(simPct) : null;
                 if (isKey) {
                   return html`<li class="frame is-active is-fail">
                     <button
@@ -667,7 +658,7 @@ function renderStepShots(
                       aria-current="true"
                     >
                       <span class="frame-current">✕ Failure screen</span>
-                      <span class="frame-cap">${chip} · ${time(shot.at)}${simTag}</span>
+                      <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
                     </button>
                   </li>`;
                 }
@@ -687,7 +678,7 @@ function renderStepShots(
                     data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                     >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
                   >
-                  <span class="frame-cap">${chip} · ${time(shot.at)}${simTag}</span>
+                  <span class="frame-cap">${chip} · ${time(shot.at)}</span>${simTag}
                 </li>`;
               })}
             </ul>
