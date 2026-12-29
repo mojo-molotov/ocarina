@@ -229,6 +229,10 @@ see this fault: look at the page.
 `[text](/using-ocarina-with-ai)` works on the site only. In a PDF, the footnote printed `/using-ocarina-with-ai` and the link led nowhere.
 `absolute_url` gives it the full address, with `.html`.
 
+### Links to the same page
+
+`[text](#section)` stopped the build: ReportLab found no such destination (`format not resolved`). In a PDF, only the text of the link is printed.
+
 ### Date sorting
 
 PyYAML parses `YYYY-MM-DD` as `datetime.date`, not `str`. Use `.isoformat()` before sorting to avoid `TypeError`.
