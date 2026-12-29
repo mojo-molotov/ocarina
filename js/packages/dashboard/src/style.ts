@@ -298,7 +298,7 @@ main>*{min-width:0}
 .error-pre{padding:12px 14px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);color:var(--oc-ink)}
 .error-pre b{color:var(--oc-failed)}
 
-.log summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:44px;padding:4px 0;font-size:.9rem;font-weight:600;color:var(--oc-ink-soft);cursor:pointer;list-style:none}
+.log summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;padding:4px 0;font-size:.9rem;font-weight:600;color:var(--oc-ink-soft);cursor:pointer;list-style:none}
 .log summary::-webkit-details-marker{display:none}
 .log summary>span:first-child::before{content:'▸ ';color:var(--oc-muted)}
 .log summary .muted{font-weight:400}
@@ -317,6 +317,15 @@ main>*{min-width:0}
 .tech>summary::-webkit-details-marker{display:none}
 .tech>summary>span:first-child::before{content:'▸ ';color:var(--oc-muted)}
 .tech[open]>summary>span:first-child::before{content:'▾ '}
+/* The log and the details of a test: one group of two lines, under one separator. */
+.logged-story>.log{border-top:1px solid var(--oc-border);padding-top:8px}
+.logged-story>.log[open]{padding-bottom:8px}
+.logged-story:has(>.log)+.tech{margin-top:-18px;border-top:0}
+.logged-story:has(>.log)+.tech>summary{padding-top:0}
+.logged-story>.log>summary,.logged-story:has(>.log)+.tech>summary{min-height:36px;padding-block:0}
+@media(pointer:coarse){
+  .logged-story>.log>summary,.logged-story:has(>.log)+.tech>summary{min-height:44px}
+}
 .tech-body{display:grid;gap:14px;padding:12px 0 2px}
 
 .facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 28px;font-size:.875rem}
