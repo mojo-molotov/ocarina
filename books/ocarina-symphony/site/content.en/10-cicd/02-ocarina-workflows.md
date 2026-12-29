@@ -1,6 +1,6 @@
 ---
 title: "10.02 — ocarina workflows (framework)"
-description: "The ocarina framework's three workflows: main_ci for production, dev_ci for working branches and a monthly build on Python 3.15-dev."
+description: "The eight CI workflows of the ocarina repository: testing the framework, the examples and the books, then publishing a version without forgetting anything."
 weight: 2
 date: 2026-05-20
 series: ["ci-cd"]
@@ -9,88 +9,62 @@ series_order: 2
 
 # 10.02&nbsp;—&nbsp;`ocarina` workflows (framework)
 
-> Three workflows: `main_ci.yml` (production), `dev_ci.yml` (dev/feature/fix branches), `unstable_python_full_build.yml` (monthly cron on Python 3.15-dev).
+> Eight workflows in a single repository, which holds the framework, the dashboard, the three examples and the two books.
 
-## `main_ci.yml`
+Testing everything on every commit would take ages, for nothing: fixing a typo in a book can't break the framework. So each workflow only looks at what concerns it.
 
-### Trigger
+| Workflow                                                                                                                               | When                                          | What it does                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [`dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)                                         | Push to `dev`, `feature/**` and `fix/**`      | Style, tests and coverage, on Ubuntu                                                                   |
+| [`main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)                                       | Push and pull request to `main`               | The same tests, on Ubuntu and Windows, with two versions of Python                                     |
+| [`js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)                                           | When `js/` changes                            | Format and tests of the dashboard                                                                      |
+| [`examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)                                     | When Ocarina or an example changes            | Checks that the three examples work with this Ocarina                                                  |
+| [`books.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/books.yml)                                           | When `books/` changes                         | Checks and builds the two books (see [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md)) |
+| [`pages.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/pages.yml)                                           | Called by `main_ci` and `release`, or by hand | Publishes the site (see [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md))              |
+| [`release.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/release.yml)                                       | By hand                                       | Prepares a version, then publishes it                                                                  |
+| [`unstable_python_full_build.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/unstable_python_full_build.yml) | The 1st of the month                          | The tests on the next version of Python                                                                |
 
-```yaml
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      python_versions:
-        description: "Python versions to test"
-        type: choice
-        required: false
-        default: "Stable only"
-        options:
-          - "Stable only"
-          - "Stable + unstable (uses pre-built wheels)"
-```
+## `main_ci.yml`: before anything enters `main`
 
-`workflow_dispatch` with a Python-version choice. Lets the user _trigger_ a build with 3.15-dev (_pre-built wheels only_) without waiting for the monthly cron.
-
-### Setup job
+### Which versions of Python?
 
 ```yaml
 setup:
   runs-on: ubuntu-latest
   outputs:
-    python_stable: ${{ steps.versions.outputs.python_stable }}
+    python_matrix: ${{ steps.versions.outputs.python_matrix }}
     python_unstable: ${{ steps.versions.outputs.python_unstable }}
   steps:
     - id: versions
+      env:
+        PYTHON_VERSIONS_INPUT: ${{ github.event.inputs.python_versions }}
       run: |
-        echo "python_stable=3.14" >> $GITHUB_OUTPUT
-        echo "python_unstable=3.15-dev" >> $GITHUB_OUTPUT
-```
+        echo "python_unstable=3.16-dev" >> $GITHUB_OUTPUT
+        if [[ "$PYTHON_VERSIONS_INPUT" == *unstable* ]]; then
+          echo 'python_matrix=["3.14","3.15","3.16-dev"]' >> $GITHUB_OUTPUT
+        else
+          echo 'python_matrix=["3.14","3.15"]' >> $GITHUB_OUTPUT
+        fi
 
-A setup job produces outputs that later jobs consume. Centralizes the version config.
-
-### Test job (matrix)
-
-```yaml
 test:
+  name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
   needs: setup
+  continue-on-error: ${{ matrix.python-version == needs.setup.outputs.python_unstable }}
   strategy:
     fail-fast: false
     matrix:
       os: [ubuntu-latest, windows-latest]
-      python-version: ${{
-        contains(github.event.inputs.python_versions, 'unstable')
-          && fromJSON(format('["{0}", "{1}"]', needs.setup.outputs.python_stable, needs.setup.outputs.python_unstable))
-          || fromJSON(format('["{0}"]', needs.setup.outputs.python_stable))
-      }}
+      python-version: ${{ fromJSON(needs.setup.outputs.python_matrix) }}
 ```
 
-- If the `python_versions` input contains "_unstable_": matrix = `[3.14, 3.15-dev]`.
-- Otherwise: matrix = `[3.14]`.
-- Cross-OS: ubuntu + windows.
+A first job, `setup`, picks the versions, and the next ones use them. So when a new Python comes out, there is only one place to change.
 
-2 or 4 jobs depending on input.
+- **Python 3.14 and 3.15** are tested every time, on Ubuntu and Windows. That makes four jobs.
+- **Python 3.16**, still in the making, joins them when you run the workflow by hand and ask for it. If it fails, `continue-on-error` keeps it from blocking the rest.
 
-### venv cache
+With `fail-fast: false`, a job that fails doesn't stop the others. That's how you know whether the problem hits everyone, or only Windows.
 
-```yaml
-- name: Cache virtual environment
-  if: matrix.python-version == needs.setup.outputs.python_stable
-  id: cache-venv
-  uses: actions/cache@v5
-  with:
-    path: .venv
-    key: venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-dev.txt', 'requirements-dev.in') }}
-    restore-keys: |
-      venv-${{ runner.os }}-py${{ steps.setup-python.outputs.python-version }}-
-```
-
-Aggressively caches the venv directly for the _stable_ version. 3.15-dev moves fast; caching the venv would often be _stale_.
-
-### Install with wheels-only on unstable
+### Installing
 
 ```yaml
 - name: Install dependencies
@@ -103,183 +77,71 @@ Aggressively caches the venv directly for the _stable_ version. 3.15-dev moves f
     fi
 ```
 
-On 3.15-dev: `PIP_ONLY_BINARY=":all:"` forces pip to use **only pre-built wheels**&nbsp;—&nbsp;no Rust compilations in CI.
+The `.venv` is cached, except for the version in the making, which moves too fast: a cache would often be stale. For that one, `PIP_ONLY_BINARY=":all:"` only accepts packages that are already compiled. Nobody is here to compile Rust in CI.
 
-### Test
+Then come `make check-coding-style` and `make test`, which runs the Cram Tests and pytest. `PYTHONUTF8=1` forces the UTF-8 encoding, which avoids surprises on Windows.
 
-```yaml
-- name: Check coding style
-  run: |
-    . $VENV_ACTIVATE
-    make check-coding-style
+### The Allure report and the site
 
-- name: Run tests
-  shell: bash
-  env:
-    PYTHONUTF8: "1"
-  run: |
-    . $VENV_ACTIVATE
-    make test
-```
+Every job uploads its results, even when tests fail. The `allure-history` job gathers them and adds them to the history (see [`../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md)). It doesn't run on pull requests, for two reasons: changes that may never be merged don't belong in the history, and this job is allowed to write to the repository, a right you don't hand to a stranger's code.
 
-`PYTHONUTF8=1` forces UTF-8 encoding (useful on Windows). `make test` = cram + pytest with Allure output.
-
-### Upload Allure artifacts
+Once on `main`, all that's left is to publish:
 
 ```yaml
-- name: Upload Allure results
-  if: always()
-  uses: actions/upload-artifact@v7
-  with:
-    name: allure-results-${{ matrix.os }}-${{ matrix.python-version }}
-    path: allure-results/
-    retention-days: 1
-```
-
-Name per OS × Python. `retention-days: 1` (short).
-
-### Allure history job
-
-```yaml
-allure-history:
-  needs: test
-  if: always() && github.event_name != 'pull_request'
-  runs-on: ubuntu-latest
-  permissions:
-    contents: write
-  concurrency:
-    group: allure-history-push
-    cancel-in-progress: false
-  steps:
-    - uses: actions/checkout@v6
-    - uses: actions/download-artifact@v8
-      with:
-        pattern: allure-results-*
-        path: allure-results
-        merge-multiple: true
-    - uses: ./.github/actions/allure-history
-      with:
-        branch-name: allure-history
-```
-
-1. **`if: always() && github.event_name != 'pull_request'`**: runs even if tests fail, but _not_ on PRs (to avoid polluting history with unmerged PRs and out of vigilance against the Supply Chain Attack trend).
-2. **`merge-multiple: true`**: merges all `allure-results-*` artifacts into a single `allure-results/`.
-3. **Local composite action** `./.github/actions/allure-history` (see [`../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md)).
-
-### Deploy job
-
-```yaml
-deploy:
+pages:
+  name: Site
   needs: allure-history
-  if: always() && github.repository_visibility != 'private' && github.event_name != 'pull_request'
-  runs-on: ubuntu-latest
-  permissions:
-    pages: write
-    id-token: write
-  environment:
-    name: github-pages
-    url: ${{ steps.deployment.outputs.page_url }}
-  steps:
-    - uses: actions/download-artifact@v8
-      with: { name: allure-report, path: allure-report/ }
-    - name: Prepare Pages structure
-      run: |
-        mkdir -p pages-root
-        mv allure-report pages-root/allure-report
-    - uses: actions/upload-pages-artifact@v4
-      with: { path: pages-root/ }
-    - id: deployment
-      uses: actions/deploy-pages@v5
+  uses: ./.github/workflows/pages.yml
 ```
 
-The Allure report is served at https://mojo-molotov.github.io/ocarina/allure-report/
+The report is at https://mojo-molotov.github.io/ocarina/allure-report/
 
-## `dev_ci.yml`
+## `dev_ci.yml`: a quick answer
 
-```yaml
-on:
-  push:
-    branches: [dev, "feature/**", "fix/**"]
-  pull_request:
-    branches: [dev]
-  workflow_dispatch:
+On a working branch, you want to know fast whether you broke something. So this workflow sticks to Ubuntu and Python 3.14, and publishes nothing.
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      # ... setup ...
-      - name: Check coding style
-        run: make check-coding-style
-      - name: Run tests
-        run: make test
+It also shows the test coverage in the run's summary, even when a test fails. No threshold is set: it's information, not a condition. The "complexity" column is hidden, because coverage.py doesn't compute it. It would always read 0, and make the code look miraculously simple.
 
-      - name: Coverage summary
-        if: always()
-        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95
-        with:
-          filename: coverage.xml
-          format: markdown
-          output: both
-          hide_complexity: true
+## `examples.yml`: the examples follow Ocarina
 
-      - name: Add coverage to job summary
-        if: always()
-        run: cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
+People copy the examples to start a project. So an example that lags behind the framework would be the worst kind of documentation: code that looks official and doesn't work.
+
+For each example, on Ubuntu and Windows, the workflow does what a newcomer would do. It copies it out of the repository, installs it with the Ocarina of the commit, then checks it: mypy, ruff, the pre-commit hooks, and `main.py --help`, which is enough to load every import. The same command works on your machine:
+
+```bash
+bash tooling/check-example.sh ocarina-example .
 ```
 
-No OS matrix. No Allure history. No deploy. Just check-style + fast tests — plus a coverage summary.
+No browser is opened. The real tests visit live sites, and a site that is down must not block a pull request. So you run those by hand, by ticking the `browsers` box.
 
-Triggers: `dev`, `feature/**`, `fix/**` branches. Lets contributors check their branches without touching main.
+## `js_ci.yml`: the dashboard
 
-**Coverage summary.** A final step parses the `coverage.xml` already produced by pytest-cov and renders it into the run's GitHub step summary (via `irongut/CodeCoverageSummary`, pinned to a commit SHA). Both steps are `if: always()`, so the summary shows up even when tests fail. No threshold is configured: it is purely informational and never gates the build. The complexity column is hidden (`hide_complexity: true`) because coverage.py / pytest-cov don't compute cyclomatic complexity, so the Cobertura value is always 0 and the column would only mislead.
+The dashboard, in `js/`, is an npm package. Its format and its tests are checked with Node.js 24, on Ubuntu and Windows. `npm ci --ignore-scripts` installs the dependencies without running their install scripts, a favorite way in for Supply Chain Attacks.
 
-## `unstable_python_full_build.yml`
+## `release.yml`: publishing without forgetting anything
 
-```yaml
-name: Unstable Python Full Build
+A single version covers the Python package, the npm package and the examples. By hand, you would have to change the same number everywhere, publish in two places, set a tag, then put the books online. Forgetting one of them is all it takes.
 
-on:
-  schedule:
-    - cron: "0 3 1 * *"
-  workflow_dispatch:
+The workflow handles it, but **it never starts on its own**. You run it by hand, on `main`, up to three times:
 
-jobs:
-  full-unstable-build:
-    if: github.ref == 'refs/heads/main'
-    name: Python 3.15-dev on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: 3.15-dev
-          allow-prereleases: true
-          cache: pip
-      # ... install + check-coding-style + run tests ...
+1. **`rehearse`** packs and checks everything, and publishes nothing. It's the dress rehearsal.
+2. **`release`, with a version number**, writes that number everywhere and pushes a branch. A person opens the pull request, writes what changed and merges it.
+3. **`release`, without a number**, publishes.
+
+```
+  plan ─► pack ─┬─► verify         ─┐
+                ├─► verify-npm     ─┼─► pypi ─► npm ─► tag ─► pages
+                └─► verify-books   ─┘
 ```
 
-| Mechanic                              | Detail                                                    |
-| ------------------------------------- | --------------------------------------------------------- |
-| `cron: "0 3 1 * *"`                   | 03:00 UTC, 1st of each month                              |
-| `if: github.ref == 'refs/heads/main'` | Runs _only_ on main, not on a fork or other branch        |
-| `python-version: 3.15-dev`            | Force 3.15 pre-release                                    |
-| `allow-prereleases: true`             | setup-python accepts pre-releases                         |
-| `cache: pip`                          | Cache pip only (not .venv, too aggressive on pre-release) |
+The files are built only once, by `pack`. Those very files are checked, then published: the three examples are installed with them, on Ubuntu and Windows, and the books are built again. Nothing leaves until everything passes.
 
-| Weekly                      | Monthly                        |
-| --------------------------- | ------------------------------ |
-| Faster regression detection | Enough (3.15-dev moves slowly) |
-| More CI quota used          | Economical                     |
+If a release stops halfway, re-run the failed jobs of the same run. It goes on with the same files, and skips what PyPI and npm already have.
 
-The author chose a monthly cadence.
+As for security, there is **no password to steal**. The job proves its identity to PyPI and npm with a token that is only good for this run (`id-token: write`). So no key is stored in GitHub, and none lies around on a machine.
 
-## stable + unstable
+## Once a month, the next version of Python
 
-`unstable_python_full_build.yml` _is not_ part of `main_ci`.
+`unstable_python_full_build.yml` starts on the first of each month, at 3 a.m. UTC. The tests then run on Python 3.16, still in the making. Problems show up months before the release, rather than on the day.
 
-3.15-dev moves fast and may break for reasons unrelated to Ocarina. The monthly cron gives notification without blocking.
+This workflow stands apart, and blocks nobody: a version in the making can break for reasons that have nothing to do with Ocarina. Once a month is enough. More often would mostly burn CI time.

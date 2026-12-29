@@ -13,15 +13,16 @@ series_order: 6
 
 ## One site for everything
 
-GitHub Pages gives **one site per repository**, and replaces it entirely each time. So the two books and the test report are published together:
+GitHub Pages gives **one site per repository**, and replaces it entirely each time. So the two books, the test report and the dashboard demos are published together:
 
-| Address                   | Content                |
-| ------------------------- | ---------------------- |
+| Address                   | Content                 |
+| ------------------------- | ----------------------- |
 | `/ocarina/melody/`        | The Melody of Ocarina   |
 | `/ocarina/symphony/`      | The Symphony of Ocarina |
-| `/ocarina/allure-report/` | The tests of Ocarina   |
+| `/ocarina/allure-report/` | The tests of Ocarina    |
+| `/ocarina/demos/`         | Sample dashboards       |
 
-Publishing one of them alone would delete the other two. That is why no other workflow publishes the site.
+Publishing one of them alone would delete all the others. That is why no other workflow publishes the site.
 
 ## `books.yml`
 

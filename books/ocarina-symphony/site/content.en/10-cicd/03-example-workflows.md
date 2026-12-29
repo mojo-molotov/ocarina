@@ -11,6 +11,8 @@ series_order: 3
 
 > See also [`../07-ocarina-example/11-ci.md`](../07-ocarina-example/11-ci.md)
 
+These workflows ship with the example, in [`ocarina/examples/`](https://github.com/mojo-molotov/ocarina/tree/main/examples). They run once you make it your own repository. In `ocarina`, `examples.yml` is what checks the example (see [`02-ocarina-workflows.md`](02-ocarina-workflows.md)).
+
 ## Overview
 
 | Workflow      | Trigger                        | OS                                                                                  | Effect                                                               | Note             |
@@ -21,13 +23,13 @@ series_order: 3
 
 ## vs `ocarina/main_ci.yml`
 
-| Aspect                  | `ocarina/main_ci.yml`            | `ocarina-example/main_ci.yml` |
-| ----------------------- | -------------------------------- | ----------------------------- |
-| **Unit tests**          | Yes (pytest + cram)              | **No**                        |
-| **Allure history**      | Yes                              | No                            |
-| **GitHub Pages deploy** | Yes (Allure report)              | No                            |
-| **OS matrix**           | Yes (ubuntu&nbsp;+&nbsp;windows) | Yes (same)                    |
-| **Python matrix**       | Optional (3.14 or 3.14+3.15)     | No (3.14 only)                |
+| Aspect                  | `ocarina/main_ci.yml`              | `ocarina-example/main_ci.yml`                |
+| ----------------------- | ---------------------------------- | -------------------------------------------- |
+| **Unit tests**          | Yes (pytest + cram)                | **No**                                       |
+| **Allure history**      | Yes                                | No                                           |
+| **GitHub Pages deploy** | Yes (Allure report)                | No                                           |
+| **OS matrix**           | Yes (ubuntu&nbsp;+&nbsp;windows)   | Yes (same)                                   |
+| **Python matrix**       | 3.14 and 3.15, plus 3.16 on demand | 3.14, plus a version in the making on demand |
 
 `ocarina` tests itself (unit tests) in CI. `ocarina-example` only runs static checks in CI; its e2e tests are fired on demand via `e2e.yml`.
 
@@ -57,7 +59,7 @@ e2e:
   environment: OC
 ```
 
-- Holds the `secrets`: `IGOR_API_KEY`, `DASH_USERNAME`, `DASH_PASSWORD`.
+- Holds one secret, `IGOR_API_KEY`. The dashboard's username and password are written in clear in the workflow: the Igoristan is a demo site, and everybody knows them.
 - Can require manual approval before running (useful when consuming quota).
 
 The user dispatching the workflow must have access to the OC environment.
@@ -65,18 +67,17 @@ The user dispatching the workflow must have access to the OC environment.
 ## Artifacts
 
 ```yaml
-- name: Upload artifacts
+- name: Upload screenshots
   if: always()
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
-    name: e2e-traces
-    path: |
-      .screenshots/
-      .ocarina_logs/
-      .reports/
+    name: screenshots # ... logs, reports
+    path: ${{ github.workspace }}/.screenshots/
+    retention-days: 30
+    include-hidden-files: true
 ```
 
-`if: always()`: upload even if the run failed. So you can inspect _why_ it failed.
+`if: always()`: upload even if the run failed. So you can inspect _why_ it failed. There are three archives, kept for 30 days:
 
 1. `.screenshots/`: all screenshots.
 2. `.ocarina_logs/`: `cycle/campaign/suite/test.log` log tree.
@@ -100,6 +101,6 @@ The user dispatching the workflow must have access to the OC environment.
   uses: browser-actions/setup-firefox@<commit-sha>
 ```
 
-Public action that installs the Firefox version matching the downloaded `geckodriver`.
+Public action that installs Firefox, which the `geckodriver` downloaded just before will drive.
 
 _Version pinning_ by SHA is used everywhere for all non-official actions (not prefixed with `actions/`) to mitigate Supply Chain Attack risks.

@@ -12,6 +12,8 @@ tags: ["selenium"]
 
 > Voir aussi [`../08-ai-example/09-ci-matrix.md`](../08-ai-example/09-ci-matrix.md)
 
+Comme ceux d'`ocarina-example`, ces workflows sont livrés avec l'exemple et tournent quand on en fait son propre dépôt (cf. [`03-example-workflows.md`](03-example-workflows.md)).
+
 ## Vue d'ensemble
 
 | Workflow           | Trigger                 | OS                                            | Effet                                                                             | Note              |
@@ -57,13 +59,9 @@ echo "Dyno is warm"
 > No Python-side fix exists. Strip the frames with sed before they land.
 > pipefail preserves Python's exit code through the pipe.
 
-- ChromeDriver, en cas d'erreur, dump des stack frames C++ illisibles (`#0 0x7f3b... <unknown>`).
-- Selenium les remonte _dans le message d'exception_.
-- Pollue les logs et la sortie `pretty_print_results`
-- Pas de correctif pertinent à faire directement dans le code Python.
-- `sed` les vire _avant_ que ça n'atteigne l'utilisateur, directement depuis le shell.
+En cas d'erreur, ChromeDriver crache des lignes de C++ illisibles (`#0 0x7f3b... <unknown>`), et Selenium les recopie _dans le message de l'exception_. On les retrouve donc partout, dans les logs comme dans le résumé de `pretty_print_results`. Rien ne permet de l'éviter proprement en Python, alors `sed` les vire directement dans le shell, avant que quelqu'un ait à les lire.
 
-`set -o pipefail` préserve l'exit code de Python.
+Sans `set -o pipefail`, c'est le code de sortie de `sed` qui compterait, et la CI annoncerait un succès même quand les tests échouent.
 
 ## `fail-fast: false`
 
@@ -78,8 +76,7 @@ strategy:
         driver: chromedriver
 ```
 
-Si Firefox fail, Chrome continue.  
-La valeur est dans la **comparaison** des deux runs.
+Si les tests échouent avec Firefox, ceux de Chrome continuent. Tout l'intérêt est de **comparer** les deux.
 
 ## `WAIT_TIMEOUT: 15`
 
@@ -89,7 +86,7 @@ env:
   WAIT_TIMEOUT: 15
 ```
 
-15 secondes au lieu du default 10. Compense les latences Heroku dyno qui peuvent être supérieures à la moyenne même après _cold-start_ (même avec warm-up curl, les requêtes suivantes peuvent être lentes).
+On attend jusqu'à 15 secondes, au lieu de 10 par défaut. Même une fois réveillé par `curl`, le serveur Heroku reste parfois lent.
 
 Rappel&nbsp;: `_NOT_CONFIRMED_TIMEOUT = 10` (dans `confirmation.py`) **n'est pas affecté** (cf. [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)).
 
@@ -117,17 +114,12 @@ Rappel&nbsp;: `_NOT_CONFIRMED_TIMEOUT = 10` (dans `confirmation.py`) **n'est pas
 - name: Install chromedriver
   if: matrix.browser == 'chrome'
   run: |
-    CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
-    wget -q -O chromedriver.zip \
-      "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
-    unzip -q chromedriver.zip
-    mv chromedriver-linux64/chromedriver ./chromedriver
-    chmod +x ./chromedriver
+    google-chrome-stable --version
+    cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+    ./chromedriver --version
 ```
 
-`ubuntu-latest` ships `google-chrome-stable`. On extrait sa version exacte, on télécharge le chromedriver matché depuis le CDN officiel Google `chrome-for-testing-public`.
-
-→ Garantit la compatibilité Chrome&nbsp;↔&nbsp;ChromeDriver.
+`ubuntu-latest` contient déjà Chrome et le ChromeDriver qui va avec, dans `$CHROMEWEBDRIVER`. Il suffit de le copier. Les deux versions vont donc toujours ensemble, et il n'y a rien à télécharger.
 
 ## `Enumerate traces`
 
@@ -137,11 +129,11 @@ Rappel&nbsp;: `_NOT_CONFIRMED_TIMEOUT = 10` (dans `confirmation.py`) **n'est pas
   run: |
     sync
     find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
-    find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+    find $GITHUB_WORKSPACE/.ocarina_logs* -type f 2>/dev/null || true
     find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
 ```
 
-Step qui _force une synchronisation du système de fichiers_ et _liste_ les traces produites avant l'upload. Permet de voir directement dans les logs GitHub quels fichiers ont été générés.
+`sync` s'assure que tout est bien écrit sur le disque, puis `find` liste les fichiers. On voit ainsi ce que le run a produit, directement dans les logs de GitHub.
 
 ## Upload artifacts par navigateur
 
@@ -152,9 +144,9 @@ Step qui _force une synchronisation du système de fichiers_ et _liste_ les trac
   with:
     name: screenshots-${{ matrix.browser }}
     path: .screenshots/
-    retention-days: 7
+    retention-days: 30
+    include-hidden-files: true
+    if-no-files-found: error
 ```
 
-Noms **incluant le navigateur** (`screenshots-firefox`, `screenshots-chrome`). Pas de collision entre les deux runs parallèles.
-
-Conservé 7 jours.
+Le nom contient celui du navigateur (`screenshots-firefox`, `screenshots-chrome`), pour que les deux runs n'écrasent pas leurs fichiers. `include-hidden-files` est indispensable&nbsp;: le nom du dossier commence par un point, et il serait ignoré sans cela. Les archives sont conservées 30 jours.

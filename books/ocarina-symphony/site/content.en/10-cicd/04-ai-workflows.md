@@ -12,6 +12,8 @@ tags: ["selenium"]
 
 > See also [`../08-ai-example/09-ci-matrix.md`](../08-ai-example/09-ci-matrix.md)
 
+Like those of `ocarina-example`, these workflows ship with the example and run once you make it your own repository (see [`03-example-workflows.md`](03-example-workflows.md)).
+
 ## Overview
 
 | Workflow           | Trigger                 | OS                                           | Effect                                                             | Note          |
@@ -116,17 +118,12 @@ Reminder: `_NOT_CONFIRMED_TIMEOUT = 10` (in `confirmation.py`) **is not affected
 - name: Install chromedriver
   if: matrix.browser == 'chrome'
   run: |
-    CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
-    wget -q -O chromedriver.zip \
-      "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
-    unzip -q chromedriver.zip
-    mv chromedriver-linux64/chromedriver ./chromedriver
-    chmod +x ./chromedriver
+    google-chrome-stable --version
+    cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+    ./chromedriver --version
 ```
 
-`ubuntu-latest` ships `google-chrome-stable`. We extract its exact version, download the matching chromedriver from Google's official `chrome-for-testing-public` CDN.
-
-This guarantees Chrome ↔ ChromeDriver version compatibility.
+`ubuntu-latest` already has Chrome and the ChromeDriver that goes with it, in `$CHROMEWEBDRIVER`. Copying it is enough. The two versions always match, and there is nothing to download.
 
 ## `Enumerate traces`
 
@@ -136,7 +133,7 @@ This guarantees Chrome ↔ ChromeDriver version compatibility.
   run: |
     sync
     find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
-    find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+    find $GITHUB_WORKSPACE/.ocarina_logs* -type f 2>/dev/null || true
     find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
 ```
 
@@ -151,9 +148,11 @@ Step that _forces a filesystem sync_ and _lists_ produced traces before upload. 
   with:
     name: screenshots-${{ matrix.browser }}
     path: .screenshots/
-    retention-days: 7
+    retention-days: 30
+    include-hidden-files: true
+    if-no-files-found: error
 ```
 
 Names **including the browser** (`screenshots-firefox`, `screenshots-chrome`). No collision between the two parallel runs.
 
-Retained 7 days.
+`include-hidden-files` is a must: the folder's name starts with a dot, and it would be ignored otherwise. The archives are kept for 30 days.

@@ -13,15 +13,16 @@ series_order: 6
 
 ## Un seul site pour tout
 
-GitHub Pages donne **un site par dépôt**, et le remplace entièrement à chaque fois. Les deux livres et le rapport de tests sont donc publiés ensemble&nbsp;:
+GitHub Pages donne **un site par dépôt**, et le remplace entièrement à chaque fois. Les deux livres, le rapport de tests et les démonstrations du dashboard sont donc publiés ensemble&nbsp;:
 
-| Adresse                   | Contenu                |
-| ------------------------- | ---------------------- |
-| `/ocarina/melody/`        | La Mélodie d'Ocarina   |
-| `/ocarina/symphony/`      | La Symphonie d'Ocarina |
-| `/ocarina/allure-report/` | Les tests d'Ocarina    |
+| Adresse                   | Contenu                  |
+| ------------------------- | ------------------------ |
+| `/ocarina/melody/`        | La Mélodie d'Ocarina     |
+| `/ocarina/symphony/`      | La Symphonie d'Ocarina   |
+| `/ocarina/allure-report/` | Les tests d'Ocarina      |
+| `/ocarina/demos/`         | Des dashboards d'exemple |
 
-En publier un seul effacerait les deux autres. C'est pourquoi aucun autre workflow ne publie le site.
+En publier un seul effacerait tous les autres. C'est pourquoi aucun autre workflow ne publie le site.
 
 ## `books.yml`
 
