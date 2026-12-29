@@ -21,7 +21,7 @@ All the information exists, but nothing ties it together. That's the job of the 
 ```
   RecordedResult ───────┐
                         ├─► generate_run_manifest ─► <run_id>.json
-  EventLogger ─► events ┘                                  │
+  EventLogger ─► events ┘                                 │
                                                           ▼
                                                  generate_dashboard ─► the site
 ```

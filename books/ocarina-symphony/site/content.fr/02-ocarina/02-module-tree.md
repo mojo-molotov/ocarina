@@ -1,6 +1,6 @@
 ---
 title: "02.02 — Arborescence du module ocarina"
-description: "L'arborescence du module Python ocarina : 134 fichiers répartis en quatre couches conceptuelles, du railway aux composants opinionated."
+description: "L'arborescence du module Python ocarina : 148 fichiers répartis en six couches, du railway aux composants opinionated."
 weight: 2
 date: 2026-05-20
 series: ["ocarina"]
@@ -9,7 +9,7 @@ series_order: 2
 
 # 02.02&nbsp;—&nbsp;Arborescence du module `ocarina`
 
-Le module Python source contient **134 fichiers `.py`** répartis en quatre couches conceptuelles.
+Le module Python source contient **148 fichiers `.py`**, répartis en six couches.
 
 ```
 src/ocarina/
@@ -32,6 +32,7 @@ src/ocarina/
 │   ├── test_runner.py                       # TestRunner[Driver]
 │   ├── oc_test.py                           # TestName / TestScenario / TestScenarioFragment
 │   ├── oc_test_layers.py                    # TestResult / TestSuiteResult / TestCampaignResults / TestCycleResults
+│   ├── failure_cause.py                     # FailureCause / IsInfraCrash
 │   ├── selenium/
 │   │   ├── built_web_driver.py              # BuiltSeleniumWebDriver
 │   │   ├── oc_test_scenario.py
@@ -50,6 +51,7 @@ src/ocarina/
 │       ├── no_matching_branch.py            # NoMatchingBranchError
 │       ├── pages.py                         # PageVerificationError
 │       ├── driver_died.py                   # DriverDiedError
+│       ├── no_test_selected.py              # NoTestSelectedError
 │       └── campaigns.py
 │
 ├── custom_invariants/                       # Couche 2 : invariants prêts-à-l'emploi
@@ -66,6 +68,8 @@ src/ocarina/
 ├── ports/                                   # Couche 3 : ports (interfaces)
 │   ├── __init__.py
 │   ├── ilogger.py                           # ILogger (ABC)
+│   ├── ireadable_log.py                     # IReadableLog (Protocol, facultatif)
+│   ├── iscoped_logger.py                    # IScopedLogger (Protocol, facultatif) + LogScope
 │   └── itake_screenshot.py                  # ITakeScreenshot[Driver] (Protocol)
 │
 ├── pom/                                     # Couche 3 : Page Object Model
@@ -98,7 +102,11 @@ src/ocarina/
 │   │   ├── oc_test_suite.py                 # class TestSuite[Driver]
 │   │   ├── oc_test_campaign.py              # class TestCampaign[Driver] + campaign_has_failed
 │   │   ├── oc_test_cycle.py                 # class TestCycle[Driver] + type Mode + has_test_cycle_failed
+│   │   ├── attempts.py                      # Attempt / RecordedResult / attempts_of / tags_of / copy_of / is_retried / is_flaky
+│   │   ├── classify_failure.py              # classify_failure : navigateur mort, ou application et test
 │   │   ├── filter_tests_by_ids.py
+│   │   ├── tags.py                          # type Tags + as_tags
+│   │   ├── test_copy.py                     # TestCopy (numéro et préfixe d'une copie)
 │   │   ├── watcher.py                       # class Watcher[Driver]
 │   │   ├── internals/
 │   │   │   ├── __init__.py
@@ -136,6 +144,7 @@ src/ocarina/
 │   │   ├── create_drivers_pool.py           # create_selenium_drivers_pool
 │   │   ├── create_screenshotter.py          # create_selenium_screenshotter
 │   │   ├── driver_healthcheck.py            # driver_healthcheck (ping driver.title)
+│   │   ├── is_infra_crash.py                # is_selenium_infra_crash
 │   │   └── mixins.py                        # SeleniumTitleMixin (détrompeur de typage)
 │   └── playwright/
 │       ├── __init__.py
@@ -144,6 +153,7 @@ src/ocarina/
 │       ├── create_screenshotter.py          # create_playwright_screenshotter + _playwright_save_full_page
 │       ├── driver.py                        # class PlaywrightDriver (wrapper sync)
 │       ├── driver_healthcheck.py            # playwright_driver_healthcheck (ping driver.title)
+│       ├── is_infra_crash.py                # is_playwright_infra_crash
 │       └── mixins.py                        # PlaywrightTitleMixin (détrompeur de typage)
 │
 └── opinionated/                             # Couche 6 : opt-in, tout ce qui est "joli mais remplaçable"
@@ -151,10 +161,13 @@ src/ocarina/
     ├── consts/loggers_choices.py            # LOGGERS_CHOICES = ("terminal", "file", "terminal+file", "muted")
     ├── infra/
     │   ├── __init__.py
+    │   ├── env.py                           # EnvGetters (variables d'environnement typées)
+    │   ├── run_id.py                        # create_run_id
     │   └── act_counter.py                   # ThreadsBasedActCounter (compteur thread-local)
     ├── cli/
     │   ├── __init__.py
     │   ├── builder.py                       # CliBuilder + CliArg + _SilentArgumentParser
+    │   ├── cli_store_singleton.py           # CliStoreSingleton (le premier push gagne)
     │   ├── store.py                         # CliStore[TKeys] + _CliField[T] + field(...)
     │   ├── phantoms.py                      # phantom_validate (no-op predicate)
     │   ├── selenium/
@@ -178,6 +191,7 @@ src/ocarina/
     │   ├── file_logger.py                   # FileLogger (taxonomie -> arbre de fichiers)
     │   ├── print_and_file_logger.py
     │   ├── muted_logger.py
+    │   ├── event_logger.py                  # EventLogger + EventsLog (événements JSONL)
     │   ├── custom_types/supported_loggers.py
     │   └── utils/
     │       ├── __init__.py
@@ -189,6 +203,8 @@ src/ocarina/
             ├── pretty_print_results.py      # rapport ANSI hiérarchique
             ├── results_to_json.py           # générateur JSON
             ├── docx_tests_proofs.py         # générateur DOCX (consomme l'arbre de logs)
+            ├── run_manifest.py              # generate_run_manifest + RunMetadata
+            ├── dashboard.py                 # generate_dashboard
             └── timing.py                    # context manager `with timing(prefix="Duration:")`
 ```
 
@@ -233,19 +249,20 @@ src/ocarina/
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-Cette **stratification stricte** garantit l'absence de _cycles d'import_ et permet de remplacer chaque couche supérieure sans toucher aux couches inférieures&nbsp;:
+Chaque couche s'appuie surtout sur celles d'en dessous. On peut donc remplacer un morceau d'une couche du haut sans toucher au reste&nbsp;:
 
-| Substituer            | Conséquence                                                                                                                                                                                                                           |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`opinionated/`**    | On garde le DSL et l'orchestration. Aucune perte. Voir [`11-opinionated/`](11-opinionated/README.md).                                                                                                                                 |
-| **`infra/selenium/`** | Ocarina livre désormais **les deux**&nbsp;: `infra/selenium/` et `infra/playwright/`. On en choisit un, ou on ajoute Puppeteer / un fake driver&nbsp;: la signature à respecter est `BuiltWebDriver[Driver] = tuple[Driver, Effect]`. |
-| **`pom/selenium/`**   | Idem&nbsp;: `POMBase` est agnostique. Un `pom/playwright/` est livré à côté.                                                                                                                                                          |
+| Substituer            | Conséquence                                                                                                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`opinionated/`**    | On garde le DSL et l'orchestration, et on écrit sa propre ligne de commande, ses loggers ou ses rapports. Voir [`11-opinionated/`](11-opinionated/README.md).                                   |
+| **`infra/selenium/`** | On prend `infra/playwright/`, fourni lui aussi, ou on écrit le sien, pour un autre outil ou pour un faux driver. La signature à respecter est `BuiltWebDriver[Driver] = tuple[Driver, Effect]`. |
+| **`pom/selenium/`**   | `POMBase` ne dépend d'aucun outil, et `pom/playwright/` est fourni à côté.                                                                                                                      |
 
-## Relation d'imports
+## Qui importe qui
 
-| import brisant isolation                            | Constat                                                                                                                                                                                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `railway/result.py` importe quelque chose d'Ocarina | **Non**. Aucune dépendance interne.                                                                                                                                                                                                     |
-| `custom_types/` importe `dsl/`                      | **Non**. Toutes les flèches vont dans l'autre sens.                                                                                                                                                                                     |
-| `dsl/` importe `infra/`                             | **Quasi non**&nbsp;: seule l'orchestration appelle l'`ActCounter` (instance par défaut) issue de `opinionated/infra/`, et `WebDriversPool` du `infra/`. Mais le DSL pur (`testing_with_railway/`, `invariants/`) ne touche pas l'infra. |
-| `ports/` importe `infra/`                           | **Non**. Les ports sont au-dessus de l'infra.                                                                                                                                                                                           |
+| Question                                               | Constat                                                                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `railway/` importe-t-il autre chose d'Ocarina&nbsp;?   | **Non**. Aucune dépendance interne.                                                                                  |
+| `custom_types/` importe-t-il `dsl/` ou `infra/`&nbsp;? | **Un peu**, seulement pour nommer des types&nbsp;: `ChainRunner`, `Watcher`, `WebDriversPool` et `PlaywrightDriver`. |
+| `dsl/` importe-t-il `infra/`&nbsp;?                    | **L'orchestration, oui**&nbsp;: elle a besoin de la pool de drivers. `testing_with_railway/` et `invariants/`, non.  |
+| `dsl/` importe-t-il `opinionated/`&nbsp;?              | **Deux valeurs par défaut**&nbsp;: l'`ActCounter`, qui compte les étapes, et le `MutedLogger` de `match_page`.       |
+| `ports/` importe-t-il `infra/`&nbsp;?                  | **Non**. Les ports disent ce qu'il faut, sans savoir qui le fait.                                                    |
