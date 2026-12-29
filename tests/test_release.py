@@ -79,17 +79,17 @@ def _edit(path: Path, old: str, new: str) -> None:
     path.write_text(text.replace(old, new), "utf-8")
 
 
-def test_a_version_goes_everywhere(repo: Path) -> None:
+def test_ocarina_and_its_examples_share_a_version(repo: Path) -> None:
     assert release.state(repo) == "version"
+    dashboard = release.dashboard_version(repo)
     release.bump(repo, "1.1.0")
 
+    assert release.dashboard_version(repo) == dashboard
     assert release.state(repo) == "publish"
     assert release.problems(repo) == []
     notes = release.section((repo / "CHANGELOG.md").read_text("utf-8"), "1.1.0")
     assert notes.startswith("- New.")
     assert "Old." not in notes
-    lock = json.loads((repo / "js/package-lock.json").read_text("utf-8"))
-    assert lock["packages"]["packages/dashboard"]["version"] == "1.1.0"
     workflow = repo / "examples/ocarina-example/.github/workflows/main_ci.yml"
     assert "ref: 1.1.0 # the suite gardener" in workflow.read_text("utf-8")
 
@@ -141,10 +141,41 @@ def test_an_example_left_behind_is_seen(repo: Path) -> None:
 
     _edit(project, "ocarina==1.0.0", "ocarina==1.1.0")
     node = repo / "examples/ocarina-example/package.json"
-    _edit(node, '"1.1.0"', '"1.0.0"')
+    version = release.dashboard_version(repo)
+    _edit(node, f'"{version}"', '"0.0.1"')
     assert release.problems(repo) == [
-        "ocarina-example does not ask for @ocarina/dashboard 1.1.0."
+        f"ocarina-example does not ask for @ocarina/dashboard {version}."
     ]
+
+
+def test_the_dashboard_has_its_own_version(repo: Path) -> None:
+    release.bump(repo, "1.1.0")
+    release.bump_dashboard(repo, "7.0.0")
+
+    assert release.current_version(repo) == "1.1.0"
+    assert release.dashboard_version(repo) == "7.0.0"
+    lock = json.loads((repo / "js/package-lock.json").read_text("utf-8"))
+    assert lock["packages"]["packages/dashboard"]["version"] == "7.0.0"
+    assert release.problems(repo) == []
+    with pytest.raises(release.ReleaseError, match=r"is not after 7\.0\.0"):
+        release.bump_dashboard(repo, "7.0.0")
+
+
+def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    page = repo / "js/packages/dashboard/src/page.ts"
+    page.parent.mkdir()
+    page.write_text("old", "utf-8")
+    for command in (["add", "."], ["commit", "-q", "-m", "x"], ["tag", "1.0.1"]):
+        subprocess.run([*git, *command], cwd=repo, check=True)
+    release.bump(repo, "1.1.0")
+    assert release.problems(repo) == []
+
+    page.write_text("new", "utf-8")
+    (problem,) = release.problems(repo)
+    assert "changed since 1.0.1" in problem
+    release.bump_dashboard(repo, "7.0.0")
+    assert release.problems(repo) == []
 
 
 def test_links_point_to_the_release(tmp_path: Path) -> None:

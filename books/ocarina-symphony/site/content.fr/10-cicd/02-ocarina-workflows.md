@@ -120,13 +120,15 @@ Le dashboard, rangé dans `js/`, est un paquet npm. Son format et ses tests sont
 
 ## `release.yml`&nbsp;: publier sans rien oublier
 
-Une seule version vaut pour le paquet Python, le paquet npm et les exemples. À la main, il faudrait changer le même numéro partout, publier à deux endroits, poser un tag, puis mettre les livres en ligne. Il suffirait d'en oublier un.
+Le paquet Python et les exemples partagent une version. Le dashboard a la sienne, qui ne change que lorsqu'il change. À la main, il faudrait mettre à jour chaque numéro au bon endroit, publier sur PyPI et sur npm, poser un tag, puis mettre les livres en ligne. Il suffirait d'en oublier un.
 
 Le workflow s'en charge, mais **il ne part jamais tout seul**. On le lance à la main, sur `main`, jusqu'à trois fois&nbsp;:
 
 1. **`rehearse`** fabrique et vérifie tout, sans rien publier. C'est la répétition générale.
-2. **`release`, avec un numéro de version**, écrit ce numéro partout et pousse une branche. Une personne ouvre la pull request, écrit ce qui a changé et la fusionne.
+2. **`release`, avec un numéro de version**, écrit ce numéro dans Ocarina et dans les exemples, puis pousse une branche. Une personne ouvre la pull request, écrit ce qui a changé et la fusionne.
 3. **`release`, sans numéro**, publie.
+
+Le dashboard ne part sur npm que si sa version n'y est pas encore. S'il a changé sans changer de version, rien n'est publié.
 
 ```
   plan ─► pack ─┬─► verify         ─┐

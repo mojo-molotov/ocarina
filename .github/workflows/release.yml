@@ -146,7 +146,13 @@ jobs:
           npm run format:check
           npm test
           mkdir -p ../dist/npm
-          npm pack --workspaces --pack-destination ../dist/npm
+          # The dashboard has its own version. Already on npm: that very file goes through the checks.
+          dashboard="@ocarina/dashboard@$(jq --raw-output .version packages/dashboard/package.json)"
+          if [ -n "$(npm view "$dashboard" version 2>/dev/null)" ]; then
+            npm pack "$dashboard" --pack-destination ../dist/npm
+          else
+            npm pack --workspaces --pack-destination ../dist/npm
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages
@@ -253,13 +259,12 @@ jobs:
         with:
           name: packages
           path: dist
-      - env:
-          VERSION: ${{ needs.plan.outputs.version }}
-        run: |
+      # Each package says its own version: it is not Ocarina's.
+      - run: |
           for file in dist/npm/*.tgz; do
-            name="$(tar --extract --to-stdout --file "$file" package/package.json | jq --raw-output .name)"
-            if [ "$(npm view "$name@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
-              echo "$name@$VERSION is already there."
+            package="$(tar --extract --to-stdout --file "$file" package/package.json | jq --raw-output '"\(.name)@\(.version)"')"
+            if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+              echo "$package is already there."
             else
               npm publish "./$file" --access public
             fi
