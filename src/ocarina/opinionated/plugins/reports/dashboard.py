@@ -1,0 +1,71 @@
+"""Hand the run manifests over to the dashboard, a separate Node.js tool.
+
+Ocarina does not need Node.js. Without it, this plugin says so and the run goes on.
+
+Example:
+    # One plugin after the other: the dashboard reads the manifest.
+    >>> def report(results):
+    ...     generate_run_manifest(results=results, output_dir=runs, ...)
+    ...     generate_dashboard(manifests_dir=runs, output_dir=site, logger=logger)
+
+"""
+
+import shutil
+import subprocess
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
+
+    from ocarina.ports.ilogger import ILogger
+
+DEFAULT_COMMAND: Final = ("npx", "--no-install", "ocarina-dashboard")
+"""Runs the version that the project has installed, and downloads nothing."""
+
+
+def generate_dashboard(
+    *,
+    manifests_dir: Path,
+    output_dir: Path,
+    logger: ILogger,
+    command: Sequence[str] = DEFAULT_COMMAND,
+    timeout: float = 300,
+) -> None:
+    """Build the static site of the runs.
+
+    Args:
+        manifests_dir: Where ``generate_run_manifest`` writes.
+        output_dir:    Where the site goes. The previous runs stay there.
+        logger:        Logger for progress and error reporting.
+        command:       How to call the dashboard. Add ``--theme`` or ``--keep`` here.
+        timeout:       Seconds before giving up. Default: 300.
+
+    """
+    program, *arguments = command
+    executable = shutil.which(program)
+    if executable is None:
+        msg = f"No dashboard: {program} is not installed."
+        logger.warning(msg)
+        return
+    try:
+        done = subprocess.run(  # noqa: S603 — the project chooses the command.
+            [executable, *arguments, str(manifests_dir), "--output", str(output_dir)],
+            capture_output=True,
+            check=False,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        logger.exception("The dashboard could not be built.", exc=exc)
+        return
+
+    if done.stderr.strip():
+        logger.warning(done.stderr.strip())
+    if done.returncode != 0:
+        msg = f"The dashboard failed (exit code {done.returncode})."
+        logger.error(msg)
+        return
+    msg = f"Plugin execution done. Output: {done.stdout.strip()}"
+    logger.info(msg)

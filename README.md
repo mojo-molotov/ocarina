@@ -26,6 +26,7 @@ Notable features:
 - Automatic retries on transient errors. Each failed attempt stays in the JSON report, with its times, its cause and the end of its log: a browser crash (`infra_crash`) is told apart from a flaky test (`app_or_test`).
 - Optional `tags` on a test, a suite or a campaign: `--tag quadrant:Q1` runs the riskiest tests first. A tag that no test has stops the run, instead of an empty green one. Tag the smoke campaign too, or it is left out.
 - Optional [run manifest](src/ocarina/opinionated/plugins/reports/run_manifest.py): one JSON file per run, with the status, times, retries, screenshots and watcher messages of each test. The last two come from the optional [`EventLogger`](src/ocarina/opinionated/loggers/event_logger.py), which records each log line as a JSON event.
+- Optional [dashboard](js/packages/dashboard/README.md): a static site of the runs, for GitHub Pages or a local folder. A separate Node.js tool, that [`generate_dashboard`](src/ocarina/opinionated/plugins/reports/dashboard.py) calls.
 - Conditional branching via `match_page` for pages that can render in multiple states.
 - Fluent assertion chains via `validate`.
 - Built-in reporters: pretty-print (ANSI), JSON, DOCX proof documents, timing, screenshots.

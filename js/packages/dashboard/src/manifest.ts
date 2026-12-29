@@ -1,0 +1,276 @@
+/** The run manifest that Ocarina writes (`run_manifest.py`), read with care: it comes from another program. */
+
+export type Status = 'passed' | 'failed' | 'skipped';
+export type Cause = 'infra_crash' | 'app_or_test';
+
+export interface Screenshot {
+  /** In a manifest: relative to it. In a report: relative to the site's root, null when the file is missing. */
+  path: string | null;
+  at: string;
+  attempt: number | null;
+  step: number | null;
+}
+
+export interface WatcherEmission {
+  watcher: string;
+  message: string;
+  at: string;
+  attempt: number | null;
+  screenshots: (string | null)[];
+}
+
+export interface Retry {
+  attempt: number;
+  started_at: string;
+  finished_at: string;
+  cause: Cause | null;
+  error_type: string;
+  error_message: string;
+  log_excerpt: string | null;
+}
+
+export interface TestCase {
+  name: string;
+  id: string;
+  tags: string[];
+  status: Status;
+  step: number | null;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_s: number | null;
+  error_type: string | null;
+  error_message: string | null;
+  cause: Cause | null;
+  retried: boolean;
+  flaky: boolean;
+  retries: Retry[];
+  /** null: the run did not record them. */
+  screenshots: Screenshot[] | null;
+  watcher_emissions: WatcherEmission[] | null;
+}
+
+export interface Suite {
+  name: string;
+  tests: TestCase[];
+}
+
+export interface Campaign {
+  name: string;
+  suites: Suite[];
+}
+
+export interface Run {
+  run_id: string;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_s: number | null;
+  adapter: string | null;
+  browser: string | null;
+  workers: number | null;
+  headless: boolean | null;
+  wait_timeout: number | null;
+}
+
+export interface Manifest {
+  schema_version: 1;
+  run: Run;
+  campaigns: Campaign[];
+}
+
+export class ManifestError extends Error {
+  override name = 'ManifestError';
+}
+
+type Json = Record<string, unknown>;
+
+/** Reads the fields of one object, and says where a wrong one is. */
+class Reader {
+  readonly #value: Json;
+  readonly #where: string;
+
+  constructor(value: unknown, where: string) {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      throw new ManifestError(`${where} must be an object`);
+    }
+    this.#value = value as Json;
+    this.#where = where;
+  }
+
+  #fail(key: string, expected: string): never {
+    throw new ManifestError(`${this.#where}.${key} must be ${expected}`);
+  }
+
+  text(key: string): string {
+    const value = this.#value[key];
+    return typeof value === 'string' ? value : this.#fail(key, 'a string');
+  }
+
+  /** Absent and null are the same: not known. */
+  maybe(key: string, type: 'string'): string | null;
+  maybe(key: string, type: 'number'): number | null;
+  maybe(key: string, type: 'boolean'): boolean | null;
+  maybe(key: string, type: 'string' | 'number' | 'boolean'): unknown {
+    const value = this.#value[key] ?? null;
+    return value === null || typeof value === type ? value : this.#fail(key, `a ${type} or null`);
+  }
+
+  date(key: string): string {
+    const value = this.text(key);
+    return Number.isNaN(Date.parse(value)) ? this.#fail(key, 'a date') : value;
+  }
+
+  maybeDate(key: string): string | null {
+    return this.maybe(key, 'string') === null ? null : this.date(key);
+  }
+
+  oneOf<T extends string>(key: string, values: readonly T[]): T {
+    const value = this.text(key) as T;
+    return values.includes(value) ? value : this.#fail(key, values.join(', '));
+  }
+
+  cause(): Cause | null {
+    return this.maybe('cause', 'string') === null
+      ? null
+      : this.oneOf<Cause>('cause', ['infra_crash', 'app_or_test']);
+  }
+
+  list<T>(key: string, read: (item: Reader) => T): T[] {
+    const value = this.#value[key];
+    if (!Array.isArray(value)) this.#fail(key, 'a list');
+    return value.map((item, i) => read(new Reader(item, `${this.#where}.${key}[${String(i)}]`)));
+  }
+
+  maybeList<T>(key: string, read: (item: Reader) => T): T[] | null {
+    return (this.#value[key] ?? null) === null ? null : this.list(key, read);
+  }
+
+  texts(key: string): string[] {
+    const value = this.#value[key] ?? [];
+    if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+      this.#fail(key, 'a list of strings');
+    }
+    return value as string[];
+  }
+
+  paths(key: string): (string | null)[] {
+    const value = this.#value[key];
+    if (!Array.isArray(value) || value.some((v) => v !== null && typeof v !== 'string')) {
+      this.#fail(key, 'a list of paths');
+    }
+    return value as (string | null)[];
+  }
+
+  child(key: string): Reader {
+    return new Reader(this.#value[key], `${this.#where}.${key}`);
+  }
+
+  get(key: string): unknown {
+    return this.#value[key];
+  }
+}
+
+const readTest = (test: Reader): TestCase => ({
+  name: test.text('name'),
+  id: test.text('id'),
+  tags: test.texts('tags'),
+  status: test.oneOf('status', ['passed', 'failed', 'skipped']),
+  step: test.maybe('step', 'number'),
+  started_at: test.maybeDate('started_at'),
+  finished_at: test.maybeDate('finished_at'),
+  duration_s: test.maybe('duration_s', 'number'),
+  error_type: test.maybe('error_type', 'string'),
+  error_message: test.maybe('error_message', 'string'),
+  cause: test.cause(),
+  retried: test.maybe('retried', 'boolean') ?? false,
+  flaky: test.maybe('flaky', 'boolean') ?? false,
+  retries: test.list('retries', (retry) => ({
+    attempt: retry.maybe('attempt', 'number') ?? 0,
+    started_at: retry.date('started_at'),
+    finished_at: retry.date('finished_at'),
+    cause: retry.cause(),
+    error_type: retry.text('error_type'),
+    error_message: retry.text('error_message'),
+    log_excerpt: retry.maybe('log_excerpt', 'string'),
+  })),
+  screenshots: test.maybeList('screenshots', (shot) => ({
+    path: shot.maybe('path', 'string'),
+    at: shot.date('at'),
+    attempt: shot.maybe('attempt', 'number'),
+    step: shot.maybe('step', 'number'),
+  })),
+  watcher_emissions: test.maybeList('watcher_emissions', (emission) => ({
+    watcher: emission.text('watcher'),
+    message: emission.text('message'),
+    at: emission.date('at'),
+    attempt: emission.maybe('attempt', 'number'),
+    screenshots: emission.paths('screenshots'),
+  })),
+});
+
+/** The run id names a folder of the site. */
+const SAFE_ID = /^[\w][\w.-]{0,127}$/;
+
+/** Checks a manifest and returns it, without what the dashboard has no use for. */
+export function parseManifest(value: unknown, where = 'manifest'): Manifest {
+  const root = new Reader(value, where);
+  if (root.get('schema_version') !== 1) {
+    throw new ManifestError(
+      `${where}.schema_version is ${JSON.stringify(root.get('schema_version'))}: this version reads 1`,
+    );
+  }
+  const run = root.child('run');
+  const id = run.text('run_id');
+  if (!SAFE_ID.test(id)) {
+    throw new ManifestError(`${where}.run.run_id can only have letters, digits, ".", "_" and "-"`);
+  }
+  return {
+    schema_version: 1,
+    run: {
+      run_id: id,
+      started_at: run.maybeDate('started_at'),
+      finished_at: run.maybeDate('finished_at'),
+      duration_s: run.maybe('duration_s', 'number'),
+      adapter: run.maybe('adapter', 'string'),
+      browser: run.maybe('browser', 'string'),
+      workers: run.maybe('workers', 'number'),
+      headless: run.maybe('headless', 'boolean'),
+      wait_timeout: run.maybe('wait_timeout', 'number'),
+    },
+    campaigns: root.list('campaigns', (campaign) => ({
+      name: campaign.text('name'),
+      suites: campaign.list('suites', (suite) => ({
+        name: suite.text('name'),
+        tests: suite.list('tests', readTest),
+      })),
+    })),
+  };
+}
+
+export const testsOf = (manifest: Manifest): TestCase[] =>
+  manifest.campaigns.flatMap((campaign) => campaign.suites.flatMap((suite) => suite.tests));
+
+/** A browser or a driver died at least once. Says nothing about the application. */
+export const hasCrash = (test: TestCase): boolean =>
+  test.cause === 'infra_crash' || test.retries.some((retry) => retry.cause === 'infra_crash');
+
+export interface Summary {
+  total: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  flaky: number;
+  crashed: number;
+}
+
+export function summarize(manifest: Manifest): Summary {
+  const tests = testsOf(manifest);
+  const count = (keep: (test: TestCase) => boolean): number => tests.filter(keep).length;
+  return {
+    total: tests.length,
+    passed: count((test) => test.status === 'passed'),
+    failed: count((test) => test.status === 'failed'),
+    skipped: count((test) => test.status === 'skipped'),
+    flaky: count((test) => test.flaky),
+    crashed: count(hasCrash),
+  };
+}
