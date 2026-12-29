@@ -285,7 +285,7 @@ test_login = create_selenium_test(
 
 ```bash
 python src/main.py --tag auth        # every "auth" test
-python src/main.py --tag auth smoke  # every test with at least one of the two
+python src/main.py --tag auth smoke  # every "auth" or "smoke" test
 ```
 
 Un tag posé sur une suite vaut pour tous ses tests. Pour une campagne, c'est pareil, à condition que son _adapter_ accepte lui aussi `tags`.

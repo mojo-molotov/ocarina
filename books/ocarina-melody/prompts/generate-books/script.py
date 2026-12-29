@@ -592,6 +592,9 @@ def inline_to_rl(text: str, footnotes: list | None = None) -> str:
                 # Strip angle brackets from <url> form
                 if url.startswith('<') and url.endswith('>'):
                     url = url[1:-1]
+                if url.startswith('#'):  # the same page: no address to print
+                    result.append(link_text)
+                    i += m.end(); continue
                 url = absolute_url(url)
                 footnotes.append(url)
                 ref_n = len(footnotes)
