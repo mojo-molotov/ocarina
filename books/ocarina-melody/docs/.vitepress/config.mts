@@ -176,7 +176,7 @@ const appearanceBusy = inject('appearance-busy')`
         if (!root) return item;
         return { ...item, links: [...item.links, { lang: 'x-default', url: root.url }] };
       }),
-    hostname: 'https://mojo-molotov.github.io/ocarina-holy-book/'
+    hostname: 'https://mojo-molotov.github.io/ocarina-melody/'
   },
 
   themeConfig: {

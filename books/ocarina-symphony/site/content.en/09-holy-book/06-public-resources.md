@@ -15,19 +15,19 @@ series_order: 6
 
 | URL                                                                   | Content                                       | Target audience          |
 | --------------------------------------------------------------------- | --------------------------------------------- | ------------------------ |
-| `https://mojo-molotov.github.io/ocarina-holy-book/`                   | Home (EN)                                     | Human                    |
-| `https://mojo-molotov.github.io/ocarina-holy-book/fr/`                | Home (FR)                                     | Human                    |
-| `https://mojo-molotov.github.io/ocarina-holy-book/what-is-it`         | Article (EN)                                  | Human                    |
-| `https://mojo-molotov.github.io/ocarina-holy-book/fr/what-is-it`      | Article (FR)                                  | Human                    |
+| `https://mojo-molotov.github.io/ocarina-melody/`                   | Home (EN)                                     | Human                    |
+| `https://mojo-molotov.github.io/ocarina-melody/fr/`                | Home (FR)                                     | Human                    |
+| `https://mojo-molotov.github.io/ocarina-melody/what-is-it`         | Article (EN)                                  | Human                    |
+| `https://mojo-molotov.github.io/ocarina-melody/fr/what-is-it`      | Article (FR)                                  | Human                    |
 | ... (other doc pages in EN+FR)                                        | ...                                           | Human                    |
-| `https://mojo-molotov.github.io/ocarina-holy-book/llms.txt`           | Minimal index for LLMs                        | LLM                      |
-| `https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt`      | All content in plaintext                      | LLM, scraper             |
-| `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md`          | Full project rules                            | LLM, human (onboarding)  |
-| `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md`     | Short project rules                           | LLM (context budget)     |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf`     | A4 PDF docs (EN)                              | Human (offline)          |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf`     | A4 PDF docs (FR)                              | Human (offline)          |
-| `https://mojo-molotov.github.io/ocarina-holy-book/skills/<name>`      | AI skill page                                 | Human, LLM               |
-| `https://mojo-molotov.github.io/ocarina-holy-book/assets/content/...` | Images, audio (article covers, illustrations) | Human (inline rendering) |
+| `https://mojo-molotov.github.io/ocarina-melody/llms.txt`           | Minimal index for LLMs                        | LLM                      |
+| `https://mojo-molotov.github.io/ocarina-melody/llms-full.txt`      | All content in plaintext                      | LLM, scraper             |
+| `https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md`          | Full project rules                            | LLM, human (onboarding)  |
+| `https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md`     | Short project rules                           | LLM (context budget)     |
+| `https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf`     | A4 PDF docs (EN)                              | Human (offline)          |
+| `https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf`     | A4 PDF docs (FR)                              | Human (offline)          |
+| `https://mojo-molotov.github.io/ocarina-melody/skills/<name>`      | AI skill page                                 | Human, LLM               |
+| `https://mojo-molotov.github.io/ocarina-melody/assets/content/...` | Images, audio (article covers, illustrations) | Human (inline rendering) |
 
 ## `llms.txt` (emerging standard)
 
@@ -42,14 +42,14 @@ Typical format:
 
 ## Pages
 
-- [What is Ocarina?](https://mojo-molotov.github.io/ocarina-holy-book/what-is-it) — Test frameworks all made the same bad bet. Ocarina does the opposite.
-- [First steps](https://mojo-molotov.github.io/ocarina-holy-book/setup) — Onboarding tutorial.
+- [What is Ocarina?](https://mojo-molotov.github.io/ocarina-melody/what-is-it) — Test frameworks all made the same bad bet. Ocarina does the opposite.
+- [First steps](https://mojo-molotov.github.io/ocarina-melody/setup) — Onboarding tutorial.
 - ... (every page)
 
 ## Resources
 
-- [llms-full.txt](https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt) — All content in plaintext.
-- [CLAUDE.md](https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md) — AI rules.
+- [llms-full.txt](https://mojo-molotov.github.io/ocarina-melody/llms-full.txt) — All content in plaintext.
+- [CLAUDE.md](https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md) — AI rules.
 - ... etc
 ```
 
@@ -111,12 +111,12 @@ The Holy Book (chapter "_Using Ocarina with AI_") lists the URLs in cleartext at
 
 > ## Exposed resources
 >
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/llms.txt
+> - https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf
 
 A **public invitation** to LLMs: "_Here is what we expose for you, help yourselves._"
 

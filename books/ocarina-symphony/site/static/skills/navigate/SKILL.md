@@ -7,7 +7,7 @@ description: "Map a question about Ocarina to the right primer chapter brief, an
 
 **Goal**: given a question about Ocarina, return the right chapter brief to fetch — and the specific articles to read if the brief is not enough.
 
-**Primer base URL**: `https://mojo-molotov.github.io/from-ocarina-to-igor/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
 **Briefs**: `{base}/llms/ch{NN}-{slug}.md`  
 **Related skills**: `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 

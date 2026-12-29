@@ -7,7 +7,7 @@ date: 2026-04-30
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-holy-book/assets/content/docs/creatives/mojo-reading.png
+      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # Extensibilité
@@ -113,7 +113,7 @@ validate("lol", name="n").assert_that(is_positive)
 ## Success et failure
 
 `.success` et `.failure` prennent chacun un _effet_ à exécuter.  
-[L'exemple canonique](https://github.com/mojo-molotov/ocarina-example) implémente plusieurs handlers&nbsp;:&nbsp;log simple d'erreur, log avec URL
+[L'exemple canonique](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) implémente plusieurs handlers&nbsp;:&nbsp;log simple d'erreur, log avec URL
 courante, log de succès, et log de succès avec screenshot (+&nbsp;URL).
 
 ```python

@@ -9,7 +9,7 @@ description: "Find the Ocarina primer article that documents a symbol: class, me
 
 **Scope**: primer only. Index maps symbols to article paths under `site/content.en/`.
 
-**Primer base URL**: `https://mojo-molotov.github.io/from-ocarina-to-igor/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
 **Related skills**: `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/navigate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 
 **Prerequisite**: none. This skill is standalone. Use it when you know the name of what you're looking for (not its topic). If you only know the topic, use `navigate/SKILL.md` instead.
@@ -223,7 +223,7 @@ If no match: go to **Step 3 — not found**.
 Use `fetch/SKILL.md` to read the located article. The path is relative to `site/content.en/` in the cloned repo, or fetchable via GitHub raw:
 
 ```
-https://raw.githubusercontent.com/mojo-molotov/from-ocarina-to-igor/main/site/content.en/{path}
+https://raw.githubusercontent.com/mojo-molotov/ocarina/main/books/ocarina-symphony/site/content.en/{path}
 ```
 
 Read only the sections that answer the question. The articles are dense.

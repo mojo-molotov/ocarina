@@ -331,7 +331,7 @@ realisation: set the underlying field value via `execute_script`, then call the 
 form sees a normal `<input value="...">` on submit.
 
 Worked example: CURA's `txt_visit_date` Bootstrap 3 datepicker — see `AppointmentPage.enter_visit_date` in
-<https://github.com/mojo-molotov/ocarina-with-ai-example> for the JS + widget-API call.
+<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example> for the JS + widget-API call.
 
 ## BFcache check — the reload instrument is `driver.refresh()`
 

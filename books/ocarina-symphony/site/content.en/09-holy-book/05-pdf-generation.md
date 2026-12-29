@@ -170,5 +170,5 @@ A4 PDFs with:
 
 Canonical URLs:
 
-- https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-- https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+- https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+- https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf

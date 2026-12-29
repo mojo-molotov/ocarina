@@ -7,7 +7,7 @@ const SKILLS_DIR = path.resolve(import.meta.dirname, '../../../ai/skills');
 const AI_DIR = path.resolve(import.meta.dirname, '../../../ai');
 const CLAUDE_FILES = ['CLAUDE.md', 'CLAUDE.slim.md', 'CLAUDE.selenium.md', 'CLAUDE.playwright.md'] as const;
 const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
-const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
+const BASE_URL = 'https://mojo-molotov.github.io/ocarina-melody';
 const PUBLIC_PREFIX = `${BASE_URL}/skills`;
 
 export function generateSkills(): Plugin[] {

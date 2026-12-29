@@ -11,13 +11,13 @@ dans _From Ocarina to Igor_.
 
 ## Pour aller plus loin
 
-[From Ocarina to Igor](https://mojo-molotov.github.io/from-ocarina-to-igor/fr/)
+[From Ocarina to Igor](https://mojo-molotov.github.io/ocarina-symphony/fr/)
 
 ## Ressource exposée pour les LLM
 
 Un compagnon canonique, lisible par la machine — pointez-y directement votre modèle&nbsp;:
 
-[llms.txt de from-ocarina-to-igor](https://mojo-molotov.github.io/from-ocarina-to-igor/llms.txt)
+[llms.txt de from-ocarina-to-igor](https://mojo-molotov.github.io/ocarina-symphony/llms.txt)
 
 <llm-exclude>
 

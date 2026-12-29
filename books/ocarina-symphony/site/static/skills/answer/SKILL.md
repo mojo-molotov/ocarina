@@ -9,7 +9,7 @@ description: "Answer any question about the Ocarina test-framework ecosystem fro
 
 This skill is self-contained. Load it alone and follow it start to finish.
 
-**Primer base URL**: `https://mojo-molotov.github.io/from-ocarina-to-igor/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
 **Related skills** (standalone, load separately if the question explicitly calls for it):
 - Cross-chapter synthesis: `{base}/skills/synthesize/SKILL.md`
 - Symbol lookup (when you know the class/method name): `{base}/skills/locate/SKILL.md`
@@ -97,12 +97,12 @@ Read the ch02 brief only if you need the overall map. For a precise question, ju
 | Tools available | Mode |
 | --- | --- |
 | Bash/shell (Read, grep, git) | **Local** — read files directly from the cloned repo |
-| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/from-ocarina-to-igor.git /tmp/from-ocarina-to-igor`, then use Local mode |
+| Bash, but repo not cloned | **Clone** — run `git clone https://github.com/mojo-molotov/ocarina.git /tmp/from-ocarina-to-igor`, then use Local mode |
 | WebFetch only, no shell | **Remote** — fetch by URL |
 
 **Fetch the brief first:**
 - Local/Clone: `site/static/llms/{brief-slug}.md`
-- Remote: `https://mojo-molotov.github.io/from-ocarina-to-igor/llms/{brief-slug}.md`
+- Remote: `https://mojo-molotov.github.io/ocarina-symphony/llms/{brief-slug}.md`
 
 **Read the brief. Stop here if it answers the question.**
 
@@ -110,7 +110,7 @@ Brief is enough when: the question is about what exists, the general flow, or wh
 
 **If article depth is needed**, fetch the specific article:
 - Local/Clone: `site/content.en/{article-path}`
-- Remote (GitHub raw): `https://raw.githubusercontent.com/mojo-molotov/from-ocarina-to-igor/main/site/content.en/{article-path}`
+- Remote (GitHub raw): `https://raw.githubusercontent.com/mojo-molotov/ocarina/main/books/ocarina-symphony/site/content.en/{article-path}`
 
 **Volume guideline**: ~8 articles is roughly the dense content of one full chapter. Beyond that, you're consuming more context than you're producing answer value — ask the user to narrow the scope. Treat it as a soft ceiling, not a hard cliff.
 
@@ -155,9 +155,9 @@ Write the gap declaration in your own words. Be specific about what's missing an
 
 In decreasing authority:
 
-1. **Holy Book** `https://mojo-molotov.github.io/ocarina-holy-book/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
+1. **Holy Book** `https://mojo-molotov.github.io/ocarina-melody/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
 2. **Source code** — six public repos at `https://github.com/mojo-molotov/`. `ocarina` is ~3 000 lines with dense docstrings.
-3. **Holy Book skills** — `https://github.com/mojo-molotov/ocarina-holy-book/tree/main/ai/skills`
+3. **Holy Book skills** — `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`
 
 When you synthesize from these rather than quote the primer, label it: _"This is synthesis from [source], not official primer documentation."_
 

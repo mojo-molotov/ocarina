@@ -116,7 +116,7 @@ both the local production build and the CI deploy.
 
 1. **Hugo** — `hugo --gc --cleanDestinationDir`, with optional
    `--baseURL` (set via `HUGO_BASEURL` env in CI to
-   `https://mojo-molotov.github.io/from-ocarina-to-igor/`) and optional
+   `https://mojo-molotov.github.io/ocarina-symphony/`) and optional
    `--minify` (gated by `HUGO_MINIFY=1`).
 2. **Drop Mermaid** — `rm -f public/mermaid.min.js`. The hugo-book
    theme ships ~3 MB of Mermaid into `static/`; no page in the book

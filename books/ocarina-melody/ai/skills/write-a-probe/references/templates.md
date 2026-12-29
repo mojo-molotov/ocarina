@@ -50,7 +50,7 @@ print(f"\n{sum(1 for r in results if r)}/{ATTEMPTS} positive")
 ### Template C — login + post-login probe (use clean Chrome)
 
 For questions about post-authenticated behaviour. Use the project's own demo credentials and selectors — the snippet below mirrors the shape used in
-<https://github.com/mojo-molotov/ocarina-with-ai-example>:
+<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
 
 ```python
 def _login(driver, w):

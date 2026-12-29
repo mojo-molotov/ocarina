@@ -200,7 +200,7 @@ Minimal: just `ruff-format` on pre-commit. The rest (`ruff check`, `mypy`) is CI
 
 ```toml
 [project.urls]
-Documentation = "https://mojo-molotov.github.io/ocarina-holy-book"
+Documentation = "https://mojo-molotov.github.io/ocarina-melody"
 Homepage      = "https://github.com/mojo-molotov/ocarina"
 Issues        = "https://github.com/mojo-molotov/ocarina/issues"
 ```

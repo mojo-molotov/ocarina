@@ -29,8 +29,8 @@ input  : question de l'utilisateur — aiguillée selon sa classe :
             - "comment fait-on un match_page ?"   (référence : ce qu'est une primitive) → Holy Book
             - "pourquoi la suite est-elle bâtie sur Railway ?" (intention / cartographie / pourquoi) → le livre from-ocarina-to-igor
 output : Claude charge, selon la classe de question :
-            - référence    → les pages Holy Book pertinentes (https://mojo-molotov.github.io/ocarina-holy-book)
-            - intention    → les chapitres pertinents du livre from-ocarina-to-igor (https://mojo-molotov.github.io/from-ocarina-to-igor/)
+            - référence    → les pages Holy Book pertinentes (https://mojo-molotov.github.io/ocarina-melody)
+            - intention    → les chapitres pertinents du livre from-ocarina-to-igor (https://mojo-molotov.github.io/ocarina-symphony/)
             - comportement → la source d'Ocarina (clone), si la doc ne le couvre pas
             - forme        → l'exemple correspondant à l'adaptateur du projet :
                               Selenium   → ocarina-example, ocarina-with-ai-example

@@ -1,7 +1,7 @@
 # Expected outcome categories (the load-bearing dataset — sourced from the strategy doc)
 
 Read these from the test-strategy doc each run — do not hardcode them in the skill. The categories rotate as the suite evolves. As a worked example
-(from <https://github.com/mojo-molotov/ocarina-with-ai-example>), the three categories look like:
+(from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>), the three categories look like:
 
 | Category                                             | Tests                                                                                                                                                                                                                                          | Expected on Firefox | Expected on Chrome |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------ |

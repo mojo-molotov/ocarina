@@ -193,7 +193,7 @@ if token:  # from EnvGetters; absent locally
 
 `page.screenshot(mask=[page.locator("#api-key")])` covers the field. Give the `Screenshotter` a small wrapper of the driver whose `save_screenshot`
 **and** `save_full_page` both pass that mask: with `create_playwright_screenshotter`, neither does. Worked example:
-[`screenshotter.py`](https://github.com/mojo-molotov/ocarina-with-playwright-example/blob/main/src/lib/ext/ocarina/adapters/playwright/screenshotter.py).
+[`screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-playwright-example/src/lib/ext/ocarina/adapters/playwright/screenshotter.py).
 `--trace-dir` and `--video-dir` record the secret as well: keep their files on your machine.
 
 ## Back/forward navigation

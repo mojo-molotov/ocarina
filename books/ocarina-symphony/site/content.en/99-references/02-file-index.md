@@ -143,48 +143,48 @@ series_order: 2
 
 ### Code
 
-- [`src/main.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/main.py)
-- [`src/tests/cycles/e2e.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/tests/cycles/e2e.py)
-- [`src/tests/scenarios/dashboard/access/happy_paths.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/tests/scenarios/dashboard/access/happy_paths.py)
-- [`src/lib/ext/ocarina/adapters/agnostic/act.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/ocarina/adapters/agnostic/act.py)
-- [`src/lib/ext/ocarina/adapters/agnostic/env_getters.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/ocarina/adapters/agnostic/env_getters.py)
-- [`src/lib/ext/selenium/humanize/proxy.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/selenium/humanize/proxy.py)
-- [`src/lib/ext/selenium/watchers/catch_me_if_you_can_watcher.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/selenium/watchers/catch_me_if_you_can_watcher.py)
-- [`src/lib/ext/redis/client.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/redis/client.py)
-- [`src/caches/l1.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/caches/l1.py)
-- [`src/caches/reserve_free_cache_key.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/caches/reserve_free_cache_key.py)
-- [`src/api/retrieve_dashboard_otp_code.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/api/retrieve_dashboard_otp_code.py)
+- [`src/main.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/main.py)
+- [`src/tests/cycles/e2e.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/tests/cycles/e2e.py)
+- [`src/tests/scenarios/dashboard/access/happy_paths.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/tests/scenarios/dashboard/access/happy_paths.py)
+- [`src/lib/ext/ocarina/adapters/agnostic/act.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/act.py)
+- [`src/lib/ext/ocarina/adapters/agnostic/env_getters.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/env_getters.py)
+- [`src/lib/ext/selenium/humanize/proxy.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/selenium/humanize/proxy.py)
+- [`src/lib/ext/selenium/watchers/catch_me_if_you_can_watcher.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/selenium/watchers/catch_me_if_you_can_watcher.py)
+- [`src/lib/ext/redis/client.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/redis/client.py)
+- [`src/caches/l1.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/caches/l1.py)
+- [`src/caches/reserve_free_cache_key.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/caches/reserve_free_cache_key.py)
+- [`src/api/retrieve_dashboard_otp_code.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/api/retrieve_dashboard_otp_code.py)
 
 ### Workflows
 
-- [`.github/workflows/main_ci.yml`](https://github.com/mojo-molotov/ocarina-example/blob/main/.github/workflows/main_ci.yml)
-- [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina-example/blob/main/.github/workflows/dev_ci.yml)
-- [`.github/workflows/e2e.yml`](https://github.com/mojo-molotov/ocarina-example/blob/main/.github/workflows/e2e.yml)
+- [`.github/workflows/main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/main_ci.yml)
+- [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/dev_ci.yml)
+- [`.github/workflows/e2e.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/e2e.yml)
 
 ## `mojo-molotov/ocarina-with-ai-example`
 
 ### Docs
 
-- [`README.md`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/README.md)
-- [`CLAUDE.md`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/CLAUDE.md)
-- [`CURA_FRD.md`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/CURA_FRD.md)
-- [`CURA_TEST_STRATEGY.md`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/CURA_TEST_STRATEGY.md)
-- [`IDENTIFIED_GAPS.md`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/IDENTIFIED_GAPS.md)
+- [`README.md`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/README.md)
+- [`CLAUDE.md`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/CLAUDE.md)
+- [`CURA_FRD.md`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/CURA_FRD.md)
+- [`CURA_TEST_STRATEGY.md`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/CURA_TEST_STRATEGY.md)
+- [`IDENTIFIED_GAPS.md`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/IDENTIFIED_GAPS.md)
 
 ### Code
 
-- [`src/main.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/main.py)
-- [`src/tests/cycles/e2e.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/tests/cycles/e2e.py)
-- [`src/tests/scenarios/_fragments/auth.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/tests/scenarios/_fragments/auth.py)
-- [`src/tests/scenarios/appointment/past_date_booking.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/tests/scenarios/appointment/past_date_booking.py)
-- [`src/lib/ext/ocarina/adapters/selenium/test_suite.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/lib/ext/ocarina/adapters/selenium/test_suite.py)
-- [`src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py)
-- [`src/lib/ext/ocarina/adapters/selenium/browser_navigation.py`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/lib/ext/ocarina/adapters/selenium/browser_navigation.py)
+- [`src/main.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/main.py)
+- [`src/tests/cycles/e2e.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/tests/cycles/e2e.py)
+- [`src/tests/scenarios/_fragments/auth.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/tests/scenarios/_fragments/auth.py)
+- [`src/tests/scenarios/appointment/past_date_booking.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/tests/scenarios/appointment/past_date_booking.py)
+- [`src/lib/ext/ocarina/adapters/selenium/test_suite.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/lib/ext/ocarina/adapters/selenium/test_suite.py)
+- [`src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py)
+- [`src/lib/ext/ocarina/adapters/selenium/browser_navigation.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/lib/ext/ocarina/adapters/selenium/browser_navigation.py)
 
 ### Workflows
 
-- [`.github/workflows/ai_proof_ci.yml`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/.github/workflows/ai_proof_ci.yml)
-- [`.github/workflows/ai_proof_e2e.yml`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/.github/workflows/ai_proof_e2e.yml)
+- [`.github/workflows/ai_proof_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/.github/workflows/ai_proof_ci.yml)
+- [`.github/workflows/ai_proof_e2e.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/.github/workflows/ai_proof_e2e.yml)
 
 ## `mojo-molotov/igoristan`
 
@@ -227,35 +227,35 @@ series_order: 2
 
 ### Docs (EN)
 
-- [`docs/index.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/index.md)
-- [`docs/what-is-it.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/what-is-it.md)
-- [`docs/setup.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/setup.md)
-- [`docs/scenarios-composability.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/scenarios-composability.md)
-- [`docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md)
-- [`docs/handling-flakiness.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/handling-flakiness.md)
-- [`docs/extensibility.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/extensibility.md)
-- [`docs/using-ocarina-with-ai.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/using-ocarina-with-ai.md)
+- [`docs/index.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/index.md)
+- [`docs/what-is-it.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/what-is-it.md)
+- [`docs/setup.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/setup.md)
+- [`docs/scenarios-composability.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/scenarios-composability.md)
+- [`docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/datasets-smoke-tests-setup-teardown-proxy-api-and-caching.md)
+- [`docs/handling-flakiness.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/handling-flakiness.md)
+- [`docs/extensibility.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/extensibility.md)
+- [`docs/using-ocarina-with-ai.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/using-ocarina-with-ai.md)
 
 ### Configs
 
-- [`docs/.vitepress/config.mts`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/.vitepress/config.mts)
-- [`docs/.vitepress/plugins/llm.ts`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/.vitepress/plugins/llm.ts)
-- [`docs/.vitepress/plugins/pub.ts`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/.vitepress/plugins/pub.ts)
-- [`docs/.vitepress/plugins/skills.ts`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/docs/.vitepress/plugins/skills.ts)
-- [`package.json`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/package.json)
+- [`docs/.vitepress/config.mts`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/.vitepress/config.mts)
+- [`docs/.vitepress/plugins/llm.ts`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/.vitepress/plugins/llm.ts)
+- [`docs/.vitepress/plugins/pub.ts`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/.vitepress/plugins/pub.ts)
+- [`docs/.vitepress/plugins/skills.ts`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/docs/.vitepress/plugins/skills.ts)
+- [`package.json`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/package.json)
 
 ### AI
 
-- [`ai/CLAUDE.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/ai/CLAUDE.md)
-- [`ai/CLAUDE.slim.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/ai/CLAUDE.slim.md)
-- [`ai/skills/README.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/ai/skills/README.md)
+- [`ai/CLAUDE.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.md)
+- [`ai/CLAUDE.slim.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/CLAUDE.slim.md)
+- [`ai/skills/README.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/ai/skills/README.md)
 - `ai/skills/<name>/SKILL.md` × 40+
 
 ### Prompts
 
-- [`prompts/generate-books/prompt.md`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/prompts/generate-books/prompt.md)
-- [`prompts/generate-books/script.py`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/prompts/generate-books/script.py)
+- [`prompts/generate-books/prompt.md`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/prompts/generate-books/prompt.md)
+- [`prompts/generate-books/script.py`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/prompts/generate-books/script.py)
 
 ### Workflows
 
-- [`.github/workflows/deploy.yml`](https://github.com/mojo-molotov/ocarina-holy-book/blob/main/.github/workflows/deploy.yml)
+- [`.github/workflows/deploy.yml`](https://github.com/mojo-molotov/ocarina/blob/main/books/ocarina-melody/.github/workflows/deploy.yml)

@@ -48,7 +48,7 @@ Le `build_driver` est une `Callable[[str], Driver]`&nbsp;: il reçoit le **chemi
 
 ## Côté projet
 
-L'exemple typique vient de [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py)&nbsp;:
+L'exemple typique vient de [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py)&nbsp;:
 
 ```python
 def _build_clean_chrome(*, profile_path, driver_path, headless, wait_timeout) -> Chrome:

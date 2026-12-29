@@ -7,7 +7,7 @@ date: 2026-04-28
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-holy-book/assets/content/docs/creatives/mojo-reading.png
+      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # Premiers jutsus
@@ -107,7 +107,7 @@ multi_login_tests = [
 Une [_closure_](<https://fr.wikipedia.org/wiki/Fermeture_(informatique)>) suffit.  
 On notera que `Scenario` est déclaré depuis l'intérieur ici&nbsp;:&nbsp;logique, puisqu'il s'agit de l'encapsuler.  
 La chaîne est nommée, entre parenthèses, pour que _mypy_ la vérifie&nbsp;:&nbsp;voir
-[Angle mort](https://mojo-molotov.github.io/ocarina-holy-book/fr/scenarios-composability.html#angle-mort).
+[Angle mort](https://mojo-molotov.github.io/ocarina-melody/fr/scenarios-composability.html#angle-mort).
 
 `multi_login_tests` est donc une _liste_ de `Test`, que l'on _unpack_ dans une `TestSuite`, tel que&nbsp;:
 
@@ -202,7 +202,7 @@ Si une encapsulation est nécessaire&nbsp;:&nbsp;_closure_.
 
 ## Proxy pattern
 
-Un cas d'usage de [l'exemple canonique](https://github.com/mojo-molotov/ocarina-example) est `HumanizedDriver`&nbsp;:
+Un cas d'usage de [l'exemple canonique](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) est `HumanizedDriver`&nbsp;:
 
 ```python
 class HumanizedDriver(WebDriver):

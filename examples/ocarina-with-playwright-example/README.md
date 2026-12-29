@@ -1,6 +1,6 @@
 # Ocarina with Playwright
 
-A fork of [`ocarina-example`](https://github.com/mojo-molotov/ocarina-example) that
+A fork of [`ocarina-example`](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) that
 swaps the **Selenium** backend for the **Playwright** one, to prove that
 [Ocarina](https://github.com/mojo-molotov)'s Playwright adapter is a drop-in
 replacement for its Selenium adapter.

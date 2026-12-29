@@ -4,7 +4,7 @@
 confirmed.
 
 What could go wrong for a clinic that really used CURA, and how hard to test each case. Made with the `assess-product-risks` skill of the
-[Holy Book](https://github.com/mojo-molotov/ocarina-holy-book) (PRISMA method, ranking mode). Impact and likelihood are never multiplied.
+[Holy Book](https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody) (PRISMA method, ranking mode). Impact and likelihood are never multiplied.
 
 ```mermaid
 quadrantChart

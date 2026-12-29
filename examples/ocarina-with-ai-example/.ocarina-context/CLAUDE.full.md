@@ -9,10 +9,10 @@ adapter").
 References:
 
 - Framework source: <https://github.com/mojo-molotov/ocarina>
-- The Holy Book (docs): <https://github.com/mojo-molotov/ocarina-holy-book>
-- Worked example, minimal (Selenium): <https://github.com/mojo-molotov/ocarina-example>
-- Worked example with gap inventory and AI proof (Selenium): <https://github.com/mojo-molotov/ocarina-with-ai-example>
-- Worked example on the Playwright adapter: <https://github.com/mojo-molotov/ocarina-with-playwright-example>
+- The Holy Book (docs): <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>
+- Worked example, minimal (Selenium): <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example>
+- Worked example with gap inventory and AI proof (Selenium): <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>
+- Worked example on the Playwright adapter: <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example>
 
 When a rule below cites a worked example, the link points into one of those example repos. When a rule cites the framework itself, it points at
 `mojo-molotov/ocarina`. When a rule cites the docs, it points at the Holy Book.
@@ -149,7 +149,7 @@ def _scenario(driver: WebDriver, logger: ILogger) -> TestChain:
 - **Keep the trailing comma** in a one-element tuple: without it, the chain is not a sequence.
 - **Ruff's `RET504` asks for the opposite**: switch it off for `src/tests/scenarios/**` in `per-file-ignores`, and never apply its fix.
 
-Full explanation: [Holy Book — blind spot](https://mojo-molotov.github.io/ocarina-holy-book/scenarios-composability.html#blind-spot).
+Full explanation: [Holy Book — blind spot](https://mojo-molotov.github.io/ocarina-melody/scenarios-composability.html#blind-spot).
 
 ## Test strategy patterns
 
@@ -266,7 +266,7 @@ A fragment has the scenario shape `(driver, logger: ILogger) -> list[ChainRunner
 ## Data-driven tests
 
 When several scenarios share the same flow and only inputs vary, generate them from a dataset. Pattern (mirrors `ocarina-example/.../multi_login.py`
-in <https://github.com/mojo-molotov/ocarina-example>):
+in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example>):
 
 1. **Dataset** — frozen dataclass + a `Sequence[Case]`. A separate module under `<feature>/datasets/<name>.py` when reused; inline in the scenario
    file when tiny.

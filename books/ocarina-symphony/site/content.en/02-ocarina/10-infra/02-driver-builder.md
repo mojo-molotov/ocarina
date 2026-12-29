@@ -48,7 +48,7 @@ class DriverBuilder[Driver]:
 
 ## Project side
 
-The canonical example comes from [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina-with-ai-example/blob/main/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py):
+The canonical example comes from [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-with-ai-example/src/lib/ext/ocarina/adapters/selenium/create_drivers_pool.py):
 
 ```python
 def _build_clean_chrome(*, profile_path, driver_path, headless, wait_timeout) -> Chrome:

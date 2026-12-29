@@ -7,7 +7,7 @@ date: 2026-04-26
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-holy-book/assets/content/docs/creatives/mojo-reading.png
+      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-reading.png
 ---
 
 # First steps
@@ -21,8 +21,8 @@ head:
 > on what can genuinely be tricky.
 
 This page explains the _journey_. After that, practice will be necessary.  
-[📖 Get the canonical example as a reference.](https://github.com/mojo-molotov/ocarina-example)  
-[📖 Also available with the Playwright adapter.](https://github.com/mojo-molotov/ocarina-with-playwright-example)
+[📖 Get the canonical example as a reference.](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example)  
+[📖 Also available with the Playwright adapter.](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example)
 
 ## 1. Project setup
 

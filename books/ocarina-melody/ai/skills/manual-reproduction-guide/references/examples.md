@@ -1,6 +1,6 @@
 # Worked example
 
-From a session against <https://github.com/mojo-molotov/ocarina-with-ai-example>:
+From a session against <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
 
 Finding: _"After logout, pressing Back in Chrome leaves the History page on screen; in Firefox the same press redirects to the homepage. The
 difference is Chrome's back-forward cache restoring a `no-store` page."_

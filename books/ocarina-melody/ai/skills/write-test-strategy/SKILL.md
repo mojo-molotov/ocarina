@@ -13,7 +13,7 @@ stays red. It exists so a reviewer who hasn't run the suite can predict its outc
 theirs falls into.
 
 The shape is the canonical one — nine sections, generated from the wired suite. A worked instance is `CURA_TEST_STRATEGY.md` in
-<https://github.com/mojo-molotov/ocarina-with-ai-example>, produced empirically against that example; cite it as a reference, but every project
+<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>, produced empirically against that example; cite it as a reference, but every project
 supplies its own facts.
 
 **Generated, not invented.** Every row in §5 traces back to a real `create_*_test(...)`; every node in §6 comes from the wired cycle; every row in §8

@@ -25,7 +25,7 @@ a different motion handled by another skill.
   citation can't be re-verified.
 - **Don't copy doc-site content into project files.** Cross-reference URLs. The Holy Book and the book are the canonical sources; mirroring them in the
   project root makes stale copies inevitable.
-- **The doc-site URLs are `https://mojo-molotov.github.io/ocarina-holy-book` and `https://mojo-molotov.github.io/from-ocarina-to-igor/` per the skill's
+- **The doc-site URLs are `https://mojo-molotov.github.io/ocarina-melody` and `https://mojo-molotov.github.io/ocarina-symphony/` per the skill's
   authoring date.** If one is unreachable consistently, it may have moved — verify with the user before assuming the URL is broken vs the site is
   unpublished.
 - **Match the example to the adapter.** Read the Selenium examples for a Selenium project, `ocarina-with-playwright-example` for a Playwright one (the

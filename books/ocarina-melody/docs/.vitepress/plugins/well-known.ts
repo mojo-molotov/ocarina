@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 const SKILLS_DIR = path.resolve(import.meta.dirname, '../../../ai/skills');
 const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
-const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
+const BASE_URL = 'https://mojo-molotov.github.io/ocarina-melody';
 const PUBLISHER = 'mojo-molotov.github.io';
 const HOST_NAME = 'The Ocarina Holy Book';
 export const SKILL_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

@@ -15,19 +15,19 @@ series_order: 6
 
 | URL                                                                   | Contenu                                         | Public cible             |
 | --------------------------------------------------------------------- | ----------------------------------------------- | ------------------------ |
-| `https://mojo-molotov.github.io/ocarina-holy-book/`                   | Page d'accueil (EN)                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/fr/`                | Page d'accueil (FR)                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/what-is-it`         | Article (EN)                                    | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/fr/what-is-it`      | Article (FR)                                    | Humain                   |
+| `https://mojo-molotov.github.io/ocarina-melody/`                   | Page d'accueil (EN)                             | Humain                   |
+| `https://mojo-molotov.github.io/ocarina-melody/fr/`                | Page d'accueil (FR)                             | Humain                   |
+| `https://mojo-molotov.github.io/ocarina-melody/what-is-it`         | Article (EN)                                    | Humain                   |
+| `https://mojo-molotov.github.io/ocarina-melody/fr/what-is-it`      | Article (FR)                                    | Humain                   |
 | ... (autres pages doc en EN+FR)                                       | ...                                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina-holy-book/llms.txt`           | Index minimaliste pour LLMs                     | LLM                      |
-| `https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt`      | Tout le contenu en plaintext                    | LLM, scraper             |
-| `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md`          | Règles projet complètes                         | LLM, humain (onboarding) |
-| `https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md`     | Règles projet courtes                           | LLM (context budget)     |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf`     | Doc en PDF A4 (EN)                              | Humain (offline)         |
-| `https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf`     | Doc en PDF A4 (FR)                              | Humain (offline)         |
-| `https://mojo-molotov.github.io/ocarina-holy-book/skills/<name>`      | Page d'un skill IA                              | Humain, LLM              |
-| `https://mojo-molotov.github.io/ocarina-holy-book/assets/content/...` | Images, sons (covers d'articles, illustrations) | Humain (rendu inline)    |
+| `https://mojo-molotov.github.io/ocarina-melody/llms.txt`           | Index minimaliste pour LLMs                     | LLM                      |
+| `https://mojo-molotov.github.io/ocarina-melody/llms-full.txt`      | Tout le contenu en plaintext                    | LLM, scraper             |
+| `https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md`          | Règles projet complètes                         | LLM, humain (onboarding) |
+| `https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md`     | Règles projet courtes                           | LLM (context budget)     |
+| `https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf`     | Doc en PDF A4 (EN)                              | Humain (offline)         |
+| `https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf`     | Doc en PDF A4 (FR)                              | Humain (offline)         |
+| `https://mojo-molotov.github.io/ocarina-melody/skills/<name>`      | Page d'un skill IA                              | Humain, LLM              |
+| `https://mojo-molotov.github.io/ocarina-melody/assets/content/...` | Images, sons (covers d'articles, illustrations) | Humain (rendu inline)    |
 
 ## `llms.txt` (standard émergent)
 
@@ -42,14 +42,14 @@ Format type&nbsp;:
 
 ## Pages
 
-- [Qu'est donc Ocarina ?](https://mojo-molotov.github.io/ocarina-holy-book/fr/what-is-it) — Les frameworks de test ont tous fait le même mauvais pari. Ocarina fait le contraire.
-- [Premiers pas](https://mojo-molotov.github.io/ocarina-holy-book/fr/setup) — Tutoriel d'onboarding.
+- [Qu'est donc Ocarina ?](https://mojo-molotov.github.io/ocarina-melody/fr/what-is-it) — Les frameworks de test ont tous fait le même mauvais pari. Ocarina fait le contraire.
+- [Premiers pas](https://mojo-molotov.github.io/ocarina-melody/fr/setup) — Tutoriel d'onboarding.
 - ... (toutes les pages)
 
 ## Resources
 
-- [llms-full.txt](https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt) — Tout le contenu plaintext.
-- [CLAUDE.md](https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md) — Règles pour IA.
+- [llms-full.txt](https://mojo-molotov.github.io/ocarina-melody/llms-full.txt) — Tout le contenu plaintext.
+- [CLAUDE.md](https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md) — Règles pour IA.
 - ... etc
 ```
 
@@ -114,12 +114,12 @@ Le Holy Book (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;») liste les U
 
 > ## Ressources exposées
 >
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/llms.txt
+> - https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf
 
 → C'est une **invitation publique** aux LLMs. «&nbsp;_Voici ce qu'on expose pour vous, servez-vous._&nbsp;»
 

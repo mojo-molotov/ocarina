@@ -7,7 +7,7 @@ date: 2026-05-16
 head:
   - - meta
     - property: og:image
-      content: https://mojo-molotov.github.io/ocarina-holy-book/assets/content/docs/creatives/mojo-playing-ocarina.png
+      content: https://mojo-molotov.github.io/ocarina-melody/assets/content/docs/creatives/mojo-playing-ocarina.png
 ---
 
 # Using Ocarina with AI
@@ -20,7 +20,7 @@ date. For that, this book gives the agent two things: **rules**, which it reads 
 opens when it needs them.
 
 All of it was built while testing CURA, Katalon's public demo application.  
-[📖 The complete project is here, worth keeping open alongside.](https://github.com/mojo-molotov/ocarina-with-ai-example)
+[📖 The complete project is here, worth keeping open alongside.](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example)
 
 ## An agent that guesses
 
@@ -52,7 +52,7 @@ And when it doesn't know, it says so.
 Start by cloning the book next to the test project:
 
 ```bash
-git clone https://github.com/mojo-molotov/ocarina-holy-book.git
+git clone https://github.com/mojo-molotov/ocarina.git
 ```
 
 Then open the agent in the test project, and ask:
@@ -239,14 +239,14 @@ They produce a document, a dataset or tests.
 
 ## Exposed resources
 
-- https://mojo-molotov.github.io/ocarina-holy-book/llms.txt
-- https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
-- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.selenium.md
-- https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.playwright.md
-- https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-- https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+- https://mojo-molotov.github.io/ocarina-melody/llms.txt
+- https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
+- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
+- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.selenium.md
+- https://mojo-molotov.github.io/ocarina-melody/CLAUDE.playwright.md
+- https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+- https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf
 
 <llm-exclude>
 

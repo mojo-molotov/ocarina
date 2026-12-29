@@ -26,9 +26,9 @@ Chapter brief for LLM navigation. Source articles: `site/content.en/09-holy-book
 
 ## Key concepts
 
-- **Holy Book URL**: `https://mojo-molotov.github.io/ocarina-holy-book/`
+- **Holy Book URL**: `https://mojo-molotov.github.io/ocarina-melody/`
 - **`llms.txt` / `llms-full.txt`**: generated at build time. `llms.txt` is a structured sitemap for LLMs. `llms-full.txt` is the entire Holy Book content concatenated. Both are standards for exposing documentation to LLMs.
-- **40+ skills**: versioned LLM procedures (like plugins for AI agents) covering the full lifecycle of working with Ocarina — from writing a new scenario to debugging a CI failure. Skills are at `https://github.com/mojo-molotov/ocarina-holy-book/tree/main/ai/skills`, each served at `https://mojo-molotov.github.io/ocarina-holy-book/skills/<name>/SKILL.md`.
+- **40+ skills**: versioned LLM procedures (like plugins for AI agents) covering the full lifecycle of working with Ocarina — from writing a new scenario to debugging a CI failure. Skills are at `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`, each served at `https://mojo-molotov.github.io/ocarina-melody/skills/<name>/SKILL.md`.
 - **`CLAUDE.md`**: the AI operating instructions file, exposed publicly so users can copy it into their own projects. `CLAUDE.slim.md` is a condensed version for contexts with token limits.
 - **PDF generation**: the Holy Book generates its PDFs in English and French using Reportlab, orchestrated by an AI agent reading `prompts/generate-books/`. The pipeline is documented with a flow diagram.
 - **Engagement latitude (`profile-environment`)**: the Setup family pairs `setup-environment` (stands up the env) with `profile-environment`, which governs *how much latitude the human grants the LLM* on a SUT across seven dimensions (source access, live probing, data sensitivity, egress/NDA, security-testing ceiling, autonomy/approval, repo/CI/PR surface). It emits a tracked `CLAUDE.profile.md` appendix that `setup-environment` concatenates into `CLAUDE.md`, and is a **ratchet toward restriction** — it only ever tightens the Holy Book's max-latitude defaults (authored against the open CURA demo) and the security hard line, never loosens them.

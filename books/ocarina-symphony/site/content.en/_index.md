@@ -32,10 +32,10 @@ _Hey kid, wanna be a 'puter wizard?_
 | Repo                      | Role                                      | URL                                                       |
 | ------------------------- | ----------------------------------------- | --------------------------------------------------------- |
 | `ocarina`                 | Python framework 3.14+                    | <https://github.com/mojo-molotov/ocarina>                 |
-| `ocarina-example`         | Canonical e2e suite against the Igoristan | <https://github.com/mojo-molotov/ocarina-example>         |
-| `ocarina-with-ai-example` | e2e suite co-written by Claude vs CURA    | <https://github.com/mojo-molotov/ocarina-with-ai-example> |
+| `ocarina-example`         | Canonical e2e suite against the Igoristan | <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example>         |
+| `ocarina-with-ai-example` | e2e suite co-written by Claude vs CURA    | <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example> |
 | `igoristan`               | Public SUT deployed on GitHub Pages       | <https://github.com/mojo-molotov/igoristan>               |
 | `tests-workers`           | OTP / Corsicadex backend on Vercel Edge   | <https://github.com/mojo-molotov/tests-workers>           |
-| `ocarina-holy-book`       | Public documentation + AI skills          | <https://github.com/mojo-molotov/ocarina-holy-book>       |
+| `ocarina-holy-book`       | Public documentation + AI skills          | <https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>       |
 
 > _“Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.”_&nbsp;—&nbsp;Antoine de Saint-Exupéry

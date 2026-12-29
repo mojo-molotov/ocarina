@@ -29,8 +29,8 @@ input  : user question — routed by class:
             - "how do I do a match_page?"        (reference: what a primitive is) → Holy Book
             - "why is the suite built on Railway?" (intent / cartography / why)    → the from-ocarina-to-igor book
 output : Claude loads, by question class:
-            - reference  → relevant Holy Book pages (https://mojo-molotov.github.io/ocarina-holy-book)
-            - intent     → relevant chapters of the from-ocarina-to-igor book (https://mojo-molotov.github.io/from-ocarina-to-igor/)
+            - reference  → relevant Holy Book pages (https://mojo-molotov.github.io/ocarina-melody)
+            - intent     → relevant chapters of the from-ocarina-to-igor book (https://mojo-molotov.github.io/ocarina-symphony/)
             - behaviour  → Ocarina source clone, if the docs don't cover it
             - shape      → the worked example matching the project's driver adapter:
                               Selenium   → ocarina-example, ocarina-with-ai-example

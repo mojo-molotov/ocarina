@@ -10,7 +10,7 @@ tags: ["typage"]
 
 # 12.05&nbsp;—&nbsp;L'IA, et comment Ocarina l'applique _pour de vrai_
 
-> «&nbsp;_AI-powered_&nbsp;» est devenu en 2023-2026 un slogan marketing complètement débile&nbsp;:&nbsp;99&nbsp;% des produits qui le revendiquent enrichissent un produit existant avec un endpoint `chat.completions`. Ocarina propose, à l'opposé, une **infrastructure logicielle pensée pour qu'une IA puisse contribuer comme un développeur senior**. [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina-with-ai-example) étant la preuve par l'exemple.
+> «&nbsp;_AI-powered_&nbsp;» est devenu en 2023-2026 un slogan marketing complètement débile&nbsp;:&nbsp;99&nbsp;% des produits qui le revendiquent enrichissent un produit existant avec un endpoint `chat.completions`. Ocarina propose, à l'opposé, une **infrastructure logicielle pensée pour qu'une IA puisse contribuer comme un développeur senior**. [`ocarina-with-ai-example`](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example) étant la preuve par l'exemple.
 
 ## 1. Ce qu'est l'IA aujourd'hui
 

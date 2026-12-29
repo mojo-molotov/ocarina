@@ -28,7 +28,7 @@ _principles_.
 This skill is for **adding new tests**. It does **not** "fix", flip, or rewrite tests that are red by design.
 
 A mature suite carries a small set of intentional reds — tests asserting behaviour the SUT _should_ exhibit but currently doesn't, each one documented
-in the gap inventory and (if user-facing) the FRD. As a worked instance, the gap table from <https://github.com/mojo-molotov/ocarina-with-ai-example>
+in the gap inventory and (if user-facing) the FRD. As a worked instance, the gap table from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>
 looks like this:
 
 | Test                                       | Why it's red                   | Reference |

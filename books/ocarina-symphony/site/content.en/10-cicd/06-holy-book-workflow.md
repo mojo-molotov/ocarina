@@ -176,7 +176,7 @@ Without `include-hidden-files`, the action leaves out `.well-known/`.
 
 ## Final URL
 
-https://mojo-molotov.github.io/ocarina-holy-book/
+https://mojo-molotov.github.io/ocarina-melody/
 
 `/ocarina-holy-book` prefix configured in `config.mts#base`:
 

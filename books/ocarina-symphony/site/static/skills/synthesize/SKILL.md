@@ -9,7 +9,7 @@ description: "Answer a question spanning several chapters of the Ocarina primer 
 
 **Scope**: primer only (`site/content.en/`). Does not reach the Holy Book, external repos, or source code unless the briefs explicitly point there.
 
-**Primer base URL**: `https://mojo-molotov.github.io/from-ocarina-to-igor/`  
+**Primer base URL**: `https://mojo-molotov.github.io/ocarina-symphony/`  
 **Related skills**: `{base}/skills/navigate/SKILL.md` · `{base}/skills/fetch/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md`
 
 **Prerequisite**: you have identified that the question spans more than one chapter — either because `navigate/SKILL.md` returned two chapters, or because a brief's Connections section points directly to another chapter relevant to the question.

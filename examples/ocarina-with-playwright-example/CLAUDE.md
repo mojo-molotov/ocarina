@@ -4,7 +4,7 @@ Context for resuming the project with Claude Code from this folder.
 
 ## What it is
 
-Fork of [`ocarina-example`](https://github.com/mojo-molotov/ocarina-example) where the
+Fork of [`ocarina-example`](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example) where the
 **Selenium** adapter has been swapped for the **Playwright** adapter of
 [Ocarina](https://github.com/mojo-molotov). Goal: prove that swapping Ocarina's adapter is a
 **single-layer** change — the test logic (page objects, steps, scenarios, suites, campaigns,

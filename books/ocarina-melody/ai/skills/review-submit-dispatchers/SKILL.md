@@ -39,7 +39,7 @@ A POM method qualifies when **all** of these are true:
 
 - It commits an intent (sends data, finalises an interaction, navigates _because_ of an explicit user click). Examples: a form submit, a "Confirm"
   button, "Send", "Save", "Place order", and — at the borderline — discrete commit-flavoured clicks like "Go to Homepage" on an empty-state page (a
-  borderline case from <https://github.com/mojo-molotov/ocarina-with-ai-example>).
+  borderline case from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>).
 - It maps to a single underlying browser command (a click) but the same outcome is reachable via Enter on the focused button — and, for form submits
   with text inputs upstream, via Enter on those inputs.
 - A miss on any one of those paths would be a real defect from a user's point of view.

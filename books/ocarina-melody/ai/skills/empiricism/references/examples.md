@@ -1,6 +1,6 @@
 # Worked example
 
-From a real session in <https://github.com/mojo-molotov/ocarina-with-ai-example>: the user wanted a test for the empty-state history page. The
+From a real session in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>: the user wanted a test for the empty-state history page. The
 empirical loop:
 
 1. **Proposition**: _"On a fresh login with no bookings, the history page shows an empty-state message and a 'Go to Homepage' button."_

@@ -1,11 +1,11 @@
 # The Ocarina Holy Book
 
-[📖 Amen.](https://mojo-molotov.github.io/ocarina-holy-book)
+[📖 Amen.](https://mojo-molotov.github.io/ocarina-melody)
 
 ## See also
 
 [🎶 Ocarina](https://github.com/mojo-molotov/ocarina)  
-[📙 Ocarina canonical example](https://github.com/mojo-molotov/ocarina-example)
+[📙 Ocarina canonical example](https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example)
 
 ## License
 

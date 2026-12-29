@@ -2,12 +2,12 @@
 
 ### 1. Same flow, different parameter
 
-For each existing test that varies an input parameter (e.g. in <https://github.com/mojo-molotov/ocarina-with-ai-example>: `failed_logins` cases,
+For each existing test that varies an input parameter (e.g. in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>: `failed_logins` cases,
 `booking_cases`, `logout_cases`, the visit-date offset, the comment string), list the _sibling values_ in the same dimension that no test covers.
 Filter by "would a real user plausibly produce this value?" — per `CLAUDE.md` → "Functional testing simulates a real human". Drop exotic/synthetic
 values.
 
-Examples of dimensions worth walking (illustrated from <https://github.com/mojo-molotov/ocarina-with-ai-example>):
+Examples of dimensions worth walking (illustrated from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>):
 
 - **Username casing / whitespace** — covered: invalid, empty, lowercase, uppercase. Uncovered (and a real user could plausibly do these):
   leading/trailing whitespace, mixed case like `John doe`, doubled space inside (`"John  Doe"`).
@@ -35,7 +35,7 @@ For each page POM, list every public method (the page's exposed operations) and 
 called from a scenario are dead surface (already caught by the "no dead connectors" rule — `review-dead-code` audits this end-to-end); methods called
 only as setup, never as the subject of a test, are coverage gaps.
 
-Concrete examples from <https://github.com/mojo-molotov/ocarina-with-ai-example>:
+Concrete examples from <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
 
 - For `HistoryPage`: `verify_booking_in_history` exists. Covered by `book_and_verify_history`? `verify_date_order_in_history` exists. Covered by
   `history_ordering`. `verify_is_empty` covered by `empty_history`. Etc.
@@ -44,7 +44,7 @@ Concrete examples from <https://github.com/mojo-molotov/ocarina-with-ai-example>
 
 ### 4. Dispatcher path uncovered by any test
 
-In the worked example (<https://github.com/mojo-molotov/ocarina-with-ai-example>): `LoginPage._submit_dispatchers` has four paths
+In the worked example (<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>): `LoginPage._submit_dispatchers` has four paths
 (`click_login_button`, `enter_on_username_field`, `enter_on_password_field`, `enter_on_focused_login_button`); `AppointmentPage._submit_dispatchers`
 has two. Across `--workers N` cloning and cycle repetition, the random choice covers them probabilistically, not deterministically. Surface dispatcher
 paths that haven't been deterministically pinned by at least one test in CI history (or by a deterministic-path opt-in if the user wants such a
@@ -56,7 +56,7 @@ informational unless a specific path has reason to be deterministically exercise
 ### 5. Documented gap with no intentional-fail test
 
 The FRD's known-bugs section (and the gap inventory) enumerate known SUT defects. Each one _should_ have an intentional-fail test pinning it.
-Cross-check entry by entry — illustrated against <https://github.com/mojo-molotov/ocarina-with-ai-example>:
+Cross-check entry by entry — illustrated against <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
 
 - Missing server-side date check: no test, on purpose. A user cannot send an empty date, so the gap is documented from the source. ✓
 - Past-date booking: covered. ✓

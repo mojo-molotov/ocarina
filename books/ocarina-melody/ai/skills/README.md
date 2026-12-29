@@ -7,11 +7,11 @@ These skills are couple-light by design — they lean on Ocarina (the framework)
 Safari/WebKit), and the host OSes (macOS, Windows, Linux). Everything else — the SUT's backend stack, the spec format (Markdown, Jira, Confluence,
 OpenAPI, PDF, JSON), the project layout, **and the driver adapter (Selenium or Playwright)** — is interoperable. Concrete examples in a skill use
 whichever adapter the suite is wired on; driver-level mechanics (the wait API, selector form, submission primitives, CLI flags) live in
-`CLAUDE.selenium.md` / `CLAUDE.playwright.md`, not in the skills. Worked examples cite <https://github.com/mojo-molotov/ocarina-example> or
-<https://github.com/mojo-molotov/ocarina-with-ai-example> (Selenium) and <https://github.com/mojo-molotov/ocarina-with-playwright-example>
+`CLAUDE.selenium.md` / `CLAUDE.playwright.md`, not in the skills. Worked examples cite <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example> or
+<https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example> (Selenium) and <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-playwright-example>
 (Playwright); the framework itself is at <https://github.com/mojo-molotov/ocarina>, the reference docs at
-<https://github.com/mojo-molotov/ocarina-holy-book>, and the ecosystem book (intent, cartography, philosophy) at
-<https://github.com/mojo-molotov/from-ocarina-to-igor>.
+<https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody>, and the ecosystem book (intent, cartography, philosophy) at
+<https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-symphony>.
 
 The prefix convention (`review-*`, `analyse-*`, `assess-*`, `pick-*`, `understand-*`) does most of the grouping at the filename level. The families
 below add the prefix-less skills (ideation, refactoring, authoring, state-probing).

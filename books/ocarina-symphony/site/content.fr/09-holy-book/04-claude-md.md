@@ -22,8 +22,8 @@ ai/
 ## URLs publiques
 
 ```
-https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
+https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
 ```
 
 Citation du Holy Book (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»)&nbsp;:
@@ -120,21 +120,21 @@ Juste les **règles** (sans justifications détaillées, sans exemples)&nbsp;:
 Les URLs sont stables&nbsp;:
 
 ```
-https://mojo-molotov.github.io/ocarina-holy-book/llms.txt
-https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
-https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+https://mojo-molotov.github.io/ocarina-melody/llms.txt
+https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
+https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
+https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf
 ```
 
 Documentées dans le Holy Book (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;»), à la fin&nbsp;:
 
 > ## Ressources exposées
 >
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/llms-full.txt
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/CLAUDE.slim.md
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-en.pdf
-> - https://mojo-molotov.github.io/ocarina-holy-book/ocarina-fr.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/llms.txt
+> - https://mojo-molotov.github.io/ocarina-melody/llms-full.txt
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.md
+> - https://mojo-molotov.github.io/ocarina-melody/CLAUDE.slim.md
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-en.pdf
+> - https://mojo-molotov.github.io/ocarina-melody/ocarina-fr.pdf

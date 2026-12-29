@@ -10,7 +10,7 @@ tags: ["selenium"]
 
 # 07.07&nbsp;—&nbsp;`HumanizedDriver`
 
-> Source file: [`src/lib/ext/selenium/humanize/proxy.py`](https://github.com/mojo-molotov/ocarina-example/blob/main/src/lib/ext/selenium/humanize/proxy.py)
+> Source file: [`src/lib/ext/selenium/humanize/proxy.py`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/selenium/humanize/proxy.py)
 >
 > Proxy pattern: wraps a Selenium `WebDriver` and intercepts only `find_element*` to return `WebElement`s whose `send_keys` are _humanized_ (slow typing with typos, hesitations, corrections).
 

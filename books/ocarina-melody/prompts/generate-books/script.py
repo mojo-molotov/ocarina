@@ -67,7 +67,7 @@ HERE        = Path(__file__).resolve().parent    # prompts/generate-books, with 
 DOCS_DIR    = HERE.parents[1] / "docs"
 FONTS_DIR   = HERE
 OUTPUT_DIR  = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "pub"
-SITE_URL    = "https://mojo-molotov.github.io/ocarina-holy-book"
+SITE_URL    = "https://mojo-molotov.github.io/ocarina-melody"
 PUBLIC_DIR  = DOCS_DIR / "public"   # images referenced by /assets/... in markdown
 
 # Page layout (A4)

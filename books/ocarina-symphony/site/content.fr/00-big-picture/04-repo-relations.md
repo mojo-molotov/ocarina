@@ -88,7 +88,7 @@ CURA n'est **pas un dépôt de l'écosystème**&nbsp;: c'est un SUT externe, ope
 | Direction                  | Mécanisme                                                                             | Détail                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Holy Book&nbsp;→&nbsp;tout | Liens internes Markdown vers les autres dépôts (`mojo-molotov/ocarina`, etc.)         | Les chapitres «&nbsp;_Premiers pas_&nbsp;», «&nbsp;_Premiers obstacles du monde réel_&nbsp;», etc. citent en lien GitHub. |
-| Tout&nbsp;→&nbsp;Holy Book | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers le Holy Book            | `Documentation = "https://mojo-molotov.github.io/ocarina-holy-book"`                                                      |
+| Tout&nbsp;→&nbsp;Holy Book | URL `Documentation` du `pyproject.toml` d'Ocarina pointe vers le Holy Book            | `Documentation = "https://mojo-molotov.github.io/ocarina-melody"`                                                      |
 | LLMs&nbsp;→&nbsp;Holy Book | `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `CLAUDE.slim.md` exposés en URLs canoniques | Voir [`../09-holy-book/06-public-resources.md`](../09-holy-book/06-public-resources.md)                                   |
 
 ## Secrets /&nbsp;variables d'environnement

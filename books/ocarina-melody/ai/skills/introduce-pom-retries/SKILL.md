@@ -40,7 +40,7 @@ Read `references/flake-signature-that-justifies-pom-retries.md` before you start
 **Do not add a `retries` parameter to the operation.** Keep the base operation method exactly as it is and add a **separate wrapper method** beside it
 that calls the base method in a loop. This is the established `ocarina-example` pattern — see `DashboardLoginPage.login_without_otp` +
 `login_without_otp_and_with_retries`, `CorsicamonPage.enter_fresh_corsicamon_id` + `enter_fresh_corsicamon_id_with_retries`, `ChaoticFormPage`'s
-`_fill_form_and_send_it` + `fill_form_and_send_it_with_retries` in <https://github.com/mojo-molotov/ocarina-example>.
+`_fill_form_and_send_it` + `fill_form_and_send_it_with_retries` in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-example>.
 
 1. Naming
 

@@ -14,7 +14,7 @@ rationale from the book. Below each primary site is its own clone-and-build fall
 The canonical LLM-facing **reference**, hosted at:
 
 ```
-https://mojo-molotov.github.io/ocarina-holy-book
+https://mojo-molotov.github.io/ocarina-melody
 ```
 
 (Adapt if the live URL has changed — verify with the user before reverting to a cached or alternate location. The URL above is the documented public
@@ -30,7 +30,7 @@ signatures, contracts.
 A chaptered reverse-engineering of the **whole Ocarina ecosystem** — the companion to the Holy Book's per-primitive reference. Hosted at:
 
 ```
-https://mojo-molotov.github.io/from-ocarina-to-igor/
+https://mojo-molotov.github.io/ocarina-symphony/
 ```
 
 This is **the primary source for the _why_** — design intent, the six-repo cartography, the functional/Railway rationale, ecosystem-wide CI/CD, the
@@ -54,7 +54,7 @@ chapter map, useful for choosing the page to fetch:
 |  12   | The manifesto, deciphered                                   |
 |  99   | Glossary, file index                                        |
 
-**Fetch the chapter page** at `https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/` once the chapter is known; a web search (or the live
+**Fetch the chapter page** at `https://mojo-molotov.github.io/ocarina-symphony/<NN-folder>/` once the chapter is known; a web search (or the live
 `⌘K` Pagefind index) when the chapter is unknown. The folder slugs match the table (`00-big-picture/`, `03-functional/`, …).
 
 ### Tier 2 — doc-site repos (cloned + built locally, when Tier 1 / 1B unreachable)

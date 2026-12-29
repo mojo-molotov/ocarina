@@ -5,7 +5,7 @@ The workflow skills ship with **the Holy Book** (`mojo-molotov/ocarina-holy-book
 local clone of the Holy Book: use the path recorded in `CLAUDE.local.md` (Step 6 lists it among the repo clones), or clone it now if it is missing:
 
 ```bash
-git clone https://github.com/mojo-molotov/ocarina-holy-book.git <path>
+git clone https://github.com/mojo-molotov/ocarina.git <path>
 ```
 
 No agent reads the Holy Book's `ai/skills/` directly. Copy the battery from the clone into a folder that yours reads.

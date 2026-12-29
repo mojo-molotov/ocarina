@@ -55,8 +55,8 @@ the lay of the land" questions are the book's job.
 For a **reference** question, fetch the Holy Book; for an **intent / cartography** question, fetch the book; for a mixed question, both.
 
 ```text
-Fetch: https://mojo-molotov.github.io/ocarina-holy-book/<page-or-section>       # reference
-Fetch: https://mojo-molotov.github.io/from-ocarina-to-igor/<NN-folder>/        # intent / cartography
+Fetch: https://mojo-molotov.github.io/ocarina-melody/<page-or-section>       # reference
+Fetch: https://mojo-molotov.github.io/ocarina-symphony/<NN-folder>/        # intent / cartography
 ```
 
 If the page doesn't exist or the site is unreachable, capture the failure mode (DNS failure, 404, redirect chain) — that decides whether Tier 2 is
@@ -65,9 +65,9 @@ needed or whether a different page name is the issue.
 If the structure of a site is unknown (first invocation, or the layout changed), fetch the index / sitemap first:
 
 ```text
-Fetch: https://mojo-molotov.github.io/ocarina-holy-book/
-Fetch: https://mojo-molotov.github.io/ocarina-holy-book/sitemap.xml
-Fetch: https://mojo-molotov.github.io/from-ocarina-to-igor/        # then use the chapter table above
+Fetch: https://mojo-molotov.github.io/ocarina-melody/
+Fetch: https://mojo-molotov.github.io/ocarina-melody/sitemap.xml
+Fetch: https://mojo-molotov.github.io/ocarina-symphony/        # then use the chapter table above
 ```
 
 Use the index to find the right page; then fetch.

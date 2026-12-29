@@ -1,6 +1,6 @@
 # The gap-test perimeter — the load-bearing dataset
 
-As a worked example, the perimeters in <https://github.com/mojo-molotov/ocarina-with-ai-example> look like this:
+As a worked example, the perimeters in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example> look like this:
 
 | Gap test                                                                    | Asserts                                                                          | Perimeter — pass-everywhere tests entering this perimeter are at risk                                                                                                                                                  |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

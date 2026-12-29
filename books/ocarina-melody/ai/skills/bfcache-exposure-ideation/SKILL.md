@@ -74,7 +74,7 @@ grep -rn -i "auth\|login\|role\|consent\|sensitive" src/pages
 grep -rn -i "REQ-" the FRD | grep -i "auth\|access"
 ```
 
-Build the list. For example, in <https://github.com/mojo-molotov/ocarina-with-ai-example>: every page reachable after `DEMO_USERNAME` login (history,
+Build the list. For example, in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>: every page reachable after `DEMO_USERNAME` login (history,
 profile, appointment form, the booking confirmation).
 
 ### Step 2 — Walk the eight events × pages matrix

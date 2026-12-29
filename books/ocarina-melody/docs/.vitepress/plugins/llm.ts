@@ -10,7 +10,7 @@ type Locale = (typeof LOCALES)[number];
 
 const IGNORE = ['**/index.md'];
 
-const BASE_URL = 'https://mojo-molotov.github.io/ocarina-holy-book';
+const BASE_URL = 'https://mojo-molotov.github.io/ocarina-melody';
 
 const TITLE = 'The Ocarina Holy Book';
 

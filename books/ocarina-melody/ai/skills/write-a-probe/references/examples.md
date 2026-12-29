@@ -1,6 +1,6 @@
 # Worked example
 
-From a real session in <https://github.com/mojo-molotov/ocarina-with-ai-example>:
+From a real session in <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>:
 
 Question: "Was the historic `# jQuery dispatch race` comment on the sidebar's `logout()` correct, or was it the Chrome password-breach modal
 misdiagnosed?"

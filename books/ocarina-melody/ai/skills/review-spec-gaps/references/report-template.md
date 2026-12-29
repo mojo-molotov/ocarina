@@ -1,6 +1,6 @@
 # Surface — produce the question list
 
-Sample (illustrated against <https://github.com/mojo-molotov/ocarina-with-ai-example>):
+Sample (illustrated against <https://github.com/mojo-molotov/ocarina/tree/main/examples/ocarina-with-ai-example>):
 
 ```markdown
 # Spec-clarity review — <spec-doc title> (+ strategy cross-check)

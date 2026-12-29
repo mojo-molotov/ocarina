@@ -10,7 +10,7 @@ sidebar:
 
 # Chapter 09&nbsp;—&nbsp;Holy Book
 
-> Ocarina's public documentation. VitePress, FR + EN, AI-generated PDFs, 40+ _skills_ exposed to LLMs. URL: <https://mojo-molotov.github.io/ocarina-holy-book/>
+> Ocarina's public documentation. VitePress, FR + EN, AI-generated PDFs, 40+ _skills_ exposed to LLMs. URL: <https://mojo-molotov.github.io/ocarina-melody/>
 
 ## Outline
 
