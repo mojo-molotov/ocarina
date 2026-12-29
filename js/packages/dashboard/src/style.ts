@@ -79,6 +79,8 @@ html:not(.js) .run-when{white-space:normal}
 .skip-link:focus{top:12px}
 main:focus,.tag-panel:focus{outline:none}
 
+/* One space between the blocks of the page: from the labels to the results, then before each block. */
+:root{--block-gap:32px}
 main{display:grid;gap:${fluid(18, 24)};padding-top:${fluid(18, 26)}}
 main>*{min-width:0}
 
@@ -196,17 +198,17 @@ main>*{min-width:0}
 }
 @media(min-width:641px){
   /* The labels below the fields belong to them, not to the results. */
-  .filters:not([data-count=none]){margin-bottom:14px}
+  .filters:not([data-count=none]){margin-bottom:calc(var(--block-gap) - 18px)}
   .status-bar{flex-wrap:nowrap;align-items:flex-start}
   .views{flex:1}
   .tab-break{display:none}
 }
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
-/* Nothing to show: the message sits in the middle of the usual gap before the next block, and adds none. */
+/* Nothing to show: the message has the usual space above and below it. */
 .tests-section:has(>.empty:not([hidden])){gap:0}
 .tests-section:has(>.empty:not([hidden]))>[data-panel]{display:none}
 .tests-section:has(>.empty:not([hidden]))+.history{margin-top:0}
-.tests-section>.empty{display:grid;place-items:center;height:calc(${fluid(56, 104)} + ${fluid(18, 24)});margin-bottom:calc(-1*${fluid(18, 24)});padding:0}
+.tests-section>.empty{display:grid;place-items:center;margin-bottom:calc(-1*${fluid(18, 24)});padding:var(--block-gap) 0}
 
 /* Tests list */
 .tests-view{display:grid;gap:${fluid(22, 28)}}
@@ -644,7 +646,8 @@ main>*{min-width:0}
 
 /* History */
 /* About the other runs, not this one: well apart from the rest of the page. */
-.history{display:grid;gap:14px;margin-top:${fluid(56, 104)}}
+.history{display:grid;gap:14px;margin-top:calc(var(--block-gap) - ${fluid(18, 24)})}
+.history>.subhead{margin-top:calc(var(--block-gap) - 14px)}
 .scroll{overflow-x:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 table{width:100%;border-collapse:collapse}
 th,td{padding:11px 14px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--oc-border);font-size:.9rem}
@@ -665,7 +668,7 @@ tbody th{font-weight:500}
 .flaky-list li>:nth-child(3){text-align:end;font-variant-numeric:tabular-nums}
 
 /* Footer */
-footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};font-size:.9rem;color:var(--oc-ink-soft)}
+footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);font-size:.9rem;color:var(--oc-ink-soft)}
 .foot-meta{padding-top:24px;border-top:1px solid var(--oc-border);overflow-wrap:anywhere;color:var(--oc-muted);font-size:.875rem}
 
 /* Screenshot zoom lightbox */
