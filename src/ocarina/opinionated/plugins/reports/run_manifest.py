@@ -30,6 +30,9 @@ A test:
         {"kind": "success", "message": "Opened the page!", "at": "...",
          "attempt": 1, "step": 1, "error_type": null, "error_message": null}
       ],
+      "attempt_logs": [          # the same as text, as printed, tracebacks too
+        {"attempt": 1, "text": "..."}
+      ],
       "warnings": [{"message": "...", "at": "...", "attempt": 1, "step": 2}],
       "screenshots": [{"path": "...", "at": "...", "attempt": 1, "step": 2}],
       "watcher_emissions": [
@@ -40,6 +43,8 @@ A test:
 
 What is not known is ``null``, never 0. The log, the warnings, the screenshots and
 the watchers come from the ``EventLogger``: without its events, they are ``null``.
+The text of the attempts comes from the log files: ``null`` with a logger that
+writes none.
 
 """
 
@@ -127,6 +132,14 @@ def _log(events: Iterable[Event]) -> list[dict[str, Any]]:
     ]
 
 
+def _attempt_logs(attempts: Iterable[Attempt]) -> list[dict[str, Any]] | None:
+    return [
+        {"attempt": attempt.index, "text": attempt.log}
+        for attempt in attempts
+        if attempt.log is not None
+    ] or None
+
+
 def _warnings(events: Iterable[Event]) -> list[dict[str, Any]]:
     """Keep what a green result would hide, such as a known flake that was met."""
     return [
@@ -204,6 +217,7 @@ def _test(
         "flaky": is_flaky(attempts) if attempts else False,
         "retries": [retry_to_serializable(attempt) for attempt in attempts[:-1]],
         "log": None if events is None else _log(events),
+        "attempt_logs": _attempt_logs(attempts),
         "warnings": None if events is None else _warnings(events),
         "screenshots": None if events is None else _screenshots(events, base),
         "watcher_emissions": (

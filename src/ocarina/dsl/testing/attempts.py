@@ -25,6 +25,8 @@ class Attempt:
         cause:       None when the attempt passed.
         log_excerpt: End of the log, when another attempt followed: that log is
                      erased. None otherwise, or when the logger can't be read.
+        log:         All of what this attempt wrote in the log, tracebacks too.
+                     None when nothing was, or when the logger can't be read.
 
     """
 
@@ -34,6 +36,7 @@ class Attempt:
     error: Exception | None = None
     cause: FailureCause | None = None
     log_excerpt: str | None = None
+    log: str | None = None
 
 
 @final

@@ -28,11 +28,14 @@ _DEFAULT_MAX_RETRIES = 8
 _LOG_EXCERPT_LINES = 50
 
 
-def _log_excerpt(logger: ILogger) -> str | None:
-    """Return the end of the log, before the cleanup erases it."""
+def _read_log(logger: ILogger) -> str:
+    """Return the log. Empty when it can't be read: a report never fails a test."""
     if not isinstance(logger, IReadableLog):
-        return None
-    return "\n".join(logger.read_log().splitlines()[-_LOG_EXCERPT_LINES:]) or None
+        return ""
+    try:
+        return logger.read_log()
+    except OSError, UnicodeError:
+        return ""
 
 
 @final
@@ -94,16 +97,19 @@ class TestFlow[Driver]:
         self._max_retries = max_retries
         self._is_infra_crash = is_infra_crash
 
-    def _record(
+    def _record(  # noqa: PLR0913
         self,
         index: int,
         *,
         started_at: datetime,
         error: Exception | None,
         logger: ILogger,
+        log_start: int,
         retried: bool,
     ) -> Attempt:
-        """Describe the attempt that has just finished."""
+        """Describe the attempt that has just finished, before its log is erased."""
+        log = _read_log(logger)[log_start:]
+        excerpt = "\n".join(log.splitlines()[-_LOG_EXCERPT_LINES:])
         return Attempt(
             index=index,
             started_at=started_at,
@@ -114,7 +120,8 @@ class TestFlow[Driver]:
                 if error is None
                 else classify_failure(error, is_infra_crash=self._is_infra_crash)
             ),
-            log_excerpt=_log_excerpt(logger) if retried else None,
+            log_excerpt=(excerpt or None) if retried else None,
+            log=log or None,
         )
 
     def run(self, test: Test[Driver], *, tags: Tags = frozenset()) -> RecordedResult:
@@ -139,6 +146,8 @@ class TestFlow[Driver]:
             for logger in (logger_with_taxonomy, logger_without_taxonomy):
                 if isinstance(logger, IScopedLogger):
                     logger.set_scope(scope)
+            # A log folder used twice still has the lines of the run before.
+            log_start = len(_read_log(logger_with_taxonomy))
             started_at = datetime.now(UTC)
 
             try:
@@ -170,6 +179,7 @@ class TestFlow[Driver]:
                         started_at=started_at,
                         error=exc,
                         logger=logger_with_taxonomy,
+                        log_start=log_start,
                         retried=will_retry,
                     )
                 )
@@ -198,6 +208,7 @@ class TestFlow[Driver]:
                     started_at=started_at,
                     error=outcome.error,
                     logger=logger_with_taxonomy,
+                    log_start=log_start,
                     retried=outcome.should_retry,
                 )
             )
