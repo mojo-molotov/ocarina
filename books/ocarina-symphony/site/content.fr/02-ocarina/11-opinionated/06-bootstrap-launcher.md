@@ -39,11 +39,11 @@ def bootstrap[T](
 3. post_exec(results) (optionnel)
 ```
 
-| Étape | Effet                                     | Pourquoi cet ordre                                                               |
-| ----- | ----------------------------------------- | -------------------------------------------------------------------------------- |
-| 1     | Tous les tests s'exécutent                | On a besoin des `results` pour la suite                                          |
-| 2     | Les plugins se lancent (DOCX, JSON, etc.) | Doit s'exécuter _avant_ `post_exec` car peut avoir besoin du temps de génération |
-| 3     | Post-exec (pretty_print + sys.exit)       | _Dernière_ chose&nbsp;; après ça, le process est mort                            |
+| Étape | Effet                                     | Pourquoi cet ordre                                    |
+| ----- | ----------------------------------------- | ----------------------------------------------------- |
+| 1     | Tous les tests s'exécutent                | On a besoin des `results` pour la suite               |
+| 2     | Les plugins se lancent (DOCX, JSON, etc.) | _Avant_ `post_exec`, qui peut arrêter le programme    |
+| 3     | Post-exec (pretty_print + sys.exit)       | _Dernière_ chose&nbsp;; après ça, le process est mort |
 
 ## Typage
 
@@ -94,12 +94,12 @@ def run_plugins(*plugins: Effect, exceptions_logger: ILogger) -> None:
             f.result()
 ```
 
-| Propriété                           | Détail                                                              |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| **Vide&nbsp;→&nbsp;no-op**          | `run_plugins()` ne fait rien.                                       |
-| **1 plugin&nbsp;→&nbsp;séquentiel** | Pas de thread inutile.                                              |
-| **N plugins&nbsp;→&nbsp;parallèle** | `ThreadPoolExecutor(max_workers=N)`.                                |
-| **Pas de propagation d'exception**  | Chaque plugin est isolé&nbsp;; un fail log + les autres continuent. |
+| Propriété                               | Détail                                                              |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| **Vide&nbsp;→&nbsp;no-op**              | `run_plugins()` ne fait rien.                                       |
+| **1 plugin&nbsp;→&nbsp;séquentiel**     | Aucun thread créé pour rien.                                        |
+| **N plugins&nbsp;→&nbsp;en même temps** | `ThreadPoolExecutor(max_workers=N)`.                                |
+| **Pas de propagation d'exception**      | Un plugin qui plante l'écrit dans le log, et les autres continuent. |
 
 ## `main.py`
 
@@ -169,10 +169,10 @@ if __name__ == "__main__":
 6. **`with timing(...)`**&nbsp;: mesure la durée totale.
 7. **`bootstrap(...)`**&nbsp;: compose tout.
    - `test_cycle=create_e2e_test_cycle(drivers_pool)`&nbsp;: cycle e2e construit.
-   - `run_plugins=lambda results: run_plugins(...)`&nbsp;: DOCX + JSON en parallèle, exceptions loguées.
+   - `run_plugins=lambda results: run_plugins(...)`&nbsp;: les rapports DOCX et JSON en même temps, avec les exceptions dans le log.
    - `post_exec=_post_exec`&nbsp;: print + exit.
 
-## `bootstrap` est typé generic `[T]`
+## `bootstrap` est générique&nbsp;: `[T]`
 
 ```python
 def bootstrap[T](
@@ -182,12 +182,12 @@ def bootstrap[T](
 ) -> None:
 ```
 
-Le `[T]` est le type du driver. Permet à _mypy_ de vérifier que toutes les composantes ont le même type de driver. Mais&nbsp;: `bootstrap` lui-même ne fait rien avec `T`, il le _capture_ juste via `TestCycle[T]`.
+Le `[T]` est le type du driver. Il permet à `bootstrap` d'accepter un cycle Selenium comme un cycle Playwright, sans rien faire d'autre de `T`.
 
 ## `try/except`&nbsp;: fuck you
 
-| Si une exception remonte de… | Conséquence souhaitée                                                                                           |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `test_cycle.run_all()`       | Crash du process (mauvaise config)                                                                              |
-| `run_plugins(results)`       | Selon ce que fait l'utilisateur. Le `run_plugins` natif suppress les erreurs&nbsp;; un autre pourrait propager. |
-| `post_exec(results)`         | Idem                                                                                                            |
+| Si une exception remonte de… | Conséquence souhaitée                                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `test_cycle.run_all()`       | Crash du process (mauvaise config)                                                                                                     |
+| `run_plugins(results)`       | Selon ce que fait l'utilisateur. Le `run_plugins` d'Ocarina les écrit dans le log et continue, un autre pourrait les laisser remonter. |
+| `post_exec(results)`         | Idem                                                                                                                                   |

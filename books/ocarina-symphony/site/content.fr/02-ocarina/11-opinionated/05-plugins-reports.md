@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Dossier source&nbsp;: [`src/ocarina/opinionated/plugins/reports/`](https://github.com/mojo-molotov/ocarina/tree/main/src/ocarina/opinionated/plugins/reports)
 >
-> `pretty_print_results`, `results_to_json`, `generate_docx_proof`, `timing`. Tous opt-in. Exécutables séquentiellement ou en parallèle via `run_plugins`.
+> `pretty_print_results`, `results_to_json`, `generate_docx_proof` et `timing`. On prend ceux qu'on veut, et `run_plugins` les lance tous en même temps. Le manifeste du run et le dashboard ont leur propre page&nbsp;: [`07-run-manifest-dashboard.md`](07-run-manifest-dashboard.md).
 
 ## `pretty_print_results`
 
@@ -25,25 +25,28 @@ def pretty_print_results(results: TestCycleResults, *, with_colors: bool = False
 ```
 Campaign
 • Suite
-  > Test case 1
+  › Test case 1
     » PASSED
-  > Test case 2
+      ↻ Attempt 1: HttpErrorPageReachedError (app_or_test)
+  › Test case 2
     » FAILED
       → Error message
         ⫸ At step 3
-  > Test case 3
+  › Test case 3
     » SKIPPED
 
 Test results:
 1 FAILED | 1 PASSED | 1 SKIPPED
+1 RETRIED, 1 FLAKY
 ```
 
-| Aspect         | Détail                                                         |
-| -------------- | -------------------------------------------------------------- |
-| **Hiérarchie** | 3 niveaux&nbsp;: campagne `•`, suite `>`, cas `»`              |
-| **Niveaux**    | `PASSED` (vert), `FAILED` (rouge), `SKIPPED` (gris).           |
-| **Erreur**     | Message + step number où ça a fail («&nbsp;_At step 3_&nbsp;») |
-| **Summary**    | Comptage agrégé en bas                                         |
+| Aspect         | Détail                                                                               |
+| -------------- | ------------------------------------------------------------------------------------ |
+| **Hiérarchie** | La campagne, puis la suite `•`, le test `›` et son résultat `»`                      |
+| **Niveaux**    | `PASSED` en vert, `FAILED` en rouge, `SKIPPED` sans couleur, avec `with_colors=True` |
+| **Erreur**     | Le message, et l'étape où le test a échoué («&nbsp;_At step 3_&nbsp;»)               |
+| **Tentatives** | Une ligne `↻` par tentative ratée puis rejouée, avec son erreur et sa cause          |
+| **Résumé**     | Les totaux, en bas. La ligne `RETRIED, FLAKY` n'apparaît que s'il y a eu des rejeux  |
 
 ## `results_to_json`
 
@@ -67,9 +70,9 @@ def generate_json_results(*, results: TestCycleResults, output_dir: Path, logger
   "Campaign": {
     "Suite": {
       "test_case": [
-        {"status": "success" | "fail", "error": "..."},
-        counter,
-        metadata
+        {"status": "success" | "fail", "error": "...", ...timeline},
+        steps_count,
+        test_id
       ]
     }
   }
@@ -85,7 +88,34 @@ def _result_to_serializable(v: Any) -> dict[str, str]:
     raise TypeError(f"Expected Ok or Fail instances, but got: {type(v)}")
 ```
 
-Le filename est un UUID hex de 8 chars&nbsp;→&nbsp;16⁸ ≈ 4 milliards d'options. Pas de collision dans la pratique. 500 retries de sécurité.
+Un test _skippé_ s'écrit `[null, -1, test_id]`. Pour tous les autres, les versions qui suivent la `1.1.14` ajoutent le déroulement du test. Voici celui d'un vrai run, où le test a réussi à la troisième tentative&nbsp;:
+
+```json
+{
+  "status": "success",
+  "started_at": "2026-12-29T10:16:06.914248+00:00",
+  "finished_at": "2026-12-29T10:16:44.832744+00:00",
+  "duration_s": 37.918,
+  "retried": true,
+  "flaky": true,
+  "retries": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-29T10:16:06.914248+00:00",
+      "finished_at": "2026-12-29T10:16:22.630386+00:00",
+      "cause": "app_or_test",
+      "error_type": "HttpErrorPageReachedError",
+      "error_message": "HTTP error page: 500 | Igoristan",
+      "log_excerpt": "..."
+    },
+    ...
+  ]
+}
+```
+
+Ces champs s'ajoutent aux anciens, sans rien déplacer&nbsp;: un script qui lisait `status` et `error` marche toujours. `retried` dit qu'il a fallu plusieurs tentatives, et `flaky` que c'est la faute de l'application ou du test, pas seulement d'un navigateur qui a planté (cf. [`../05-orchestration/09-attempts-and-failure-causes.md`](../05-orchestration/09-attempts-and-failure-causes.md)).
+
+Le nom du fichier est tiré au hasard, sur 8 caractères hexadécimaux. Il y a plus de quatre milliards de possibilités, et si le fichier existe quand même, on en tire un autre.
 
 ## `generate_docx_proof`
 
@@ -95,8 +125,11 @@ def generate_docx_proof(
     logs_root: Path,
     output_root: Path,
     logger: ILogger,
-    max_workers: int = 1,
+    screenshot_needle: str = _DEFAULT_SCREENSHOT_NEEDLE,
+    utc_date_regex: re.Pattern[str] = _DEFAULT_UTC_DATE_REGEX,
     format_date: Callable[[datetime], str] = _default_format_date,
+    auto_create_unique_directory: bool = True,
+    max_workers: int = 1,
 ) -> None:
     """Transform text log files from automated tests into formatted Word documents,
     including screenshots."""
@@ -134,8 +167,8 @@ deux la durée de génération.
 ```python
 _DEFAULT_UTC_DATE_REGEX = re.compile(r"\[UTC_DATE::([^]]+)]")
 
-def _default_format_date(dt: datetime) -> str:
-    return dt.strftime("[%m/%d/%Y | %Hh%M:%S.%f]")
+def _default_format_date(local_dt: datetime) -> str:
+    return local_dt.strftime("[%m/%d/%Y | %Hh%M:%S.%f]")
 
 def _replace_utc_date(line: str, *, utc_date_regex, format_date) -> str:
     def _repl(m: re.Match[str]) -> str:
@@ -200,7 +233,7 @@ found` lorsque rien n'a été écrit.
 _DEFAULT_SCREENSHOT_NEEDLE = "Screenshot: "
 ```
 
-Quand une ligne contient cette needle, on extrait le path, on insère l'image dans le doc. Le path est tronqué proprement (UUID) si trop long.
+Quand une ligne contient ce repère, le plugin lit le chemin qui le suit et insère l'image dans le document. Si un nom de fichier est trop long, il est remplacé par un nom plus court.
 
 ## `timing`
 
@@ -236,8 +269,8 @@ with timing(prefix="Tests duration:"):
 
 Notes&nbsp;:
 
-- **`interrupted = True`** si `KeyboardInterrupt` ou `WarmupTimeoutError`&nbsp;: on ne pollue pas la sortie avec un temps de run interrompu.
-- **`format_elapsed`**&nbsp;: format human-readable (`5 minutes and 23 seconds`).
+- **`interrupted = True`** si `KeyboardInterrupt` ou `WarmupTimeoutError`&nbsp;: la durée d'un run interrompu n'apprendrait rien, donc elle n'est pas affichée.
+- **`format_elapsed`**&nbsp;: écrit la durée comme on la dirait (`5 minutes and 23 seconds`).
 
 ## `format_elapsed`
 
@@ -260,9 +293,9 @@ def format_elapsed(seconds: float) -> str:
     return parts[0]
 ```
 
-Singulier/pluriel automatique. Format _Oxford comma_-ish («&nbsp;_2 hours, 5 minutes and 3 seconds_&nbsp;»).
+Le singulier et le pluriel sont gérés, et les parties sont séparées par des virgules, puis un «&nbsp;_and_&nbsp;»&nbsp;: «&nbsp;_2 hours, 5 minutes and 3 seconds_&nbsp;».
 
-## Exécution parallèle avec `run_plugins`
+## Lancer tous les plugins avec `run_plugins`
 
 ```python
 def run_plugins(*plugins: Effect, exceptions_logger: ILogger) -> None:
@@ -285,11 +318,13 @@ def run_plugins(*plugins: Effect, exceptions_logger: ILogger) -> None:
             f.result()
 ```
 
-- **1 plugin&nbsp;→&nbsp;séquentiel** (pas la peine de spawn un thread).
-- **N plugins&nbsp;→&nbsp;ThreadPoolExecutor(max_workers=N)**&nbsp;: tous en parallèle.
-- **Aucun plugin ne tue les autres**&nbsp;: chaque plugin est wrappé dans `_run_plugin` qui catch + log via `exceptions_logger`.
+- **Un seul plugin** est lancé directement, sans créer de thread.
+- **Plusieurs plugins** ont chacun leur thread, et tournent en même temps.
+- **Un plugin qui plante n'arrête pas les autres**&nbsp;: `_run_plugin` attrape l'exception et l'écrit avec `exceptions_logger`.
 
-`generate_docx_proof` est le plugin le plus coûteux (parse de logs, génération Word, insertion d'images)&nbsp;; `generate_json_results` prend 0.1s. Lancés ensemble, le temps réel écoulé est celui du plugin le plus lent, pas leur somme. Et depuis `1.1.9`, ce goulot se parallélise lui aussi en interne (voir la note sur la génération parallélisée plus haut)&nbsp;: il ne pèse plus autant qu'avant.
+Si un plugin a besoin du résultat d'un autre, il faut donc les mettre dans la même fonction, l'un après l'autre. C'est le cas du dashboard, qui lit le manifeste (cf. [`07-run-manifest-dashboard.md`](07-run-manifest-dashboard.md)).
+
+Le plus lent est `generate_docx_proof`, qui relit tous les logs, fabrique les documents Word et y insère les images. À côté, `generate_json_results` est presque instantané. Comme ils tournent en même temps, on attend seulement le plus lent, et non la somme des deux. Et depuis la `1.1.9`, `generate_docx_proof` peut lui-même répartir son travail (voir plus haut).
 
 ## Pourquoi `run_plugins` prend `results` _en argument_
 
@@ -317,6 +352,6 @@ run_plugins=lambda results: run_plugins(
 ),
 ```
 
-→ `run_plugins` (le _outer_, lambda) capture `results`. Le _inner_ `run_plugins` (la fonction du framework) exécute les plugins.
+Le même nom désigne ici deux choses&nbsp;: à gauche, le paramètre de `bootstrap`, qui reçoit `results`&nbsp;; à droite, la fonction du framework, qui lance les plugins.
 
-Cas important&nbsp;: `generate_docx_proof` _n'a pas besoin_ de `results` (il lit l'arbre de logs sur le disque). Mais `generate_json_results` _a besoin_ de `results`. La lambda `(results) -> ...` permet à chaque plugin de capturer ce dont il a besoin.
+`generate_docx_proof` n'a pas besoin de `results`, puisqu'il lit les logs sur le disque. `generate_json_results`, si. Grâce à la lambda, chaque plugin prend ce dont il a besoin.

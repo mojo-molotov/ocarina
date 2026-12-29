@@ -157,11 +157,11 @@ type Mode = Literal[
 
 type SeleniumCliStoreKeys = Literal[
     "driver_path", "profile_path", "browser", "headless", "workers",
-    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude",
+    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude", "tag",
 ]
 
 type SupportedSeleniumBrowser = Literal["chrome", "firefox", "edge", "safari"]
-type SupportedLogger = Literal["terminal", "file", "terminal+file", "muted"]
+type SupportedLogger = Literal["mute", "terminal", "file", "terminal+file"]
 ```
 
 Le `Literal[...]` permet&nbsp;:
@@ -179,8 +179,8 @@ class ScreenshotDriver(Protocol):
 class SupportsWrite(Protocol[T_contra]):
     def write(self, s: T_contra, /) -> Any: ...
 
-class ITakeScreenshot[Driver](Protocol):
-    def __call__(self, driver: Driver, logger: ILogger, category: str) -> None: ...
+class IReadableLog(Protocol):
+    def read_log(self) -> str: ...
 ```
 
 Les `Protocol` introduisent du _structural typing_ en Python&nbsp;: tout objet ayant la bonne interface est accepté, sans héritage explicite. C’est proche du _duck typing_, mais vérifié statiquement par les outils de type checking. Très pratique pour les mocks, adapters et fakes de tests.

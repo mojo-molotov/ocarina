@@ -26,6 +26,7 @@ tags: ["ocarina", "selenium"]
 | `--dont-force-delete-tmp-dirs` | `False`                         | `bool` (`store_true`)     | _phantom_                           |
 | `--only`                       | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                   |
 | `--exclude`                    | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                   |
+| `--tag`                        | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_                           |
 
 ```python
 _DEFAULT_WORKERS_AMOUNT = 5
@@ -39,9 +40,11 @@ _MAX_BROWSER_AUTOMATION_TIMEOUT = 60
 ```python
 type SeleniumCliStoreKeys = Literal[
     "driver_path", "profile_path", "browser", "headless", "workers",
-    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude",
+    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude", "tag",
 ]
 ```
+
+`--tag`, ajouté après la `1.1.14`, peut accompagner `--only` ou `--exclude` (cf. [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
 
 Ces clés sont l'unique vocabulaire du store. Les call-sites les utilisent&nbsp;: `store.get("workers")`, `store.get("browser")`, etc.
 
@@ -64,12 +67,13 @@ lambda: store.set("wait_timeout", ns.wait_timeout),
 lambda: store.set("force_delete_tmp_dirs", not ns.dont_force_delete_tmp_dirs),  # ← inversion
 lambda: store.set("only", tuple(ns.only)),
 lambda: store.set("exclude", tuple(ns.exclude)),
+lambda: store.set("tag", tuple(ns.tag)),
 ```
 
 Notes&nbsp;:
 
 - **Inversions** sur `headless` et `force_delete_tmp_dirs`&nbsp;: on stocke la valeur positive.
-- **`tuple(...)`** sur `only`/`exclude`&nbsp;: on convertit en tuple immuable.
+- **`tuple(...)`** sur `only`, `exclude` et `tag`&nbsp;: la liste devient un tuple, qu'on ne peut plus modifier.
 
 ### 2. "create validate only exclude mutex effect"
 
@@ -207,17 +211,18 @@ def _create_selenium_cli_store(browser_choices: list[SupportedSeleniumBrowser]) 
 
 [`tests/cram/`](https://github.com/mojo-molotov/ocarina/tree/main/tests/cram)&nbsp;:
 
-| Fichier `.t`                 | Vérifie                                      |
-| ---------------------------- | -------------------------------------------- |
-| `cli_help.t`                 | `--help` affiche les flags                   |
-| `cli_happy_path.t`           | Combinaison valide produit la bonne sortie   |
-| `cli_defaults.t`             | Defaults parsés correctement                 |
-| `cli_invalid_browser.t`      | `--browser=banana` lève proprement           |
-| `cli_invalid_wait_timeout.t` | `--wait-timeout=0` lève (`is_not_zero`)      |
-| `cli_missing_driver_path.t`  | `--browser=chrome` sans `--driver-path` lève |
-| `cli_not_headless_flag.t`    | `--not-headless` inverse le default          |
-| `cli_only_flag.t`            | `--only id1 id2` parse une liste             |
-| `cli_exclude_flag.t`         | id.                                          |
-| `cli_only_exclude_mutex.t`   | Les deux ensemble lève                       |
+| Fichier `.t`                 | Vérifie                                       |
+| ---------------------------- | --------------------------------------------- |
+| `cli_help.t`                 | `--help` affiche les flags                    |
+| `cli_happy_path.t`           | Combinaison valide produit la bonne sortie    |
+| `cli_defaults.t`             | Defaults parsés correctement                  |
+| `cli_invalid_browser.t`      | `--browser=banana` lève proprement            |
+| `cli_invalid_wait_timeout.t` | `--wait-timeout=0` lève (`is_not_zero`)       |
+| `cli_missing_driver_path.t`  | `--browser=chrome` sans `--driver-path` lève  |
+| `cli_not_headless_flag.t`    | `--not-headless` inverse la valeur par défaut |
+| `cli_only_flag.t`            | `--only id1 id2` parse une liste              |
+| `cli_exclude_flag.t`         | De même pour `--exclude`                      |
+| `cli_tag_flag.t`             | `--tag` fonctionne avec `--only`              |
+| `cli_only_exclude_mutex.t`   | Les deux ensemble lèvent une erreur           |
 
 Cf. [`../../04-internal-tests/02-cram-prysk.md`](../../04-internal-tests/02-cram-prysk.md)

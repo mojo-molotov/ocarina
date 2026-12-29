@@ -26,6 +26,7 @@ tags: ["ocarina", "selenium"]
 | `--dont-force-delete-tmp-dirs` | `False`                         | `bool` (`store_true`)     | _phantom_                             |
 | `--only`                       | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                     |
 | `--exclude`                    | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                     |
+| `--tag`                        | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_                             |
 
 ```python
 _DEFAULT_WORKERS_AMOUNT = 5
@@ -39,7 +40,7 @@ _MAX_BROWSER_AUTOMATION_TIMEOUT = 60
 ```python
 type SeleniumCliStoreKeys = Literal[
     "driver_path", "profile_path", "browser", "headless", "workers",
-    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude",
+    "logger", "wait_timeout", "force_delete_tmp_dirs", "only", "exclude", "tag",
 ]
 ```
 
@@ -64,12 +65,13 @@ lambda: store.set("wait_timeout", ns.wait_timeout),
 lambda: store.set("force_delete_tmp_dirs", not ns.dont_force_delete_tmp_dirs),  # ← inversion
 lambda: store.set("only", tuple(ns.only)),
 lambda: store.set("exclude", tuple(ns.exclude)),
+lambda: store.set("tag", tuple(ns.tag)),
 ```
 
 Notes:
 
 - **Inversions** on `headless` and `force_delete_tmp_dirs`: we store the positive value.
-- **`tuple(...)`** on `only`/`exclude`: convert to an immutable tuple.
+- **`tuple(...)`** on `only`, `exclude` and `tag`: convert to an immutable tuple. `--tag`, added after `1.1.14`, can go with `--only` or `--exclude` (see [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
 
 ### 2. "create validate only exclude mutex effect"
 
@@ -217,7 +219,8 @@ def _create_selenium_cli_store(browser_choices: list[SupportedSeleniumBrowser]) 
 | `cli_missing_driver_path.t`  | `--browser=chrome` without `--driver-path` raises |
 | `cli_not_headless_flag.t`    | `--not-headless` inverts the default              |
 | `cli_only_flag.t`            | `--only id1 id2` parses a list                    |
-| `cli_exclude_flag.t`         | id.                                               |
+| `cli_exclude_flag.t`         | Same for `--exclude`                              |
+| `cli_tag_flag.t`             | `--tag` works together with `--only`              |
 | `cli_only_exclude_mutex.t`   | Both together raises                              |
 
 See [`../../04-internal-tests/02-cram-prysk.md`](../../04-internal-tests/02-cram-prysk.md)
