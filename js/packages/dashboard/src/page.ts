@@ -1611,7 +1611,6 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
     : html`<section id="history" class="history">
         <div class="block-head">
           <h2>Last ${runs.length} runs</h2>
-          <p class="muted">Select a date to open that run.</p>
         </div>
         <div class="scroll" tabindex="0" role="region" aria-label="Last runs">
           <table>

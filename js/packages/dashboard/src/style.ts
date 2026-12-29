@@ -526,7 +526,8 @@ main>*{min-width:0}
 .gal-more{display:block;padding:10px 14px;border-top:1px solid var(--oc-border);background:var(--oc-surface);font-size:.875rem;font-weight:600;color:var(--oc-ink-soft)}
 
 /* History */
-.history{display:grid;gap:14px}
+/* About the other runs, not this one: well apart from the rest of the page. */
+.history{display:grid;gap:14px;margin-top:${fluid(56, 104)}}
 .scroll{overflow-x:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 table{width:100%;border-collapse:collapse}
 th,td{padding:11px 14px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--oc-border);font-size:.9rem}
