@@ -75,6 +75,11 @@ class LatestRunTest(unittest.TestCase):
         self.assertEqual((code, "/ Valid" in text), (0, True))
         self.assertEqual(output(latest_run, "--root", self.root, "--shot", "PASS_bbbbbbbb.png")[0], 1)
 
+    def test_a_broken_json_result_leaves_a_guess(self):
+        write(self.root, {".reports/json/1.json": "{bad"})
+        code, text = output(latest_run, "--root", self.root)
+        self.assertEqual((code, "FAIL?  App/Login/Happy / Refused" in text), (0, True))
+
     def test_no_run(self):
         with tempfile.TemporaryDirectory() as empty:
             self.assertEqual(output(latest_run, "--root", empty)[0], 2)
@@ -125,6 +130,16 @@ c = "# type: ignore"
         ):
             with self.subTest(name=name, text=text):
                 self.assertEqual([kind for kind, _, _ in leaks.scan(name, text + "\n")], expected)
+
+    def test_a_broken_file_does_not_stop_a_scan(self):
+        with tempfile.TemporaryDirectory() as root:
+            write(root, {"src/a_broken.py": "x = (\n", "src/b.py": "a = 1  # type: ignore\nwait(timeout=20)\ndef c(): return TestCycle(name='E2E')\n"})
+            Path(root, "src/a_latin.py").write_bytes(b"\xe9\n")
+            source = f"{root}/src"
+            for module, args, expected in ((type_ignores, [source], "Moderate"), (match_candidates, [source], "0 candidates"), (leaks, ["--root", root], "timeout=20"), (hierarchy, ["--root", root], "cycle: E2E")):
+                with self.subTest(module.__name__):
+                    code, text = output(module, *args)
+                    self.assertEqual((code, expected in text), (0, True), text)
 
     def test_leaks_never_prints_a_credential(self):
         self.assertNotIn("hunter2", str(leaks.scan("tests/a.py", 'password = "hunter2"\n')))

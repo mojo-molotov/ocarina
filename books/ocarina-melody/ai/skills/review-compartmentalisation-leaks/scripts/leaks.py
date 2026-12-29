@@ -72,7 +72,12 @@ def main(argv: list[str] | None = None) -> int:
     count = 0
     for file in sorted(source.rglob("*.py")):
         name = file.relative_to(source).as_posix()
-        for kind, line, what in scan(name, file.read_text(encoding="utf-8")):
+        try:
+            found = scan(name, file.read_text(encoding="utf-8"))
+        except (OSError, SyntaxError, ValueError) as error:
+            print(f"NOT READ  src/{name}  {type(error).__name__}", file=sys.stderr)
+            continue
+        for kind, line, what in found:
             print(f"{kind}  src/{name}:{line}  {what}")
             count += 1
     print(f"{count} candidates. Not searched: texts of the interface typed inline (kind 7), read the scenarios for those.")

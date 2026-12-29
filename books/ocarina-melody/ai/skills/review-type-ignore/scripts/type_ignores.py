@@ -45,10 +45,15 @@ def scan(text: str) -> list[tuple[str, int, str]]:
 
 def main(argv: list[str]) -> int:
     files = [file for name in argv for file in (sorted(Path(name).rglob("*.py")) if Path(name).is_dir() else [Path(name)])]
-    if not files:
+    if not files or argv[0] in ("-h", "--help"):
         print(__doc__, file=sys.stderr)
         return 2
-    found = [(tier, f"{file}:{line}", why) for file in files for tier, line, why in scan(file.read_text(encoding="utf-8"))]
+    found = []
+    for file in files:
+        try:
+            found += [(tier, f"{file}:{line}", why) for tier, line, why in scan(file.read_text(encoding="utf-8"))]
+        except (OSError, SyntaxError, ValueError) as error:
+            print(f"NOT READ  {file}  {type(error).__name__}", file=sys.stderr)
     for tier, place, why in sorted(found, key=lambda item: ("High", "Moderate", "Low").index(item[0])):
         print(f"{tier}  {place}  {why}")
     print(f"{len(found)} in {len(files)} files. Stale ones: run mypy with --warn-unused-ignores.")

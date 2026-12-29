@@ -59,7 +59,12 @@ class Run:
         results = {}
         for path in self.reports:
             if path.suffix == ".json" and path.is_file():
-                for campaign, suites in json.loads(path.read_text(encoding="utf-8")).items():
+                try:
+                    content = json.loads(path.read_text(encoding="utf-8"))
+                except ValueError:
+                    print(f"NOT READ  {path}: not a JSON result", file=sys.stderr)
+                    continue
+                for campaign, suites in content.items():
                     for suite, tests in suites.items():
                         for name, result in tests.items():
                             results[campaign, suite, name] = result[0]["status"]

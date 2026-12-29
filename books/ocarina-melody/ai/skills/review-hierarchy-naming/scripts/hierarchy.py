@@ -30,7 +30,11 @@ class Tree:
         self.texts: dict[str, str] = {}
         self.cycles: list[ast.Call] = []
         for file in sorted(source.rglob("*.py")):
-            tree = ast.parse(file.read_text(encoding="utf-8"))
+            try:
+                tree = ast.parse(file.read_text(encoding="utf-8"))
+            except (OSError, SyntaxError, ValueError) as error:
+                print(f"NOT READ  {file}  {type(error).__name__}", file=sys.stderr)
+                continue
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call):
                     self.places[id(node)] = f"src/{file.relative_to(source).as_posix()}:{node.lineno}"

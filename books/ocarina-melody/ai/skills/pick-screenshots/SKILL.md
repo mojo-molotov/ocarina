@@ -6,7 +6,7 @@ description:
   (`analyse-screenshot-flakiness`) and for reports (`pick-reports`).'
 ---
 
-# Pick recent screenshots — by mtime, never by filename
+# Pick recent screenshots — through the logs, never by filename
 
 After a cycle run, screenshots accumulate in a directory the project's test code chose:
 
@@ -14,8 +14,8 @@ After a cycle run, screenshots accumulate in a directory the project's test code
 - **FAIL bursts** — four shots per failed `act` (the `autoscreen_on_fail=True` burst on the `TestSuite` adapter) → `FAIL_<uuid>_1.png` …
   `FAIL_<uuid>_4.png`.
 
-**The UUIDs are random.** They do not sort by recency. A naive `ls` listing returns the alphabetically-first N files, which is meaningless. **Always
-sort by file modification time** when picking "the latest N" — `ls -t`, `find -newer`, or `os.path.getmtime` in Python. Anything else is wrong.
+**The ids are random**: the names do not sort by date. The logs say which run and which test took each shot; the date of the file is only the
+fallback.
 
 ## Locate the screenshots dir
 

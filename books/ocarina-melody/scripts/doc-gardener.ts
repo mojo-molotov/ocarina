@@ -160,7 +160,7 @@ function checkBody({ folder, file, text }: Skill): Finding[] {
   const found: Finding[] = [];
   const size = Buffer.byteLength(text);
   if (size > SKILL_CAP) {
-    found.push(error('SKILL_OVER_CODEX_CAP', file, `${size} bytes, over ${SKILL_CAP}`, `move the details into ${folder}/references/`));
+    found.push(error('SKILL_TOO_LONG', file, `${size} bytes, over ${SKILL_CAP}`, `move the details into ${folder}/references/`));
   }
   const directives = text.match(/\b(?:MUST|NEVER|ALWAYS)\b/g)?.length ?? 0;
   if (directives > DIRECTIVES_MAX) {

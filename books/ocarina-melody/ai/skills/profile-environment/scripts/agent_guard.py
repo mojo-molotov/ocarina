@@ -29,9 +29,11 @@ GROUPS = {
 }
 CI_FILES = re.compile(r"(^|/)(\.github/(workflows|actions)/|\.github/CODEOWNERS$|CODEOWNERS$|\.gitlab-ci\.yml$|\.circleci/|azure-pipelines\.yml$|Jenkinsfile$)")
 OWN_FILES = re.compile(r"(^|/)(\.claude/(settings[^/]*\.json$|hooks/)|agent_guard\.py$)")
-PROTECTED = re.compile(r"(main|master|production|release([/-].*)?)")
+PROTECTED = re.compile(r"(main|master|production|release(/.*|[-_]?v?\d.*)?)")
 SEPARATORS = {";", "&", "|", "(", ")", "\n"}
-WRAPPERS = {"sudo", "env", "command", "exec", "time", "nohup", "nice", "xargs", "then", "do", "else", "if", "while", "!", "{"}
+KEYWORDS = {"then", "do", "else", "elif", "if", "while", "until", "!", "{"}
+WRAPPERS = {"sudo", "env", "command", "exec", "time", "timeout", "nohup", "nice", "xargs", "stdbuf", "caffeinate"}
+WRAPPER_VALUES = {"-u", "-g", "-n", "-I", "-L", "-P", "-s", "-k", "-C", "--user", "--group", "--signal", "--unset", "--adjustment"}
 SHELLS = {"sh", "bash", "zsh", "dash"}
 ASSIGNMENT = re.compile(r"\w+=.*", re.DOTALL)
 
@@ -209,9 +211,47 @@ def written(words: list[str]) -> list[str]:
         files += rest
     elif name in ("cp", "install", "ln"):
         files += rest[-1:]
-    elif name == "git" and rest[:1] in (["rm"], ["mv"]):
+    elif name == "git" and rest[:1] in (["rm"], ["mv"], ["checkout"], ["restore"]):
         files += rest[1:]
     return files
+
+
+def unwrap(words: list[str]) -> tuple[list[str], bool]:
+    """A command without what comes before it: X=1 sudo -u me timeout 60 git push. True when it skips the hooks."""
+    skips, wrapped = False, False
+    while words:
+        word = words[0]
+        if ASSIGNMENT.fullmatch(word):
+            skips = skips or bool(re.match(r"(SKIP|HUSKY)=.", word))
+        elif os.path.basename(word) in WRAPPERS:
+            wrapped = True
+        elif wrapped and word in WRAPPER_VALUES:
+            words = words[1:]
+        elif not (word in KEYWORDS or (wrapped and re.fullmatch(r"-.*|[\d.]+[smhd]?", word))):
+            break
+        words = words[1:]
+    return words, skips
+
+
+def starts_the_suite(words: list[str], cwd: str) -> bool:
+    """python src/main.py, but not python -m mypy src/main.py."""
+    if os.path.basename(words[0]) in ("uv", "poetry"):
+        if words[1:2] != ["run"]:
+            return False
+        words = words[2:]
+        while words and words[0].startswith("-"):
+            words = words[1:]
+        if words and words[0].endswith(".py"):
+            words = ["python", *words]
+    if not words or not re.match(r"python|pypy|py$", os.path.basename(words[0])) or {"-h", "--help"} & set(words):
+        return False
+    index = 1
+    while index < len(words) and words[index].startswith("-"):
+        if re.match(r"-[a-zA-Z]*[mc]", words[index]):
+            return False
+        index += 2 if words[index] in ("-X", "-W") else 1
+    script = os.path.normpath(os.path.join(cwd, *words[index : index + 1])).replace("\\", "/")
+    return script.endswith("src/main.py")
 
 
 def shell(text: str, cwd: str, depth: int = 0) -> tuple[set[str], list[str]]:
@@ -220,22 +260,21 @@ def shell(text: str, cwd: str, depth: int = 0) -> tuple[set[str], list[str]]:
     files: list[str] = []
     commands, inner = split(text)
     for words in commands:
-        skips = False
-        while words and (ASSIGNMENT.fullmatch(words[0]) or os.path.basename(words[0]) in WRAPPERS):
-            skips = skips or bool(re.match(r"(SKIP|HUSKY)=.", words[0]))
-            words = words[1:]
+        words, skips = unwrap(words)
         if not words:
             continue
         name = os.path.basename(words[0])
         files += written(words)
-        if name == "git":
+        if name == "cd" and len(words) > 1:
+            cwd = os.path.join(cwd, os.path.expanduser(words[-1]))
+        elif name == "git":
             refused |= git(words[1:], cwd) | ({"verify"} if skips else set())
         elif name == "gh":
             refused |= gh(words[1:])
         elif name in SHELLS or name == "eval":
             script = words[1:] if name == "eval" else words[2:3] if re.match(r"-\w*c", " ".join(words[1:2])) else []
             inner.append(" ".join(script))
-        elif re.match(r"python|uv$|poetry$", name) and any(re.search(r"(^|/)src/main\.py$", word) for word in words[1:]) and not {"-h", "--help"} & set(words):
+        elif starts_the_suite(words, cwd):
             refused.add("run")
     for part in inner if depth < 5 else []:
         more, others = shell(part, cwd, depth + 1)

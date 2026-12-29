@@ -34,12 +34,14 @@ REFUSED = {
         "git push origin main", "git push origin HEAD:main", "git push origin topic:refs/heads/master", "git push origin release/2.0", "git push -f origin topic",
         "git push --force-with-lease origin topic", "git push origin +topic", "git push origin :topic", "git push --delete origin topic",
         "git push -d origin topic", "git push --mirror", "git push --all", "git push -u origin main",
+        "sudo -u me git push origin main", "env -u X git push origin main", "timeout 60 git push origin main", "xargs -n1 git push origin main",
+        "sudo -u me timeout -k 5 60s git push origin main", "git push origin release-2.0", "cd repo && git push origin main",
     ],
     "ci": [
         "echo x > .github/workflows/ci.yml", "echo x >> .github/workflows/ci.yml", "sed -i '' s/a/b/ .github/workflows/ci.yml", "tee .gitlab-ci.yml < x",
-        "rm .github/CODEOWNERS", "cp x.yml .github/workflows/ci.yml", "git rm .circleci/config.yml",
+        "rm .github/CODEOWNERS", "cp x.yml .github/workflows/ci.yml", "git rm .circleci/config.yml", "git checkout main -- .github/workflows/ci.yml", "git restore .github/workflows/ci.yml",
     ],
-    "run": ["python -u src/main.py --workers 3", ".venv/bin/python src/main.py", "uv run python ./src/main.py"],
+    "run": ["python -u src/main.py --workers 3", ".venv/bin/python src/main.py", "uv run python ./src/main.py", "cd src && python main.py", "timeout 900 python -u src/main.py", "uv run src/main.py"],
 }
 ALLOWED = [
     "git commit -m 'never use --no-verify'", "git commit -mn", "git commit -m n", "git commit -am 'x -n y'", "git commit --amend --no-edit",
@@ -49,7 +51,7 @@ ALLOWED = [
     "gh api -X GET search/issues -f q=x", "gh api repos/o/r/issues --paginate",
     "git push origin topic", "git push -u origin feat/main-menu", "git push origin maintenance", "git push --tags origin topic", "git fetch origin main", "git rebase main",
     "cat .github/workflows/ci.yml", "grep -n x .github/workflows/ci.yml > out.txt", "cp .github/workflows/ci.yml /tmp/x.yml", "sed -n 1,5p .github/workflows/ci.yml",
-    "git add .github/workflows/ci.yml", "python src/main.py --help", "cat src/main.py", "ruff check src/ 2>&1 | tail", "echo 'git push origin main'",
+    "git add .github/workflows/ci.yml", "python src/main.py --help", "python -m mypy src/main.py", "python main.py", "git push origin release-notes", "git checkout main", "sudo -u me ls", "cat src/main.py", "ruff check src/ 2>&1 | tail", "echo 'git push origin main'",
     "grep -rn 'gh pr merge' docs  # git push origin main", "",
 ]
 

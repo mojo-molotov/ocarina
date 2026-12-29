@@ -5,15 +5,15 @@ configuration, and **let the user install it**.
 
 ## Choose the groups
 
-| Group     | What it refuses                                                                       | Offer it when                                                       |
-| --------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `verify`  | `--no-verify`, `--no-gpg-sign`, `commit -n`, `core.hooksPath`, `SKIP=`, `HUSKY=0`     | always                                                              |
-| `push`    | A push to `main`, `master`, `production` or `release*`; a forced push; a deletion     | Change surface: delivery branch                                     |
-| `ci`      | Changes of the workflows, `CODEOWNERS`, the GitLab, CircleCI, Azure and Jenkins files | Change surface: delivery branch, sandbox                            |
-| `reviews` | Comment, review, merge, close or edit on GitHub                                       | Autonomy: run with sign-off, surface only                           |
-| `api`     | `gh api` calls that write, and GraphQL. Reading stays allowed                         | Same                                                                |
-| `create`  | New pull requests, issues and releases                                                | Autonomy: surface only                                              |
-| `run`     | `python src/main.py`, a run against the SUT                                           | Autonomy: run with sign-off, **and every session without a person** |
+| Group     | What it refuses                                                                                                      | Offer it when                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `verify`  | `--no-verify`, `--no-gpg-sign`, `commit -n`, `core.hooksPath`, `SKIP=`, `HUSKY=0`                                    | always                                                              |
+| `push`    | A push to `main`, `master`, `production` or a release branch (`release/x`, `release-2.0`); a forced push; a deletion | Change surface: delivery branch                                     |
+| `ci`      | Changes of the workflows, `CODEOWNERS`, the GitLab, CircleCI, Azure and Jenkins files                                | Change surface: delivery branch, sandbox                            |
+| `reviews` | Comment, review, merge, close or edit on GitHub                                                                      | Autonomy: run with sign-off, surface only                           |
+| `api`     | `gh api` calls that write, and GraphQL. Reading stays allowed                                                        | Same                                                                |
+| `create`  | New pull requests, issues and releases                                                                               | Autonomy: surface only                                              |
+| `run`     | `python src/main.py`, a run against the SUT                                                                          | Autonomy: run with sign-off, **and every session without a person** |
 
 `run` makes one rule hold when nobody is there: a new dataset is approved before the run, never after. Without it, "I ran it, please validate" is one
 command away.
@@ -62,9 +62,9 @@ to forget, no group left open. The guard also refuses changes of itself and of `
 
 ## What it does not stop
 
-It reads the text of commands. It stops a habit or a mistake, not somebody who wants to get round it: a script written then started, an alias, a
-variable, another program that calls the GitHub API. The real barriers are on the server: branch protection, a token with few rights, required
-reviews.
+It reads the text of commands. It stops a habit or a mistake, not somebody who wants to get round it: a script written then started, `git apply`,
+`python -c`, an alias, a variable, another program that calls the GitHub API. The real barriers are on the server: branch protection, a token with few
+rights, required reviews.
 
 It also knows nothing of the reason. The secret header that the owner of a protection gives to the tests is authorised; hiding automation from that
 protection is not. No hook sees the difference: the profile says it.
