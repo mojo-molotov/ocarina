@@ -8,6 +8,8 @@ It tests [Igoristan](https://mojo-molotov.github.io/igoristan), a demo site that
 
 You need Python 3.14, Firefox with its `geckodriver`, and Redis, which keeps the parallel workers from asking for the same one-time code.
 
+> These examples follow the Ocarina of this repository, ahead of the last version on PyPI. Until the next one is out, once the environment below is installed and active, also run `pip install --force-reinstall --no-deps "ocarina @ git+https://github.com/mojo-molotov/ocarina"`. With 1.1.14 from PyPI, the tests stop at startup.
+
 ```bash
 docker run -d -p 6379:6379 redis:8
 
@@ -24,7 +26,7 @@ Add `--not-headless` to watch it work.
 
 ## What a run leaves
 
-- `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 24). Without it, the run only says that there is no dashboard.
+- `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 24), as soon as it is on npm. Without it, the run only says that there is no dashboard.
 - `.screenshots/`: every step, and every failure. The API key is blacked out.
 - `.ocarina_logs/`: the logs.
 
