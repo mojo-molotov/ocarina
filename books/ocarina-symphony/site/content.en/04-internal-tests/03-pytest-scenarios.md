@@ -1,6 +1,6 @@
 ---
 title: "04.03 — Scenario tests (pytest + allure)"
-description: "Ocarina's fifteen scenario test files under pytest and allure, dynamically covering the DSL, the orchestration and the Playwright actor."
+description: "Ocarina's scenario tests under pytest and allure: the DSL, the orchestration, the attempts, the reports and the Playwright actor."
 weight: 3
 date: 2026-05-20
 series: ["internal-tests"]
@@ -9,7 +9,7 @@ series_order: 3
 
 # 04.03&nbsp;—&nbsp;Scenario tests (pytest + allure)
 
-> 15 `test_*.py` files in `tests/scenarios/` cover the DSL, orchestration and the Playwright actor. Dynamic tests.
+> The 21 `test_*.py` files in `tests/scenarios/` really run Ocarina: the DSL, the orchestration, the reports and the Playwright actor.
 
 ## Listing
 
@@ -32,6 +32,19 @@ tests/scenarios/
 ├── test_docx_tests_proofs.py                # generate_docx_proof (parse logs, insert images)
 └── test_env.py                              # smoke test: versions, Python 3.14+
 ```
+
+The list has grown since:
+
+| File                       | What it checks                                                 |
+| -------------------------- | -------------------------------------------------------------- |
+| `test_attempts.py`         | What each attempt leaves behind, and the cause of the failures |
+| `test_tags.py`             | Tags: inherited, filtered, kept in the results                 |
+| `test_run_manifest.py`     | The events and the manifest of a run                           |
+| `test_dashboard_plugin.py` | The call to the dashboard, which must never fail a run         |
+| `test_is_infra_crash.py`   | The errors that mean the browser is dead                       |
+| `test_assertions.py`       | The built-in invariants, with chosen examples                  |
+
+As for `test_env.py`, it tests `EnvGetters`, which reads the environment variables.
 
 ## Example internal test
 
@@ -66,64 +79,50 @@ def test_success_act_fires_success_handler() -> None:
 
 ## Allure annotations
 
-| Category              | Typical values                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `epic`                | "Railway / action chain", "Invariants", "Orchestration", "Watcher", "Drivers pool", "Reports", "Match page"        |
-| `feature`             | "Action chain", "Validate", "TestSuite", "TestCycle", "Bootstrap", "Pretty print", "JSON", "DOCX proofs"           |
-| `tag`                 | "act", "handlers", "happy-path", "error-handling", "retry", "transient", "smoke", "skip", "saturation", "parallel" |
-| `severity`            | CRITICAL > NORMAL > MINOR > TRIVIAL                                                                                |
-| `label("layer", ...)` | "unit", "integration"                                                                                              |
+| Category              | Typical values                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `epic`                | "Railway / action chain", "Invariants DSL", "TestSuite", "Attempts", "Tags", "Run manifest", "Watcher", "WebDriversPool" |
+| `feature`             | "Action chain", "Lazy printing", "Lazy writing", "Invariants (PBT)"                                                      |
+| `tag`                 | "act", "handlers", "happy-path", "error-handling", "retry", "transient", "smoke", "skip", "saturation", "parallel"       |
+| `severity`            | CRITICAL > NORMAL > MINOR > TRIVIAL                                                                                      |
+| `label("layer", ...)` | "unit", "integration"                                                                                                    |
 
 ## `test_test_suite.py`
 
-- Tests pass in sequential mode (`max_workers=1`).
-- Tests pass in parallel mode (`max_workers=N`).
-- `--only` / `--exclude` filtering.
-- `--only` + `--exclude` mutex.
-- Saturation: tests cloned with `[COPY N]`.
-- Retries on transient errors.
-- Setup failure → SKIPPED when every attempt fails at setup.
-- A `skipped=True` test stops immediately.
-- Guardrails (unique names, unique IDs).
-- `take_screenshot` called on fail if `autoscreen_on_fail`.
-- Exact attempt counting on `max_retries` (one test covers the loop edge).
+- Tests run one by one or in parallel, with the same results.
+- A transient error is retried. Any other error isn't.
+- With 8 retries, a test that always fails gets 9 attempts, and not one more.
+- A driver that dies at startup is replaced. If it never starts, the test is _skipped_.
+- The `teardown` runs even when the test fails.
+- Two tests can't have the same name, not even with a different case or an accent encoded differently. IDs are unique too.
+- `--only` and `--exclude` filter, and exclude each other. An unknown ID gives a warning.
 
 ## `test_match_page.py`
 
-| Case                                                               | Assertion                                     |
-| ------------------------------------------------------------------ | --------------------------------------------- |
-| First branch matches → executed                                    | `chain.is_ok()`, later branches not evaluated |
-| Second branch matches → executed                                   | id.                                           |
-| No branch matches                                                  | `NoMatchingBranchError` in the `Fail`         |
-| Branch matches, but its `then` fails                               | `Fail` propagated                             |
-| `condition` raises an ordinary `Exception`                         | Treated as `False`, later branches tried      |
-| `condition` raises an exception from the `raised_exceptions` tuple | Re-raise                                      |
-| Branch `then=[]` matches                                           | `Ok(None)`                                    |
-| `match_page` in the middle of a `test_chain`                       | Short-circuits if failed                      |
+| Case                                                          | What is checked                                                       |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Several possible branches                                     | The first one whose condition is true runs, the next ones are ignored |
+| No branch matches                                             | A failure, with `NoMatchingBranchError`                               |
+| A condition raises an ordinary exception                      | It counts as false, and the next branch is tried                      |
+| A condition raises an exception listed in `raised_exceptions` | The exception goes up                                                 |
 
 ## `test_drivers_pool.py`
 
-Uses a `FakeDriverFactory` that can be configured to raise / block / sleep, and counts its calls.
-
-- `acquire` before `warmup`: creates on demand.
-- `acquire` after `warmup`: pulls from the queue.
-- `warmup` creates exactly `max_size` drivers.
-- `acquire` beyond `max_size`: blocks until release.
-- `create_driver` raising: releases the semaphore (no leak).
-- `dispose` raising: releases anyway (no leak).
-- `WarmupTimeoutError` when progress stalls.
-- `shutdown` disposes drivers in the queue, not the acquired ones.
+- A borrowed driver is closed once you are done with it.
+- When every driver is taken, the next one waits until one is given back.
+- `warmup` prepares exactly `max_size` drivers, without stalling.
+- If creating a driver never ends, you get a `WarmupTimeoutError`, not a frozen run.
 
 ## `test_docx_tests_proofs.py`
 
-- Parses a minimal `logs/{campaign}/{suite}/{test}.log` tree.
-- Generates 1 `.docx` per `.log`.
-- Inserts an image when the `.log` contains `"Screenshot: <path>"`.
-- Converts `[UTC_DATE::...]` to local time.
-- Truncates over-long filenames.
-- Creates a unique subfolder under `output_root`.
+- Each test case gives its own `.docx`, with the campaign, the suite and the test as headings.
+- A `Screenshot: <path>` line becomes a picture. If the file is gone, the document is still made.
+- `[UTC_DATE::...]` becomes a date in local time.
+- A file name too long for the system is shortened.
+- With several workers, no document is missing and nothing is mixed up.
+- If writing fails, the message says so, and counts only what was written.
 
-Note: this test produces real `.docx` files validated by `python-docx`.
+This test produces real `.docx` files, which `python-docx` then reads back.
 
 ## The two Playwright tests
 
@@ -147,7 +146,7 @@ The [Playwright actor](../02-ocarina/10-infra/06-playwright-actor.md) is the ris
 
 ### `test_playwright_adapter.py`&nbsp;—&nbsp;real-browser smoke
 
-Skipped automatically when Playwright's Chromium binary is not installed: CI without browsers stays green. The adapter is excluded from coverage (like the Selenium one) because it can only be exercised against a real browser. These tests guard the genuinely novel parts of the adapter, with no Selenium equivalent:
+Skipped when Playwright's Chromium is not installed: a missing browser doesn't fail CI. The adapter is excluded from coverage (like the Selenium one) because it can only be exercised against a real browser. These tests guard the genuinely novel parts of the adapter, with no Selenium equivalent:
 
 - the single-owner-thread actor surviving cross-thread use;
 - pool warmup handing a driver from the warmup thread to a worker thread;
@@ -172,13 +171,4 @@ The Allure report ends up **navigable like a book**&nbsp;—&nbsp;every test rea
 pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 ```
 
-`--hypothesis-show-statistics` prints at the end of the run:
-
-```
-=== Hypothesis Statistics ===
-- 12 passing examples
-- 0 failing examples
-- 0 invalid examples
-```
-
-Shows how many examples `hypothesis` generated (see [`06-hypothesis-properties.md`](06-hypothesis-properties.md)).
+The `--hypothesis-show-statistics` option adds, at the end of the run, how many examples were tried for each property. A real output is shown in [`06-hypothesis-properties.md`](06-hypothesis-properties.md).

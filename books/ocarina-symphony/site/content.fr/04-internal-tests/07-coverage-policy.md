@@ -83,21 +83,21 @@ omit = [
 
 Ces fichiers sont **couverts** par&nbsp;:
 
-- **`ocarina-example/e2e.yml`** (CI manuelle, Firefox + Redis).
-- **`ocarina-with-ai-example/ai_proof_e2e.yml`** (CI manuelle, Chrome + Firefox).
+- **`examples.yml`**, que l'on lance à la main en cochant la case `browsers`. Il fait tourner les trois exemples dans de vrais navigateurs, avec Selenium et avec Playwright.
+- **`test_is_infra_crash.py`**, pour le tri entre un navigateur mort et une simple erreur. Il n'a pas besoin de navigateur.
 
-Ce sont les **suites e2e externes** qui prouvent que ces adapters marchent, pas la couverture pytest du framework.
+Ce sont les **exemples** qui prouvent que ces adapters marchent, pas le pourcentage de couverture.
 
 > Nuance pour l'acteur Playwright&nbsp;: `infra/playwright/*` est **hors métrique de couverture**, mais sa logique de marshallisation _est_ bel et bien exercée par `test_playwright_driver_actor.py`, qui patche `sync_playwright` par un mock et tourne en CI **sans navigateur**. Omis du _score_ ≠ non testé.
 
-### 4. Loggers opinionated (sauf FileLogger)
+### 4. Les loggers les plus simples
 
-| Chemin                                                                                                   | Justification                                                                                                                           |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `print_logger.py`, `muted_logger.py`, `print_and_file_logger.py`, `create_matching_logger.py`, `utils/*` | Variants triviaux (terminal seul, muted, factory dispatch).                                                                             |
-| `file_logger.py`                                                                                         | **Reste en scope**&nbsp;—&nbsp;c'est le seul qui a une vraie logique (taxonomy&nbsp;→&nbsp;arborescence de fichiers, cleanup, recycle). |
+| Chemin                                                                                                   | Justification                                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `print_logger.py`, `muted_logger.py`, `print_and_file_logger.py`, `create_matching_logger.py`, `utils/*` | Variants triviaux (terminal seul, muted, factory dispatch).                                       |
+| `file_logger.py`                                                                                         | **Reste en scope**&nbsp;—&nbsp;il range les fichiers selon la taxonomie, les relit et les efface. |
 
-Le `FileLogger` est testé par `test_loggers_and_reports.py`&nbsp;; les autres sont des variations triviales du `PrintLogger` que les snapshots couvrent.
+`FileLogger` est testé par `test_loggers_and_reports.py`, avec `PrintLogger` et `MutedLogger`. `EventLogger`, qui note les événements d'un run, compte lui aussi dans la couverture. Il est testé par `test_run_manifest.py`.
 
 ### 5. CLI traversé par cram
 
@@ -109,19 +109,20 @@ Le `FileLogger` est testé par `test_loggers_and_reports.py`&nbsp;; les autres s
 
 ## Périmètre retenu
 
-| Module                                                                                         | Pourquoi                                                                                               |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `src/ocarina/railway/*`                                                                        | Cœur ROP                                                                                               |
-| `src/ocarina/dsl/invariants/*`                                                                 | DSL invariants&nbsp;—&nbsp;testé par pytest + mypy plugins + hypothesis                                |
-| `src/ocarina/dsl/testing/*` (sauf `selenium/`)                                                 | Orchestration&nbsp;—&nbsp;testé dans le dossier "scenarios" des tests unitaires                        |
-| `src/ocarina/dsl/testing_with_railway/*`                                                       | DSL ROP&nbsp;—&nbsp;testé par scenarios + mypy plugins                                                 |
-| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py`, `act_counter.py` | Infra agnostique&nbsp;—&nbsp;testée avec `FakeDriver`                                                  |
-| `src/ocarina/aggregates/*`                                                                     | TypeGuard helpers                                                                                      |
-| `src/ocarina/custom_invariants/*`                                                              | Invariants pré-faits&nbsp;—&nbsp;testés par "scenarios" et traversés par les classes qui les utilisent |
-| `src/ocarina/opinionated/dsl/drive_page.py`                                                    | Alias trivial                                                                                          |
-| `src/ocarina/opinionated/infra/act_counter.py`                                                 | Thread-local counter                                                                                   |
-| `src/ocarina/opinionated/launcher/bootstrap.py`                                                | Bootstrap&nbsp;—&nbsp;testé par `test_test_cycle_and_bootstrap.py`                                     |
-| `src/ocarina/opinionated/plugins/reports/*`                                                    | Plugins&nbsp;—&nbsp;testés par `test_loggers_and_reports.py`, `test_docx_tests_proofs.py`, snapshots   |
+| Module                                                                       | Pourquoi                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/ocarina/railway/*`                                                      | Cœur ROP                                                                                               |
+| `src/ocarina/dsl/invariants/*`                                               | DSL invariants&nbsp;—&nbsp;testé par pytest + mypy plugins + hypothesis                                |
+| `src/ocarina/dsl/testing/*` (sauf `selenium/` et `playwright/`)              | Orchestration&nbsp;—&nbsp;testé dans le dossier "scenarios" des tests unitaires                        |
+| `src/ocarina/dsl/testing_with_railway/*`                                     | DSL ROP&nbsp;—&nbsp;testé par scenarios + mypy plugins                                                 |
+| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py` | Infra agnostique&nbsp;—&nbsp;testée avec `FakeDriver`                                                  |
+| `src/ocarina/aggregates/*`                                                   | TypeGuard helpers                                                                                      |
+| `src/ocarina/custom_invariants/*`                                            | Invariants pré-faits&nbsp;—&nbsp;testés par "scenarios" et traversés par les classes qui les utilisent |
+| `src/ocarina/opinionated/dsl/drive_page.py`                                  | Alias trivial                                                                                          |
+| `src/ocarina/opinionated/infra/act_counter.py`                               | Le compteur d'étapes, un par thread                                                                    |
+| `src/ocarina/opinionated/infra/env.py`, `run_id.py`                          | La lecture des variables d'environnement, et l'identifiant du run                                      |
+| `src/ocarina/opinionated/launcher/bootstrap.py`                              | Bootstrap&nbsp;—&nbsp;testé par `test_test_cycle_and_bootstrap.py`                                     |
+| `src/ocarina/opinionated/plugins/reports/*`                                  | Les rapports, le manifeste et l'appel au dashboard, chacun avec ses tests                              |
 
 ## Métriques
 

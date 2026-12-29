@@ -17,31 +17,25 @@ tags: ["invariants"]
 `hypothesis` auto-generates _test cases_ that satisfy given constraints, then checks a property holds for every generated case. On failure, _hypothesis_ does **shrinking** to find the **smallest counter-example**.
 
 ```python
-from hypothesis import given, strategies as st
-
 @given(st.integers())
-def test_is_positive_passes_on_positive(value):
-    if value >= 0:
-        is_positive(value)             # must not raise
-    else:
-        with pytest.raises(InvariantViolationError):
-            is_positive(value)         # must raise
+def test_is_positive_agrees_with_gte_zero(n: int) -> None:
+    assert _raises(is_positive, n) == (n < 0)
 ```
 
-→ `hypothesis` generates integers (typically 100 by default), checks the property on each. _Unexpected_ exception → fail. The shrinker finds the smallest failing case (`0`? `-1`? `MIN_INT`?).
+`_raises` says whether the invariant raised an error. So the test fits in one sentence: `is_positive` refuses a number if, and only if, it is negative. `hypothesis` tries 100 integers, and not in a purely random way: it favors the ones that hurt, like 0 or very large numbers.
 
 ## Properties tested in Ocarina
 
-The file `test_invariants_properties.py` covers several predicates:
+| What is tested                                                          | Property                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `is_positive`, `is_not_zero`, `is_equal_to`, `is_less_than_or_equal_to` | They agree with `>=`, `!=`, `==` and `<=`                    |
+| `is_in`                                                                 | It agrees with the `in` operator                             |
+| `is_str`, `is_none`, `is_not_none`, `is_truthy`                         | They agree with Python, on values of every type              |
+| `is_empty`, `has_unique_elements`                                       | They agree with `len` and `set`                              |
+| A chain of invariants                                                   | It reports one error per failing invariant, no more, no less |
+| `.otherwise()`                                                          | It is an "or": the chain is valid if either one is           |
 
-| Predicate                    | Tested property                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------ |
-| `is_positive(v)`             | passes iff `v >= 0`                                                                        |
-| `is_not_zero(v)`             | passes iff `v != 0`                                                                        |
-| `is_in(elements)(v)`         | passes iff `v in elements`                                                                 |
-| `has_unique_elements()(seq)` | passes iff `len(seq) == len(set(seq))`                                                     |
-| `is_iso_date_string(s)`      | passes iff `datetime.fromisoformat(s)` doesn't raise                                       |
-| `is_email(s)`                | passes iff `s` matches the defined constraints (1 `@`, non-empty parts, `.` in the domain) |
+The invariants that read text, like `is_email`, are tested another way, with examples picked by hand in `test_assertions.py`.
 
 ## Why `hypothesis` rather than explicit tests
 
@@ -52,28 +46,35 @@ The file `test_invariants_properties.py` covers several predicates:
 | Maintenance: add an edge case = add a test | Maintenance: the property is stable                   |
 | Documents _what works_                     | Documents _the mathematical property_                 |
 
-## Hypothesis Statistics
+## What you see at the end of the run
+
+`make test` adds the `--hypothesis-show-statistics` option, which sums up each property:
 
 ```
-=== Hypothesis Statistics ===
+tests/scenarios/test_invariants_properties.py::test_is_positive_agrees_with_gte_zero:
 
-test_is_positive_passes_on_positive:
+  - during generate phase (0.02 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
     - 100 passing examples, 0 failing examples, 0 invalid examples
-    - Typical runtimes: 0-1 ms, ~ 50% in 0.0 ms
-    - Shrinking events: 0
+
+  - Stopped because settings.max_examples=100
 ```
 
-Shows how many examples were generated, the average time, and whether the shrinker fired.
+Many invalid examples? `hypothesis` spends its time making them for nothing, and the strategy needs another look. An abnormal time? The tested code is slow for some values.
 
-## Failure
+## When a property is false
 
-Say `is_positive` has a bug&nbsp;—&nbsp;accepts `-1` by mistake.
+Say that `is_positive` has a bug, and lets the numbers from -10 to -1 through:
 
 ```
-Falsifying example: test_is_positive_rejects_negative(value=-1)
+Falsifying example: test_is_positive_agrees_with_gte_zero(
+    n=-1,
+)
 ```
 
-`hypothesis` reports the exact failing input. No hunting needed.
+`hypothesis` may have hit -7 first, but it doesn't stop there. It looks for the simplest value that still fails, and gives `-1`. This is called _shrinking_, and it saves a lot of searching.
+
+It doesn't find everything, though. If the bug only lets the number -1 through, the 100 tries may well never hit it. So when you know a tricky value, write it in a test yourself.
 
 ## Limits
 
@@ -85,20 +86,6 @@ Very useful for:
 - Invariants ("_this property holds for all `x`_").
 
 Hence concentrated in `test_invariants_properties.py`.
-
-## `--hypothesis-show-statistics`
-
-```makefile
--pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
-```
-
-→ At the end of the run, you see the stats of every `@given(...)` invocation.
-
-Lets you spot:
-
-- Too many _invalid examples_ (poorly written strategy).
-- Abnormal mean times (slow test).
-- Too-frequent shrinking (flaky test, badly stated property).
 
 ## Fuzzing
 

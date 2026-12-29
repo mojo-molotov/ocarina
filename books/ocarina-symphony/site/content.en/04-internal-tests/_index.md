@@ -27,13 +27,15 @@ sidebar:
 
 ## Summary table
 
-| Family         | Tool                       | Quantity                                 | Topic                                                     | Target                        |
-| -------------- | -------------------------- | ---------------------------------------- | --------------------------------------------------------- | ----------------------------- |
-| Scenarios      | `pytest` + `allure-pytest` | ~15 `test_*.py` files                    | DSL, orchestration, Playwright actor                      | Covers _behavior_             |
-| Cram           | `prysk`                    | 15 `.t` files                            | Selenium + Playwright CLI: parsing, validations, defaults | Covers _CLI user surface_     |
-| Static types   | `pytest-mypy-plugins`      | ~5 `*test_types.yml` files               | Type inferences, narrowing, expected errors               | Covers _typing_               |
-| Snapshots      | `syrupy`                   | 2 `.ambr` files                          | Output of `pretty_print_results`, `results_to_json`       | Covers _output format_        |
-| Property-based | `hypothesis`               | 1 file (`test_invariants_properties.py`) | Behavior on random values                                 | Covers _robustness to inputs_ |
+| Family         | Tool                       | Quantity                                 | Topic                                                         | Target                        |
+| -------------- | -------------------------- | ---------------------------------------- | ------------------------------------------------------------- | ----------------------------- |
+| Scenarios      | `pytest` + `allure-pytest` | 21 `test_*.py` files                     | DSL, orchestration, attempts, tags, reports, Playwright actor | Covers _behavior_             |
+| Cram           | `prysk`                    | 17 `.t` files                            | Selenium + Playwright CLI: parsing, validations, defaults     | Covers _CLI user surface_     |
+| Static types   | `pytest-mypy-plugins`      | 4 `test_types.yml` files                 | Type inferences, narrowing, expected errors                   | Covers _typing_               |
+| Snapshots      | `syrupy`                   | 2 `.ambr` files                          | Output of `pretty_print_results`, `results_to_json`           | Covers _output format_        |
+| Property-based | `hypothesis`               | 1 file (`test_invariants_properties.py`) | Behavior on random values                                     | Covers _robustness to inputs_ |
+
+Two tools of the repository have tests as well, in `tests/test_release.py` and `tests/test_check_llms.py`: the one that prepares versions, and the one that checks the books' `llms.txt` files. The dashboard has its own, in `js/`.
 
 ## Approach
 

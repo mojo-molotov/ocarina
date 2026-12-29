@@ -10,7 +10,7 @@ tags: ["typage"]
 
 # 04.04&nbsp;—&nbsp;Tests du _typage statique_ (`pytest-mypy-plugins`)
 
-> Cinq fichiers `*test_types.yml` qui testent _le comportement du checker_. C'est une dimension de tests **unique** à Ocarina dans son genre&nbsp;: on s'assure que ce qui _devrait_ être une erreur _mypy_ en est bien une.
+> Quatre fichiers `test_types.yml` qui testent _le comportement du checker_. C'est une dimension de tests **unique** à Ocarina dans son genre&nbsp;: on s'assure que ce qui _devrait_ être une erreur _mypy_ en est bien une.
 
 ## Listing
 
@@ -41,20 +41,23 @@ tests/
 Sans `out:`&nbsp;→&nbsp;on attend que `mypy` passe **sans erreur** sur le code donné.
 
 ```yaml
-- case: incompatible_predicate_types
+- case: incompatible_predicate_type
   description: Predicates should reject values of incompatible types
+  regex: true
   main: |
     from ocarina.dsl.invariants.validate import validate
-    from ocarina.dsl.invariants.assertions import is_positive
+    from ocarina.dsl.invariants.assertions import is_email, is_positive
 
-    validate("lol").assert_that(is_positive)
+    validate(1234).assert_that(is_email)
+    validate(1234).assert_that(is_positive).assert_that(is_email)
   out: |
-    main:4: error: Argument 1 to "assert_that" of "ValidationStartBlock" has incompatible type "Callable[[float], None]"; expected "Callable[[str], None]"  [arg-type]
+    main:4: error: .* incompatible type .*
+    main:5: error: .* incompatible type .*
 ```
 
-Avec `out:`&nbsp;→&nbsp;on attend ce message d'erreur _précis_ de _mypy_.
+Avec `out:`, on attend une erreur, sur une ligne précise. `regex: true` évite de recopier le message entier, qui change un peu d'une version de _mypy_ à l'autre.
 
-## Exemples de cas testés (invariants)
+## Les invariants
 
 ```yaml
 - case: generics_preserved_through_chain
@@ -62,12 +65,10 @@ Avec `out:`&nbsp;→&nbsp;on attend ce message d'erreur _précis_ de _mypy_.
   regex: true
   main: |
     from ocarina.dsl.invariants.validate import validate
-    from ocarina.dsl.invariants.assertions import is_positive
+    from ocarina.dsl.invariants.assertions import is_positive, is_not_zero
 
     result = validate(42).assert_that(is_positive)
-    reveal_type(result)
-  out: |
-    main:5: note: Revealed type is .*ValidationAssertBlock\[.*int.*\]
+    reveal_type(result)  # N: Revealed type is .*ValidationAssertBlock\[.*int.*\]
 
 - case: then_allows_type_change
   description: .then() should allow switching to a different type in the validation chain
@@ -76,57 +77,41 @@ Avec `out:`&nbsp;→&nbsp;on attend ce message d'erreur _précis_ de _mypy_.
     from ocarina.dsl.invariants.assertions import is_positive, is_email
 
     validate(42).assert_that(is_positive).then("email@test.com").assert_that(is_email)
-
-- case: otherwise_with_same_type
-  description: .otherwise() should accept predicates of the same type
-  main: |
-    from ocarina.dsl.invariants.validate import validate
-    from ocarina.dsl.invariants.assertions import is_positive, is_not_zero
-
-    validate(5).assert_that(is_positive).otherwise(is_not_zero)
-
-- case: multiple_otherwise_preserves_type
-  description: Multiple .otherwise() calls should preserve the same type throughout
-  main: |
-    validate(5) \
-        .assert_that(is_equal_to(10)) \
-        .otherwise(is_equal_to(20)) \
-        .otherwise(is_positive) \
-        .otherwise(is_not_zero)
-
-- case: execute_returns_result_type
-  description: .execute() should return ValidationResult regardless of validated type
-  ...
 ```
 
-## Exemples de cas testés (testing_with_railway)
+Le commentaire `# N:` dit ce que _mypy_ doit répondre à cette ligne&nbsp;: ici, que la chaîne porte toujours sur un `int`. C'est une autre façon d'écrire le `out:`, au plus près du code.
+
+## La chaîne d'actions
 
 ```yaml
-- case: act_preserves_TPOM
-  description: act(pom: TPOM, action) preserves TPOM through the chain
+- case: execute_on_action_start_not_allowed
+  description: .execute() is not available on ActionStart (missing handlers)
   regex: true
   main: |
-    from selenium.webdriver.remote.webdriver import WebDriver
-    from ocarina.dsl.testing_with_railway.constructors.create_act import create_act
+    from ocarina.dsl.testing_with_railway.internals.action_chain import ActionStart
+    from ocarina.railway.result import Ok
 
-    class HomePage:
-        def click(self) -> "HomePage": return self
-        def get_current_title(self) -> str: return ""
-        def verify(self): return self
-
-    pom = HomePage()
-    result = create_act(pom, lambda p: p.click())
-    reveal_type(result)
+    ActionStart(lambda: Ok(42)).execute()
   out: |
-    main: note: Revealed type is .*ActionStart\[HomePage\]
+    main:4: error: .* has no attribute "execute".*
 
-- case: drive_page_refuses_heterogenous_TPOMs
-  description: drive_page enforces TPOM uniformity at the type level
+- case: chain_actions_mixed_types_rejected
+  # mypy limitation: mixed types cause inference failure rather than a clean incompatible type error.
+  description: chain_actions rejects ActionSuccess of incompatible types
+  regex: true
   main: |
-    ...  # mélange HomePage + DashboardPage dans le même drive_page
+    from ocarina.dsl.testing_with_railway.internals.action_chain import ActionStart
+    from ocarina.dsl.testing_with_railway.chain_actions import chain_actions
+    from ocarina.railway.result import Ok
+
+    a_int = ActionStart(lambda: Ok(1)).failure(lambda e: None).success(lambda: None)
+    a_str = ActionStart(lambda: Ok("x")).failure(lambda e: None).success(lambda: None)
+    chain_actions(a_int, a_str)
   out: |
-    main: error: Expected type 'ActionSuccess\[HomePage\]'; got 'ActionSuccess\[DashboardPage\]'
+    main:7: error: .*[Cc]annot infer.*
 ```
+
+Le premier cas vérifie qu'on ne peut pas exécuter une action sans avoir dit quoi faire en cas d'échec et en cas de succès. Le second vérifie qu'on ne peut pas mélanger deux types dans la même chaîne. _mypy_ le refuse, mais avec un message un peu vague, et le commentaire dans le test prévient le prochain lecteur.
 
 ## Pourquoi tester le typage
 
@@ -157,14 +142,7 @@ Le plugin `pytest-mypy-plugins` charge le YAML, exécute chaque `case`&nbsp;:
 
 ## `regex: true`
 
-Quand `regex: true` est dans le `case`, le `out:` est interprété comme une regex (pas une chaîne littérale). Permet d'attraper des messages comme&nbsp;:
-
-```yaml
-out: |
-  main: note: Revealed type is .*ValidationAssertBlock\[.*int.*\]
-```
-
-Le `.*int.*` accepte les variations du formatage de _mypy_ (qui peut afficher `int`, `Literal[42]`, `builtins.int*`, etc. selon les versions).
+Avec `regex: true`, le message attendu est une expression régulière. C'est ce qui permet d'écrire `.*int.*` plus haut, et d'accepter toutes les façons qu'a _mypy_ de nommer un entier&nbsp;: `int`, `builtins.int`, etc. Le test ne casse donc pas à chaque nouvelle version de _mypy_.
 
 ## DSL testé dynamiquement et statiquement
 
@@ -174,7 +152,7 @@ Toute modification à `validate.py`, `assertions.py`, `validation_chain.py`, `ac
 - Les cram tests (CLI).
 - **Les tests YAML mypy** (~typage).
 
-C'est ce qui rend le DSL **stable**&nbsp;: on ne peut pas le casser, à _aucun_ niveau, sans qu'un test rouge ne le signale.
+C'est ce qui rend le DSL **stable**&nbsp;: on ne peut pas le casser, à _aucun_ niveau, sans qu'un test échoue et le signale.
 
 ## L'absence côté `pyproject.toml`
 

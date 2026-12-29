@@ -10,7 +10,7 @@ tags: ["selenium"]
 
 # 00.03&nbsp;—&nbsp;End-to-end execution flow of an e2e campaign
 
-Run `python -u src/main.py …` on either suite (`ocarina-example` or `ocarina-with-ai-example`) and this chain kicks off:
+Run `python -u src/main.py …` in `ocarina-example` or `ocarina-with-ai-example` and this chain kicks off. With Playwright it is the same one: only the command line and the browser change.
 
 ```
 USER  ────────────────────────────────────────────────────────────────────
@@ -119,7 +119,7 @@ See [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md
 | `Test`         | Test case (`spawn` injects driver + logger)                                         | &nbsp;—&nbsp;  |
 | `TestExecutor` | One **attempt** (setup → watchers.start → chain → watchers.stop → teardown)         | &nbsp;—&nbsp;  |
 | `TestFlow`     | **Retry** loop (1+max_retries, linear backoff)                                      | &nbsp;—&nbsp;  |
-| `TestSuite`    | Parallel suite (ThreadPoolExecutor) + saturation + ID filtering                     | **N threads**  |
+| `TestSuite`    | Parallel suite (ThreadPoolExecutor) + saturation + filtering by ID and by tag       | **N threads**  |
 | `TestCampaign` | Sequence of suites (sequential between suites, parallel inside)                     | suite-level    |
 | `TestCycle`    | Smoke + main; the `mode` (fail-fast \| wait-for-all) applies **only to the smokes** | campaign-level |
 
@@ -222,6 +222,8 @@ if setup_failures >= max_attempts:
     return (None, -1, id)        # ⚠️  test SKIPPED, not FAILED
 return (last_result, last_steps_count, id)
 ```
+
+What each attempt left behind (its error, its dates, its log) is kept with the result. See [`../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md`](../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md)
 
 | Parameter              | Default                                                                                                                                      | Source               |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |

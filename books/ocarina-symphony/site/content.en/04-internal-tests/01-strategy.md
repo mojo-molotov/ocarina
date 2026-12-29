@@ -85,7 +85,7 @@ A _spy_.
 - **Returns `self`** on each call (fluent chaining).
 
 ```python
-def test_short_circuit_after_failure() -> None:
+def test_drive_page_short_circuits_after_failure() -> None:
     pom = RecordingPOM(raise_on={"second"})
     runner = drive_page(
         acting(pom, "first"),
@@ -118,9 +118,11 @@ We test the API, not the internals.
 
 ## No framework mocking
 
-No test uses `unittest.mock`. A handful of `unittest.mock` uses pop up _occasionally_ to _mock time_ or _mock an external call_, but **never to mock a framework class**.
+Some tests do use mocks, but to replace what surrounds Ocarina: the launch of Playwright, the clock, `print`, a random identifier. The orchestration itself is **never** replaced.
 
-That's the **guarantee** that the tests validate the framework's _real behavior_, not an assumption about it.
+So a test checks the framework's _real behavior_, not an assumption about it.
+
+There is one exception, because the case is hard to cause any other way: a log file that can't be read back. The test forces `FileLogger.read_log` to raise a `PermissionError`, then checks that the result doesn't suffer from it.
 
 ## `@allure.*`
 
@@ -134,14 +136,14 @@ That's the **guarantee** that the tests validate the framework's _real behavior_
 def test_raising_act_is_captured_as_fail() -> None: ...
 ```
 
-| Decorator                        | Meaning                                                               |
-| -------------------------------- | --------------------------------------------------------------------- |
-| `@allure.epic`                   | Top-level grouping (Allure)                                           |
-| `@allure.feature`                | Sub-level (feature)                                                   |
-| `@allure.tag`                    | Free-form tags (act, error-handling, retry, etc.)                     |
-| `@allure.severity`               | TRIVIAL, MINOR, NORMAL, CRITICAL, BLOCKER                             |
-| `@allure.label("layer", "unit")` | Custom label&nbsp;—&nbsp;distinguishes `unit` / `integration` / `e2e` |
-| `@allure.title`                  | Human-readable title, shown in the report                             |
+| Decorator                        | Meaning                                                         |
+| -------------------------------- | --------------------------------------------------------------- |
+| `@allure.epic`                   | Top-level grouping (Allure)                                     |
+| `@allure.feature`                | Sub-level (feature)                                             |
+| `@allure.tag`                    | Free-form tags (act, error-handling, retry, etc.)               |
+| `@allure.severity`               | TRIVIAL, MINOR, NORMAL, CRITICAL, BLOCKER                       |
+| `@allure.label("layer", "unit")` | Custom label&nbsp;—&nbsp;distinguishes `unit` and `integration` |
+| `@allure.title`                  | Human-readable title, shown in the report                       |
 
 → [Allure report](https://mojo-molotov.github.io/ocarina/allure-report/) (framework tests)
 

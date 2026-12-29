@@ -10,8 +10,7 @@ tags: ["selenium"]
 
 # 00.03&nbsp;—&nbsp;Flux d'exécution global d'une campagne e2e
 
-Un `python -u src/main.py …` lancé sur l'une des deux suites
-(`ocarina-example` ou `ocarina-with-ai-example`) déclenche cette chaîne&nbsp;:
+Un `python -u src/main.py …`, lancé dans `ocarina-example` ou `ocarina-with-ai-example`, déclenche cette chaîne. Avec Playwright, elle est la même&nbsp;: seuls changent la ligne de commande et le navigateur.
 
 ```
 USER  ────────────────────────────────────────────────────────────────────
@@ -120,7 +119,7 @@ Voir [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.m
 | `Test`         | Cas de test (`spawn` injecte driver+logger)                                                            | &nbsp;—&nbsp;  |
 | `TestExecutor` | Une **tentative** (setup&nbsp;→&nbsp;watchers.start →&nbsp;chain →&nbsp;watchers.stop →&nbsp;teardown) | &nbsp;—&nbsp;  |
 | `TestFlow`     | Boucle de **rejeu** (1+max_retries, backoff linéaire)                                                  | &nbsp;—&nbsp;  |
-| `TestSuite`    | Suite parallèle (ThreadPoolExecutor) + saturation + filtrage IDs                                       | **N threads**  |
+| `TestSuite`    | Suite parallèle (ThreadPoolExecutor) + saturation + filtrage par IDs et par tags                       | **N threads**  |
 | `TestCampaign` | Séquence de suites (séquentielle entre suites, parallèle dedans)                                       | suite-level    |
 | `TestCycle`    | Smoke + main, le `mode` (fail-fast \| wait-for-all) ne concerne **que les smokes**                     | campaign-level |
 
@@ -224,6 +223,8 @@ if setup_failures >= max_attempts:
     return (None, -1, id)        # ⚠️  test SKIPPED, pas FAILED
 return (last_result, last_steps_count, id)
 ```
+
+Ce que chaque tentative a laissé (son erreur, ses dates, son log) est gardé avec le résultat. Voir [`../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md`](../02-ocarina/05-orchestration/09-attempts-and-failure-causes.md)
 
 | Paramètre              | Défaut                                                                                                                                                    | Source               |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |

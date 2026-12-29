@@ -122,48 +122,22 @@ allure-history:
 Prevents **two concurrent runs** from pushing to `allure-history` simultaneously.  
 The second waits. `cancel-in-progress: false` → we _don't_ cancel a running job, we wait.
 
-## GH Pages deploy
+## Putting it online
+
+GitHub replaces the whole site each time it is published. So the report is published with the books, by `pages.yml` (see [`../10-cicd/06-ocarina-melody-workflow.md`](../10-cicd/06-ocarina-melody-workflow.md)):
 
 ```yaml
-deploy:
-  name: Deploy Allure report to GitHub Pages
+pages:
+  name: Site
   needs: allure-history
-  if: always() && github.repository_visibility != 'private' && github.event_name != 'pull_request'
-  runs-on: ubuntu-latest
-
-  permissions:
-    pages: write
-    id-token: write
-
-  environment:
-    name: github-pages
-    url: ${{ steps.deployment.outputs.page_url }}
-
-  steps:
-    - name: Download report
-      uses: actions/download-artifact@v8
-      with:
-        name: allure-report
-        path: allure-report/
-
-    - name: Prepare Pages structure
-      run: |
-        mkdir -p pages-root
-        mv allure-report pages-root/allure-report
-
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v4
-      with:
-        path: pages-root/
-
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
+  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+  uses: ./.github/workflows/pages.yml
 ```
 
-- `always()`: even if `test` failed, deploy the report (which will show the failure).
-- `github.repository_visibility != 'private'`: public repo only.
-- `github.event_name != 'pull_request'`: not for PRs (PRs don't deploy).
+- The report is published **even if tests failed**. That is precisely the day you want to read it.
+- It is published only from `main`, and never from a pull request.
+
+The report stays available for 90 days on GitHub, so `pages.yml` can put a corrected book online without running the tests again.
 
 ## `allurerc.mjs`
 
@@ -205,7 +179,7 @@ A plain object is exported on purpose, rather than `defineConfig` from the `allu
 ```makefile
 .PHONY: test
 test: cram-test
-	-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 ```
 
 The `make test` target no longer copies `categories.json` into the results — the categories ship in `allurerc.mjs`. Allure uses them to bucket failures into matching categories in the HTML report.
@@ -216,7 +190,7 @@ The `make test` target no longer copies `categories.json` into the results — t
 | --------- | ------------------------------------------------------------------------------------------------ |
 | `passed`  | The test passed.                                                                                 |
 | `failed`  | The test failed (assertion / invariant). Category: "Invariant violations" or "Assertion errors". |
-| `broken`  | The test failed. Category: "Test defects".                                                       |
+| `broken`  | The test crashed before it could check anything. Category: "Test defects".                       |
 | `skipped` | The test didn't run. Category: "Skipped".                                                        |
 
 ## Navigation

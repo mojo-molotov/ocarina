@@ -51,7 +51,6 @@ dev = [
     "syrupy>=5.1.0",
     "selenium>=4.40.0",
     "playwright>=1.60.0",
-    "twine>=6.2.0",
     "build>=1.4.2",
     "prysk>=0.20.0",
 ]
@@ -70,7 +69,7 @@ dev = [
 | `syrupy`                                       | _Snapshot testing_ (sortie de `pretty_print_results`, `results_to_json`).                                                                                        |
 | `selenium`                                     | Présent en `dev` parce qu'Ocarina **ne dépend pas** de Selenium pour fonctionner, livre juste un _adapter_ Selenium pour être immédiatement opérationnel.        |
 | `playwright`                                   | Même logique&nbsp;: un second _adapter_ livré (depuis la `1.1.3`). Ocarina pilote désormais **Selenium et Playwright** out of the box, derrière les mêmes ports. |
-| `twine` /&nbsp;`build`                         | Publication PyPI.                                                                                                                                                |
+| `build`                                        | Fabrique le paquet publié sur PyPI. `release.yml` s'occupe de la publication, sans `twine` ni clé.                                                               |
 | `prysk`                                        | Tests CLI au format _cram_ (`.t`). Successeur de `cram`.                                                                                                         |
 
 ## `mypy.ini`

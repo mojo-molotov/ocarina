@@ -1,6 +1,6 @@
 ---
 title: "Chapitre 10 — CI/CD de tout l'écosystème"
-description: "La CI/CD de tout l'écosystème Ocarina : tableau récapitulatif et détail des workflows de chacun des six projets."
+description: "La CI/CD de tout l'écosystème Ocarina : tableau récapitulatif et détail des workflows de chaque projet."
 weight: 11
 date: 2026-05-20
 tags: ["ci-cd"]

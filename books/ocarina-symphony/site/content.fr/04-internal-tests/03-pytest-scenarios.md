@@ -1,6 +1,6 @@
 ---
 title: "04.03 — Tests scénarios (pytest + allure)"
-description: "Les quinze fichiers de tests scénarios d'Ocarina sous pytest et allure, qui couvrent dynamiquement le DSL, l'orchestration et l'acteur Playwright."
+description: "Les tests scénarios d'Ocarina sous pytest et allure : le DSL, l'orchestration, les tentatives, les rapports et l'acteur Playwright."
 weight: 3
 date: 2026-05-20
 series: ["tests-internes"]
@@ -9,7 +9,7 @@ series_order: 3
 
 # 04.03&nbsp;—&nbsp;Tests scénarios (pytest + allure)
 
-> 15 fichiers `test_*.py` du dossier `tests/scenarios/` couvrent le DSL, l'orchestration et l'acteur Playwright. Tests dynamiques.
+> Les 21 fichiers `test_*.py` du dossier `tests/scenarios/` font tourner Ocarina pour de vrai&nbsp;: le DSL, l'orchestration, les rapports et l'acteur Playwright.
 
 ## Listing
 
@@ -32,6 +32,19 @@ tests/scenarios/
 ├── test_docx_tests_proofs.py                # generate_docx_proof (parse logs, insert images)
 └── test_env.py                              # smoke test : versions, Python 3.14+
 ```
+
+La liste s'est allongée depuis&nbsp;:
+
+| Fichier                    | Ce qu'il vérifie                                              |
+| -------------------------- | ------------------------------------------------------------- |
+| `test_attempts.py`         | Ce que laisse chaque tentative, et la cause des échecs        |
+| `test_tags.py`             | Les tags&nbsp;: hérités, filtrés, gardés dans les résultats   |
+| `test_run_manifest.py`     | Les événements et le manifeste d'un run                       |
+| `test_dashboard_plugin.py` | L'appel au dashboard, qui ne doit jamais faire échouer un run |
+| `test_is_infra_crash.py`   | Les erreurs qui veulent dire que le navigateur est mort       |
+| `test_assertions.py`       | Les invariants fournis, avec des exemples choisis             |
+
+Quant à `test_env.py`, il teste `EnvGetters`, qui lit les variables d'environnement.
 
 ## Exemple de test interne
 
@@ -66,64 +79,50 @@ def test_success_act_fires_success_handler() -> None:
 
 ## Annotations Allure
 
-| Catégorie             | Valeurs typiques                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `epic`                | "Railway /&nbsp;action chain", "Invariants", "Orchestration", "Watcher", "Drivers pool", "Reports", "Match page"   |
-| `feature`             | "Action chain", "Validate", "TestSuite", "TestCycle", "Bootstrap", "Pretty print", "JSON", "DOCX proofs"           |
-| `tag`                 | "act", "handlers", "happy-path", "error-handling", "retry", "transient", "smoke", "skip", "saturation", "parallel" |
-| `severity`            | CRITICAL > NORMAL > MINOR > TRIVIAL                                                                                |
-| `label("layer", ...)` | "unit", "integration"                                                                                              |
+| Catégorie             | Valeurs typiques                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `epic`                | "Railway / action chain", "Invariants DSL", "TestSuite", "Attempts", "Tags", "Run manifest", "Watcher", "WebDriversPool" |
+| `feature`             | "Action chain", "Lazy printing", "Lazy writing", "Invariants (PBT)"                                                      |
+| `tag`                 | "act", "handlers", "happy-path", "error-handling", "retry", "transient", "smoke", "skip", "saturation", "parallel"       |
+| `severity`            | CRITICAL > NORMAL > MINOR > TRIVIAL                                                                                      |
+| `label("layer", ...)` | "unit", "integration"                                                                                                    |
 
 ## `test_test_suite.py`
 
-- Tests passent en mode séquentiel (`max_workers=1`).
-- Tests passent en mode parallèle (`max_workers=N`).
-- Filtrage `--only` /&nbsp;`--exclude`.
-- Mutex `--only` + `--exclude`.
-- Saturation&nbsp;: tests clonés avec `[COPY N]`.
-- Retries sur transient errors.
-- Setup failure&nbsp;→&nbsp;SKIPPED si tous les attempts ratent dès le setup.
-- Test `skipped=True` s'arrête directement.
-- Garde-fous (noms uniques, IDs uniques).
-- `take_screenshot` appelé sur fail si `autoscreen_on_fail`.
-- Comptage exact des tentatives sur `max_retries` (un test couvre le bord de la boucle).
+- Les tests passent un par un comme en parallèle, avec les mêmes résultats.
+- Une erreur passagère est rejouée. Une autre erreur ne l'est pas.
+- Avec 8 rejeux, un test qui échoue toujours a bien droit à 9 tentatives, et pas une de plus.
+- Un driver qui meurt au démarrage est remplacé. S'il ne démarre jamais, le test est _skippé_.
+- Le `teardown` tourne même quand le test échoue.
+- Deux tests ne peuvent pas porter le même nom, même à une majuscule ou à un accent encodé différemment près. Les identifiants aussi sont uniques.
+- `--only` et `--exclude` filtrent, et s'excluent l'un l'autre. Un identifiant inconnu donne un avertissement.
 
 ## `test_match_page.py`
 
-| Cas                                                         | Assertion                                         |
-| ----------------------------------------------------------- | ------------------------------------------------- |
-| Première branche matche&nbsp;→&nbsp;exécutée                | `chain.is_ok()`, branches suivantes non évaluées  |
-| Deuxième branche matche&nbsp;→&nbsp;exécutée                | id.                                               |
-| Aucune branche ne matche                                    | `NoMatchingBranchError` dans le `Fail`            |
-| Branche matche, mais son `then` fail                        | `Fail` propagé                                    |
-| `condition` lève une `Exception` ordinaire                  | Traité comme `False`, branches suivantes essayées |
-| `condition` lève une exception du tuple `raised_exceptions` | Re-raise                                          |
-| Branche `then=[]` matche                                    | `Ok(None)`                                        |
-| `match_page` au milieu d'un `test_chain`                    | Court-circuite si fail                            |
+| Cas                                                              | Ce qu'on vérifie                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Plusieurs branches possibles                                     | La première dont la condition est vraie est exécutée, les suivantes sont ignorées |
+| Aucune branche ne correspond                                     | Un échec, avec `NoMatchingBranchError`                                            |
+| Une condition lève une exception ordinaire                       | Elle compte comme fausse, et la branche suivante est essayée                      |
+| Une condition lève une exception listée dans `raised_exceptions` | L'exception remonte                                                               |
 
 ## `test_drivers_pool.py`
 
-Note&nbsp;: utilisation d'un `FakeDriverFactory` qui peut être configuré pour lever /&nbsp;bloquer /&nbsp;dormir, et qui compte ses appels.
-
-- `acquire` avant `warmup`&nbsp;: crée à la demande.
-- `acquire` après `warmup`&nbsp;: récupère depuis la queue.
-- `warmup` créé exactement `max_size` drivers.
-- `acquire` au-delà de `max_size`&nbsp;: bloque jusqu'à release.
-- `create_driver` qui lève&nbsp;: release le sémaphore (pas de leak).
-- `dispose` qui lève&nbsp;: release quand même (pas de leak).
-- `WarmupTimeoutError` quand la progression stagne.
-- `shutdown` dispose les drivers en queue, pas les acquis.
+- Un driver emprunté est fermé quand on a fini de s'en servir.
+- Quand tous les drivers sont pris, le suivant attend qu'on en rende un.
+- `warmup` prépare exactement `max_size` drivers, sans se bloquer.
+- Si la création d'un driver n'en finit pas, on obtient une `WarmupTimeoutError`, et non un run figé.
 
 ## `test_docx_tests_proofs.py`
 
-- Parse un arbre `logs/{campaign}/{suite}/{test}.log` minimal.
-- Génère 1 `.docx` par `.log`.
-- Insère une image quand le `.log` contient `"Screenshot: <path>"`.
-- Convertit `[UTC_DATE::...]` en heure locale.
-- Tronque les filenames trop longs.
-- Crée un sous-dossier unique sous `output_root`.
+- Chaque cas de test donne son `.docx`, avec la campagne, la suite et le test en titres.
+- Une ligne `Screenshot: <path>` devient une image. Si le fichier a disparu, le document se fait quand même.
+- `[UTC_DATE::...]` devient une date en heure locale.
+- Un nom de fichier trop long pour le système est raccourci.
+- Avec plusieurs workers, il ne manque aucun document et rien n'est mélangé.
+- Si l'écriture échoue, le message le dit, et compte juste ce qui a été écrit.
 
-Note&nbsp;: ce test produit de vrais `.docx` que `python-docx` valide.
+Ce test produit de vrais `.docx`, relus ensuite par `python-docx`.
 
 ## Les deux tests Playwright
 
@@ -147,7 +146,7 @@ L'[acteur Playwright](../02-ocarina/10-infra/06-playwright-actor.md) est le choi
 
 ### `test_playwright_adapter.py`&nbsp;—&nbsp;smoke navigateur réel
 
-Skippé automatiquement quand le binaire Chromium de Playwright n'est pas installé&nbsp;: une CI sans navigateur reste verte. L'adapter est exclu de la couverture (comme l'adapter Selenium) parce qu'il ne s'exerce que contre un vrai navigateur. Ces tests vérifient les parties spécifiques de l'adapter Playwright, sans équivalent côté Selenium&nbsp;:
+Il est skippé quand le Chromium de Playwright n'est pas installé&nbsp;: l'absence de navigateur ne fait pas échouer la CI. L'adapter est exclu de la couverture (comme l'adapter Selenium) parce qu'il ne s'exerce que contre un vrai navigateur. Ces tests vérifient les parties spécifiques de l'adapter Playwright, sans équivalent côté Selenium&nbsp;:
 
 - l'acteur mono-thread survivant à un usage cross-thread&nbsp;;
 - le warmup de la pool passant un driver du thread de warmup à un thread worker&nbsp;;
@@ -172,13 +171,4 @@ Cela rend le rapport Allure **navigable comme un livre**&nbsp;: chaque test est 
 pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 ```
 
-`--hypothesis-show-statistics` écrit à la fin du run&nbsp;:
-
-```
-=== Hypothesis Statistics ===
-- 12 passing examples
-- 0 failing examples
-- 0 invalid examples
-```
-
-Permet de voir combien d'exemples ont été générés par `hypothesis` (cf. [`06-hypothesis-properties.md`](06-hypothesis-properties.md)).
+L'option `--hypothesis-show-statistics` ajoute à la fin du run le nombre d'exemples essayés pour chaque propriété. Une vraie sortie est montrée dans [`06-hypothesis-properties.md`](06-hypothesis-properties.md).
