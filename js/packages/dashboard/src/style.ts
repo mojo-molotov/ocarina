@@ -108,7 +108,7 @@ main>*{min-width:0}
 /* Filter bar — strict 44px height & symmetric gaps across every control */
 .tests-section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .field-label{font-size:.875rem;font-weight:600;color:var(--oc-ink-soft)}
@@ -145,6 +145,14 @@ main>*{min-width:0}
 .views .warned .pill-n{color:var(--oc-warning)}
 .views [aria-pressed=true]{background:var(--oc-accent);color:var(--oc-accent-ink);border-color:var(--oc-accent)}
 .views [aria-pressed=true] .pill-n{color:inherit}
+/* Until the script has read the address, no default passes for a choice; then the choice shows without a slide. */
+[data-arriving] *{transition:none!important}
+[data-arriving=other] .views [aria-pressed=true]{background:var(--oc-surface);color:var(--oc-ink);border-color:var(--oc-border)}
+[data-arriving=other] .nav-tabs button[aria-selected=true]{color:var(--oc-ink-soft);font-weight:500;box-shadow:none}
+[data-arriving=other] :is([data-panel],.shown){visibility:hidden}
+[data-arriving=other] :is(.sort-field select,.tag-btn){color:transparent}
+[data-arriving=other] .search-field input::placeholder{color:transparent}
+@media(max-width:760px){:is([data-arriving=other],[data-arriving=default]) .top-inner{visibility:hidden}:is([data-arriving=other],[data-arriving=default]) .verdict-when{display:block}}
 .filter-tip{position:fixed;z-index:40;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-shadow) calc(28%*var(--oc-shadow-strength)),transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
 .reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}

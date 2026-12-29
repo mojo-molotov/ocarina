@@ -538,6 +538,14 @@ describe('build', () => {
     );
   });
 
+  test('reads the address before anything is drawn', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    const page = await read('index.html');
+    const first = page.indexOf("root.dataset.arriving = location.hash.includes('=')");
+    assert.ok(first > 0 && first < page.indexOf('<style>'));
+    assert.match(page, /root\.dataset\['arriving'\] = 'done'/);
+  });
+
   test('gives every field a visible label', async () => {
     const tags = [...'abcdefghi'];
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });

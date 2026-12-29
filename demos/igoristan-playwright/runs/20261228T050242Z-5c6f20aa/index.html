@@ -8,6 +8,20 @@
         <meta name="description" content="2 tests passed on a second attempt (flaky) and 2 other tests logged a warning." />
         <meta name="theme-color" content="#ffffff" />
         <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23156a3e%22%2F%3E%3Cpath%20d%3D%22M9.5%2016.5%2014%2021%2022.5%2011.5%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
+        <script>
+          (() => {
+  const root = document.documentElement;
+  const kept = (key) => { try { return localStorage.getItem('ocarina-dashboard-' + key); } catch { return null; } };
+  const theme = kept('theme');
+  if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+  root.dataset.arriving = location.hash.includes('=') || kept('layout') === 'split' ? 'other' : 'default';
+  root.classList.add('js');
+  addEventListener('error', () => {
+    if (/^(other|default)$/.test(root.dataset.arriving ?? '')) root.classList.remove('js');
+    delete root.dataset.arriving;
+  });
+})();
+        </script>
         <style>
           :root{color-scheme:light;--oc-shadow:#171715;--oc-shadow-strength:1;--oc-bg:#faf9f6;--oc-surface:#ffffff;--oc-surface-alt:#f0eee9;--oc-ink:#171715;--oc-ink-soft:#44423d;--oc-muted:#5e5c56;--oc-border:#d6d2c8;--oc-accent:#171715;--oc-accent-ink:#faf9f6;--oc-passed:#156a3e;--oc-failed:#b42318;--oc-skipped:#5e5c56;--oc-flaky:#8a4607;--oc-warning:#704d00;--oc-crash:#4336ad;--oc-radius:6px;--oc-text:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;--oc-title:Charter, 'Bitstream Charter', Georgia, Cambria, 'Times New Roman', serif;--oc-mono:ui-monospace, 'SF Mono', Menlo, Consolas, monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme='light']){color-scheme:dark;--oc-shadow:#000;--oc-shadow-strength:3;--oc-bg:#111211;--oc-surface:#191a19;--oc-surface-alt:#242523;--oc-ink:#f3f2ee;--oc-ink-soft:#cfcdc6;--oc-muted:#a19f97;--oc-border:#373935;--oc-accent:#f3f2ee;--oc-accent-ink:#111211;--oc-passed:#5cc993;--oc-failed:#f87b72;--oc-skipped:#a19f97;--oc-flaky:#f0b356;--oc-warning:#e7cf4e;--oc-crash:#afa6fb}}
@@ -109,7 +123,7 @@ main>*{min-width:0}
 /* Filter bar — strict 44px height & symmetric gaps across every control */
 .tests-section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .field-label{font-size:.875rem;font-weight:600;color:var(--oc-ink-soft)}
@@ -146,6 +160,14 @@ main>*{min-width:0}
 .views .warned .pill-n{color:var(--oc-warning)}
 .views [aria-pressed=true]{background:var(--oc-accent);color:var(--oc-accent-ink);border-color:var(--oc-accent)}
 .views [aria-pressed=true] .pill-n{color:inherit}
+/* Until the script has read the address, no default passes for a choice; then the choice shows without a slide. */
+[data-arriving] *{transition:none!important}
+[data-arriving=other] .views [aria-pressed=true]{background:var(--oc-surface);color:var(--oc-ink);border-color:var(--oc-border)}
+[data-arriving=other] .nav-tabs button[aria-selected=true]{color:var(--oc-ink-soft);font-weight:500;box-shadow:none}
+[data-arriving=other] :is([data-panel],.shown){visibility:hidden}
+[data-arriving=other] :is(.sort-field select,.tag-btn){color:transparent}
+[data-arriving=other] .search-field input::placeholder{color:transparent}
+@media(max-width:760px){:is([data-arriving=other],[data-arriving=default]) .top-inner{visibility:hidden}:is([data-arriving=other],[data-arriving=default]) .verdict-when{display:block}}
 .filter-tip{position:fixed;z-index:40;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-shadow) calc(28%*var(--oc-shadow-strength)),transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
 .reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
@@ -820,27 +842,6 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
     data-run-workers="3"
   >
     <div class="controls"><form class="filters js-only" role="search" aria-label="Filter and search tests">
-    <div class="filter-bar">
-      <label class="field search-field"
-        ><span class="field-label">Search</span>
-        <input
-          type="search"
-          name="q"
-          autocomplete="off"
-          placeholder="Tests, campaigns, suites, or errors…"
-      /></label>
-      
-      <label class="field sort-field"
-        ><span class="field-label">Sort by</span>
-        <select name="sort">
-          <option value="status">Status</option>
-          <option value="slowest">Slowest</option>
-          <option value="fastest">Fastest</option>
-          <option value="name">Name (A–Z)</option>
-          <option value="chrono">Execution order</option>
-        </select></label
-      >
-    </div>
     <div class="filter-bar status-bar">
       <div class="views" role="group" aria-label="Filter by status">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
@@ -888,6 +889,27 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
           </svg>
         </button>
       </div>
+    </div>
+    <div class="filter-bar">
+      <label class="field search-field"
+        ><span class="field-label">Search</span>
+        <input
+          type="search"
+          name="q"
+          autocomplete="off"
+          placeholder="Tests, campaigns, suites, or errors…"
+      /></label>
+      
+      <label class="field sort-field"
+        ><span class="field-label">Sort by</span>
+        <select name="sort">
+          <option value="status">Status</option>
+          <option value="slowest">Slowest</option>
+          <option value="fastest">Fastest</option>
+          <option value="name">Name (A–Z)</option>
+          <option value="chrono">Execution order</option>
+        </select></label
+      >
     </div>
     <span id="tip-reset" hidden></span>
     <span id="tip-copy" hidden>A copy of the test. Ocarina adds some when there are more workers than tests in a suite.</span>
@@ -15953,6 +15975,13 @@ for (const details of all('.test > details')) {
     });
 }
 follow(true);
+// What is right shows at once, without sliding from the default.
+root.dataset['arriving'] = 'done';
+requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+        delete root.dataset['arriving'];
+    });
+});
 // The address says what is shown, even after a wrong one. A link to a place stays as it is.
 if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.slice(1))) {
     writeAddress(false);

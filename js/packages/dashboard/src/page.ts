@@ -1205,6 +1205,55 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
   const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].sort();
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
   return html`<form class="filters js-only" role="search" aria-label="Filter and search tests">
+    <div class="filter-bar status-bar">
+      ${
+        activeViews.length === 0
+          ? null
+          : html`<div class="views" role="group" aria-label="Filter by status">
+              <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
+                All <span class="pill-n">${summary.total}</span>
+              </button>
+              ${activeViews.map(
+                ([view, label]) =>
+                  html`<button
+                    type="button"
+                    data-view="${view}"
+                    aria-pressed="false"
+                    class="filter-btn ${view}"
+                    aria-describedby="tip-${view}"
+                  >
+                    ${label} <span class="pill-n">${summary[view]}</span>
+                  </button>`,
+              )}
+              ${['all', ...activeViews.map(([view]) => view)].map(
+                (view) => html`<span id="tip-${view}" hidden>${STATUS_TIP[view] ?? ''}</span>`,
+              )}
+            </div>`
+      }
+      <div class="bar-end">
+        <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
+          <span role="status">${summary.total} of ${summary.total} shown</span>
+        </p>
+        <button
+          type="button"
+          class="reset-btn"
+          data-reset
+          aria-label="Reset filters"
+          aria-disabled="true"
+          aria-describedby="tip-reset"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
     <div class="filter-bar">
       <label class="field search-field"
         ><span class="field-label">Search</span>
@@ -1266,55 +1315,6 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
           <option value="chrono">Execution order</option>
         </select></label
       >
-    </div>
-    <div class="filter-bar status-bar">
-      ${
-        activeViews.length === 0
-          ? null
-          : html`<div class="views" role="group" aria-label="Filter by status">
-              <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
-                All <span class="pill-n">${summary.total}</span>
-              </button>
-              ${activeViews.map(
-                ([view, label]) =>
-                  html`<button
-                    type="button"
-                    data-view="${view}"
-                    aria-pressed="false"
-                    class="filter-btn ${view}"
-                    aria-describedby="tip-${view}"
-                  >
-                    ${label} <span class="pill-n">${summary[view]}</span>
-                  </button>`,
-              )}
-              ${['all', ...activeViews.map(([view]) => view)].map(
-                (view) => html`<span id="tip-${view}" hidden>${STATUS_TIP[view] ?? ''}</span>`,
-              )}
-            </div>`
-      }
-      <div class="bar-end">
-        <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
-          <span role="status">${summary.total} of ${summary.total} shown</span>
-        </p>
-        <button
-          type="button"
-          class="reset-btn"
-          data-reset
-          aria-label="Reset filters"
-          aria-disabled="true"
-          aria-describedby="tip-reset"
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path
-              d="M3 3.2V7.2H7M3.4 7.2A6.2 6.2 0 1 1 2.8 10.4"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
     </div>
     <span id="tip-reset" hidden></span>
     <span id="tip-copy" hidden>${COPY_TIP}</span>
@@ -1773,6 +1773,24 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
         }
       </section>`;
 
+/**
+ * Runs before anything is drawn. The page is written with its defaults: when the address or a kept choice asks for
+ * something else, they are not shown, and the main script ends the wait. An error ends it too: never a blank page.
+ * The controls hold their place from the start, so that nothing jumps when they work; they go if they never will.
+ */
+const ARRIVAL = `(() => {
+  const root = document.documentElement;
+  const kept = (key) => { try { return localStorage.getItem('ocarina-dashboard-' + key); } catch { return null; } };
+  const theme = kept('theme');
+  if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+  root.dataset.arriving = location.hash.includes('=') || kept('layout') === 'split' ? 'other' : 'default';
+  root.classList.add('js');
+  addEventListener('error', () => {
+    if (/^(other|default)$/.test(root.dataset.arriving ?? '')) root.classList.remove('js');
+    delete root.dataset.arriving;
+  });
+})()`;
+
 /** The verdict in the browser's tab: a color, and a drawing for those who do not see it. */
 function favicon(cls: string, theme: ResolvedTheme): string {
   const drawing =
@@ -1808,6 +1826,9 @@ export function renderPage(options: PageOptions): string {
         <meta name="description" content="${subSentence}" />
         <meta name="theme-color" content="${theme.light.surface}" />
         <link rel="icon" href="${favicon(meta.cls, theme)}" />
+        <script>
+          ${raw(ARRIVAL)};
+        </script>
         <style>
           ${raw(themeCss(theme) + STYLE)}
         </style>

@@ -2742,6 +2742,13 @@ for (const details of all<HTMLDetailsElement>('.test > details')) {
   });
 }
 follow(true);
+// What is right shows at once, without sliding from the default.
+root.dataset['arriving'] = 'done';
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    delete root.dataset['arriving'];
+  });
+});
 // The address says what is shown, even after a wrong one. A link to a place stays as it is.
 if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.slice(1))) {
   writeAddress(false);
