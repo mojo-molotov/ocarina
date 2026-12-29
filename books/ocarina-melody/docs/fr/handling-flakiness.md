@@ -196,6 +196,35 @@ soit 9 vies, comme un chat 🐱).
 On capture toutes les erreurs Selenium et on observe les rejeux dans les logs.  
 De là, il devient possible d'identifier les tests qui mériteraient d'être améliorés.
 
+## Les tests qui réussissent, mais pas du premier coup
+
+Tous ces rejeux ont un revers&nbsp;: un test qui réussit à la troisième tentative est affiché comme réussi, au même titre que les autres.
+Heureusement, le résumé de fin d'exécution vend la mèche&nbsp;:
+
+```
+  › Random error page render
+    » PASSED
+      ↻ Attempt 1: HttpErrorPageReachedError (app_or_test)
+      ↻ Attempt 2: HttpErrorPageReachedError (app_or_test)
+
+...
+
+Test results:
+47 PASSED
+1 RETRIED, 1 FLAKY
+```
+
+Ce test d'`ocarina-example` est tombé deux fois sur une erreur 500 avant de réussir. Chaque tentative ratée apparaît sous le test, avec son erreur et,
+entre parenthèses, l'origine du problème&nbsp;:
+
+- `app_or_test`&nbsp;: l'application, ou le test lui-même. C'est là qu'il faut chercher en premier.
+- `infra_crash`&nbsp;: le navigateur ou son driver, qui a planté. Le test n'y est pour rien.
+
+`RETRIED` compte tous les tests rejoués. `FLAKY` ne compte que ceux dont le résultat a changé d'une tentative à l'autre, sans qu'un plantage du
+navigateur suffise à l'expliquer. Ce sont eux qu'il faut corriger en priorité.
+
+Le rapport JSON dit la même chose. Il y ajoute la durée de chaque test et la fin du log de chaque tentative ratée.
+
 ## Erreurs aléatoires discrètes
 
 Plus surprenant encore&nbsp;:&nbsp;des applications affichant des toasts d'erreur sans raison apparente, ou des formulaires signalant des erreurs de

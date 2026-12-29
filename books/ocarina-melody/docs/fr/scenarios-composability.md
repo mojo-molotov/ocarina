@@ -166,7 +166,7 @@ AUCUNE de ces fantaisies ne compile. Ocarina est anti _petit malin_.
 
 Beaucoup se battent avec des _coding styles_.  
 Ocarina est plus tranché&nbsp;:&nbsp;si le style n'est pas respecté, ce n'est pas une erreur de _lint_, ce n'est pas un avertissement. Ça ne
-**compile** pas, à une exception près, ci-dessous.
+**compile** pas. Une seule erreur échappe à la règle&nbsp;:&nbsp;c'est l'[angle mort](#angle-mort) décrit plus bas.
 
 Ocarina force le même gabarit pour tout le monde, et ces erreurs apparaissent directement dans l'éditeur via _mypy_&nbsp;:&nbsp;feedback instantané.
 
@@ -181,7 +181,8 @@ L'objectif est de clore les débats de _geeks_ au plus tôt. C'est ainsi qu'Ocar
 
 #### Angle mort
 
-Les mêmes `act` hétérogènes, directement dans un `return`&nbsp;:
+On a vu que _mypy_ refuse deux pages différentes dans un même `drive_page`. Pourtant, il les laisse passer quand la chaîne est écrite directement dans
+un `return`&nbsp;:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -200,7 +201,7 @@ def scenario(driver: WebDriver, logger: ILogger):
 # No error. It should not compile.
 ```
 
-On nomme la chaîne avant de la retourner&nbsp;:
+Pour que l'erreur réapparaisse, il suffit de nommer la chaîne avant de la retourner&nbsp;:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger):
@@ -221,11 +222,15 @@ def scenario(driver: WebDriver, logger: ILogger):
 # error: Cannot infer value of type parameter "TPOM" of "drive_page"
 ```
 
-_mypy_ se contente du `Any` attendu par le `return`, et ne compare plus les pages entre elles
-([python/mypy#21875](https://github.com/python/mypy/issues/21875), [ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).  
-Seule cette erreur passe entre les mailles&nbsp;:&nbsp;les autres sont détectées partout.
+Le code est pourtant le même. C'est tout ce que l'on constate&nbsp;:&nbsp;il y a un trou dans la vérification des types quand une chaîne est retournée
+directement. Deux tickets sont ouverts à ce sujet, l'un chez _mypy_ ([python/mypy#21875](https://github.com/python/mypy/issues/21875)), l'autre chez
+Ocarina ([ocarina#19](https://github.com/mojo-molotov/ocarina/issues/19)).
 
-**On ne retourne jamais une chaîne sans l'avoir nommée.** Même chose partout où un type est déjà attendu&nbsp;:
+Les autres erreurs vues plus haut ne passent pas par ce trou&nbsp;:&nbsp;un connector prévu pour une autre page, ou bien un `.failure()` et un
+`.success()` inversés, sont refusés même dans un `return`.
+
+**On nomme donc toujours une chaîne avant de la retourner.** Le même trou existe à trois autres endroits&nbsp;:&nbsp;une variable annotée, un
+`Scenario`, et le `then` d'un `when`.
 
 ```python
 chain: TestChain = [drive_page(...)]  # <- [!] Not checked
@@ -235,10 +240,12 @@ Scenario(test_chain=[drive_page(...)])  # <- [!] Not checked
 Scenario(test_chain=chain)  # OK
 
 when(..., then=[drive_page(...)])  # <- [!] Not checked
+click_confirm_cookies = drive_page(...)
 when(..., then=[click_confirm_cookies])  # OK
 ```
 
-Avec une fonction annotée, _mypy_ refuse une liste pourtant valide dès qu'elle traverse plusieurs pages&nbsp;:
+Reste un cas où c'est l'inverse&nbsp;:&nbsp;_mypy_ refuse une chaîne pourtant valide. Cela arrive quand la fonction annonce son type de retour, et que
+la chaîne traverse plusieurs pages&nbsp;:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
@@ -253,7 +260,7 @@ def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
 # error: Incompatible return value type (got "list[object]", expected "Sequence[ChainRunner[Any]]")
 ```
 
-Des parenthèses suffisent&nbsp;:
+Il suffit de remplacer les crochets par des parenthèses&nbsp;:
 
 ```python
 def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
@@ -266,7 +273,8 @@ def scenario(driver: WebDriver, logger: ILogger) -> TestChain:
     return chain
 ```
 
-Pareil pour une chaîne passée à `Scenario`. Avec un seul `drive_page`, garder la virgule finale&nbsp;:&nbsp;`(drive_page(...),)`.
+Il en va de même pour une chaîne nommée, puis passée à `Scenario`. Et si la chaîne ne contient qu'un seul `drive_page`, on garde la virgule
+finale&nbsp;:&nbsp;`(drive_page(...),)`. Sans elle, ce n'est plus un _tuple_.
 
 ### match_page
 

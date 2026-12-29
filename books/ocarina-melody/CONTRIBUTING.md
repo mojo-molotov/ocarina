@@ -48,5 +48,6 @@ way of introducing things.
 3. **Write whole sentences** that say how each one follows from the last (so, but, otherwise). A row of fragments is a note to oneself.
 4. **Explain a term where it first appears**, or do without it. Internal words (SUT, gap test, headed) stay in the skills.
 5. **Put the catalogue last**, one plain line per entry: what it does for the reader, not how it works.
-6. **Check every fact against its source.** An output is copied from a real run.
-7. **Read it aloud, in both languages.** Each version is written for its readers, not translated word for word.
+6. **Check every fact against its source.** An output is copied from a real run. An explanation read in an issue is only what its author thinks: write
+   what you observed yourself, and link the issue.
+7. **Read it aloud, in both languages.** Each version is written for its readers, not translated word for word. Comments in the code stay in English.

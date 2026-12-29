@@ -237,6 +237,59 @@ They are ID-based filters.
 
 > ⚠️ **Make sure to include them in this adapter, otherwise those CLI flags will not be handled.**
 
+#### Tags
+
+How do you run "everything about logging in"? With IDs, you would have to keep a list, and remember to add every new test to it. With tags, the test
+itself says what it is about. The adapter passes them on:
+
+```python
+# cli_getters.py
+def get_tags() -> list[str]:
+    """Get the tags to run from CLI."""
+    tags: list[str] = SeleniumCliStoreSingleton().get("tag")
+    return tags
+
+
+# test_suite.py
+@final
+class TestSuite(OriginalTestSuite[WebDriver]):
+    """TestSuite adapter."""
+
+    def __init__(
+        self,
+        *,
+        # * ...
+        tags: Iterable[str] = (),  # <- [!]
+    ) -> None:
+        """Initialize the TestSuite."""
+        # * ...
+        super().__init__(
+            # * ...
+            tags=tags,  # <- [!]
+            only_tags=get_tags(),  # <- [!]
+        )
+```
+
+All that's left is to put a tag on a test, then ask for it:
+
+```python
+test_login = create_selenium_test(
+    name="Login",
+    tags=("auth",),  # the comma matters: this is a tuple
+    # * ...
+)
+```
+
+```bash
+python src/main.py --tag auth        # every "auth" test
+python src/main.py --tag auth smoke  # every test with at least one of the two
+```
+
+A tag on a suite applies to all its tests. The same goes for a campaign, once its adapter takes `tags` too.
+
+If no test has the requested tag, the run stops with an error. Otherwise, a typo after `--tag` would go unnoticed: no test would run, so none would
+fail.
+
 ### 2.5 MatchPage
 
 `match_page` is an Ocarina operator designed to handle pages with non-deterministic rendering: cookie banners, anti-bot challenges, A/B tests, etc.
@@ -510,6 +563,64 @@ The flow is as follows:
 > ℹ️ Plugins are deferred functions passed to `run_plugins`.  
 > `run_plugins` takes `results` as an argument,  
 > which makes it immediately clear from the function signature alone that they run as post-processing, once results are available.
+
+## 10. Comparing runs in a dashboard
+
+The terminal shows how the latest run went. But the test that fails today, did it already fail yesterday? To find out, you need to keep a record of
+every run, and be able to compare them.
+
+Two plugins take care of that. The first one writes a _manifest_: a JSON file that describes the whole run. The second one hands the manifests to the
+dashboard, which turns them into a small website.
+
+The dashboard is a separate tool. It needs Node.js 24, and is installed in the project:
+
+```bash
+npm install --save-dev @ocarina/dashboard
+```
+
+The dashboard reads the manifest, so it has to come second. That is why both plugins go into a single function, which is added to the bootstrap:
+
+```python
+def _describe_run(results: TestCycleResults) -> None:
+    """Write the run manifest, then the dashboard that reads it."""
+    manifests = Path.cwd() / ".reports" / "runs"
+
+    generate_run_manifest(
+        results=results,
+        run=RunMetadata(run_id=create_run_id(), browser=get_browser()),
+        output_dir=manifests,
+        logger=create_matching_logger("terminal").set_domain_taxonomy(
+            ("Generate run manifest plugin",)
+        ),
+    )
+    generate_dashboard(
+        manifests_dir=manifests,
+        output_dir=Path.cwd() / ".reports" / "dashboard",
+        logger=create_matching_logger("terminal").set_domain_taxonomy(
+            ("Generate dashboard plugin",)
+        ),
+    )
+
+
+# * ...
+run_plugins(
+    # * ...
+    lambda: _describe_run(results),  # <- [!]
+    # * ...
+)
+```
+
+Once the run is over, open `.reports/dashboard/index.html` in a browser: no server is needed. The next runs will be added to the same site, which
+keeps the last twenty by default.
+
+> ℹ️ If the dashboard isn't installed, or if it fails, the logs say so and the run goes on. A report never makes the tests fail.
+
+To see the screenshots and what each step said as well, the logger has to record them along the way. That is the job of `EventLogger`, which is
+already in place in
+[`ocarina-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/run.py).
+
+> ⚠️ **Before you publish this site, look at what is in it.** It contains the full logs and the screenshots, including any password that slipped into
+> them.
 
 <llm-exclude>
 
