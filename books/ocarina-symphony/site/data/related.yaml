@@ -1,0 +1,10 @@
+# The other catalogs that the agent catalogs of this site point to.
+- name: ocarina-melody
+  displayName: The Melody of Ocarina
+  description: "The companion book of the Symphony: how to use Ocarina, from the installation to the first scenarios, flaky tests and AI agents. Its catalog lists the skills that write, run and review an Ocarina test suite. Use it when a question is about using Ocarina, not about how it is built."
+  url: https://mojo-molotov.github.io/ocarina/melody/.well-known/ai-catalog.json
+  tags: [ocarina, book, documentation]
+  representativeQueries:
+    - How do I install Ocarina and write a first test?
+    - How do I handle a flaky test with Ocarina?
+    - Which skills help me review an Ocarina test suite?
