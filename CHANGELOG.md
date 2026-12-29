@@ -6,7 +6,7 @@ One version for the `ocarina` package, the `@ocarina` npm packages and the examp
 
 - **Retries are visible.** The report keeps each failed attempt with its error, its times and the end of its log. The summary counts the retried and flaky tests, and tells a browser crash from an unstable test.
 - **Start, end and duration** of each test in the reports.
-- **Run manifest**: `generate_run_manifest` writes one JSON file per run, with its tests, attempts, warnings, screenshots and what the watchers saw.
+- **Run manifest**: `generate_run_manifest` writes one JSON file per run, with its tests, attempts, warnings, screenshots, what the watchers saw, and what each step of each attempt said.
 - **Event log**: `EventLogger` writes one JSON line per event, around any logger.
 - **Tags**: `tags` on tests, suites and campaigns, and `--tag` to run only some of them.
 - **Dashboard**: `@ocarina/dashboard`, a static site of your runs, and `generate_dashboard` to call it from Python.
