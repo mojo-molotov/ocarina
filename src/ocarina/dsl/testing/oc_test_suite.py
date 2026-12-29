@@ -158,6 +158,7 @@ class TestSuite[Driver]:
             campaign_name=self._campaign_name,
             suite_name=self.name,
             max_retries=self._max_retries_per_test,
+            is_infra_crash=self._drivers_pool.is_infra_crash,
         )
 
     def _prepare_tests_for_saturated_threading(

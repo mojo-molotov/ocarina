@@ -5,12 +5,16 @@ It delegates the actual execution of each attempt to TestExecutor.
 """
 
 import time
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, final
 
 from ocarina.custom_errors.test_framework.driver_died import DriverDiedError
+from ocarina.dsl.testing.attempts import Attempt, RecordedResult
+from ocarina.dsl.testing.classify_failure import classify_failure
+from ocarina.ports.ireadable_log import IReadableLog
 
 if TYPE_CHECKING:
-    from ocarina.custom_types.oc_test_layers import TestSuiteResult
+    from ocarina.custom_types.failure_cause import IsInfraCrash
     from ocarina.custom_types.thunk import Thunk
     from ocarina.dsl.testing.internals.test_executor import TestExecutor
     from ocarina.dsl.testing.oc_test import Test
@@ -19,6 +23,14 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
 
 _DEFAULT_MAX_RETRIES = 8
+_LOG_EXCERPT_LINES = 50
+
+
+def _log_excerpt(logger: ILogger) -> str | None:
+    """Return the end of the log, before the cleanup erases it."""
+    if not isinstance(logger, IReadableLog):
+        return None
+    return "\n".join(logger.read_log().splitlines()[-_LOG_EXCERPT_LINES:]) or None
 
 
 @final
@@ -52,6 +64,7 @@ class TestFlow[Driver]:
         campaign_name: str,
         suite_name: str,
         max_retries: int = _DEFAULT_MAX_RETRIES,
+        is_infra_crash: IsInfraCrash | None = None,
     ) -> None:
         """Initialize the flow.
 
@@ -65,6 +78,8 @@ class TestFlow[Driver]:
             suite_name:     Taxonomy level injected into the scoped logger.
             max_retries:    Number of *additional* attempts after the first one.
                             Total attempts = 1 + max_retries. Default: 8.
+            is_infra_crash: Recognises a dead browser. Sorts the failed attempts,
+                            never decides of a retry.
 
         """
         self._executor = executor
@@ -75,16 +90,42 @@ class TestFlow[Driver]:
         self._campaign_name = campaign_name
         self._suite_name = suite_name
         self._max_retries = max_retries
+        self._is_infra_crash = is_infra_crash
 
-    def run(self, test: Test[Driver]) -> TestSuiteResult:
+    def _record(
+        self,
+        index: int,
+        *,
+        started_at: datetime,
+        error: Exception | None,
+        logger: ILogger,
+        retried: bool,
+    ) -> Attempt:
+        """Describe the attempt that has just finished."""
+        return Attempt(
+            index=index,
+            started_at=started_at,
+            finished_at=datetime.now(UTC),
+            error=error,
+            cause=(
+                None
+                if error is None
+                else classify_failure(error, is_infra_crash=self._is_infra_crash)
+            ),
+            log_excerpt=_log_excerpt(logger) if retried else None,
+        )
+
+    def run(self, test: Test[Driver]) -> RecordedResult:
         """Execute *test* with retry. Returns (TestResult, steps_count, test_id).
 
         Skipped tests and all-setup-failure tests return (None, -1, test_id).
+        The attempts are on the result, see ``RecordedResult``.
         """
         max_attempts = 1 + self._max_retries
         setup_failures = 0
         last_steps_count = -1
         last_result = None
+        attempts: list[Attempt] = []
 
         taxonomy = (self._cycle_name, self._campaign_name, self._suite_name, test.name)
         logger_with_taxonomy = self._create_logger().set_domain_taxonomy(taxonomy)
@@ -92,9 +133,11 @@ class TestFlow[Driver]:
 
         for attempt in range(1, max_attempts + 1):
             self._act_counter.reset()
+            started_at = datetime.now(UTC)
 
             try:
                 with self._drivers_pool.acquire() as driver:
+                    started_at = datetime.now(UTC)
                     outcome = self._executor.execute(
                         test,
                         driver=driver,
@@ -108,12 +151,23 @@ class TestFlow[Driver]:
                 # The driver died at acquisition: a boot timeout, or the owner
                 # thread couldn't even be spawned (resource exhaustion). Drivers
                 # are never reused, so a fresh attempt may boot cleanly — retry.
-                if attempt < max_attempts:
+                will_retry = attempt < max_attempts
+                if will_retry:
                     msg = (
                         f"{test.name} -- Driver died on acquisition"
                         f" (attempt {attempt}/{max_attempts}): {exc}"
                     )
                     logger_with_taxonomy.warning(msg)
+                attempts.append(
+                    self._record(
+                        attempt,
+                        started_at=started_at,
+                        error=exc,
+                        logger=logger_with_taxonomy,
+                        retried=will_retry,
+                    )
+                )
+                if will_retry:
                     logger_with_taxonomy.cleanup()
                     time.sleep(attempt)
                     continue
@@ -125,10 +179,20 @@ class TestFlow[Driver]:
                     f" of {max_attempts} attempts ({exc})."
                 )
                 logger_with_taxonomy.warning(msg)
-                return None, -1, test.test_id
+                return RecordedResult(None, -1, test.test_id, attempts=attempts)
 
             if outcome.skipped:
-                return None, -1, test.test_id
+                return RecordedResult(None, -1, test.test_id)
+
+            attempts.append(
+                self._record(
+                    attempt,
+                    started_at=started_at,
+                    error=outcome.error,
+                    logger=logger_with_taxonomy,
+                    retried=outcome.should_retry,
+                )
+            )
 
             if outcome.setup_failed:
                 setup_failures += 1
@@ -149,7 +213,9 @@ class TestFlow[Driver]:
                 f" {max_attempts} attempts. Fix the setup before retrying."
             )
             logger_with_taxonomy.warning(msg)
-            return None, -1, test.test_id
+            return RecordedResult(None, -1, test.test_id, attempts=attempts)
 
         self._act_counter.reset()
-        return last_result, last_steps_count, test.test_id
+        return RecordedResult(
+            last_result, last_steps_count, test.test_id, attempts=attempts
+        )

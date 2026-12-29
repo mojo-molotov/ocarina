@@ -26,6 +26,13 @@ Output format:
     Test results:
     1 FAILED | 1 PASSED | 1 SKIPPED
 
+    When a test needed several attempts, each failed one is shown under it:
+        » PASSED
+          ↻ Attempt 1: PageVerificationError (app_or_test)
+
+    and the end of the summary counts them:
+    1 RETRIED, 1 FLAKY
+
 Features:
     - ANSI color support (green/red)
     - Error message display with context (step number)
@@ -44,11 +51,13 @@ from ocarina.aggregates.tests_layers import (
     is_test_result_ok,
     is_test_result_skipped,
 )
+from ocarina.dsl.testing.attempts import attempts_of, is_flaky, is_retried
 from ocarina.railway.result import Fail, Ok
 
 if TYPE_CHECKING:
     from ocarina.custom_types.oc_test_layers import (
         TestCycleResults,
+        TestSuiteResult,
     )
 
 _FAIL: Final[str] = "FAILED"
@@ -79,7 +88,27 @@ def _upcase(word: str) -> str:
     return word.upper()
 
 
-def pretty_print_results(  # noqa: PLR0912
+def _failed_attempts_lines(test: TestSuiteResult) -> list[str]:
+    return [
+        f"      ↻ Attempt {attempt.index}:"
+        f" {type(attempt.error).__name__} ({attempt.cause})"
+        for attempt in attempts_of(test)[:-1]
+    ]
+
+
+def _print_retries_summary(results: TestCycleResults) -> None:
+    all_attempts = [
+        attempts_of(test)
+        for campaigns in results.values()
+        for tests in campaigns.values()
+        for test in tests.values()
+    ]
+    retried = sum(map(is_retried, all_attempts))
+    if retried > 0:
+        print(f"{retried} RETRIED, {sum(map(is_flaky, all_attempts))} FLAKY")
+
+
+def pretty_print_results(  # noqa: PLR0912, PLR0915
     results: TestCycleResults, *, with_colors: bool = False
 ) -> None:
     """Pretty printer."""
@@ -100,7 +129,8 @@ def pretty_print_results(  # noqa: PLR0912
 
             suite_lines: list[str] = [f"• {suite_name}"]
 
-            for test_name, (outcome, counter, _) in tests.items():
+            for test_name, test in tests.items():
+                outcome, counter, _ = test
                 status = _STATUS_DISPATCH.get(type(outcome), "???")
                 suite_lines.append(f"  › {test_name}")  # noqa: RUF001
 
@@ -121,6 +151,8 @@ def pretty_print_results(  # noqa: PLR0912
                     suite_lines.append(f"    » {status}")
                 else:
                     suite_lines.append(f"    » {status}")
+
+                suite_lines.extend(_failed_attempts_lines(test))
 
             campaign_lines.extend(suite_lines)
 
@@ -148,3 +180,4 @@ def pretty_print_results(  # noqa: PLR0912
         print()
         print(_FINAL_SUMUP_HEADLINE)
         print(" | ".join(summary_parts))
+        _print_retries_summary(results)
