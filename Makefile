@@ -44,7 +44,7 @@ endif
 .PHONY: test
 test: cram-test
 	@echo "Running tests..."
-	-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
 
 .PHONY: generate-allure
 generate-allure:
@@ -77,7 +77,10 @@ serve-htmlcov:
 	-python -c "import webbrowser, pathlib; webbrowser.open(pathlib.Path('htmlcov/index.html').resolve().as_uri())"
 
 .PHONY: test-ui
-test-ui: test generate-allure
+# The report is most useful when a test fails, so a failure does not stop it.
+test-ui:
+	-@$(MAKE) test
+	@$(MAKE) generate-allure
 	@$(MAKE) serve-htmlcov
 	@$(MAKE) serve-allure
 

@@ -83,7 +83,8 @@ def check_pages(site: Path, base: str) -> list[str]:
         want = prefix + expected_for(page, site).relative_to(site).as_posix()
         if not href or href[1] != want:
             found = href[1] if href else "nothing"
-            problems.append(f"{page.relative_to(site)}: {found}, not {want}")
+            name = page.relative_to(site).as_posix()
+            problems.append(f"{name}: {found}, not {want}")
     return problems
 
 
