@@ -40,7 +40,8 @@ jobs:
           version: 11
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 26
+          # "26" would take the runner's own copy, which can be older than the one the book asks for.
+          node-version-file: books/ocarina-melody/package.json
       - run: pnpm install --frozen-lockfile
       - run: pnpm format-check
       - run: pnpm lint
