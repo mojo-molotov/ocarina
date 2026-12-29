@@ -26,3 +26,5 @@
 - **Only images are copied**, checked by their content: a path in a manifest could lead to any file, and the site may be public.
 - Dates are in UTC, and say so.
 - Every button is at least 44 px high, and nothing needs a mouse over it.
+- **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.
+- **To look at a change of the bar**, resize a window from 320 to 1400 px and back, then again with a text of 200 %. A few screen sizes are not enough: the faults are between them.

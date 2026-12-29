@@ -5,13 +5,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
         <title>4 tests failed out of 36, Ocarina</title>
-        <link rel="icon" href="data:," />
+        <meta name="description" content="Failures are in Appointments (3) and User journeys (1). 30 other tests passed. 2 skipped." />
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23b42318%22%2F%3E%3Cpath%20d%3D%22M11%2011%2021%2021M21%2011%2011%2021%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
         <style>
           :root{color-scheme:light;--oc-bg:#faf9f6;--oc-surface:#ffffff;--oc-surface-alt:#f0eee9;--oc-ink:#171715;--oc-ink-soft:#44423d;--oc-muted:#5e5c56;--oc-border:#d6d2c8;--oc-accent:#171715;--oc-accent-ink:#faf9f6;--oc-passed:#156a3e;--oc-failed:#b42318;--oc-skipped:#5e5c56;--oc-flaky:#8a4607;--oc-warning:#704d00;--oc-crash:#4336ad;--oc-radius:6px;--oc-text:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;--oc-title:Charter, 'Bitstream Charter', Georgia, Cambria, 'Times New Roman', serif;--oc-mono:ui-monospace, 'SF Mono', Menlo, Consolas, monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme='light']){color-scheme:dark;--oc-bg:#111211;--oc-surface:#191a19;--oc-surface-alt:#242523;--oc-ink:#f3f2ee;--oc-ink-soft:#cfcdc6;--oc-muted:#a19f97;--oc-border:#373935;--oc-accent:#f3f2ee;--oc-accent-ink:#111211;--oc-passed:#5cc993;--oc-failed:#f87b72;--oc-skipped:#a19f97;--oc-flaky:#f0b356;--oc-warning:#e7cf4e;--oc-crash:#afa6fb}}
 :root[data-theme='dark']{color-scheme:dark;--oc-bg:#111211;--oc-surface:#191a19;--oc-surface-alt:#242523;--oc-ink:#f3f2ee;--oc-ink-soft:#cfcdc6;--oc-muted:#a19f97;--oc-border:#373935;--oc-accent:#f3f2ee;--oc-accent-ink:#111211;--oc-passed:#5cc993;--oc-failed:#f87b72;--oc-skipped:#a19f97;--oc-flaky:#f0b356;--oc-warning:#e7cf4e;--oc-crash:#afa6fb}
 *{box-sizing:border-box}
-html{scroll-padding-top:20px;scrollbar-gutter:stable}
+html{--top-h:56px;scroll-padding-top:calc(var(--top-h) + 16px);scrollbar-gutter:stable}
 body{margin:0;background:var(--oc-bg);color:var(--oc-ink);font:clamp(0.9375rem,0.9130rem + 0.109vw,1rem)/1.55 var(--oc-text);-webkit-font-smoothing:antialiased}
 [hidden],.is-paged-out{display:none!important}
 html:not(.js) .js-only{display:none}
@@ -34,22 +36,49 @@ pre{margin:0;font:.875rem/1.55 var(--oc-mono);white-space:pre-wrap;overflow-wrap
 
 .top-inner,main,footer{max-width:1360px;margin-inline:auto;padding-inline:clamp(1rem,0.4130rem + 2.609vw,2.5rem)}
 
-/* Header — clean full-bleed top bar, navigation left, metadata + compact icon buttons right */
-.top{background:var(--oc-surface);border-bottom:1px solid var(--oc-border)}
-.top-inner{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;min-height:54px}
-.nav-tabs{display:flex;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
-.nav-tabs::-webkit-scrollbar{display:none}
-.nav-tabs button{min-height:54px;padding:0 12px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--oc-ink-soft);font-size:.92rem;font-weight:500;white-space:nowrap;transition:color .1s ease}
-.nav-tabs button[aria-selected=true]{color:var(--oc-ink);font-weight:600;border-bottom-color:var(--oc-accent)}
-
-.top-meta{display:flex;align-items:center;gap:10px;flex:none}
-.run-when{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-.top-link{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px;font-size:.875rem;font-weight:600;color:var(--oc-ink-soft);text-decoration:none;white-space:nowrap}
-.top-sep{width:1px;height:18px;background:var(--oc-border);flex:none}
+/* The bar. main.ts gives it the widest of three layouts that holds: everything on one line; the date
+   in the page; the tabs in a menu. No width is written here: the names and the fonts change with the theme. */
+.top{position:sticky;top:0;z-index:30;background:var(--oc-surface);border-bottom:1px solid var(--oc-border)}
+/* Always in sight: going to it with the keyboard must not scroll the page. */
+.top :is(a,button){scroll-margin-top:calc(-1*var(--top-h) - 16px)}
+.top-inner{display:flex;align-items:center;gap:24px;min-height:var(--top-h)}
+.brand{display:flex;align-items:baseline;gap:8px;flex:none;min-width:0;white-space:nowrap}
+.brand a{overflow:hidden;text-overflow:ellipsis;font-weight:700;line-height:44px;text-decoration:none}
+.brand-view{display:none;font-size:.92rem;color:var(--oc-ink-soft)}
+.brand-view::before{content:'/';margin-inline-end:8px;color:var(--oc-muted)}
+.nav-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:1 0 auto}
+.nav-tabs{display:flex}
+.nav-tabs button{min-height:var(--top-h);padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--oc-ink-soft);font-size:.92rem;font-weight:500;white-space:nowrap;transition:color .1s ease}
+.nav-tabs button[aria-selected=true]{color:var(--oc-ink);font-weight:600;box-shadow:inset 0 -2px var(--oc-accent)}
+.top-meta{display:flex;align-items:center;gap:16px;flex:none;margin-inline-start:auto}
+.run-when,.verdict-when{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums}
+.run-when{white-space:nowrap}
+.verdict-when{display:none}
+.top-link{display:inline-flex;align-items:center;min-height:44px;font-size:.92rem;font-weight:500;color:var(--oc-ink-soft);text-decoration:none;white-space:nowrap}
+.top-tools{display:flex;align-items:center;flex:none;margin-inline-end:-13px}
 .icon-btn{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:var(--oc-radius);background:transparent;color:var(--oc-ink-soft);flex:none}
 .icon-btn svg{display:block;flex:none}
-.layout-btn{display:none}
+.layout-btn,.menu-btn{display:none}
 @media(min-width:1024px){.layout-btn{display:inline-flex}}
+html:not(.js) .top-inner,html:not(.js) .nav-panel{flex-wrap:wrap;flex-shrink:1;gap:0 24px}
+html:not(.js) .run-when{white-space:normal}
+
+:is([data-nav=short],[data-nav=menu]) .run-when{display:none}
+:is([data-nav=short],[data-nav=menu]) .verdict-when{display:block}
+[data-nav=menu] .top-inner{gap:12px;justify-content:space-between}
+[data-nav=menu] .brand{flex:0 1 auto}
+[data-nav=menu] .brand-view{display:inline}
+[data-nav=menu] .menu-btn{display:inline-flex}
+[data-nav=menu] .nav-panel{position:absolute;inset:100% 0 auto;display:none;max-height:calc(100dvh - var(--top-h));overflow-y:auto;padding:8px 0;background:var(--oc-surface);border-block:1px solid var(--oc-border);box-shadow:0 12px 24px color-mix(in srgb,var(--oc-ink) 14%,transparent)}
+[data-nav=menu] .nav-panel.is-open{display:block}
+[data-nav=menu] .nav-tabs{flex-direction:column}
+[data-nav=menu] :is(.nav-tabs button,.top-link){display:flex;justify-content:flex-start;width:100%;min-height:48px;padding-inline:clamp(1rem,0.4130rem + 2.609vw,2.5rem);font-size:1rem}
+[data-nav=menu] .nav-tabs button[aria-selected=true]{background:var(--oc-surface-alt);box-shadow:inset 3px 0 var(--oc-accent)}
+[data-nav=menu] .top-meta:has(.top-link){display:block;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--oc-border)}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
+.skip-link:focus{top:12px}
+main:focus{outline:none}
 
 main{display:grid;gap:clamp(1.125rem,0.9783rem + 0.652vw,1.5rem);padding-top:clamp(1.125rem,0.9293rem + 0.870vw,1.625rem)}
 main>*{min-width:0}
@@ -78,11 +107,11 @@ main>*{min-width:0}
 .meter-text{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums}
 
 /* Filter bar — strict 44px height & symmetric gaps across every control */
-.tests-section{display:grid;gap:18px}
-.controls{display:grid;gap:8px}
+.tests-section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .filters{display:grid;gap:8px}
 .filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.search-field{display:flex;align-items:center;flex:1 1 280px;min-width:200px}
+.search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
 .tag-field,.sort-field{display:flex;align-items:center;flex:0 1 180px;min-width:130px}
 .tag-field select,.sort-field select{width:100%;height:44px;font-size:.9rem}
@@ -96,7 +125,7 @@ main>*{min-width:0}
 .views .warned .pill-n{color:var(--oc-warning)}
 .views [aria-pressed=true]{background:var(--oc-accent);color:var(--oc-accent-ink);border-color:var(--oc-accent)}
 .views [aria-pressed=true] .pill-n{color:inherit}
-.filter-tip{position:fixed;z-index:20;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-ink) 28%,transparent)}
+.filter-tip{position:fixed;z-index:40;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-ink) 28%,transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
 .reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
 .shown{display:inline-grid;font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -167,7 +196,7 @@ main>*{min-width:0}
 .split-item-name{font-size:.95rem;font-weight:600;line-height:1.35;color:var(--oc-ink);overflow-wrap:break-word}
 .split-item-sub{font-size:.84rem;color:var(--oc-muted);overflow-wrap:break-word}
 
-.split-detail{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
+.split-detail{position:sticky;top:calc(var(--top-h) + 16px);max-height:calc(100dvh - var(--top-h) - 32px);overflow-y:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
 .split-detail-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 18px;border-bottom:1px solid var(--oc-border);background:var(--oc-surface);position:sticky;top:0;z-index:2}
 .split-detail-title{display:grid;gap:2px;min-width:0;flex:1 1 260px}
 .split-detail-title h2{font-size:1.08rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:break-word}
@@ -472,7 +501,7 @@ main>*{min-width:0}
 .pipe-running-item{display:grid;gap:2px;padding:8px 10px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);text-decoration:none;font-size:.875rem}
 .pipe-running-item strong{font-weight:600;color:var(--oc-ink);overflow-wrap:anywhere}
 .pipe-running-item span{font-size:.8125rem;color:var(--oc-muted)}
-.pipe-tip{position:fixed;z-index:20;pointer-events:none;max-width:300px;padding:7px 11px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-size:.84rem;line-height:1.35;box-shadow:0 4px 12px color-mix(in srgb,var(--oc-ink) 25%,transparent)}
+.pipe-tip{position:fixed;z-index:40;pointer-events:none;max-width:300px;padding:7px 11px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-size:.84rem;line-height:1.35;box-shadow:0 4px 12px color-mix(in srgb,var(--oc-ink) 25%,transparent)}
 
 .slow-head{display:grid;gap:2px}
 .tl-list{display:grid;gap:10px}
@@ -603,15 +632,6 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   :is(.passed-campaign .test-list,.suite-rows,.tl-list)>*{flex:1 1 calc(50% - 6px);min-width:0}
   .passed-campaign .test:has(>details[open]){flex-basis:100%}
 }
-@media(max-width:900px){
-  .top-inner{flex-wrap:wrap;padding-block:4px}
-  .nav-tabs{order:2;width:100%;border-top:1px solid var(--oc-border)}
-  .nav-tabs button{min-height:44px;flex:1 0 auto;padding:0 2px;font-size:clamp(.75rem,3.6vw,.875rem)}
-  .top-meta{width:100%;min-width:0;gap:4px 12px}
-  .run-when{flex:1 1 0;min-width:0;white-space:normal}
-  .nav-tabs{gap:0}
-  .top-sep{display:none}
-}
 @media(max-width:760px){
   .verdict-stats{justify-items:start;width:100%;flex-basis:100%}
   .search-field{flex-basis:100%}
@@ -646,16 +666,22 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   .bar{border:1px solid CanvasText}
   .bar span{forced-color-adjust:none}
   .views [aria-pressed=true],.pager-btn[aria-current=page],.pipe-controls .pipe-play{forced-color-adjust:none;background:Highlight;color:HighlightText}
-  .nav-tabs button[aria-selected=true]{border-bottom-color:Highlight}
+  .nav-tabs button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-4px}
 }
-@media print{.js-only,.theme,.top-link,.controls{display:none}.verdict,.block,.test{break-inside:avoid}}
+@media print{.js-only,.skip-link,.top-link,.controls{display:none}.top{position:static}.verdict,.block,.test{break-inside:avoid}}
 
         </style>
       </head>
       <body>
+        <a class="skip-link" href="#content">Skip to the results</a>
         <header class="top">
           <div class="top-inner">
-            <nav class="nav-tabs js-only" role="tablist" aria-label="Views">
+            <p class="brand">
+              <a href="./index.html">Ocarina</a>
+              <span class="brand-view" data-current-view></span>
+            </p>
+            <div class="nav-panel" id="nav-panel">
+              <nav class="nav-tabs js-only" role="tablist" aria-label="Views">
     <button type="button" role="tab" aria-controls="tests" data-mode="tests" aria-selected="true">
       Tests
     </button>
@@ -690,31 +716,42 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
             Screenshots
           </button>
   </nav>
-            <div class="top-meta">
-              <span class="run-when">2026-12-29 08:12:09 (UTC) · 1 min 28 s</span>
-              <a class="top-link" href="#history">History</a>
-              <span class="top-sep js-only" aria-hidden="true"></span>
+              <div class="top-meta">
+                <span class="run-when">2026-12-29 08:12:09 (UTC) · 1 min 28 s</span>
+                <a class="top-link" href="#history">History</a>
+              </div>
+            </div>
+            <div class="top-tools js-only">
               <button
                 type="button"
-                class="icon-btn layout-btn js-only"
+                class="icon-btn layout-btn"
                 data-layout-toggle
                 aria-label="Switch to split view"
               ></button>
               <button
                 type="button"
-                class="icon-btn theme js-only"
+                class="icon-btn theme"
                 data-theme-toggle
                 aria-label="Switch theme"
                 title="Switch theme"
               ></button>
+              <button
+                type="button"
+                class="icon-btn menu-btn"
+                data-menu-toggle
+                aria-controls="nav-panel"
+                aria-expanded="false"
+                aria-label="Menu"
+              ></button>
             </div>
           </div>
         </header>
-        <main>
+        <main id="content" tabindex="-1">
           <p class="note">Demo: real runs of an Ocarina example, edited to show every result. Frozen: they are never run again.</p>
           
           <section class="verdict is-failed" aria-labelledby="run-verdict">
             <div class="verdict-main">
+              <p class="verdict-when">2026-12-29 08:12:09 (UTC) · 1 min 28 s</p>
               <p class="eyebrow is-failed">
                 <span class="ic" aria-hidden="true">✕</span>Needs attention
               </p>
@@ -11316,6 +11353,8 @@ const nameToggle = () => {
     const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
+    // The color of the browser's own bar, on a phone.
+    one('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--oc-surface').trim());
 };
 toggle?.addEventListener('click', () => {
     const theme = isDark() ? 'light' : 'dark';
@@ -11325,6 +11364,78 @@ toggle?.addEventListener('click', () => {
 });
 systemDark.addEventListener('change', nameToggle);
 nameToggle();
+// The bar: the widest layout that holds, whatever the names, the font and its size.
+const MENU_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const CLOSE_SVG = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 4.5 15.5 15.5M15.5 4.5 4.5 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const topInner = one('.top-inner');
+const topTools = one('.top-tools');
+const navPanel = one('.nav-panel');
+const navTabs = one('.nav-tabs');
+const menuButton = one('[data-menu-toggle]');
+const inMenu = () => root.dataset['nav'] === 'menu';
+function openMenu(open) {
+    if (!navPanel || !menuButton)
+        return;
+    navPanel.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.innerHTML = open ? CLOSE_SVG : MENU_SVG;
+}
+function fitBar() {
+    if (!topInner || !topTools)
+        return;
+    const before = root.dataset['nav'];
+    for (const layout of ['full', 'short', 'menu']) {
+        root.dataset['nav'] = layout;
+        const edge = topInner.getBoundingClientRect().right -
+            parseFloat(getComputedStyle(topInner).paddingRight) -
+            parseFloat(getComputedStyle(topTools).marginRight);
+        if (layout === 'menu' || topTools.getBoundingClientRect().right <= edge + 0.5)
+            break;
+    }
+    if (root.dataset['nav'] === before)
+        return;
+    openMenu(false);
+    navTabs?.setAttribute('aria-orientation', inMenu() ? 'vertical' : 'horizontal');
+}
+menuButton?.addEventListener('click', () => {
+    const open = menuButton.getAttribute('aria-expanded') !== 'true';
+    openMenu(open);
+    if (open)
+        one('[aria-selected=true]', navPanel ?? document)?.focus({ preventScroll: true });
+});
+navPanel?.addEventListener('click', (event) => {
+    if (!inMenu() || !(event.target instanceof Element))
+        return;
+    const chosen = event.target.closest('button,a');
+    if (!chosen)
+        return;
+    openMenu(false);
+    if (chosen instanceof HTMLButtonElement) {
+        menuButton?.focus({ preventScroll: true });
+        scrollTo(0, 0);
+    }
+});
+document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Element && !event.target.closest('.top'))
+        openMenu(false);
+});
+one('.top')?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget;
+    if (next instanceof Element && !next.closest('.top'))
+        openMenu(false);
+});
+addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !navPanel?.classList.contains('is-open'))
+        return;
+    openMenu(false);
+    menuButton?.focus();
+});
+openMenu(false);
+fitBar();
+if (topInner)
+    new ResizeObserver(fitBar).observe(topInner);
+if (navTabs)
+    new ResizeObserver(fitBar).observe(navTabs);
 /** Brings the failure into sight inside its strip. The page itself doesn't move. */
 function showFailures(scope) {
     for (const found of all('.film-frame.is-fail', scope)) {
@@ -11627,7 +11738,8 @@ const scrollIntoViewIfAbove = (el) => {
     if (!el)
         return;
     const rect = el.getBoundingClientRect();
-    if (rect.top < 0)
+    const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
+    if (rect.top < bar)
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 /** Paginate visible tests inside each group of the Tests view without touching filter [hidden] state. */
@@ -13161,6 +13273,9 @@ function show() {
         const selected = tab.getAttribute('data-mode') === state.mode;
         tab.setAttribute('aria-selected', String(selected));
         tab.setAttribute('tabindex', selected ? '0' : '-1');
+        const name = one('[data-current-view]');
+        if (selected && name)
+            name.textContent = tab.textContent.trim();
     }
     for (const button of all('[data-view]')) {
         button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
@@ -13340,8 +13455,8 @@ for (const tab of all('[data-mode]')) {
         const tabs = all('[data-mode]');
         const at = tabs.indexOf(tab);
         const target = {
-            ArrowRight: (at + 1) % tabs.length,
-            ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+            [inMenu() ? 'ArrowDown' : 'ArrowRight']: (at + 1) % tabs.length,
+            [inMenu() ? 'ArrowUp' : 'ArrowLeft']: (at - 1 + tabs.length) % tabs.length,
             Home: 0,
             End: tabs.length - 1,
         }[event.key];
@@ -13349,7 +13464,9 @@ for (const tab of all('[data-mode]')) {
             return;
         event.preventDefault();
         tabs[target]?.focus();
-        tabs[target]?.click();
+        // In the menu, a choice closes it: the arrows only move.
+        if (!inMenu())
+            tabs[target]?.click();
     });
     tab.addEventListener('click', () => {
         const mode = tab.dataset['mode'] ?? 'tests';
@@ -13456,7 +13573,13 @@ desktopSplitMedia.addEventListener('change', () => {
     if (state.mode === 'tests')
         show();
 });
-addEventListener('hashchange', follow);
+addEventListener('hashchange', () => {
+    // A link to a place of this page, such as #history, keeps the view and its filters.
+    const place = location.hash.slice(1);
+    if (place !== '' && !place.startsWith('t-') && document.getElementById(place))
+        return;
+    follow();
+});
 wireStoryInteractive(document);
 for (const details of all('.test > details')) {
     details.addEventListener('toggle', () => {

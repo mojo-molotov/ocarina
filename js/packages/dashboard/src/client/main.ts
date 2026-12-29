@@ -54,6 +54,11 @@ const nameToggle = (): void => {
   const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
+  // The color of the browser's own bar, on a phone.
+  one('meta[name=theme-color]')?.setAttribute(
+    'content',
+    getComputedStyle(root).getPropertyValue('--oc-surface').trim(),
+  );
 };
 toggle?.addEventListener('click', () => {
   const theme = isDark() ? 'light' : 'dark';
@@ -63,6 +68,73 @@ toggle?.addEventListener('click', () => {
 });
 systemDark.addEventListener('change', nameToggle);
 nameToggle();
+
+// The bar: the widest layout that holds, whatever the names, the font and its size.
+
+const MENU_SVG =
+  '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5H17M3 10H17M3 14.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const CLOSE_SVG =
+  '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 4.5 15.5 15.5M15.5 4.5 4.5 15.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const topInner = one<HTMLElement>('.top-inner');
+const topTools = one<HTMLElement>('.top-tools');
+const navPanel = one<HTMLElement>('.nav-panel');
+const navTabs = one<HTMLElement>('.nav-tabs');
+const menuButton = one<HTMLButtonElement>('[data-menu-toggle]');
+const inMenu = (): boolean => root.dataset['nav'] === 'menu';
+
+function openMenu(open: boolean): void {
+  if (!navPanel || !menuButton) return;
+  navPanel.classList.toggle('is-open', open);
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.innerHTML = open ? CLOSE_SVG : MENU_SVG;
+}
+function fitBar(): void {
+  if (!topInner || !topTools) return;
+  const before = root.dataset['nav'];
+  for (const layout of ['full', 'short', 'menu']) {
+    root.dataset['nav'] = layout;
+    const edge =
+      topInner.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(topInner).paddingRight) -
+      parseFloat(getComputedStyle(topTools).marginRight);
+    if (layout === 'menu' || topTools.getBoundingClientRect().right <= edge + 0.5) break;
+  }
+  if (root.dataset['nav'] === before) return;
+  openMenu(false);
+  navTabs?.setAttribute('aria-orientation', inMenu() ? 'vertical' : 'horizontal');
+}
+menuButton?.addEventListener('click', () => {
+  const open = menuButton.getAttribute('aria-expanded') !== 'true';
+  openMenu(open);
+  if (open)
+    one<HTMLElement>('[aria-selected=true]', navPanel ?? document)?.focus({ preventScroll: true });
+});
+navPanel?.addEventListener('click', (event) => {
+  if (!inMenu() || !(event.target instanceof Element)) return;
+  const chosen = event.target.closest('button,a');
+  if (!chosen) return;
+  openMenu(false);
+  if (chosen instanceof HTMLButtonElement) {
+    menuButton?.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }
+});
+document.addEventListener('pointerdown', (event) => {
+  if (event.target instanceof Element && !event.target.closest('.top')) openMenu(false);
+});
+one('.top')?.addEventListener('focusout', (event) => {
+  const next = (event as FocusEvent).relatedTarget;
+  if (next instanceof Element && !next.closest('.top')) openMenu(false);
+});
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !navPanel?.classList.contains('is-open')) return;
+  openMenu(false);
+  menuButton?.focus();
+});
+openMenu(false);
+fitBar();
+if (topInner) new ResizeObserver(fitBar).observe(topInner);
+if (navTabs) new ResizeObserver(fitBar).observe(navTabs);
 
 /** Brings the failure into sight inside its strip. The page itself doesn't move. */
 function showFailures(scope: ParentNode): void {
@@ -441,7 +513,8 @@ function createPager(
 const scrollIntoViewIfAbove = (el: Element | null): void => {
   if (!el) return;
   const rect = el.getBoundingClientRect();
-  if (rect.top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
+  if (rect.top < bar) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 /** Paginate visible tests inside each group of the Tests view without touching filter [hidden] state. */
@@ -2174,6 +2247,8 @@ function show(): void {
     const selected = tab.getAttribute('data-mode') === state.mode;
     tab.setAttribute('aria-selected', String(selected));
     tab.setAttribute('tabindex', selected ? '0' : '-1');
+    const name = one('[data-current-view]');
+    if (selected && name) name.textContent = tab.textContent.trim();
   }
   for (const button of all('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
@@ -2340,15 +2415,16 @@ for (const tab of all<HTMLElement>('[data-mode]')) {
     const tabs = all<HTMLElement>('[data-mode]');
     const at = tabs.indexOf(tab);
     const target = {
-      ArrowRight: (at + 1) % tabs.length,
-      ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+      [inMenu() ? 'ArrowDown' : 'ArrowRight']: (at + 1) % tabs.length,
+      [inMenu() ? 'ArrowUp' : 'ArrowLeft']: (at - 1 + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     }[event.key];
     if (target === undefined) return;
     event.preventDefault();
     tabs[target]?.focus();
-    tabs[target]?.click();
+    // In the menu, a choice closes it: the arrows only move.
+    if (!inMenu()) tabs[target]?.click();
   });
   tab.addEventListener('click', () => {
     const mode = tab.dataset['mode'] ?? 'tests';
@@ -2450,7 +2526,12 @@ layoutToggle?.addEventListener('click', () => {
 desktopSplitMedia.addEventListener('change', () => {
   if (state.mode === 'tests') show();
 });
-addEventListener('hashchange', follow);
+addEventListener('hashchange', () => {
+  // A link to a place of this page, such as #history, keeps the view and its filters.
+  const place = location.hash.slice(1);
+  if (place !== '' && !place.startsWith('t-') && document.getElementById(place)) return;
+  follow();
+});
 wireStoryInteractive(document);
 for (const details of all<HTMLDetailsElement>('.test > details')) {
   details.addEventListener('toggle', () => {

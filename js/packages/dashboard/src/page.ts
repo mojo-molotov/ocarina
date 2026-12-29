@@ -1744,6 +1744,21 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
         }
       </section>`;
 
+/** The verdict in the browser's tab: a color, and a drawing for those who do not see it. */
+function favicon(cls: string, theme: ResolvedTheme): string {
+  const drawing =
+    cls === 'is-failed'
+      ? 'M11 11 21 21M21 11 11 21'
+      : cls === 'is-skipped'
+        ? 'M10 16H22'
+        : 'M9.5 16.5 14 21 22.5 11.5';
+  const color =
+    theme.light[cls === 'is-failed' ? 'failed' : cls === 'is-skipped' ? 'skipped' : 'passed'];
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${color}"/><path d="${drawing}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  )}`;
+}
+
 export function renderPage(options: PageOptions): string {
   const { manifest, theme, root, runs, script, fingerprints } = options;
   const { run } = manifest;
@@ -1752,6 +1767,7 @@ export function renderPage(options: PageOptions): string {
   const meta = verdictMeta(summary);
   const subSentence = verdictSummarySentence(manifest, summary);
   const env = environmentLine(manifest);
+  const when = `${utc(run.started_at)} · ${duration(run.duration_s)}`;
 
   return html`<!doctype html>
     <html lang="en">
@@ -1760,36 +1776,54 @@ export function renderPage(options: PageOptions): string {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
         <title>${verdict(summary)}, ${theme.title}</title>
-        <link rel="icon" href="data:," />
+        <meta name="description" content="${subSentence}" />
+        <meta name="theme-color" content="${theme.light.surface}" />
+        <link rel="icon" href="${favicon(meta.cls, theme)}" />
         <style>
           ${raw(themeCss(theme) + STYLE)}
         </style>
       </head>
       <body>
+        <a class="skip-link" href="#content">Skip to the results</a>
         <header class="top">
           <div class="top-inner">
-            ${navTabs(manifest)}
-            <div class="top-meta">
-              <span class="run-when">${utc(run.started_at)} · ${duration(run.duration_s)}</span>
-              ${runs.length >= 2 ? html`<a class="top-link" href="#history">History</a>` : null}
-              <span class="top-sep js-only" aria-hidden="true"></span>
+            <p class="brand">
+              <a href="${root}index.html">${theme.title}</a>
+              <span class="brand-view" data-current-view></span>
+            </p>
+            <div class="nav-panel" id="nav-panel">
+              ${navTabs(manifest)}
+              <div class="top-meta">
+                <span class="run-when">${when}</span>
+                ${runs.length >= 2 ? html`<a class="top-link" href="#history">History</a>` : null}
+              </div>
+            </div>
+            <div class="top-tools js-only">
               <button
                 type="button"
-                class="icon-btn layout-btn js-only"
+                class="icon-btn layout-btn"
                 data-layout-toggle
                 aria-label="Switch to split view"
               ></button>
               <button
                 type="button"
-                class="icon-btn theme js-only"
+                class="icon-btn theme"
                 data-theme-toggle
                 aria-label="Switch theme"
                 title="Switch theme"
               ></button>
+              <button
+                type="button"
+                class="icon-btn menu-btn"
+                data-menu-toggle
+                aria-controls="nav-panel"
+                aria-expanded="false"
+                aria-label="Menu"
+              ></button>
             </div>
           </div>
         </header>
-        <main>
+        <main id="content" tabindex="-1">
           ${options.note === undefined ? null : html`<p class="note">${options.note}</p>`}
           ${
             latest === undefined || latest.run_id === run.run_id
@@ -1800,6 +1834,7 @@ export function renderPage(options: PageOptions): string {
           }
           <section class="verdict ${meta.cls}" aria-labelledby="run-verdict">
             <div class="verdict-main">
+              <p class="verdict-when">${when}</p>
               <p class="eyebrow ${meta.cls}">
                 <span class="ic" aria-hidden="true">${meta.icon}</span>${meta.label}
               </p>

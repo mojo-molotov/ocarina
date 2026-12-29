@@ -478,6 +478,18 @@ describe('build', () => {
     }
   });
 
+  test('gives the bar a name, a menu and a way past it, and the verdict to the tab', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    const page = await read('index.html');
+    assert.match(page, /<a class="skip-link" href="#content">/);
+    assert.match(page, /<main id="content"/);
+    assert.match(page, /<p class="brand">\s*<a href="(\.\/)?index\.html">Ocarina<\/a>/);
+    assert.match(page, /data-menu-toggle\s+aria-controls="nav-panel"\s+aria-expanded="false"/);
+    assert.match(page, /id="nav-panel"/);
+    assert.match(page, /<link rel="icon" href="data:image\/svg\+xml,/);
+    assert.match(page, /<meta name="theme-color"/);
+  });
+
   test('says nothing of the other runs when there is only one', async () => {
     const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
     const others = /href="#history"|id="history"|>All runs<|previous run|Recurring flaky/;
