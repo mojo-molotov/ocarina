@@ -77,12 +77,13 @@ If you call `humanized_driver.current_url`, `humanized_driver.title`, `humanized
 ### 5. `**keyboard_config: Unpack[KeyboardConfig]`
 
 ```python
-class KeyboardConfig(TypedDict):
-    wpm: float
+class KeyboardConfig(TypedDict, total=False):
+    wpm: int
     typo_rate: float
     hesitation_rate: float
     burst_rate: float
     late_correction_rate: float
+    max_chars_before_noticing: int
 
 
 def __init__(self, driver: WebDriver, **keyboard_config: Unpack[KeyboardConfig]) -> None:
@@ -117,6 +118,8 @@ Same pattern: intercepts `send_keys`, delegates the rest.
 | `hesitation_rate=0.02`     | 2% chance of a long pause between keystrokes                                        |
 | `burst_rate=0.35`          | 35% chance of typing several letters in a fast burst                                |
 | `late_correction_rate=0.6` | If a typo: 60% chance of noticing "_later_", erasing back to the typo, and resuming |
+
+`total=False` makes every setting optional: the ones left out keep their default value.
 
 ## Why humanize?
 

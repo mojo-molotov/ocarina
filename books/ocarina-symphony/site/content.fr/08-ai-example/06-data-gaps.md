@@ -31,19 +31,19 @@ Elle ne valide **jamais** la valeur de `visit_date`.
 
 ### Symptôme
 
-1. **Empty visit_date**&nbsp;: si on supprime l'attribut HTML5 `required` via JS et qu'on submit avec une date vide&nbsp;→&nbsp;prise de RDV acceptée.
+1. **Empty visit_date**&nbsp;: d'après ce code, une date vide passerait aussi. Seul l'attribut HTML5 `required` l'empêche, dans le navigateur.
 2. **Past visit_date**&nbsp;:&nbsp;si on envoie une réservation antidatée&nbsp;→&nbsp;prise de RDV acceptée.
 3. La réservation est bien ajoutée à l'historique telle quelle.
 
 ### Tests associés
 
-| Test                                                                 | Manière                                                                                                                     |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Appointment - Server accepts empty date when client bypass applied` | Retire l'attribut `required`, envoie avec date de réservation vide&nbsp;→&nbsp;s'attend à être rejeté par le système (FAIL) |
-| `Appointment - Past date booking accepted`                           | Envoie une demande de RDV pour hier&nbsp;→&nbsp;s'attend à être rejeté par le système (FAIL)                                |
+| Test                                       | Manière                                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `Appointment - Past date booking accepted` | Envoie une demande de RDV pour hier&nbsp;→&nbsp;s'attend à être rejeté par le système (FAIL) |
 
-Les deux tests **sont intentionnellement en échec**.  
-Ils documentent le gap.
+Ce test **échoue intentionnellement**&nbsp;: il documente le gap.
+
+La date vide n'a pas de test. Un utilisateur ne peut pas l'envoyer, et cette suite ne modifie pas la page pour y arriver.
 
 ### «&nbsp;_Past date booking_&nbsp;»
 
@@ -65,64 +65,59 @@ Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
 
-def _scenario_past_date_booking(driver, logger) -> TestChain:
-    on_appointment = AppointmentPage(driver=driver)
-    on_confirmation = ConfirmationPage(driver=driver)
-
-    log_error = create_just_log_error(logger=logger)
-    log_success = create_just_log_success(logger=logger)
-    log_and_screenshot = create_log_success_and_take_screenshot(driver=driver, logger=logger)
-
-    return [
+def _scenario_past_date_booking(driver: WebDriver, logger: ILogger) -> TestChain:
+    ...
+    chain = (
         drive_page(
-            act(on_appointment, open_appointment_page)
-                .failure(log_error("Failed to open appointment form"))
-                .success(log_success("Opened appointment form")),
-            act(on_appointment, fill_appointment(
-                facility="Hongkong CURA Healthcare Center",
-                programs="Medicare",
-                visit_date=in_days(-1),                    # ← hier
-                comment="Past-date booking attempt",
-            ))
-                .failure(log_error("Failed to fill form"))
-                .success(log_and_screenshot("Filled form with past date")),
-            act(on_appointment, submit_appointment)
-                .failure(log_error("Failed to submit"))
-                .success(log_success("Submitted")),
+            act(on_appointment, open_appointment_page)...,
+            act(
+                on_appointment,
+                fill_appointment(
+                    facility=HONGKONG,
+                    program=MEDICARE,
+                    visit_date=in_days(-1),
+                    comment="Past date booking test: yesterday",
+                ),
+            )...,
+            act(on_appointment, submit_appointment)...,
         ),
         drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
-                .failure(log_error("CURA accepted past date — §9.7 gap"))
-                .success(log_and_screenshot("Rejection confirmed")),
+            act(
+                on_confirmation,
+                verify_booking_rejected(
+                    gap=PastDateBookingAcceptedError,
+                    message="CURA confirmed a booking for yesterday",
+                ),
+            )
+            .failure(log_error("Past-date booking accepted — no temporal validation"))
+            .success(log_and_screenshot("Past-date booking correctly rejected")),
         ),
-    ]
+    )
+
+    return chain
 ```
 
-- `verify_booking_not_confirmed` retourne success si on est _resté_ sur `/appointment.php` (= rejet).
-- Si on a été redirigé vers `/confirmation.php` (= acceptation), `verify_booking_not_confirmed` lève&nbsp;→&nbsp;`.failure()` log explicite «&nbsp;_CURA accepted past date&nbsp;—&nbsp;§9.7 gap_&nbsp;».
+Le scénario décrit ce que CURA **devrait** faire&nbsp;: refuser. Tant qu'il accepte, `verify_booking_rejected` lève `PastDateBookingAcceptedError`, et le test échoue.
 
-### `verify_booking_not_confirmed`
+### `verify_rejected`
 
 ```python
-# pages/confirmation.py
-_NOT_CONFIRMED_TIMEOUT = 10                    # ← fixe, indépendant de --wait-timeout
-
-class ConfirmationPage(...):
-    def verify_booking_not_confirmed(self) -> ConfirmationPage:
-        try:
-            WebDriverWait(self._driver, _NOT_CONFIRMED_TIMEOUT).until(
-                ec.url_contains("appointment.php")
-            )
-            return self                          # ✅ on est resté sur appointment → rejet
-        except TimeoutException as exc:
-            raise BookingNotRejectedError(
-                f"CURA accepted the booking (url: {self._driver.current_url}); §9.7 gap"
-            ) from exc
+# src/pages/confirmation.py
+def verify_rejected(
+    self, *, gap: type[KnownGapError], message: str
+) -> ConfirmationPage:
+    try:
+        WebDriverWait(self._driver, _REJECTION_WINDOW).until(
+            ec.url_contains(APPOINTMENT_PHP_URL)
+        )
+    except TimeoutException:
+        return self
+    raise gap(message)
 ```
 
-1. **`url_contains("appointment.php")`**&nbsp;: test sur URL, pas sur le DOM (choix d'implémentation correspondant au comportement de CURA).
-2. **`_NOT_CONFIRMED_TIMEOUT = 10`**&nbsp;: fixe à 10s, _indépendant de `--wait-timeout`_.
-3. **`BookingNotRejectedError`**&nbsp;: exception _spécifique_. Pas un `AssertionError`. Pas un `TimeoutException`. Ce N'EST PAS un _flake_.
+1. **On attend la page de confirmation, en espérant ne pas la voir.** Si elle arrive, le défaut est prouvé. Si le délai passe sans elle, CURA a refusé, et le test réussit.
+2. **`_REJECTION_WINDOW`**&nbsp;: fixe, à 10 secondes, _indépendant de `--wait-timeout`_.
+3. **`gap`**&nbsp;: une exception qui porte le nom du défaut. Toutes héritent de `KnownGapError`, qui n'est jamais dans les `transient_errors`&nbsp;: le test échoue une fois, sans être rejoué.
 
 ## G-DATA-2&nbsp;—&nbsp;Pas de contrainte d'unicité ni de vérification de conflit
 
@@ -152,31 +147,19 @@ Aucune vérification&nbsp;:
 | `Appointments - Duplicate booking`        | Réserve A, puis réserve A encore                      | FAIL (CURA accepte) |
 | `Appointments - Overlapping appointments` | Réserve Hongkong/2025-05-18, réserve Tokyo/2025-05-18 | FAIL (CURA accepte) |
 
-`book_then_verify_not_confirmed`
-
 Pour ces tests, on _re-utilise_ le pattern G-DATA-1&nbsp;:
 
 1. Réserve un premier RDV (accepté).
 2. Réserve un second insensé (devrait être rejeté).
-3. `verify_booking_not_confirmed` sur le second.
+3. `verify_booking_rejected` sur le second.
 
 Si le second RDV est accepté aussi&nbsp;→&nbsp;fail (gap confirmé).
 
-`_NOT_CONFIRMED_TIMEOUT`
-
-Tous ces gap tests utilisent cette constante&nbsp;:
-
-```python
-_NOT_CONFIRMED_TIMEOUT = 10
-```
-
-C'est un constante qui _contourne sciemment les paramètres CLI_. Si quelqu'un augmente `--wait-timeout` à 30 pour stabiliser un autre test, les gap tests restent à 10.
-
-Pas de risque de **gonfler silencieusement** la fenêtre de gap.
+Tous ces gap tests attendent dix secondes au plus, quoi qu'on passe en ligne de commande. Si quelqu'un augmente `--wait-timeout` à 30 pour stabiliser un autre test, un rendez-vous bien refusé ne coûtera pas trente secondes d'attente.
 
 `CURA_TEST_STRATEGY.md`&nbsp;:
 
-> The assertion window is fixed at `_NOT_CONFIRMED_TIMEOUT` (10 s, defined in `confirmation.py`) and is intentionally **independent of `--wait-timeout`**: bumping the global wait flag for driver stability must not silently inflate every gap test's assertion budget.
+> Its window is fixed (10 s, `_REJECTION_WINDOW`) and is intentionally **independent of `--wait-timeout`**: raising the global wait for driver stability must not lengthen every gap test.
 
 ## `saturation_booking`
 
@@ -186,9 +169,9 @@ C'est un test _exploratoire_ (pas un gap test). Il **passe** parce qu'il documen
 
 ## Pédagogie
 
-| Concept                                                                                                   | Test                                            |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Comment exprimer un gap test                                                                              | `past_date_booking.py`                          |
-| Comment gérer un timeout indépendant                                                                      | `_NOT_CONFIRMED_TIMEOUT`                        |
-| Comment distinguer une exception «&nbsp;_SUT défaillant_&nbsp;» d'un «&nbsp;_comportement attendu_&nbsp;» | `BookingNotRejectedError` vs `TimeoutException` |
-| Comment documenter un comportement observé sans gap assertion                                             | `saturation_booking.py`                         |
+| Concept                                                                                                   | Test                                |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Comment exprimer un gap test                                                                              | `past_date_booking.py`              |
+| Comment gérer un timeout indépendant                                                                      | `_REJECTION_WINDOW`                 |
+| Comment distinguer une exception «&nbsp;_SUT défaillant_&nbsp;» d'un «&nbsp;_comportement attendu_&nbsp;» | `KnownGapError` vs `TransientError` |
+| Comment documenter un comportement observé sans gap assertion                                             | `saturation_booking.py`             |

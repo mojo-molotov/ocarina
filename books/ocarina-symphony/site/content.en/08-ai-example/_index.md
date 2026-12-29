@@ -33,7 +33,7 @@ sidebar:
 | Code written | 99%         | 1%    |
 | Intelligence | 50%         | 50%   |
 
-> Almost every line was machine-written. The judgement behind it&nbsp;—&nbsp;what to test, what to distrust, when to dig and when to stop&nbsp;—&nbsp;was shared.
+> The code was the easy part. What to test, what to doubt and when to stop was decided together.
 
 It's the embodiment of [`../01-philosophy/01-flip-the-problem.md`](../01-philosophy/01-flip-the-problem.md):
 
@@ -58,7 +58,7 @@ The human keeps control. The AI produces the machinery.
 2. **Business logic vulnerability tests**: past-date booking, duplicate appointments, geographically impossible slots.
 3. **Cross-browser divergence as a finding**: Chrome BFCache restoring a `no-store` page after logout.
 
-Each gap is documented with `file:line` and PHP evidence, and materialized as an intentionally red test that stays red until CURA is fixed.
+Each gap is documented with `file:line` and PHP evidence, and carried by a test that fails on purpose, and will keep failing until CURA is fixed.
 
 ## Related reading
 

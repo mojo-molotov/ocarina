@@ -170,8 +170,8 @@ Donc, avec le `FileLogger`, on génère un fichier `.log` distinct au même nive
 ```
 .ocarina_logs/
 └── e2e/
-    └── Randomness/
-        └── Randomness/
+    └── Random pages/
+        └── Level 3/
             ├── Send the chaotic form.log                              # log du test
             └── Send the chaotic form - catch-me-if-you-can.log        # log du watcher
 ```

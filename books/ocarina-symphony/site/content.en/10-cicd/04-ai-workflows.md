@@ -92,7 +92,7 @@ env:
 
 15 seconds instead of default 10. Compensates for Heroku dyno latency that can exceed the average even after _cold-start_ (even with curl warm-up, subsequent requests may be slow).
 
-Reminder: `_NOT_CONFIRMED_TIMEOUT = 10` (in `confirmation.py`) **is not affected** (see [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)).
+Reminder: `_REJECTION_WINDOW = 10` (in `confirmation.py`) **is not affected** (see [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)).
 
 ## Browsers in CI
 

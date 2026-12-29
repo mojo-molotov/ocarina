@@ -9,154 +9,152 @@ series_order: 4
 
 # 07.04&nbsp;—&nbsp;Corsicamon scenarios
 
-> Igoristan's "_Corsican Pokédex (Corsicadex)_" page. API key input, random draw with 1/5 fail, `transient_errors` for `Error('lol')`, and POM-internal retries against "_Corsicamons loaded / network error_" states.
+> Igoristan's "_Corsican Pokédex_" (the Corsicadex) asks for an API key, then draws three Corsicamons at random. One draw in five fails, on purpose. These scenarios show how to live with it.
 
 ## Campaign
 
 ```python
 # src/tests/campaigns/corsicamon.py
-def create_igoristan_corsicamon_campaign(*, drivers_pool) -> TestCampaign:
+def create_igoristan_corsicamon_campaign(
+    *, drivers_pool: SeleniumWebDriversPool
+) -> TestCampaign:
     return TestCampaign(
         name="Corsicamon",
         suites=[
-            create_corsicamon_happy_paths_test_suite(drivers_pool=drivers_pool),
-            create_corsicamon_unhappy_paths_test_suite(drivers_pool=drivers_pool),
+            create_igoristan_corsicamon_happy_paths_test_suite(
+                drivers_pool=drivers_pool
+            ),
+            create_igoristan_corsicamon_unhappy_paths_test_suite(
+                drivers_pool=drivers_pool
+            ),
         ],
-    )
-
-
-def create_igoristan_corsicamon_smoke_campaign(*, drivers_pool) -> TestCampaign:
-    return TestCampaign(
-        name="Corsicamon - Smoke",
-        suites=[create_corsicamon_smoke_tests_suite(drivers_pool=drivers_pool)],
     )
 ```
 
-## Smoke test
+A second campaign, `Corsicamon (smoke tests)`, runs before this one. It holds a single suite, `API access`.
+
+## Smoke tests
 
 ```python
-# tests/scenarios/corsicamon/enter_api_key.py
-def scenario_enter_api_key_smoke(driver, logger):
-    page = CorsicamonEnterApiKeyPage(driver=driver)
+# src/tests/scenarios/corsicamon/enter_api_key.py
+def enter_api_key(driver: WebDriver, logger: ILogger):
+    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(driver=driver)
     ...
     return [
         drive_page(
-            act(page, open_corsicamon_page)...,
-            act(page, verify_enter_api_key_screen)...,
+            act(on_corsicamon_enter_api_key_page, open_corsicamon_enter_api_key_page)...,
+            act(on_corsicamon_enter_api_key_page, verify_corsicamon_enter_api_key_page)...,
+            act(
+                on_corsicamon_enter_api_key_page,
+                enter_api_key_with_retries(retries=20, logger=logger),
+            )...,
         ),
     ]
 
 
-test_enter_api_key_smoke = create_selenium_test(
-    name="Corsicamon - Smoke - enter API key screen visible",
+test_enter_api_key = create_selenium_test(
+    name="Enter API key",
     test_scenario=lambda driver, logger: Scenario(
-        test_chain=scenario_enter_api_key_smoke(driver, logger)
+        test_chain=enter_api_key(driver, logger)
     ),
 )
 ```
 
-Verifies the API key entry page appears. Fails → smoke fails → main campaigns skipped.
+Without an API key, there is no Corsicamon to see. If this test fails, the main campaigns would teach us nothing more, so they are skipped. The other smoke test, `Fail to enter API key`, enters a wrong key and waits for the error message.
 
-## Happy path: API key entry + draw + add
+The key doesn't appear in the scenario: the POM reads it, with `create_env_getters()`.
+
+## Making a new draw
 
 ```python
-# tests/scenarios/corsicamon/new_draw.py
-def scenario_new_draw_happy_path(driver, logger):
-    on_enter_key = CorsicamonEnterApiKeyPage(driver=driver)
-    on_main = CorsicamonMainPage(driver=driver)
-    env = create_env_getters()
-    api_key = env.get_value("igor_api_key")
-
+# src/tests/scenarios/corsicamon/new_draw.py
+def make_a_new_draw(driver: WebDriver, logger: ILogger):
+    on_corsicamon_page = CorsicamonPage(driver=driver)
+    ...
     return [
         drive_page(
-            act(on_enter_key, open_corsicamon_page)...,
-            act(on_enter_key, enter_api_key_with_retries(api_key, retries=10, logger=logger))...,
-            act(on_enter_key, click_validate_api_key)...,
-        ),
-        drive_page(
-            act(on_main, verify_main_page)...,
-            act(on_main, wait_for_pokemons_or_error_with_retries(retries=10, logger=logger))...,
-            act(on_main, verify_pokemons_displayed)...,
-        ),
-        drive_page(
-            act(on_main, click_redraw_button)...,
-            act(on_main, wait_for_pokemons_or_error_with_retries(...))...,
-            act(on_main, verify_pokemons_displayed)...,
+            act(
+                on_corsicamon_page,
+                make_a_new_draw_with_retries(logger=logger, retries=10),
+            )...,
+            act(on_corsicamon_page, verify_enter_id_field_is_empty)...,
         ),
     ]
+
+
+test_make_a_new_draw = create_selenium_test(
+    name="Make a new draw",
+    test_scenario=lambda driver, logger: Scenario(
+        test_chain=make_a_new_draw(driver, logger)
+    ),
+    pre_test_scenarios_fragments=[
+        enter_api_key,
+        try_to_add_corsicamon_using_invalid_id,
+    ],
+)
 ```
 
-1. Open → enter API key → validate.
-2. Wait for Corsicamons (with retries against the 1/5 fail).
-3. Re-draw with retries.
+The test checks two things: the draw succeeds, and it empties the "_Enter ID_" field. To empty a field, something must be in it first. That is what the two fragments played before the test are for: enter the API key, then try to add a Corsicamon with an invalid ID.
 
-## Handling the 1/5 fail
+## Living with one draw in five that fails
 
-`corsicamon_main.py`:
+When a draw fails, the page offers a button to try again. A user would click it, and so does the POM:
 
 ```python
-def wait_for_pokemons_or_error_with_retries(retries: int, logger: ILogger):
-    def unwrapped(p: CorsicamonMainPage) -> CorsicamonMainPage:
-        return p.wait_for_pokemons_or_error_with_retries(retries=retries, logger=logger)
-    return unwrapped
-```
-
-`pages/corsicamon/main.py`:
-
-```python
-def wait_for_pokemons_or_error_with_retries(self, *, retries: int, logger: ILogger) -> CorsicamonMainPage:
-    attempts = 1
-    while attempts <= retries:
-        try:
-            WebDriverWait(self._driver, get_timeout()).until(
-                lambda d: self._has_pokemons() or self._has_error()
+# src/pages/corsicamon/main.py
+def make_a_new_draw_with_retries(
+    self, *, retries: int, logger: ILogger
+) -> CorsicamonPage:
+    ...
+    attempts_count = 1
+    self._make_a_new_draw()
+    while attempts_count <= retries:
+        timeout = 20  # Hard-coded since loaders are slow here.
+        with suppress(Exception):
+            WebDriverWait(self._driver, timeout).until(
+                ec.visibility_of_element_located(self._new_draw_btn)
             )
             break
-        except TimeoutException:
-            pass
-
-        if self._has_error():
-            logger.warning(f"Got error on attempt {attempts}/{retries}, retrying...")
-            self._click_redraw_button()
-            attempts += 1
-            continue
-        if self._has_pokemons():
-            return self
-
-    logger.info(f"Pokemons loaded after {attempts} attempts.")
+        ...
+        logger.warning(msg)
+        take_screenshot(driver=self._driver, logger=logger, category="WARNING")
+        _click_retry_button()
+        attempts_count += 1
+    else:
+        msg = f"Still no new draw. After {retries} attempts."
+        raise UnexpectedResultError(msg)
+    ...
+    logger.info(msg)
     return self
 ```
 
-Retry is internal to the POM. The outer scenario only sees success or failure.
+Each failed try leaves a warning and a screenshot. The scenario only sees the final result.
 
-The POM-internal retry pattern is documented in the AI project's `CLAUDE.md`:
+After ten tries, the POM raises `UnexpectedResultError`. That error is **not** one of the `transient_errors`: a draw refused ten times in a row is no longer bad luck, and playing the test again would change nothing.
 
-> **`introduce-pom-retries`**&nbsp;—&nbsp;POM-internal retries, with split (first-try + with-retries).
+A wait that times out elsewhere on the page is handled differently. `expected_result` turns it into a `TransientError`, and the test is retried: not having seen a message in time doesn't prove that it is missing.
+
+The Melody has a skill for this pattern: `introduce-pom-retries`.
 
 ## Unhappy paths
 
-`tests/scenarios/corsicamon/…`
+`src/tests/scenarios/corsicamon/add_corsicamon.py`
 
-- Entering an invalid API key → verify the error message.
-- ...
+- Add a Corsicamon with the ID `-1` → the page refuses the ID.
+- Add a Corsicamon that is already in the draw → the page says so.
 
 ## Back to Igoristan
 
 ```python
-# tests/scenarios/corsicamon/back_to_igoristan.py
-def scenario_back_to_igoristan(driver, logger):
-    page = CorsicamonEnterApiKeyPage(driver=driver)
-    return [
-        drive_page(
-            act(page, open_corsicamon_page)...,
-            act(page, click_back_to_igoristan)...,
-        ),
-    ]
-
-
-test_back_to_igoristan = create_selenium_test(
-    name="Corsicamon - Back to Igoristan",
-    test_scenario=lambda driver, logger: Scenario(test_chain=scenario_back_to_igoristan(driver, logger)),
+# src/tests/scenarios/corsicamon/back_to_igoristan.py
+test_go_back_to_igoristan_on_main_screen = create_selenium_test(
+    name="Enter the API key then go back to Igoristan",
+    test_scenario=lambda driver, logger: Scenario(
+        test_chain=go_back_to_igoristan_on_main_screen(driver, logger)
+    ),
+    pre_test_scenarios_fragments=[enter_api_key],
     post_test_scenarios_fragments=[verify_homepage],
 )
 ```
+
+The fragment played before brings the test to the right place, and the one played after checks that we did land on the homepage. Another test makes the same trip without entering the key.

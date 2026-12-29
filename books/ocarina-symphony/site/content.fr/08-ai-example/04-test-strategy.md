@@ -48,20 +48,16 @@ Synchronisé avec le document de spécifications (`CURA_FRD.md`)&nbsp;: on y ajo
 
 Tests intentionnellement en échec jusqu'à livraison de correctifs&nbsp;:
 
-| Test                                                                 | Gap      | SFD  |
-| -------------------------------------------------------------------- | -------- | ---- |
-| `Appointment - Server accepts empty date when client bypass applied` | G-DATA-1 | §9.1 |
-| `Appointment - Past date booking accepted`                           | G-DATA-1 | §9.7 |
-| `Appointments - Duplicate booking`                                   | G-DATA-2 | §9.6 |
-| `Appointments - Overlapping appointments`                            | G-DATA-2 | §9.6 |
-| `Journey - History ordered most-recent date first`                   | G-SPEC-1 | §9.8 |
+| Test                                               | Gap      | SFD  |
+| -------------------------------------------------- | -------- | ---- |
+| `Appointment - Past date booking accepted`         | G-DATA-1 | §9.7 |
+| `Appointments - Duplicate booking`                 | G-DATA-2 | §9.6 |
+| `Appointments - Overlapping appointments`          | G-DATA-2 | §9.6 |
+| `Journey - History ordered most-recent date first` | G-SPEC-1 | §9.8 |
 
-> Implementation rule: gap tests must fail with a clear, specific message&nbsp;—&nbsp;not a generic `TimeoutException`. They use `ConfirmationPage.verify_not_confirmed()`, which checks `url_contains("appointment.php")` (fast, not DOM-dependent, not blocked by HTML5 validation popups). The assertion window is fixed at `_NOT_CONFIRMED_TIMEOUT` (10 s, defined in `confirmation.py`) and is intentionally **independent of `--wait-timeout`**.
+> Implementation rule: a gap test fails with an error named after the gap, a subclass of `KnownGapError` (`src/lib/errors.py`), never with a `TimeoutException` or an `AssertionError`. That error is not in `transient_errors`, so the test fails once, without a retry, and the report names the gap. For bookings, `ConfirmationPage.verify_rejected()` raises it as soon as the confirmation page is reached. Its window is fixed (10 s, `_REJECTION_WINDOW`) and is intentionally **independent of `--wait-timeout`**: raising the global wait for driver stability must not lengthen every gap test.
 
-→ Discipline&nbsp;: un _gap test_ doit échouer **clairement**.
-
-`_NOT_CONFIRMED_TIMEOUT` est fixe (10s) et **délibérément** décorrélé de `--wait-timeout`.  
-Si on augmente `--wait-timeout` pour stabiliser un autre test, on ne veut pas risquer de faire accidentellement passer un _gap test_ par effet de bord.
+→ Discipline&nbsp;: un _gap test_ doit échouer **clairement**. Quand on lit `PastDateBookingAcceptedError` dans le rapport, on sait déjà quel défaut on regarde.
 
 ## Distinguer gap test vs validation test
 
@@ -92,7 +88,7 @@ Deux tests _peuvent avoir des intentions opposées_. Le **nom** du test, la _doc
 ## Tests de régression persistants
 
 Vérifie qu'un correctif de sécurité (donc correctif critique) tient.  
-Si un jour le correctif casse&nbsp;: ce test s'allume à nouveau en rouge. Documente le _maintien_ de la correction.
+Si un jour le correctif casse, ce test échoue à nouveau. Il documente le _maintien_ de la correction.
 
 ## `cycles/e2e.py`
 
@@ -124,22 +120,21 @@ Cycle "CURA E2E"
 └── Main
     ├── Campaign "Authentication"
     │   ├── Suite "Session management"
+    │   │   ├── logout.py
+    │   │   ├── post_logout_access.py
+    │   │   ├── post_logout_server_invalidation.py
+    │   │   ├── post_logout_bfcache_exposure.py        # B-BROWSER-1
+    │   │   ├── post_logout_frenetic_navigation.py     # B-BROWSER-1
+    │   │   └── rapid_logout_relogin.py
     │   └── Suite "Failure modes"
     │       ├── failed_logins.py                       # data-driven : invalid / empty / wrong-case
-    │       ├── unauthenticated_appointment_access.py
     │       ├── unauthenticated_history_access.py
-    │       ├── unauthenticated_profile_access.py
-    │       ├── logout.py
-    │       ├── post_logout_access.py
-    │       ├── post_logout_bfcache_exposure.py        # B-BROWSER-1
-    │       ├── post_logout_frenetic_navigation.py
-    │       ├── post_logout_server_invalidation.py
-    │       └── rapid_logout_relogin.py
+    │       ├── unauthenticated_appointment_access.py
+    │       └── unauthenticated_profile_access.py
     ├── Campaign "Appointments"
     │   ├── Suite "Booking"
     │   │   ├── book_appointments.py                   # data-driven : Hongkong / Tokyo+readmission / Seoul
     │   │   ├── missing_visit_date_validation.py
-    │   │   ├── server_side_date_bypass.py             # G-DATA-1
     │   │   ├── past_date_booking.py                   # G-DATA-1
     │   │   ├── enter_on_visit_date_no_submit.py
     │   │   ├── duplicate_booking.py                   # G-DATA-2
@@ -158,6 +153,21 @@ Cycle "CURA E2E"
             ├── sidebar_navigation.py
             └── sidebar_login_navigation.py
 ```
+
+## Lancer une partie des tests
+
+On vient de modifier la prise de rendez-vous, et on veut rejouer les tests du risque `RI-06` sans attendre tout le cycle. Chaque test porte des tags pour ça, de deux sortes&nbsp;:
+
+- **La partie de l'application**, sur une campagne ou une suite&nbsp;: `smoke`, `auth`, `session`, `booking`, `history`, `profile`, `journey`.
+- **Le risque**, sur chaque test qui le couvre&nbsp;: de `RI-02` à `RI-10`, d'après `RISK_MATRIX.md`. `RI-01` et `RI-04` n'ont pas de test, et c'est voulu.
+
+```bash
+python -u src/main.py --driver-path ./geckodriver --browser firefox --tag smoke RI-06
+```
+
+On garde `smoke` dans la liste. Sinon, le test de connexion serait écarté comme les autres, et plus rien ne dirait si l'application est en état d'être testée.
+
+Le tri lui-même est expliqué dans [`../02-ocarina/05-orchestration/08-filter-tests-by-ids.md`](../02-ocarina/05-orchestration/08-filter-tests-by-ids.md).
 
 ## `CLAUDE.md`
 

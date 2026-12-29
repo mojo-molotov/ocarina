@@ -6,7 +6,8 @@
 - **Caches et verrous** : `dogpile.cache.memory` pour le cache de premier niveau (jetons de session, codes OTP), et des verrous Redis distribués pour que des tests simultanés ne génèrent pas plusieurs codes OTP.
 - **`EnvGetters`** : un accès typé aux variables d'environnement. Deux paramètres de type `Literal` énumèrent les clés autorisées : une clé non déclarée est une erreur de type.
 - **`catch_me_if_you_can`** : l'exemple de référence du `Watcher`. Il enregistre un callback paresseux, déclenché quand le formulaire chaotique atteint un état observable.
-- **CI** : `e2e.yml` démarre un conteneur Redis, télécharge geckodriver et lance toute la campagne sur le vrai site de l'Igoristan.
+- **Ce que laisse un run** : `run.py` donne un identifiant au run et enregistre les événements des loggers. Un plugin écrit ensuite le manifeste, puis le dashboard qui le lit, à côté des rapports DOCX et JSON.
+- **CI** : `e2e.yml` démarre un conteneur Redis, télécharge geckodriver et lance toute la campagne sur le vrai site de l'Igoristan. Les captures, les logs et les rapports sont gardés 30 jours.
 - **La référence** : la Mélodie désigne `ocarina-example` comme *la* référence ; tout « comment faire X ? » commence par « regarde comment c'est fait ici ». La page d'accueil du chapitre montre le bootstrap de `main.py` et la composition du `TestCycle` : mode `wait-for-all-smoke-tests`, 2 campagnes smoke (globale et corsicamon), 4 campagnes principales (login, aléatoire, sacred upload, corsicamon).
 
 ### Liens avec les autres chapitres

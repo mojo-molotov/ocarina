@@ -88,7 +88,7 @@ env:
 
 On attend jusqu'à 15 secondes, au lieu de 10 par défaut. Même une fois réveillé par `curl`, le serveur Heroku reste parfois lent.
 
-Rappel&nbsp;: `_NOT_CONFIRMED_TIMEOUT = 10` (dans `confirmation.py`) **n'est pas affecté** (cf. [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)).
+Rappel&nbsp;: `_REJECTION_WINDOW = 10` (dans `confirmation.py`) **n'est pas affecté** (cf. [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)).
 
 ## Navigateurs web en CI
 

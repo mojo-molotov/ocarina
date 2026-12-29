@@ -134,10 +134,11 @@ See [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.md
 - If a plugin raises, the exception gets **logged** and the others keep going.
 - **Plugins are independent by construction**: no inter-plugin hooks, no coordination.
 
-The two plugins wired up in the demos:
+The plugins wired up in the demos:
 
 - `generate_docx_proof(logs_root, output_root, logger)`: one `.docx` per test case, screenshots included, UTC dates converted to local time.
 - `generate_json_results(results, output_dir, logger)`: a `.json` file containing a minimalistic test report.
+- `generate_run_manifest(...)`, then `generate_dashboard(...)`: a `.json` file that describes the whole run, and the site that presents it. The second one reads the first, so they share the same plugin.
 
 **Auto-derived taxonomy**: Ocarina pulls the folder tree straight from what the code declares (Campaign / Suite / Test). Logs and DOCX reports land in folders mirroring that tree automatically. No config to maintain.
 

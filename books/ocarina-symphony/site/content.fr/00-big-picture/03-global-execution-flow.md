@@ -134,10 +134,11 @@ Voir [`../02-ocarina/05-orchestration/`](../02-ocarina/05-orchestration/README.m
 - Si un plugin lève, l'exception est **loggée** et les autres continuent.
 - **Les plugins sont, par construction, indépendants les uns des autres**&nbsp;: pas de _hooks_ inter-plugins, pas de coordination.
 
-Les deux plugins câblés dans les démos&nbsp;:
+Les plugins câblés dans les démos&nbsp;:
 
 - `generate_docx_proof(logs_root, output_root, logger)`&nbsp;: un `.docx` par cas de test, screenshots inclus, dates UTC converties en heure locale.
 - `generate_json_results(results, output_dir, logger)`&nbsp;: un `.json` contenant un rapport de test minimaliste.
+- `generate_run_manifest(...)`, puis `generate_dashboard(...)`&nbsp;: un `.json` qui décrit tout le run, et le site qui le présente. Le second lit le premier, donc ils partagent le même plugin.
 
 **Taxonomie automatisée**&nbsp;: Ocarina dérive la taxonomie d'arborescence directement de ce que déclare le code (Campaign /&nbsp;Suite /&nbsp;Test). Les logs et les rapports DOCX sont _automatiquement_ déposés dans des dossiers qui reproduisent cette taxonomie déclarée&nbsp;: pas de configuration séparée à maintenir.
 

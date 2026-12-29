@@ -139,7 +139,7 @@ Click "Back to Igoristan" on the login page, verify we're back on the homepage. 
 - Access to `/dashboard/nested` _without_ login → redirect.
 - Access to `/dashboard/nested` _with_ login _without_ OTP → "_Access requires OTP_" message.
 
-The 3rd case uses `pre_test_scenarios_fragments=[login_without_otp_happy_path]`:
+The 3rd case uses `pre_test_scenarios_fragments=[dashboard_login_without_otp_happy_path]`:
 
 ```python
 test_cant_access_the_protected_page_without_otp_using_the_ui = create_selenium_test(
@@ -147,11 +147,11 @@ test_cant_access_the_protected_page_without_otp_using_the_ui = create_selenium_t
     test_scenario=lambda driver, logger: Scenario(
         test_chain=dashboard_access_to_protected_page_without_otp_using_the_ui(driver, logger)
     ),
-    pre_test_scenarios_fragments=[login_without_otp_happy_path],
+    pre_test_scenarios_fragments=[dashboard_login_without_otp_happy_path],
 )
 ```
 
-The fragment `login_without_otp_happy_path` runs before the test&nbsp;—&nbsp;so the test starts already logged in without OTP.
+The fragment `dashboard_login_without_otp_happy_path` runs before the test&nbsp;—&nbsp;so the test starts already logged in without OTP.
 
 ## Data-driven multi-login
 

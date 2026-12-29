@@ -56,19 +56,21 @@ on est redirigé
 
 ```python
 # src/lib/errors.py
-class BackForwardCacheExposureError(Exception):
-    """The browser's back-forward cache exposed a logged-out authenticated view."""
+class BackForwardCacheExposureError(KnownGapError):
+    """The browser's back-forward cache showed an authenticated view after logout.
+    ...
+    """
 ```
 
 Ce n'est PAS une exception de la collection `transient_errors`. Cette trouvaille est déterministe&nbsp;: on constate immédiatement le problème, ce n'est pas à considérer comme étant un _flake_.
 
 ### Tests associés
 
-| Test                                 | Recipe                                                                                                                                 |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `post_logout_bfcache_exposure.py`    | back-then-reload&nbsp;: si back squatte une page qui ne devrait plus être affichée + refresh redirige&nbsp;→&nbsp;BFCacheExposureError |
-| `post_logout_server_invalidation.py` | refresh direct&nbsp;:&nbsp;confirme que le serveur invalide bien (PASS)                                                                |
-| `post_logout_frenetic_navigation.py` | back/forward stress (3 cycles)&nbsp;:&nbsp;tente de provoquer au max un timing mystérieux avec le BFCache                              |
+| Test                                 | Recipe                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `post_logout_bfcache_exposure.py`    | back-then-reload&nbsp;: si back squatte une page qui ne devrait plus être affichée + refresh redirige&nbsp;→&nbsp;BackForwardCacheExposureError |
+| `post_logout_server_invalidation.py` | refresh direct&nbsp;:&nbsp;confirme que le serveur invalide bien (PASS)                                                                         |
+| `post_logout_frenetic_navigation.py` | back/forward stress (3 cycles)&nbsp;:&nbsp;tente de provoquer au max un timing mystérieux avec le BFCache                                       |
 
 - **`post_logout_bfcache_exposure`**&nbsp;: ÉCHEC sur Chrome, SUCCÈS sur Firefox.
 - **`post_logout_server_invalidation`**&nbsp;: SUCCÈS sur les deux (le serveur fait sa part).
@@ -76,25 +78,26 @@ Ce n'est PAS une exception de la collection `transient_errors`. Cette trouvaille
 ### Code
 
 ```python
-class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POMBase):
-    def verify_back_button_did_not_restore_view(self) -> Self:
-        # On est sur history.php après back()
-        pre_url = self._driver.current_url
-        self._driver.refresh()
-        try:
-            WebDriverWait(self._driver, get_timeout()).until(
-                ec.url_changes(pre_url)
-            )
-            # ✅ refresh a redirigé → server-side invalidation marche
-            # → back() stayed put = BFCache hit
-            raise BackForwardCacheExposureError(
-                f"Browser BFCache restored authenticated view of {pre_url} after logout."
-            )
-        except TimeoutException:
-            # refresh n'a pas redirigé → BFCache OR server-side fail
-            # ... distinguer ...
-            raise
+# src/pages/history.py
+def verify_back_button_did_not_restore_view(self) -> HistoryPage:
+    if "history.php" not in self._driver.current_url:
+        return self
+    self._driver.refresh()
+    try:
+        WebDriverWait(self._driver, get_timeout()).until(
+            lambda driver: "history.php" not in driver.current_url
+        )
+    except TimeoutException as exc:
+        ...
+        raise UnexpectedResultError(msg) from exc
+    ...
+    raise BackForwardCacheExposureError(msg)
 ```
+
+1. Le retour en arrière a quitté `history.php`&nbsp;: rien n'est exposé, et le test réussit.
+2. On y est encore&nbsp;: on recharge la page, ce qui interroge forcément le serveur.
+   - Le serveur redirige&nbsp;→&nbsp;la page venait du cache du navigateur&nbsp;: `BackForwardCacheExposureError`.
+   - Il ne redirige pas&nbsp;→&nbsp;c'est lui qui n'a pas fermé la session, et c'est bien plus grave&nbsp;: `UnexpectedResultError`.
 
 → La logique de distinction back→refresh est encapsulée dans le POM. Le scénario appelle juste `verify_back_button_did_not_restore_view`.
 

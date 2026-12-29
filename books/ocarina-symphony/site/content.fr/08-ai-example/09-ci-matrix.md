@@ -126,12 +126,9 @@ jobs:
       - name: Install chromedriver
         if: matrix.browser == 'chrome'
         run: |
-          CHROME_VER=$(google-chrome-stable --version | grep -oP '\d+\.\d+\.\d+\.\d+')
-          wget -q -O chromedriver.zip \
-            "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VER}/linux64/chromedriver-linux64.zip"
-          unzip -q chromedriver.zip
-          mv chromedriver-linux64/chromedriver ./chromedriver
-          chmod +x ./chromedriver
+          google-chrome-stable --version
+          cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+          ./chromedriver --version
 
       # --- Warm-up ---
 
@@ -171,7 +168,7 @@ jobs:
         run: |
           sync
           find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
-          find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+          find $GITHUB_WORKSPACE/.ocarina_logs* -type f 2>/dev/null || true
           find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
 
       - name: Upload screenshots
@@ -180,9 +177,11 @@ jobs:
         with:
           name: screenshots-${{ matrix.browser }}
           path: .screenshots/
-          retention-days: 7
+          retention-days: 30
+          include-hidden-files: true
+          if-no-files-found: error
 
-      # … upload logs, reports similar ...
+      # … idem pour les logs et les rapports …
 ```
 
 ## Analyse
@@ -210,7 +209,15 @@ env:
 15 secondes (au lieu du default qui est à 10) pour absorber la latence Heroku dyno.  
 `--wait-timeout ${{ env.WAIT_TIMEOUT }}` propage à `main.py`.
 
-Rappel&nbsp;: `_NOT_CONFIRMED_TIMEOUT = 10` (dans `confirmation.py`) **n'est pas affecté** par `WAIT_TIMEOUT`.
+Rappel&nbsp;: `_REJECTION_WINDOW = 10` (dans `confirmation.py`) **n'est pas affecté** par `WAIT_TIMEOUT`.
+
+### Installer chromedriver
+
+```bash
+cp "$CHROMEWEBDRIVER/chromedriver" ./chromedriver
+```
+
+Chrome est déjà installé sur `ubuntu-latest`, avec le chromedriver qui lui correspond. On le copie. Le télécharger d'après la version exacte de Chrome finirait par échouer, parce que toutes les versions ne sont pas publiées.
 
 ### `FORCE_..._TO_NODE24: true`
 
@@ -276,12 +283,16 @@ curl -sf --retry 6 --retry-delay 5 --retry-all-errors \
   with:
     name: screenshots-${{ matrix.browser }}
     path: .screenshots/
-    retention-days: 7
+    retention-days: 30
+    include-hidden-files: true
+    if-no-files-found: error
 ```
 
 `if: always()`&nbsp;: upload même si le run a fail. `name: screenshots-${{ matrix.browser }}`&nbsp;: un artefact par browser (pas de collision Firefox+Chrome).
 
-Trois artefacts par browser&nbsp;: `screenshots`, `ocarina_logs`, `reports`. Conservés 7 jours.
+`include-hidden-files: true`&nbsp;: sans cette ligne, l'action ignore les dossiers dont le nom commence par un point, et tous les nôtres sont dans ce cas. `if-no-files-found: error` fait échouer l'étape plutôt que de livrer une archive absente.
+
+Trois artefacts par browser&nbsp;: `screenshots`, `logs` et `reports`, conservés 30 jours.
 
 ## Output
 
@@ -296,10 +307,8 @@ Trois artefacts par browser&nbsp;: `screenshots`, `ocarina_logs`, `reports`. Con
 
 ## «&nbsp;_Reading the results_&nbsp;»
 
-Le README détaille 3 catégories de résultats&nbsp;:
+Le README le dit en quelques lignes&nbsp;:
 
-> - **Most tests pass on both browsers.** That is the baseline.
-> - **Intentional gap fails&nbsp;—&nbsp;red on both browsers, by design.** Five tests assert a constraint a healthcare system should enforce but CURA does not (past-date booking, server-side date bypass, duplicate booking, geographic conflict, history ordering). They stay red until CURA is fixed; each is paired with a `CURA_FRD.md` §9 entry and an `IDENTIFIED_GAPS.md` row.
-> - **Expected cross-browser reds&nbsp;—&nbsp;red on Chrome, green on Firefox.** Two post-logout back-button tests: Chrome's back-forward cache restores the `no-store` history page after logout. A documented browser-behaviour finding, not a regression.
->
-> Anything red _outside_ those categories is a real regression or a transient network error.
+> **Those four tests are red, on purpose.** They stay red until CURA is fixed. In Chrome, two more are red: after logging out, the Back button shows the medical history again. Any other red is worth your time.
+
+Les quatre tests&nbsp;: le rendez-vous dans le passé, le doublon, les deux cliniques éloignées le même jour, et l'historique qui n'est pas trié par date. Tout autre échec est une régression, ou une erreur de réseau passagère.

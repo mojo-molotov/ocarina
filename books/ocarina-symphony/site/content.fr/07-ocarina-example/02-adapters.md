@@ -157,7 +157,7 @@ class TestSuite(OriginalTestSuite[WebDriver]):
     ) -> None:
         if create_logger is None:
             def _create_logger():
-                return create_matching_logger(get_logger_mode())
+                return create_recording_logger(get_logger_mode())
             create_logger = _create_logger
 
         super().__init__(
@@ -186,6 +186,8 @@ class TestSuite(OriginalTestSuite[WebDriver]):
 | `transient_errors`               | `transient_errors` (projet)  | Inclut `HttpErrorPageReachedError`, etc.  |
 | `copy_indicator`                 | `"+"` (et pas `"COPY"`)      | Logs plus compacts (`[+1]` vs `[COPY 1]`) |
 | `put_space_after_copy_indicator` | `False`                      | `[+1]` (et pas `[+ 1]`)                   |
+
+Le logger par défaut vient de `create_recording_logger`, dans `lib/ext/ocarina/adapters/agnostic/run.py`. C'est le logger habituel, qui note en plus chaque ligne pour le manifeste (cf. [`../02-ocarina/11-opinionated/07-run-manifest-dashboard.md`](../02-ocarina/11-opinionated/07-run-manifest-dashboard.md)).
 
 Après adaptation&nbsp;:
 
@@ -239,4 +241,4 @@ La Mélodie le formule (chapitre «&nbsp;_Premiers pas_&nbsp;»)&nbsp;:
 
 > C'est l'_adapter_ le plus important à comprendre. `TestSuite` expose nativement un grand nombre de paramètres. L'objectif de cet _adapter_ est de créer une **façade**&nbsp;: certaines valeurs sont figées une bonne fois pour toutes (_hard-codées_), d'autres sont exposées optionnellement avec des valeurs par défaut. C'est un _rétrécissement_.
 
-L'idée&nbsp;: Ocarina expose 14 paramètres pour `TestSuite`. Le projet utilise systématiquement les mêmes valeurs pour 6-7 d'entre eux. On fige ces 6-7 dans l'adapter, on n'expose que les 7 qui restent. La surface API du projet devient _plus petite_ et _plus opinionated_.
+L'idée&nbsp;: `TestSuite` a 16 paramètres. L'adapter en fige cinq, puisque le projet leur donne toujours la même valeur. Il en expose huit, et laisse les trois autres à leur valeur par défaut. La surface API du projet devient _plus petite_ et _plus opinionated_.

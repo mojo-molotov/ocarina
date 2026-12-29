@@ -147,18 +147,29 @@ def _get_lock() -> RedisLock:
     return redis_lock
 
 
-class DashboardLoginPage(...):
-    def start_to_login_with_otp(self, creds, *, cache, ...):
-        lock = _get_lock()
-        with lock:                                # ← serializes every "Send OTP" click
-            self._click_send_otp()
-            now = datetime.now(UTC)
-            cache.set(otp_send_button_click_date_cache_key, now.isoformat())
-            cache.set(username_cache_key, creds["login"])
+class DashboardLoginPage(SeleniumTitleMixin, POMBase):
+    def start_to_login_with_otp(self, creds, *, cache, ...) -> DashboardLoginPage:
+        def _send(username: str) -> None:
+            cache.set(username_cache_key, username)
+            cache.set(
+                otp_send_button_click_date_cache_key,
+                datetime.now(UTC).isoformat(),
+            )
+            ...                                   # ← asks for the OTP
+        ...
+        if workers > 1:
+            with _get_lock():                     # ← one request at a time
+                time.sleep(2.5)
+                _send(username)
+        else:
+            _send(username)
+
         return self
 ```
 
-`with lock` is a context manager:
+The date is recorded **before** the request: the OTP we look for next is then always more recent. The lock is only used when there are several workers.
+
+`with _get_lock()` is a context manager:
 
 1. On entry: Redis `SETNX` with a 60s timeout (prevents distributed deadlock on crash).
 2. Already locked: wait.
@@ -170,10 +181,10 @@ Across N machines in parallel, only one worker at a time can click "Send OTP".
 
 ```python
 # src/constants/sys/redis_keys.py
-OTP_SEND_LOCK_KEY = "ocarina_example:otp_send_lock"
+OTP_SEND_LOCK_KEY = "otp_send_lock"
 ```
 
-Naming convention: `<project>:<purpose>`.
+Every Redis key of the project is defined in this file, so that none is used twice.
 
 ## `warmup_redis_client`
 

@@ -166,8 +166,8 @@ With `FileLogger`, a distinct `.log` file is generated alongside the test's own 
 ```
 .ocarina_logs/
 └── e2e/
-    └── Randomness/
-        └── Randomness/
+    └── Random pages/
+        └── Level 3/
             ├── Send the chaotic form.log                              # test log
             └── Send the chaotic form - catch-me-if-you-can.log        # watcher log
 ```

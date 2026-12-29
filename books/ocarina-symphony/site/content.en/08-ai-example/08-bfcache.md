@@ -56,19 +56,21 @@ we are redirected
 
 ```python
 # src/lib/errors.py
-class BackForwardCacheExposureError(Exception):
-    """The browser's back-forward cache exposed a logged-out authenticated view."""
+class BackForwardCacheExposureError(KnownGapError):
+    """The browser's back-forward cache showed an authenticated view after logout.
+    ...
+    """
 ```
 
 Not in `transient_errors`. This finding is deterministic&nbsp;—&nbsp;we observe it immediately and it's never a flake.
 
 ### Related tests
 
-| Test                                 | Recipe                                                                                                         |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `post_logout_bfcache_exposure.py`    | back-then-reload: if back lingers on a page that shouldn't be shown + refresh redirects → BFCacheExposureError |
-| `post_logout_server_invalidation.py` | direct refresh: confirms the server does invalidate (PASS)                                                     |
-| `post_logout_frenetic_navigation.py` | back/forward stress (3 cycles): tries to provoke a mysterious BFCache timing                                   |
+| Test                                 | Recipe                                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `post_logout_bfcache_exposure.py`    | back-then-reload: if back lingers on a page that shouldn't be shown + refresh redirects → BackForwardCacheExposureError |
+| `post_logout_server_invalidation.py` | direct refresh: confirms the server does invalidate (PASS)                                                              |
+| `post_logout_frenetic_navigation.py` | back/forward stress (3 cycles): tries to provoke a mysterious BFCache timing                                            |
 
 - **`post_logout_bfcache_exposure`**: FAIL on Chrome, PASS on Firefox.
 - **`post_logout_server_invalidation`**: PASS on both (the server does its part).
@@ -76,25 +78,26 @@ Not in `transient_errors`. This finding is deterministic&nbsp;—&nbsp;we observ
 ### Code
 
 ```python
-class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POMBase):
-    def verify_back_button_did_not_restore_view(self) -> Self:
-        # We're on history.php after back()
-        pre_url = self._driver.current_url
-        self._driver.refresh()
-        try:
-            WebDriverWait(self._driver, get_timeout()).until(
-                ec.url_changes(pre_url)
-            )
-            # ✅ refresh redirected → server-side invalidation works
-            # → back() stayed put = BFCache hit
-            raise BackForwardCacheExposureError(
-                f"Browser BFCache restored authenticated view of {pre_url} after logout."
-            )
-        except TimeoutException:
-            # refresh didn't redirect → BFCache OR server-side fail
-            # ... distinguish ...
-            raise
+# src/pages/history.py
+def verify_back_button_did_not_restore_view(self) -> HistoryPage:
+    if "history.php" not in self._driver.current_url:
+        return self
+    self._driver.refresh()
+    try:
+        WebDriverWait(self._driver, get_timeout()).until(
+            lambda driver: "history.php" not in driver.current_url
+        )
+    except TimeoutException as exc:
+        ...
+        raise UnexpectedResultError(msg) from exc
+    ...
+    raise BackForwardCacheExposureError(msg)
 ```
+
+1. Going back left `history.php`: nothing is exposed, and the test passes.
+2. We are still there: we reload the page, which always reaches the server.
+   - The server redirects → the page came from the browser's cache: `BackForwardCacheExposureError`.
+   - It doesn't → the server itself failed to close the session, which is far worse: `UnexpectedResultError`.
 
 The back→refresh distinction is encapsulated in the POM. The scenario just calls `verify_back_button_did_not_restore_view`.
 
