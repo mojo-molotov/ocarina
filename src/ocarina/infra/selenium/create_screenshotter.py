@@ -29,6 +29,7 @@ def create_selenium_screenshotter(  # noqa: PLR0913
     file_ext: str = ".png",
     default_burst_delay: float = 0.5,
     enable_full_page: bool = True,
+    run_id: str | None = None,
 ) -> Screenshotter[WebDriver]:
     """Create a Screenshotter configured for Selenium WebDriver."""
     config = ScreenshotterConfig[WebDriver](
@@ -37,6 +38,7 @@ def create_selenium_screenshotter(  # noqa: PLR0913
         health_check=driver_healthcheck,
         save_full_page=_selenium_save_full_page if enable_full_page else None,
         default_burst_delay=default_burst_delay,
+        run_id=run_id,
     )
 
     return Screenshotter(driver, logger, config)

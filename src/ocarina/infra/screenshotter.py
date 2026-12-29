@@ -127,6 +127,8 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
         default_burst_delay: Default delay between burst shots in seconds.
         max_filename_retries: Max attempts to generate unique filename.
         uuid_length: Length of UUID suffix in filename.
+        run_id: Save into ``output_dir / run_id``, to keep the runs apart.
+                Default: None, everything goes straight into ``output_dir``.
 
     """
 
@@ -137,6 +139,7 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
     default_burst_delay: float = 0.5
     max_filename_retries: int = 500
     uuid_length: int = 8
+    run_id: str | None = None
 
 
 _SCREENSHOTTER_LOCK = Lock()
@@ -188,7 +191,11 @@ class Screenshotter[TDriver: ScreenshotDriver]:
         self._driver = driver
         self._logger = logger
         self._config = config
-        self._output_dir = config.output_dir
+        self._output_dir = (
+            config.output_dir
+            if config.run_id is None
+            else config.output_dir / config.run_id
+        )
         self._output_dir.mkdir(parents=True, exist_ok=True)
 
     def _generate_unique_file_path(self, *, prefix: str, counter: int) -> Path | None:

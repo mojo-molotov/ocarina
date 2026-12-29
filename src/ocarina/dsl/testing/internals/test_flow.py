@@ -12,6 +12,7 @@ from ocarina.custom_errors.test_framework.driver_died import DriverDiedError
 from ocarina.dsl.testing.attempts import Attempt, RecordedResult
 from ocarina.dsl.testing.classify_failure import classify_failure
 from ocarina.ports.ireadable_log import IReadableLog
+from ocarina.ports.iscoped_logger import IScopedLogger, LogScope
 
 if TYPE_CHECKING:
     from ocarina.custom_types.failure_cause import IsInfraCrash
@@ -133,6 +134,10 @@ class TestFlow[Driver]:
 
         for attempt in range(1, max_attempts + 1):
             self._act_counter.reset()
+            scope = LogScope(test=taxonomy, attempt=attempt)
+            for logger in (logger_with_taxonomy, logger_without_taxonomy):
+                if isinstance(logger, IScopedLogger):
+                    logger.set_scope(scope)
             started_at = datetime.now(UTC)
 
             try:
