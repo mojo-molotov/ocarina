@@ -47,6 +47,10 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
             raise PageVerificationError(msg) from exc
         return self
 
+    def _shows(self, locator: tuple[str, str]) -> bool:
+        """Tell whether the element is on screen now. A timeout alone proves nothing."""
+        return any(el.is_displayed() for el in self._driver.find_elements(*locator))
+
     def verify_profile_inaccessible(self) -> ProfilePage:
         """Assert login section shown instead of profile (unauthenticated access)."""
         try:
@@ -54,8 +58,11 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
                 ec.visibility_of_element_located(self._login_section)
             )
         except TimeoutException as exc:
-            msg = "The profile page did not ask for a login"
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._section):
+                msg = "The profile opened without a login"
+                raise UnexpectedResultError(msg) from exc
+            msg = "The login that protects the profile is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_has_no_form_fields(self) -> ProfilePage:

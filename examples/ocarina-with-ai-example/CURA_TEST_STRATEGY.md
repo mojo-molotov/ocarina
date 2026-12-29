@@ -249,12 +249,12 @@ find out which before touching the test.
 
 | What happened                                                  | Error                                                                      | Retried              |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------- |
-| The page did not arrive, the driver failed, an HTTP error page | `PageVerificationError`, `WebDriverException`, `HttpErrorPageReachedError` | Yes, 4 times at most |
-| The page arrived with a wrong result                           | `UnexpectedResultError`                                                    | Never                |
+| Too late to show up, the driver failed, an HTTP error page     | `PageVerificationError`, `WebDriverException`, `HttpErrorPageReachedError` | Yes, 4 times at most |
+| The page shows a wrong result                                  | `UnexpectedResultError`                                                    | Never                |
 | A known gap                                                    | A subclass of `KnownGapError`                                              | Never                |
 
 A wrong clinic on the confirmation, or a history still open after logout, is red at the first attempt: a retry that passes would hide a defect that
-comes and goes.
+comes and goes. A timeout alone accuses nobody: the check first looks for the fault on screen, and is retried when it sees nothing.
 
 Two causes are documented, and neither is a defect of CURA or of the suite:
 

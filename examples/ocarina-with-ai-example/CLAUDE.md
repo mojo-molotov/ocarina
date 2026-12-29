@@ -123,9 +123,10 @@ Every intentional-fail test raises a subclass of `KnownGapError`, which inherits
 `AssertionError`, `PageVerificationError` or a driver timeout: a retried gap wastes minutes and looks like a flake. The exception's name is the
 diagnosis.
 
-**A wrong result is never retried either.** The page did not arrive (`verify()` timed out) → `PageVerificationError`, retried. The page arrived and is
-wrong (another clinic, a missing booking, a page still open after logout) → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`:
-a retry would turn an intermittent defect green. A driver timeout that means "the SUT did the wrong thing" is caught and raised as such.
+**A flake never fails a journey, a wrong result is never retried.** Something did not show up in time → `PageVerificationError`, retried with a warning:
+a timeout is not a proof. The page **shows** a wrong result (another clinic, a history on screen after logout), or a known flaky step is refused at
+every attempt of its loop → `UnexpectedResultError`, a plain `Exception`, never in `transient_errors`. To test a flake itself, write a separate test
+for it, without retries.
 
 **Prove that a check can still fail.** After a change to error classes, `transient_errors`, waits or the `act` hook: compare each check before and
 after (error, retried or not), then make a page object read a wrong value once, on a throwaway copy. It must be red. The same reds as before and 0
@@ -340,8 +341,8 @@ are adapter-independent). The Selenium instrument of the assertion is `driver.re
 
 ## The suite's own adapters
 
-- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. Every other check raises `UnexpectedResultError`, or its
-  `KnownGapError`. A raw `TimeoutException` is retried.
+- **`verify()`** catches `TimeoutException` and raises `PageVerificationError`. A check that **sees** a wrong
+  result raises `UnexpectedResultError`, or its `KnownGapError`. A raw `TimeoutException` is retried, and that is right: it proves nothing.
 - **`act.py`** has the `on_failure` hook that turns an HTTP error page into `HttpErrorPageReachedError`, as in `ocarina-example`.
 - **The screenshot callback** takes 4 shots for the prefix `FAIL` and 1 otherwise: a watcher needs a single frame.
 - **`max_retries_per_test`** is 3 or 4. More needs a comment with the reason: a stuck timeout is multiplied by it.

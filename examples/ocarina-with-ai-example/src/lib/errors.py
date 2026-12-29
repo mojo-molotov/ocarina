@@ -2,8 +2,8 @@
 
 Three causes, three errors:
 
-- the page did not arrive: Ocarina's `PageVerificationError`, retried;
-- the page arrived and is wrong: `UnexpectedResultError`, never retried;
+- something did not arrive in time: Ocarina's `PageVerificationError`, retried;
+- the page shows a wrong result: `UnexpectedResultError`, never retried;
 - CURA has this defect, and we know it: a `KnownGapError`, never retried.
 """
 
@@ -13,9 +13,10 @@ class HttpErrorPageReachedError(Exception):
 
 
 class UnexpectedResultError(Exception):
-    """The page is there and shows a wrong result. Never retried.
+    """The page shows a wrong result. Never retried.
 
-    A wrong clinic, a missing booking, a page still open after logout. A second
+    A wrong clinic, a missing booking, a page still open after logout: a fault that
+    was seen on screen. A timeout alone proves nothing. A second
     attempt that passes would hide a defect that comes and goes. It inherits
     directly from `Exception`, for the same reason as `KnownGapError`.
     """

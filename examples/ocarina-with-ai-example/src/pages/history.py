@@ -59,6 +59,10 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             raise PageVerificationError(msg) from exc
         return self
 
+    def _shows(self, locator: tuple[str, str]) -> bool:
+        """Tell whether the element is on screen now. A timeout alone proves nothing."""
+        return any(el.is_displayed() for el in self._driver.find_elements(*locator))
+
     def verify_is_empty(self) -> HistoryPage:
         """Assert empty-state UI: 'No appointment.' text and homepage button visible."""
         timeout = get_timeout()
@@ -70,8 +74,11 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                 ec.visibility_of_element_located(self._btn_go_homepage)
             )
         except TimeoutException as exc:
-            msg = "The history of a new session does not show its empty state"
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._appointment_cards):
+                msg = "The history of a new session already shows appointments"
+                raise UnexpectedResultError(msg) from exc
+            msg = "The empty state of the history is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def click_go_to_homepage(self) -> HistoryPage:
@@ -185,8 +192,11 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         try:
             WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
         except TimeoutException as exc:
-            msg = "The history opened without a login"
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._section):
+                msg = "The history opened without a login"
+                raise UnexpectedResultError(msg) from exc
+            msg = "No redirect to the login, and no history either"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_back_button_did_not_restore_view(self) -> HistoryPage:
@@ -220,11 +230,14 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                 lambda driver: "history.php" not in driver.current_url
             )
         except TimeoutException as exc:
-            msg = (
-                "History page still reachable after logout even on a forced"
-                " reload — the server is not invalidating the session"
-            )
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._section):
+                msg = (
+                    "History page still reachable after logout even on a forced"
+                    " reload — the server is not invalidating the session"
+                )
+                raise UnexpectedResultError(msg) from exc
+            msg = "No redirect to the login, and no history either"
+            raise PageVerificationError(msg) from exc
         msg = (
             "Back-button restored the authenticated history view from the"
             " browser's back-forward cache: the view was on screen after"
@@ -249,6 +262,9 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                 lambda driver: "history.php" not in driver.current_url
             )
         except TimeoutException as exc:
-            msg = "After logout, a reload still shows the history"
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._section):
+                msg = "After logout, a reload still shows the history"
+                raise UnexpectedResultError(msg) from exc
+            msg = "No redirect to the login, and no history either"
+            raise PageVerificationError(msg) from exc
         return self

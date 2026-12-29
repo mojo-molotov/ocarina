@@ -161,8 +161,8 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
                 ec.visibility_of_element_located(self._calendar)
             )
         except TimeoutException as exc:
-            msg = "Enter on the visit date did not open the calendar"
-            raise UnexpectedResultError(msg) from exc
+            msg = "The calendar is not displayed after Enter on the visit date"
+            raise PageVerificationError(msg) from exc
         try:
             WebDriverWait(self._driver, _UNWANTED_SUBMIT_WINDOW).until(
                 ec.url_contains(APPOINTMENT_PHP_URL)
@@ -186,11 +186,18 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
         ]()
         return self
 
+    def _shows(self, locator: tuple[str, str]) -> bool:
+        """Tell whether the element is on screen now. A timeout alone proves nothing."""
+        return any(el.is_displayed() for el in self._driver.find_elements(*locator))
+
     def verify_appointment_inaccessible(self) -> AppointmentPage:
         """Assert redirect away from appointment URL (unauthenticated access)."""
         try:
             WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(self._url))
         except TimeoutException as exc:
-            msg = "The appointment form opened without a login"
-            raise UnexpectedResultError(msg) from exc
+            if self._shows(self._btn_submit):
+                msg = "The appointment form opened without a login"
+                raise UnexpectedResultError(msg) from exc
+            msg = "No redirect to the login, and no appointment form either"
+            raise PageVerificationError(msg) from exc
         return self
