@@ -232,6 +232,11 @@ describe('page', () => {
       labels.map((label) => label?.slice(0, 6)),
       ['Step 1', 'Step 2'],
     );
+    // The viewer has the score of the strip: none for the first one.
+    assert.deepEqual(
+      (JSON.parse(gallery) as unknown[][]).map(([, , similar]) => similar),
+      [null, 100],
+    );
     assert.match(page, /data-shot="1"/);
     assert.match(page, /data-shot="2"/);
   });
@@ -312,6 +317,27 @@ describe('build', () => {
     assert.match(await read('index.html'), /Last 2 runs/);
     assert.ok(!(await read('index.html')).includes('This is an older run'));
     assert.match(await read('runs', 'run-2', 'index.html'), /This is an older run/);
+  });
+
+  test('keeps the whole JSON of a run, even what it does not know, and links to it', async () => {
+    const run = aRun('r', [aTest('t', { mood: 'good', nested: { list: [1, { a: null }] } })]);
+    await buildDashboard({ inputs: [await save({ ...run, ci: { build: 42 } })], output });
+    const first = await read('runs', 'r', 'data.json');
+    const data = JSON.parse(first) as {
+      ci: unknown;
+      campaigns: { suites: { tests: { mood: string; nested: unknown }[] }[] }[];
+    };
+    assert.deepEqual(data.ci, { build: 42 });
+    assert.equal(data.campaigns[0]?.suites[0]?.tests[0]?.mood, 'good');
+    assert.deepEqual(data.campaigns[0]?.suites[0]?.tests[0]?.nested, { list: [1, { a: null }] });
+    assert.match(await read('index.html'), /href="\.\/runs\/r\/data\.json">Raw JSON</);
+    assert.match(
+      await read('runs', 'r', 'index.html'),
+      /href="\.\.\/\.\.\/runs\/r\/data\.json">Raw JSON</,
+    );
+    // The next build reads the site again: still nothing lost.
+    await buildDashboard({ inputs: [await save(aRun('r2', [aTest('t')], at(5)), 'r2')], output });
+    assert.equal(await read('runs', 'r', 'data.json'), first);
   });
 
   test('building the same run twice changes nothing', async () => {

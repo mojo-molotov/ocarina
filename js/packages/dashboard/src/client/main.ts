@@ -260,13 +260,14 @@ const runWorkers = runWorkersRaw === '' ? null : Number(runWorkersRaw);
 interface GalleryShot {
   src: string;
   label: string;
+  /** In percent, to the screenshot before it. Null when they are clearly different, or for the first one. */
+  similar: number | null;
 }
 
 const galleryOf = (test: HTMLElement | null): GalleryShot[] =>
-  (JSON.parse(test?.dataset['gallery'] ?? '[]') as [string, string][]).map(([src, label]) => ({
-    src,
-    label,
-  }));
+  (JSON.parse(test?.dataset['gallery'] ?? '[]') as [string, string, number | null][]).map(
+    ([src, label, similar]) => ({ src, label, similar }),
+  );
 
 interface TestEntry {
   element: HTMLElement;
@@ -591,36 +592,156 @@ function paginateTestsView(): void {
   }
 }
 
-const openTestById = (id: string): void => {
-  if (!id) return;
-  resetPages();
-  state.mode = 'tests';
-  state.sort = 'status';
-  state.view = '';
-  state.q = '';
-  state.tags = [];
-  state.selectedId = id;
-  if (useSplitNow()) {
-    save();
-    return;
+/** A working copy of what a test holds, for a view that shows it in its own place. */
+function storyOf(test: TestEntry): HTMLElement | null {
+  const source = one<HTMLElement>('.story', test.element);
+  if (!source) return null;
+  const story = source.cloneNode(true) as HTMLElement;
+  story.dataset['storyOf'] = test.id;
+  wireStoryInteractive(story);
+  // What is opened here is also opened in the list, and is found again after a change of layout.
+  const panels = all<HTMLDetailsElement>('details', source);
+  all<HTMLDetailsElement>('details', story).forEach((panel, at) => {
+    panel.addEventListener('toggle', () => {
+      const twin = panels[at];
+      if (twin) twin.open = panel.open;
+    });
+  });
+  return story;
+}
+
+/** Under its summary, the row shows what the test holds: the view, its sort and its filters stay. */
+function opensInPlace(row: HTMLDetailsElement, test: TestEntry): void {
+  const head = one<HTMLElement>(':scope > summary', row);
+  const fill = (): void => {
+    if (!row.open || one(':scope > .story', row)) return;
+    const story = storyOf(test);
+    if (!story) return;
+    row.append(story);
+    showFailures(story);
+  };
+  row.addEventListener('toggle', fill);
+  head?.addEventListener('click', (event) => {
+    // An open test takes the whole width, which can move it down a row: it stays under the pointer.
+    event.preventDefault();
+    const { top } = head.getBoundingClientRect();
+    row.open = !row.open;
+    fill();
+    const moved = head.getBoundingClientRect().top - top;
+    if (Math.abs(moved) >= 1) scrollBy({ top: moved, behavior: 'instant' });
+  });
+}
+
+function testRow(test: TestEntry, subText: string): HTMLDetailsElement {
+  const accent = accentOf(test);
+  const row = document.createElement('details');
+  row.className = `suite-row is-${accent}`;
+  const head = document.createElement('summary');
+  const main = document.createElement('div');
+  main.className = 'suite-row-main';
+  const rowName = document.createElement('span');
+  rowName.className = 'suite-row-name';
+  const ic = document.createElement('span');
+  ic.className = 'suite-row-ic';
+  ic.setAttribute('aria-hidden', 'true');
+  ic.textContent =
+    accent === 'failed'
+      ? '✕'
+      : accent === 'skipped'
+        ? '–'
+        : accent === 'flaky' || accent === 'warning' || accent === 'crash'
+          ? '⚠️'
+          : '✓';
+  rowName.append(ic, ...nameNodes(test));
+  main.append(rowName);
+  if (subText) {
+    const sub = document.createElement('span');
+    sub.className = 'suite-row-sub';
+    sub.textContent = subText;
+    main.append(sub);
   }
-  const details = document.getElementById(id);
-  const testEl = details?.closest<HTMLElement>('.test') ?? null;
-  const group = testEl?.closest<HTMLElement>('[data-group]') ?? null;
-  if (testEl && group) {
-    const key = group.dataset['group'] ?? '';
-    const idx = all<HTMLElement>('.test', group).indexOf(testEl);
-    if (idx >= 0) groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
-  }
-  save();
-  if (!(details instanceof HTMLDetailsElement)) return;
-  for (let parent = details.parentElement; parent; parent = parent.parentElement) {
-    if (parent instanceof HTMLDetailsElement) parent.open = true;
-  }
-  details.open = true;
-  details.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  one<HTMLElement>('summary', details)?.focus({ preventScroll: true });
-};
+  const right = document.createElement('div');
+  right.className = 'row-right';
+  const dur = document.createElement('span');
+  dur.className = 'took';
+  dur.textContent = test.tookText;
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.setAttribute('aria-hidden', 'true');
+  chev.textContent = '›';
+  right.append(dur, chev);
+  head.append(main, right);
+  row.append(head);
+  opensInPlace(row, test);
+  return row;
+}
+
+/**
+ * For what is too small to hold a test, such as a block of the time axis: the test opens in a place of the
+ * same card. Its link is marked, a second click closes it, and closing gives the focus back.
+ */
+function openedPlace(
+  card: HTMLElement,
+  put: (place: HTMLElement, opener: HTMLElement) => void,
+): { toggle: (test: TestEntry, opener: HTMLElement) => void; mark: () => void } {
+  const place = document.createElement('div');
+  place.className = 'opened-test';
+  let shown: TestEntry | null = null;
+  let from: HTMLElement | null = null;
+  const mark = (): void => {
+    for (const link of all<HTMLElement>('[data-opens]', card)) {
+      if (link.dataset['opens'] === shown?.id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const close = (): void => {
+    const back =
+      from?.isConnected === true
+        ? from
+        : all<HTMLElement>('[data-opens]', card).find(
+            (link) => link.dataset['opens'] === shown?.id,
+          );
+    shown = null;
+    place.remove();
+    mark();
+    back?.focus({ preventScroll: true });
+    back?.scrollIntoView({ block: 'nearest' });
+  };
+  const toggle = (test: TestEntry, opener: HTMLElement): void => {
+    if (shown === test) {
+      close();
+      return;
+    }
+    shown = test;
+    from = opener;
+    const row = testRow(test, '');
+    const sub = document.createElement('span');
+    sub.className = 'opened-sub';
+    sub.textContent = `${statusLabelOf(test)} · ${test.campaign} › ${test.suite}`;
+    one('.suite-row-main', row)?.append(sub);
+    place.replaceChildren(row);
+    put(place, opener);
+    row.open = true;
+    const head = one<HTMLElement>('summary', row);
+    // Before the row's own listener: here, closing takes the test away.
+    row.addEventListener(
+      'click',
+      (event) => {
+        if (!(event.target instanceof Node) || !head?.contains(event.target)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      },
+      true,
+    );
+    mark();
+    head?.focus({ preventScroll: true });
+    const { top } = place.getBoundingClientRect();
+    const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
+    if (top < bar || top > window.innerHeight * 0.6) place.scrollIntoView({ block: 'start' });
+  };
+  return { toggle, mark };
+}
 
 /** Desktop split view: paginated test list on the left, sticky test detail on the right. */
 function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
@@ -689,21 +810,11 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     head.append(titleBox, nav);
     detail.append(head);
 
-    const sourceStory = one('.story', current.element);
-    if (sourceStory) {
-      const cloned = sourceStory.cloneNode(true) as HTMLElement;
-      detail.append(cloned);
-      wireStoryInteractive(cloned);
-      // What is opened here is also opened in the list, and is found again after a change of layout.
-      const panels = all<HTMLDetailsElement>('details', sourceStory);
-      all<HTMLDetailsElement>('details', cloned).forEach((panel, at) => {
-        panel.addEventListener('toggle', () => {
-          const twin = panels[at];
-          if (twin) twin.open = panel.open;
-        });
-      });
+    const story = storyOf(current);
+    if (story) {
+      detail.append(story);
       requestAnimationFrame(() => {
-        showFailures(cloned);
+        showFailures(story);
       });
     }
     detail.scrollTop = 0;
@@ -904,44 +1015,7 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
         const rowsWrap = document.createElement('div');
         rowsWrap.className = 'suite-rows';
 
-        for (const t of slice) {
-          const accent = accentOf(t);
-          const link = document.createElement('a');
-          link.className = `suite-row is-${accent}`;
-          link.href = `#${t.id}`;
-          link.addEventListener('click', (event) => {
-            event.preventDefault();
-            openTestById(t.id);
-          });
-          const main = document.createElement('div');
-          main.className = 'suite-row-main';
-          const rowName = document.createElement('span');
-          rowName.className = 'suite-row-name';
-          const ic = document.createElement('span');
-          ic.className = 'suite-row-ic';
-          ic.setAttribute('aria-hidden', 'true');
-          ic.textContent =
-            accent === 'failed'
-              ? '✕'
-              : accent === 'skipped'
-                ? '–'
-                : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-                  ? '⚠️'
-                  : '✓';
-          rowName.append(ic, ...nameNodes(t));
-          main.append(rowName);
-          if (t.why) {
-            const sub = document.createElement('span');
-            sub.className = 'suite-row-sub';
-            sub.textContent = t.why;
-            main.append(sub);
-          }
-          const dur = document.createElement('span');
-          dur.className = 'took';
-          dur.textContent = t.tookText;
-          link.append(main, dur);
-          rowsWrap.append(link);
-        }
+        for (const t of slice) rowsWrap.append(testRow(t, t.why));
         body.append(rowsWrap);
 
         const pager = createPager(
@@ -1067,6 +1141,9 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
     const wtCard = document.createElement('section');
     wtCard.className = 'wt-card';
+    const onAxis = openedPlace(wtCard, (place) => {
+      wtCard.append(place);
+    });
     const wtHead = document.createElement('div');
     wtHead.className = 'card-title-row';
     const wth2 = document.createElement('h2');
@@ -1093,6 +1170,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         const seg = document.createElement('a');
         seg.className = `wt-seg is-${accentOf(t)}`;
         seg.href = `#${t.id}`;
+        seg.dataset['opens'] = t.id;
         seg.style.left = `${leftPct.toFixed(2)}%`;
         seg.style.width = `${widthPct.toFixed(2)}%`;
         seg.setAttribute(
@@ -1107,7 +1185,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         seg.addEventListener('click', (event) => {
           event.preventDefault();
           hideTip();
-          openTestById(t.id);
+          onAxis.toggle(t, seg);
         });
         track.append(seg);
       }
@@ -1147,6 +1225,12 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
     wtCard.append(wtHead, lanesEl, axis, legend);
     wrap.append(wtCard);
+
+    const card = document.createElement('section');
+    card.className = 'flow-card';
+    const inFlow = openedPlace(card, (place) => {
+      card.append(place);
+    });
 
     // 2. Run flow playback (figatellultimate-inspired, one event at a time, slow enough to read).
     const events: FlowEvent[] = [];
@@ -1282,11 +1366,13 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.href = `#${t.id}`;
+        link.dataset['opens'] = t.id;
         if (t.status === 'failed') link.className = 'is-failed';
         link.addEventListener('click', (event) => {
           event.preventDefault();
           hideTip();
-          openTestById(t.id);
+          stop();
+          inFlow.toggle(t, link);
         });
         const nameSpan = document.createElement('span');
         nameSpan.className = 'pipe-item-name';
@@ -1385,10 +1471,12 @@ function renderTimelineView(visible: readonly TestEntry[]): {
           const a = document.createElement('a');
           a.className = 'pipe-running-item';
           a.href = `#${t.id}`;
+          a.dataset['opens'] = t.id;
           a.addEventListener('click', (event) => {
             event.preventDefault();
             hideTip();
-            openTestById(t.id);
+            stop();
+            inFlow.toggle(t, a);
           });
           const strong = document.createElement('strong');
           strong.append(...nameNodes(t));
@@ -1437,6 +1525,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         ),
       );
 
+      inFlow.mark();
       seen = currentVisible;
       current = at;
       range.value = String(atMs(at));
@@ -1522,9 +1611,6 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       event.preventDefault();
       step(delta);
     });
-
-    const card = document.createElement('section');
-    card.className = 'flow-card';
 
     const head = document.createElement('div');
     head.className = 'flow-head';
@@ -1628,13 +1714,9 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       const slice = sorted.slice(start, start + PAGE_SIZE_SLOW);
 
       for (const t of slice) {
-        const link = document.createElement('a');
-        link.className = `tl-row is-${accentOf(t)}`;
-        link.href = `#${t.id}`;
-        link.addEventListener('click', (event) => {
-          event.preventDefault();
-          openTestById(t.id);
-        });
+        const row = document.createElement('details');
+        row.className = `tl-row is-${accentOf(t)}`;
+        const head = document.createElement('summary');
         const top = document.createElement('div');
         top.className = 'tl-top';
         const name = document.createElement('span');
@@ -1658,8 +1740,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         barEl.style.width = `${String(pct)}%`;
         track.append(barEl);
 
-        link.append(top, meta, track);
-        listWrap.append(link);
+        head.append(top, meta, track);
+        row.append(head);
+        opensInPlace(row, t);
+        listWrap.append(row);
       }
 
       const pager = createPager(
@@ -2041,39 +2125,8 @@ function renderSortedTestsView(visible: readonly TestEntry[]): HTMLElement {
     const list = document.createElement('div');
     list.className = 'test-list';
     for (const t of slice) {
-      const accent = accentOf(t);
-      const link = document.createElement('a');
-      link.className = `suite-row is-${accent}`;
-      link.href = `#${t.id}`;
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        openTestById(t.id);
-      });
-      const main = document.createElement('div');
-      main.className = 'suite-row-main';
-      const rowName = document.createElement('span');
-      rowName.className = 'suite-row-name';
-      const ic = document.createElement('span');
-      ic.className = 'suite-row-ic';
-      ic.setAttribute('aria-hidden', 'true');
-      ic.textContent =
-        accent === 'failed'
-          ? '✕'
-          : accent === 'skipped'
-            ? '–'
-            : accent === 'flaky' || accent === 'warning' || accent === 'crash'
-              ? '⚠️'
-              : '✓';
-      rowName.append(ic, ...nameNodes(t));
-      const sub = document.createElement('span');
-      sub.className = 'suite-row-sub';
-      sub.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${t.why ? ` — ${t.why}` : ''}`;
-      main.append(rowName, sub);
-      const dur = document.createElement('span');
-      dur.className = 'took';
-      dur.textContent = t.tookText;
-      link.append(main, dur);
-      list.append(link);
+      const why = t.why ? ` — ${t.why}` : '';
+      list.append(testRow(t, `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${why}`));
     }
 
     wrap.append(list);
@@ -2120,6 +2173,16 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
 
   const wrap = document.createElement('div');
   wrap.className = 'alt-view';
+  const underCards = openedPlace(wrap, (place, opener) => {
+    // After the last card of the same row: no card moves sideways.
+    const card = opener.closest<HTMLElement>('.gal-card');
+    place.remove();
+    const cards = all<HTMLElement>('.gal-card', card?.parentElement ?? wrap);
+    cards
+      .filter((one) => one.offsetTop === card?.offsetTop)
+      .at(-1)
+      ?.after(place);
+  });
 
   const drawScreensPage = (): void => {
     wrap.replaceChildren();
@@ -2146,10 +2209,11 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
       const title = document.createElement('a');
       title.className = 'gal-title';
       title.href = `#${t.id}`;
+      title.dataset['opens'] = t.id;
       title.append(...nameNodes(t));
       title.addEventListener('click', (event) => {
         event.preventDefault();
-        openTestById(t.id);
+        underCards.toggle(t, title);
       });
       meta.append(title);
       if (t.status === 'failed') line('gal-why', t.why);
@@ -2813,26 +2877,36 @@ if (!location.hash.startsWith('#t-') && !document.getElementById(location.hash.s
 
 // Screenshots.
 
-for (const image of all<HTMLImageElement>('.shot img')) {
-  image.addEventListener('error', () => {
+// Heard on the way down, since the error of an image does not bubble: the copies of a test are covered too.
+document.addEventListener(
+  'error',
+  (event) => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
     const missing = document.createElement('span');
     missing.className = 'missing';
     missing.textContent = 'Screenshot missing';
     image.closest('.shot')?.replaceWith(missing);
-  });
+  },
+  true,
+);
+
+interface Reason {
+  failed: boolean;
+  text: string;
 }
 
 /** Why the viewer opens on the screenshot that stands for the test, and not on the first one. */
-const whyHere = (t: TestEntry): string =>
+const whyHere = (t: TestEntry): Reason =>
   t.status === 'failed'
-    ? 'This is the page when the test failed'
-    : 'This is the last page of the test';
+    ? { failed: true, text: 'This is the page when the test failed.' }
+    : { failed: false, text: 'This is the last page of the test.' };
 
 /** Opens the viewer on the screenshot that was selected, among all those of its test. */
 function zoomFrom(opener: HTMLAnchorElement): void {
-  const inSplit = opener.closest('.split-detail') !== null;
+  const copyOf = opener.closest<HTMLElement>('[data-story-of]')?.dataset['storyOf'];
   const entry = tests.find((t) =>
-    inSplit ? t.id === state.selectedId : t.element.contains(opener),
+    copyOf === undefined ? t.element.contains(opener) : t.id === copyOf,
   );
   const number = Number(opener.dataset['shot'] ?? '');
   if (entry && number >= 1 && number <= entry.gallery.length) {
@@ -2841,7 +2915,7 @@ function zoomFrom(opener: HTMLAnchorElement): void {
   }
   // Seen by a watcher: not one of the numbered screenshots of the test.
   const label = opener.dataset['title'] ?? '';
-  zoom('', [{ src: opener.href, label }], 0, opener);
+  zoom('', [{ src: opener.href, label, similar: null }], 0, opener);
 }
 
 /** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
@@ -2852,7 +2926,7 @@ function zoom(
   group: readonly GalleryShot[],
   first: number,
   returnTo: HTMLElement,
-  why = '',
+  why?: Reason,
 ): void {
   let index = first;
   /** 1 is the size at which the viewer opens: the whole screenshot. */
@@ -2870,6 +2944,8 @@ function zoom(
   stage.setAttribute('aria-label', 'Screenshot');
   const image = document.createElement('img');
   stage.append(image);
+  const score = document.createElement('p');
+  score.className = 'zoom-sim';
 
   const draw = (): void => {
     const shot = group[index];
@@ -2878,6 +2954,17 @@ function zoom(
     title.textContent =
       group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
     dialog.setAttribute('aria-label', name);
+    // Its place in the bar is kept: from one screenshot to the next, no button moves.
+    score.hidden = shot.similar === null;
+    if (shot.similar !== null) {
+      const to = document.createElement('span');
+      to.className = 'sim-to';
+      to.textContent = ' to the one before';
+      const pill = document.createElement('span');
+      pill.className = 'frame-sim';
+      pill.append(`${String(shot.similar)}% similar`, to);
+      score.replaceChildren(pill);
+    }
     image.src = shot.src;
     image.alt = name;
     // Marked, never disabled: a disabled button would lose the focus.
@@ -2973,7 +3060,7 @@ function zoom(
   const close = button('Close', '×', () => {
     dialog.close();
   });
-  head.append(title, previous, next, out, more, close);
+  head.append(title, score, previous, next, out, more, close);
   dialog.append(head, stage);
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' && turns()) go(-1);
@@ -2991,14 +3078,32 @@ function zoom(
   new ResizeObserver(fit).observe(stage);
   flash();
   if (why && first > 0) {
-    const text = document.createElement('p');
-    text.className = 'zoom-toast';
-    text.setAttribute('role', 'status');
-    text.addEventListener('animationend', (event) => {
-      if (event.animationName !== 'toast-in') text.remove();
+    const toast = document.createElement('div');
+    toast.className = `zoom-toast is-${why.failed ? 'failed' : 'last'}`;
+    toast.addEventListener('animationend', (event) => {
+      if (event.target !== toast || event.animationName === 'toast-in') return;
+      // The focus never falls back to the page behind the viewer.
+      if (toast.contains(document.activeElement)) close.focus();
+      toast.remove();
     });
-    dialog.append(text);
-    text.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}. ${why}.`;
+    const mark = document.createElement('span');
+    mark.className = 'toast-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = why.failed ? '✕' : '✓';
+    const said = document.createElement('div');
+    said.className = 'toast-text';
+    said.setAttribute('role', 'status');
+    const dismiss = button('Dismiss', '×', () => {
+      toast.classList.add('is-leaving');
+    });
+    dismiss.className = 'toast-close';
+    toast.append(mark, said, dismiss);
+    dialog.append(toast);
+    const lead = document.createElement('strong');
+    lead.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}`;
+    const more = document.createElement('span');
+    more.textContent = why.text;
+    said.append(lead, ' ', more);
   }
   close.focus();
 }

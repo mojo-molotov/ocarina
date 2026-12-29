@@ -344,6 +344,9 @@ const similarityNote = (similar: number, total: number, identical: boolean): Htm
 const similarityTag = (percent: number): Html =>
   html`<span class="frame-sim">${percent}% similar</span>`;
 
+/** The score that a strip shows beside a screenshot: the viewer shows the same one. */
+const shownSimilarity = new WeakMap<Screenshot, number>();
+
 function consecutiveSimilarities(
   shots: readonly Screenshot[],
   fingerprints?: ReadonlyMap<string, Uint8Array>,
@@ -381,6 +384,11 @@ function filmstrip(
   const similar = consecutiveSimilarities(shots, fingerprints).map((percent) =>
     percent !== null && percent >= SIMILARITY_THRESHOLD ? percent : null,
   );
+  shots.forEach((shot, i) => {
+    const percent = similar[i] ?? null;
+    if (percent === null) shownSimilarity.delete(shot);
+    else shownSimilarity.set(shot, percent);
+  });
   const similarCount = similar.filter((percent) => percent !== null).length;
   return html`<section class="film">
     <h3 class="steps-title">${title} (${shots.length})</h3>
@@ -1128,9 +1136,12 @@ function testItem(
   const attempts = attemptsOf(test);
   const note = compact ? null : rowNote(test, attempts);
   const { key } = splitKeyScreenshot(test, attempts);
+  // Before the gallery: its strips say which screenshots are similar.
+  const story = testStory(campaign, suite, test, attempts, root, fingerprints);
   const gallery = numberShots(test).map((shot) => [
     `${root}${String(shot.path)}`,
     shotLabel(shot, test.status === 'failed' && shot === key),
+    shownSimilarity.get(shot) ?? null,
   ]);
   const accent =
     test.status === 'failed'
@@ -1175,7 +1186,7 @@ function testItem(
           <span class="chev" aria-hidden="true">›</span>
         </div>
       </summary>
-      ${testStory(campaign, suite, test, attempts, root, fingerprints)}
+      ${story}
     </details>
   </li>`;
 }
@@ -1894,24 +1905,22 @@ export function renderPage(options: PageOptions): string {
               ${subSentence ? html`<p class="verdict-sub">${subSentence}</p>` : null}
               ${comparisonLine(manifest, summary, runs)}
             </div>
-            ${
-              summary.total === 0
-                ? null
-                : html`<div class="verdict-stats">
-                    ${bar(summary)}
-                    <span class="meter-text">${meterLine(summary)}</span>
-                  </div>`
-            }
+            <div class="verdict-stats">
+              ${
+                summary.total === 0
+                  ? null
+                  : html`${bar(summary)} <span class="meter-text">${meterLine(summary)}</span>`
+              }
+              <a class="raw-json" href="${root}runs/${run.run_id}/data.json">Raw JSON</a>
+            </div>
           </section>
           ${testSections(manifest, summary, root, fingerprints)} ${history(options)}
         </main>
         <footer>
-          <p class="foot-meta">
-            ${env ? html`${env} ` : null}Run ${run.run_id}.
-            <a href="${root}runs/${run.run_id}/data.json">Run data</a>${
-              runs.length < 2 ? null : html` · <a href="${root}reports.json">All runs</a>`
-            }
-          </p>
+          <div class="foot-meta">
+            <p>${env ? html`${env} ` : null}Run ${run.run_id}.</p>
+            ${runs.length < 2 ? null : html`<a href="${root}reports.json">All runs</a>`}
+          </div>
         </footer>
         <script type="module">
           ${raw(script.replaceAll('</script', '<\\/script'))};

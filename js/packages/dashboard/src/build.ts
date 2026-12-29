@@ -3,7 +3,7 @@
  *
  *     index.html                  the latest run
  *     runs/<run_id>/index.html    each kept run
- *     runs/<run_id>/data.json     its manifest, with the screenshots' paths from the site's root
+ *     runs/<run_id>/data.json     its whole manifest, with the screenshots' paths from the site's root
  *     screenshots/<sha256>.png
  *     reports.json                the list of the runs
  *
@@ -109,8 +109,27 @@ async function bringScreenshots(
   return copy;
 }
 
+/** A run as the pages read it, and the file it comes from, with what this version does not know. */
+interface KeptRun {
+  manifest: Manifest;
+  source: unknown;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** What was read, plus everything else the file said: nothing of a run is lost in the site. */
+function whole(source: unknown, read: unknown): unknown {
+  if (Array.isArray(source) && Array.isArray(read) && source.length === read.length) {
+    return read.map((item, at) => whole(source[at], item));
+  }
+  if (!isRecord(source) || !isRecord(read)) return read;
+  const known = Object.entries(read).map(([key, value]) => [key, whole(source[key], value)]);
+  return { ...source, ...Object.fromEntries(known) };
+}
+
 /** The runs of the site that is already there. */
-async function previousRuns(output: string): Promise<Manifest[]> {
+async function previousRuns(output: string): Promise<KeptRun[]> {
   if (!existsSync(output) || (await readdir(output)).length === 0) return [];
   if (!existsSync(join(output, 'reports.json'))) {
     throw new Error(`${output} is not empty and is not a dashboard: choose another folder`);
@@ -120,7 +139,12 @@ async function previousRuns(output: string): Promise<Manifest[]> {
   const files = names
     .map((name) => join(runs, name, 'data.json'))
     .filter((file) => existsSync(file));
-  return Promise.all(files.map(async (file) => parseManifest(await readJson(file), file)));
+  return Promise.all(
+    files.map(async (file) => {
+      const source = await readJson(file);
+      return { manifest: parseManifest(source, file), source };
+    }),
+  );
 }
 
 const latestFirst = (a: Manifest, b: Manifest): number =>
@@ -227,12 +251,12 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   // Read everything first: a wrong file must not leave half a site.
   const files = (await Promise.all(inputs.map(manifestFiles))).flat();
   const read = await Promise.all(
-    files.map(async (file) => ({
-      base: dirname(resolve(file)),
-      manifest: parseManifest(await readJson(file), file),
-    })),
+    files.map(async (file) => {
+      const source = await readJson(file);
+      return { base: dirname(resolve(file)), manifest: parseManifest(source, file), source };
+    }),
   );
-  const byId = new Map((await previousRuns(output)).map((run) => [run.run.run_id, run]));
+  const byId = new Map((await previousRuns(output)).map((run) => [run.manifest.run.run_id, run]));
   if (read.length + byId.size === 0)
     throw new Error(`No manifest in: ${[...inputs, output].join(', ')}`);
 
@@ -243,10 +267,14 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   if (!existsSync(join(output, 'reports.json')))
     await writeFile(join(output, 'reports.json'), '{}\n');
   await mkdir(join(output, 'screenshots'), { recursive: true });
-  for (const { base, manifest } of read) {
-    byId.set(manifest.run.run_id, await bringScreenshots(manifest, base, output, warn));
+  for (const { base, manifest, source } of read) {
+    const brought = await bringScreenshots(manifest, base, output, warn);
+    byId.set(manifest.run.run_id, { manifest: brought, source });
   }
-  const kept = [...byId.values()].sort(latestFirst).slice(0, keep);
+  const keptRuns = [...byId.values()]
+    .sort((a, b) => latestFirst(a.manifest, b.manifest))
+    .slice(0, keep);
+  const kept = keptRuns.map(({ manifest }) => manifest);
   const runs = kept.map((manifest) => ({
     run_id: manifest.run.run_id,
     started_at: manifest.run.started_at,
@@ -268,10 +296,13 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
       note: options.note,
     });
 
-  for (const manifest of kept) {
+  for (const { manifest, source } of keptRuns) {
     const folder = join(output, 'runs', manifest.run.run_id);
     await mkdir(folder, { recursive: true });
-    await writeFile(join(folder, 'data.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    await writeFile(
+      join(folder, 'data.json'),
+      `${JSON.stringify(whole(source, manifest), null, 2)}\n`,
+    );
     await writeFile(join(folder, 'index.html'), page(manifest, '../../'));
   }
   const [latest] = kept;
