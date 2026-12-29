@@ -1,0 +1,644 @@
+@property --vp-nav-col-offset {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Keep the same line widths on short pages and while a page turn locks
+   scrolling. The outline lives inside the scrolling aside. */
+html,
+.VPSidebar,
+.VPDoc .aside-container {
+  /* Use native sizing. The theme's ::-webkit-scrollbar forces a gutter
+     even on overlay systems, then drops it when overflow is hidden. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-brand-1) transparent;
+  scrollbar-gutter: stable;
+}
+
+html {
+  overflow-y: scroll;
+}
+
+/* View transitions and sliding cards must not widen the page. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* VitePress locks body on opening the outline. With a scrolling root,
+   that makes body the sticky bar's scroll container and sends it offscreen.
+   Keep the lock on the viewport throughout the dropdown transition. */
+html:has(.VPLocalNavOutlineDropdown .items) {
+  overflow-y: hidden;
+}
+
+body:has(.VPLocalNavOutlineDropdown .items) {
+  overflow: clip !important;
+}
+
+html.mobile-device .back-to-top {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* The home artwork stays behind the cards and their pagination gestures. */
+.VPHome > .home {
+  position: relative;
+}
+
+/* Paint the artwork on the viewport canvas, including the reserved gutter. */
+html:has(.VPHome) {
+  background: var(--vp-c-bg) url(./assets/bg.png) left top / cover fixed no-repeat;
+}
+body:has(.VPHome) {
+  background-color: transparent;
+}
+.VPHome::before {
+  display: none;
+}
+html.changing-theme::view-transition {
+  background-color: var(--vp-c-bg);
+  pointer-events: none;
+}
+
+.blog-info-wrapper {
+  display: none !important;
+}
+
+* {
+  word-break: break-word !important;
+}
+
+.VPDoc .content img {
+  max-height: 600px !important;
+  width: auto !important;
+}
+
+/* Pagefind stretches the search slot; VitePress 2 then treats that width as
+   occupied and folds language, appearance, and GitHub into the ⋯ menu. */
+.VPNavBar .blog-search.search {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Keep the locate pulse (scale + ring) inside the scrolling list without
+   narrowing titles: extra padding is cancelled by negative margin. */
+.VPSidebar .recommend-container {
+  box-sizing: border-box;
+  width: calc(100% + 12px) !important;
+  margin-inline: -8px -4px !important;
+  padding-inline: 8px !important;
+}
+
+/* Active weight 600 makes some titles wrap onto a second line. */
+.VPSidebar .recommend-container li.active .title {
+  font-weight: 500 !important;
+}
+
+/* After collapse the header still keeps the wide-layout side inset, so the
+   bottom rule starts short of the left edge. Span the full bar, and drop the
+   leftover sidebar-column stroke. */
+html.sidebar-collapsed .VPNavBar.has-sidebar,
+html.sidebar-auto-hidden .VPNavBar.has-sidebar {
+  --vp-nav-col-offset: 0px !important;
+}
+
+html.sidebar-collapsed .VPNavBar.has-sidebar .divider::before,
+html.sidebar-auto-hidden .VPNavBar.has-sidebar .divider::before {
+  content: none;
+}
+
+/* Expanding removes sidebar-collapsed at once, so the header rule jumps to
+   the sidebar column while the list is still off-screen. Slide the offset
+   with the same 300ms curve, and keep the short sidebar stroke hidden until
+   the list is in. */
+@media (min-width: 60rem) {
+  html.sidebar-animating .VPNavBar.has-sidebar {
+    transition: --vp-nav-col-offset 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html.sidebar-animating:not(.sidebar-collapsed):not(.sidebar-auto-hidden) .VPNavBar.has-sidebar .divider::before {
+    opacity: 0;
+  }
+}
+
+/* Article pages reserve the sidebar column in the title, which pushes Search
+   right even after the list is collapsed. Animate the used width itself:
+   min-width alone jumps on close, because the title text is narrower than
+   the reserved column. The inner title is also capped at sidebar-width - 4rem
+   (208px), which cuts "Le livre sacré d'Ocarina". */
+@media (min-width: 60rem) {
+  .VPNavBar.has-sidebar .title {
+    max-width: none !important;
+    min-width: 0 !important;
+    transition: width 0.3s cubic-bezier(0.2, 0, 0, 1);
+    white-space: nowrap;
+    width: max(calc(var(--vp-sidebar-width) - 2rem), var(--nav-title-natural, 0px)) !important;
+  }
+
+  .VPNavBar.has-sidebar .VPNavBarTitle.has-sidebar {
+    max-width: none;
+  }
+
+  html.sidebar-collapsed .VPNavBar.has-sidebar .title,
+  html.sidebar-auto-hidden .VPNavBar.has-sidebar .title {
+    width: var(--nav-title-natural, max-content) !important;
+  }
+}
+
+/* VitePress prints "Last update:" with no space before the date.
+   A normal space in ::after collapses; a no-break space stays. */
+.VPLastUpdated bdi::after {
+  content: '\00a0';
+}
+
+/* Drag is only useful once the image is enlarged. */
+.vitepress-image-viewer__img {
+  cursor: default !important;
+}
+
+.vitepress-image-viewer__img.is-zoomed {
+  cursor: grab !important;
+}
+
+.vitepress-image-viewer__img.is-zoomed:active {
+  cursor: grabbing !important;
+}
+
+/* Glide back when a zoom-out leaves the image past its drag limits. */
+.vitepress-image-viewer__img:not(:active) {
+  transition:
+    translate 0.3s,
+    scale 0.3s,
+    rotate 0.3s !important;
+}
+
+/* Vue reads the root transition to decide when the viewer can unmount.
+   The backdrop settles first, then the paper levels out under the ink. */
+html:has(.vitepress-image-viewer__wrapper) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper.viewer-fade-enter-active {
+    transition: opacity 1.55s cubic-bezier(0.16, 0.72, 0.24, 1);
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper.viewer-fade-leave-active {
+    transition: opacity 1.18s cubic-bezier(0.65, 0, 0.65, 1);
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, .viewer-fade-leave-to) {
+    opacity: 0;
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) > * {
+    scale: none !important;
+    translate: none !important;
+    transition: none !important;
+  }
+
+  html:not(.mobile-device) .vitepress-image-viewer__wrapper .vitepress-image-viewer__mask {
+    opacity: 1 !important;
+  }
+
+  html:not(.mobile-device) .viewer-fade-enter-active > .vitepress-image-viewer__canvas {
+    animation: unfold-print 1.55s cubic-bezier(0.23, 0.61, 0.18, 1) both;
+  }
+
+  html:not(.mobile-device) .viewer-fade-leave-active > .vitepress-image-viewer__canvas {
+    animation: lift-print 1.18s cubic-bezier(0.43, 0.03, 0.43, 1) both;
+  }
+
+  html:not(.mobile-device)
+    .viewer-fade-enter-active
+    > :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__progress) {
+    animation: settle-tools 780ms 360ms ease-out backwards;
+  }
+
+  html:not(.mobile-device)
+    .viewer-fade-leave-active
+    > :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__progress) {
+    animation: settle-tools 480ms ease-in reverse forwards;
+  }
+}
+
+@keyframes settle-tools {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+@keyframes unfold-print {
+  from {
+    transform: perspective(1500px) translateY(4vh) rotateX(7deg) scale(0.87);
+  }
+  76% {
+    transform: perspective(1500px) translateY(-0.4vh) rotateX(-0.6deg) scale(1.004);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes lift-print {
+  from {
+    transform: none;
+  }
+  to {
+    transform: perspective(1500px) translateY(5vh) rotateX(8deg) scale(0.85);
+  }
+}
+
+/* The language label sat on the first line of code as soon as it was long. */
+.vp-doc div[class*='language-']:has(> span.lang) pre {
+  padding-top: 34px;
+}
+
+.vp-doc div[class*='language-'] > span.lang {
+  inset-inline-end: 12px;
+  top: 5px;
+}
+
+/* The whole block of an article shows a pointer: the whole of it follows the link.
+   The title must not be positioned, or its clipping would cut the area off. */
+.VPSidebar .recommend-container li .title {
+  position: static;
+}
+
+.VPSidebar .recommend-container li .title::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+.ocarina-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ocarina-air span {
+  position: absolute;
+  color: #ffe192;
+  font-family: Georgia, serif;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px #79421c,
+    0 0 8px #fbb044;
+}
+
+.ocarina-air .note {
+  color: #000;
+  text-shadow: 0 1px 3px #fff3;
+}
+.dark .ocarina-air .note {
+  color: #fff;
+  text-shadow: 0 1px 4px #0006;
+}
+
+.ocarina-air span:empty {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #ffe49f;
+  box-shadow: 0 0 5px 1px #e7973799;
+}
+
+.vitepress-image-viewer__actions__inner [aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.viewer-outgoing {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+}
+
+.vitepress-image-viewer__img.viewer-loading {
+  visibility: hidden;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitepress-image-viewer__wrapper > *,
+  .vitepress-image-viewer__wrapper.viewer-fade-leave-active > *,
+  .vitepress-image-viewer__img:not(:active) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.viewer-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active, [aria-busy='true'])
+  :is(.vitepress-image-viewer__btn, .vitepress-image-viewer__actions, .vitepress-image-viewer__icon) {
+  pointer-events: none;
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Keep the handheld transition to a simple dissolve. */
+html.changing-theme::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+}
+html.changing-theme::view-transition-new(root) {
+  z-index: 2;
+  mix-blend-mode: normal;
+  animation: develop 300ms ease-in-out both;
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+/* Registered so the horizon's radius, shape, and band interpolate smoothly. */
+@property --theme-horizon {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@property --theme-horizon-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 150%;
+}
+@property --theme-horizon-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 120%;
+}
+@property --theme-horizon-band {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 22%;
+}
+
+/* Reveal the new page top-to-bottom behind a sunset or sunrise horizon arc,
+   inspired by figatellultimate's maquis theme transition. */
+html.changing-theme,
+html.changing-theme :is(.VPSidebar, .VPDoc .aside-container) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scroll-behavior: auto;
+}
+.theme-horizon {
+  display: none;
+}
+@supports (mask-image: radial-gradient(black, transparent)) {
+  html.changing-theme:not(.mobile-device)::view-transition-old(root),
+  html.changing-theme:not(.mobile-device)::view-transition-new(root) {
+    animation-duration: 1600ms;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+  html.changing-theme:not(.mobile-device)::view-transition-old(root) {
+    z-index: 1;
+  }
+  html.changing-theme:not(.mobile-device)::view-transition-new(root) {
+    z-index: 2;
+    -webkit-mask-image: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      #000 calc(var(--theme-horizon) - 12%),
+      transparent var(--theme-horizon)
+    );
+    mask-image: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      #000 calc(var(--theme-horizon) - 12%),
+      transparent var(--theme-horizon)
+    );
+    animation-name: theme-horizon;
+  }
+  html.changing-theme.dark:not(.mobile-device)::view-transition-old(root) {
+    animation-name: theme-dusk;
+  }
+  html.changing-theme:not(.dark, .mobile-device)::view-transition-old(root) {
+    animation-name: theme-dawn;
+  }
+  html.changing-theme:not(.mobile-device) .theme-horizon {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    view-transition-name: theme-horizon;
+    animation-name: theme-horizon, theme-horizon-fade;
+    animation-duration: 1600ms;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1);
+    animation-fill-mode: both;
+  }
+  html.changing-theme.dark:not(.mobile-device) .theme-horizon {
+    background: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      transparent calc(var(--theme-horizon) - var(--theme-horizon-band)),
+      rgb(96 62 160 / 0.32) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.6),
+      rgb(226 112 140 / 0.34) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.27),
+      rgb(255 168 92 / 0.4) var(--theme-horizon),
+      transparent calc(var(--theme-horizon) + var(--theme-horizon-band) * 0.35)
+    );
+  }
+  html.changing-theme:not(.dark, .mobile-device) .theme-horizon {
+    background: radial-gradient(
+      ellipse var(--theme-horizon-x) var(--theme-horizon-y) at 50% -20%,
+      transparent calc(var(--theme-horizon) - var(--theme-horizon-band)),
+      rgb(255 168 92 / 0.4) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.6),
+      rgb(226 112 140 / 0.34) calc(var(--theme-horizon) - var(--theme-horizon-band) * 0.27),
+      rgb(96 62 160 / 0.32) var(--theme-horizon),
+      transparent calc(var(--theme-horizon) + var(--theme-horizon-band) * 0.35)
+    );
+  }
+  html.changing-theme:not(.mobile-device)::view-transition-group(theme-horizon),
+  html.changing-theme:not(.mobile-device)::view-transition-new(theme-horizon) {
+    animation-name: none;
+  }
+}
+@keyframes theme-horizon {
+  from {
+    --theme-horizon: 0%;
+    --theme-horizon-x: 70%;
+    --theme-horizon-y: 140%;
+    --theme-horizon-band: 8%;
+  }
+  to {
+    --theme-horizon: 150%;
+    --theme-horizon-x: 230%;
+    --theme-horizon-y: 95%;
+    --theme-horizon-band: 30%;
+  }
+}
+@keyframes theme-horizon-fade {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes theme-dusk {
+  to {
+    filter: sepia(0.5) saturate(1.6) hue-rotate(-20deg) brightness(0.75);
+  }
+}
+@keyframes theme-dawn {
+  to {
+    filter: sepia(0.6) saturate(1.8) hue-rotate(-25deg) brightness(1.2);
+  }
+}
+.VPSwitchAppearance:disabled {
+  cursor: wait;
+}
+
+/* Action-oriented icons everywhere: show the destination theme (moon on light, sun on dark). */
+html:not(.dark) .VPSwitchAppearance .sun,
+html.dark .VPSwitchAppearance .moon {
+  opacity: 0;
+}
+html:not(.dark) .VPSwitchAppearance .moon,
+html.dark .VPSwitchAppearance .sun {
+  opacity: 1;
+}
+
+/* On desktop, use a plain icon button matching BookSound instead of a two-position toggle. */
+html:not(.mobile-device) .VPSwitchAppearance {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--vp-c-text-2);
+}
+html:not(.mobile-device) .VPSwitchAppearance:hover {
+  color: var(--vp-c-brand-2);
+}
+html:not(.mobile-device) .VPSwitchAppearance .check,
+html.dark:not(.mobile-device) .VPSwitchAppearance .check {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: none !important;
+}
+html:not(.mobile-device) .VPSwitchAppearance .icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  overflow: visible;
+}
+html:not(.mobile-device) .VPSwitchAppearance .icon [class^='vpi-'] {
+  position: static;
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+  transition: opacity 0.25s !important;
+}
+
+/* Vue observes the root duration while the panel settles on the veil. */
+html .algolia.command-dialog-enter-active {
+  position: relative;
+  z-index: 200;
+  --search-duration: 480ms;
+  transition: opacity var(--search-duration) ease-out;
+}
+html .algolia.command-dialog-leave-active {
+  display: none;
+}
+html .algolia.command-dialog-enter-from {
+  opacity: 0;
+}
+html .algolia.command-dialog-enter-active [command-dialog-mask] {
+  transition: none;
+  opacity: 1;
+}
+html .algolia.command-dialog-enter-active [command-dialog-wrapper] {
+  transition:
+    transform var(--search-duration) cubic-bezier(0.22, 0.72, 0.22, 1),
+    filter var(--search-duration) ease;
+  translate: none;
+  opacity: 1;
+  transform-origin: 50% 10%;
+}
+html .algolia.command-dialog-enter-from [command-dialog-wrapper] {
+  transform: translateY(14px) perspective(950px) rotateX(-5deg) scale(0.978);
+  filter: blur(2px);
+}
+html.mobile-device .algolia.command-dialog-enter-active {
+  --search-duration: 230ms;
+}
+html.mobile-device .algolia.command-dialog-enter-from [command-dialog-wrapper] {
+  transform: none;
+  filter: none;
+}
+html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) {
+  transition: opacity 0.25s ease;
+}
+html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-from, .viewer-fade-leave-to) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .algolia.command-dialog-enter-active,
+  html .algolia.command-dialog-enter-active [command-dialog-wrapper],
+  html.mobile-device .vitepress-image-viewer__wrapper:is(.viewer-fade-enter-active, .viewer-fade-leave-active) {
+    transition: none;
+  }
+}
+
+/* A narrow desktop still has both preferences in the bar. */
+@media (width < 48rem) {
+  html:not(.mobile-device) .VPNavBar .VPNavBarAppearance {
+    display: flex;
+    align-items: center;
+    margin-inline: 5px;
+  }
+  html:not(.mobile-device) .VPNavScreenAppearance {
+    display: none;
+  }
+  html:not(.mobile-device) .VPNavBar .VPNavBarAppearance::before {
+    content: none;
+  }
+}
+
+/* Glow around a home article preview on hover or focus (desktop only). */
+@media (hover: hover) and (pointer: fine) {
+  .VPHome a.blog-item {
+    transition:
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .VPHome a.blog-item:hover,
+  .VPHome a.blog-item:focus-visible {
+    box-shadow:
+      0 0 14px 2px rgb(60 130 246 / 50%),
+      0 0 34px 6px rgb(40 100 230 / 28%) !important;
+  }
+
+  .dark .VPHome a.blog-item:hover,
+  .dark .VPHome a.blog-item:focus-visible {
+    box-shadow:
+      0 0 14px 2px rgb(150 200 255 / 50%),
+      0 0 34px 6px rgb(110 160 255 / 28%) !important;
+  }
+}

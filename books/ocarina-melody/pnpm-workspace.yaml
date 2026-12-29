@@ -1,0 +1,15 @@
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@sugarat/theme@0.5.34'
+  - vitepress-plugin-announcement@0.1.11
+  - vitepress-plugin-artalk@0.1.7
+  - vitepress-plugin-back2top@0.1.6
+  - vitepress-plugin-giscus@0.1.6
+peerDependencyRules:
+  ignoreMissing:
+    - '@algolia/client-search'
+    - search-insights
