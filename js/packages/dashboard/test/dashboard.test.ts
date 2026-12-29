@@ -5,13 +5,32 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { promisify } from 'node:util';
+import { deflateSync } from 'node:zlib';
 import { buildDashboard } from '../dist/index.js';
 import { flakyTests } from '../dist/build.js';
 import { duration, html, utc } from '../dist/html.js';
 import { parseManifest, summarize } from '../dist/manifest.js';
+import { fingerprintSimilarity, pngFingerprint } from '../dist/similarity.js';
 import { contrastProblems, resolveTheme, themeCss } from '../dist/theme.js';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+/** A 200×200 image, whose last pixel is `last`: too small a change for a miniature to see. */
+const aPng = (last = 0): Buffer => {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    return Buffer.concat([length, Buffer.from(type, 'ascii'), data, Buffer.alloc(4)]);
+  };
+  const head = Buffer.from([0, 0, 0, 200, 0, 0, 0, 200, 8, 2, 0, 0, 0]);
+  const rows = Buffer.alloc(200 * (200 * 3 + 1));
+  rows[rows.length - 1] = last;
+  return Buffer.concat([
+    PNG,
+    chunk('IHDR', head),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+};
 const at = (second: number): string => new Date(Date.UTC(2026, 0, 31, 10, 0, second)).toISOString();
 
 const aTest = (name: string, more: object = {}): Record<string, unknown> => ({
@@ -396,14 +415,41 @@ describe('build', () => {
     );
     await buildDashboard({ inputs: [input], output });
     const page = await read('index.html');
-    assert.match(page, /2 of 3 screenshots look almost\s+the\s+same\s+as\s+the\s+one\s+before/);
-    assert.match(page, /in\s+a\s+burst/);
+    assert.match(page, /2 of 3 screenshots are identical to the one before/);
+    assert.match(page, /Often normal when they are taken in a burst\./);
+    assert.doesNotMatch(page, /Open them to be sure/);
     assert.equal(page.match(/100% similar/g)?.length, 2);
     // One strip, each screenshot once, and only the failure stands out.
     assert.equal(page.match(/<ul class="film-strip"/g)?.length, 1);
     assert.equal(page.match(/<img /g)?.length, 3);
     assert.equal(page.match(/class="film-frame is-fail"/g)?.length, 1);
     assert.match(page, /class="film-frame is-fail"[\s\S]{0,300}data-shot="3"/);
+  });
+
+  test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
+    const a = pngFingerprint(aPng());
+    const b = pngFingerprint(aPng(1));
+    assert.ok(a && b);
+    assert.equal(fingerprintSimilarity(a, a), 100);
+    assert.equal(fingerprintSimilarity(a, b), 99);
+
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const shots = ['../a.png', '../a.png', '../b.png'].map((path, i) => ({
+      path,
+      at: at(i),
+      attempt: 1,
+      step: 1,
+    }));
+    await buildDashboard({
+      inputs: [await save(aRun('r', [aTest('t', { screenshots: shots })]))],
+      output,
+    });
+    const page = await read('index.html');
+    assert.match(page, />100% similar</);
+    assert.match(page, />99% similar</);
+    assert.match(page, /2 of 3 screenshots look almost the same/);
+    assert.match(page, /Open them to be sure/);
   });
 
   test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {

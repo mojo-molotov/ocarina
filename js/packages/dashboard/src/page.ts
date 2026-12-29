@@ -44,7 +44,7 @@ export interface PageOptions {
   runs: readonly RunEntry[];
   flaky: readonly FlakyEntry[];
   script: string;
-  /** Optional 256-byte grayscale fingerprints keyed by screenshot site path. */
+  /** Optional fingerprints (see `similarity.ts`) keyed by screenshot site path. */
   fingerprints?: ReadonlyMap<string, Uint8Array>;
 }
 
@@ -230,16 +230,24 @@ function splitKeyScreenshot(
 
 const SIMILARITY_THRESHOLD = 98;
 
-const similarityNote = (similar: number, total: number): Html =>
+/** Images that are the same need no second look. Those that only look alike do. */
+const similarityNote = (similar: number, total: number, identical: boolean): Html =>
   html`<div class="sim-warning">
     <span class="ic" aria-hidden="true">⚠</span>
     <div>
       <p class="sim-title">
-        ${similar} of ${total} screenshots look almost the same as the one before
+        ${
+          identical
+            ? `${String(similar)} of ${String(total)} screenshots are identical to the one before`
+            : `${String(similar)} of ${String(total)} screenshots look almost the same as the one before`
+        }
       </p>
       <p>
-        Often normal when they are taken in a burst. Open them to be sure: a small change can hide
-        in a large page.
+        ${
+          identical
+            ? 'Often normal when they are taken in a burst.'
+            : 'Often normal when they are taken in a burst. Open them to be sure: a small change can hide in a large page.'
+        }
       </p>
     </div>
   </div>`;
@@ -287,7 +295,15 @@ function filmstrip(
   const similarCount = similar.filter((percent) => percent !== null).length;
   return html`<section class="film">
     <h3 class="steps-title">${title} (${shots.length})</h3>
-    ${similarCount === 0 ? null : similarityNote(similarCount, shots.length)}
+    ${
+      similarCount === 0
+        ? null
+        : similarityNote(
+            similarCount,
+            shots.length,
+            similar.every((percent) => percent === null || percent === 100),
+          )
+    }
     <ul class="film-strip">
       ${shots.map((shot, i) => {
         const failed = shot === failure;

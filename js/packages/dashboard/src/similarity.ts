@@ -1,9 +1,11 @@
 /**
  * Lightweight, zero-dependency image similarity for PNG screenshots.
- * Computes a 16×16 grayscale fingerprint (256 bytes) using `node:zlib` only.
+ * A fingerprint is a 16×16 grayscale miniature (256 bytes), then the SHA-256 of every pixel (32 bytes):
+ * the miniature says how much two images look alike, the digest whether they are the same.
  * Non-PNG or non-8-bit images return `null` and fall back to exact SHA-256 path comparison.
  */
 
+import { createHash } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 
 const paeth = (a: number, b: number, c: number): number => {
@@ -14,7 +16,7 @@ const paeth = (a: number, b: number, c: number): number => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 };
 
-/** Returns a 256-byte grayscale fingerprint for standard 8-bit RGB/RGBA PNGs, or `null` otherwise. */
+/** Returns the 288-byte fingerprint of standard 8-bit RGB/RGBA PNGs, or `null` otherwise. */
 export function pngFingerprint(bytes: Buffer): Uint8Array | null {
   if (bytes.length < 33 || bytes.readUInt32BE(0) !== 0x89504e47) return null;
   try {
@@ -82,7 +84,9 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
       }
     }
 
-    const fp = new Uint8Array(256);
+    const fp = new Uint8Array(288);
+    const size = `${String(width)}x${String(height)}x${String(bpp)}:`;
+    fp.set(createHash('sha256').update(size).update(pixels).digest(), 256);
     for (let gy = 0; gy < 16; gy += 1) {
       for (let gx = 0; gx < 16; gx += 1) {
         let sum = 0;
@@ -106,11 +110,12 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
   }
 }
 
-/** Similarity percentage (0–100) between two 256-byte fingerprints. */
+/** Similarity in percent. 100 is a promise, every pixel is the same: anything else stops at 99. */
 export function fingerprintSimilarity(a: Uint8Array, b: Uint8Array): number {
+  if (Buffer.compare(a.subarray(256), b.subarray(256)) === 0) return 100;
   let diff = 0;
   for (let i = 0; i < 256; i += 1) {
     diff += Math.abs((a[i] ?? 0) - (b[i] ?? 0));
   }
-  return Math.round((1 - diff / (256 * 255)) * 100);
+  return Math.min(99, Math.round((1 - diff / (256 * 255)) * 100));
 }
