@@ -26,8 +26,7 @@ on a Firefox + Chrome matrix, in parallel.
 Most public CURA test projects stop at the happy path: log in, book an appointment, assert the confirmation. This one also:
 
 - **Reads CURA's PHP source to find real defects** — missing CSRF tokens, no server-side input validation, no booking-uniqueness check, history
-  rendered in submission order, a session cookie that outlives `session_destroy()`. Each is encoded as an _intentional-fail_ test and catalogued, with
-  file-and-line evidence, in [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md).
+  rendered in submission order, a session cookie that outlives `session_destroy()`. Each is catalogued, with its evidence, in [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md). Those that a user can meet also have an _intentional-fail_ test.
 - **Tests business-logic attacks** — past-date bookings, exact duplicates, geographically impossible same-day appointments.
 - **Treats cross-browser divergence as a finding**, not a nuisance — e.g. Chrome's back-forward cache restoring a `no-store` authenticated page after
   logout (see `IDENTIFIED_GAPS.md` §B-BROWSER-1).
@@ -38,7 +37,8 @@ A red cell in this suite usually _means_ something. See [Reading the results](#r
 
 | Document                                         | What it is                                                                                      |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [`CLAUDE.md`](CLAUDE.md)                         | Contributor context: conventions, architecture, and the hard-won rules behind every choice.     |
+| [`CLAUDE.md`](CLAUDE.md) | The rules for an AI agent. Generated from the Holy Book, then the project's own part |
+| [`CLAUDE.profile.md`](CLAUDE.profile.md) | What an agent may do here: an open public demo |
 | [`CURA_FRD.md`](CURA_FRD.md)                     | Reconstructed functional requirements: pages, element IDs, URL map, business rules, known bugs. |
 | [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) | Test strategy: cycle structure, test taxonomy, coverage tables, expected pass/fail.             |
 | [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md)       | Source-cited technical inventory of CURA's gaps — symptom paired with the PHP evidence.         |
@@ -51,18 +51,122 @@ A red cell in this suite usually _means_ something. See [Reading the results](#r
 
 ## Layout
 
-```
-src/
-  main.py            # entrypoint — run `python src/main.py`
-  pages/             # Page Object Models (+ pages/components/ for shared UI like the sidebar)
-  lib/               # connectors, date/error helpers, the Ocarina adapters
-  constants/         # URLs, demo credentials, transient-error types
-  tests/
-    scenarios/       # one scenario per file (+ data-driven families); _fragments/ for shared setup
-    suites/ campaigns/ cycles/   # the Ocarina Cycle → Campaign → Suite → Test hierarchy
+**Keep this section in sync with the actual tree.** Any commit that adds, removes, renames, or moves a file under `src/` (or a top-level doc) updates
+the block below in the same commit. A stale map misroutes confident readers. Audit:
+
+```bash
+python3 -c "
+import re, pathlib
+tree = {p.name for p in pathlib.Path('src').rglob('*.py') if p.name != '__init__.py'}
+listed = set(re.findall(r'\b[a-z0-9_]+\.py', pathlib.Path('README.md').read_text()))
+missing = tree - listed
+print('missing from README.md:', sorted(missing) if missing else '(none)')
+"
 ```
 
-The full annotated tree lives in [`CLAUDE.md`](CLAUDE.md) and is kept in sync with the code.
+Every `src/**.py` (excluding `__init__.py`) appears below. Top-level docs (`README.md`, `CLAUDE.md`, `CURA_FRD.md`, `CURA_TEST_STRATEGY.md`,
+`IDENTIFIED_GAPS.md`, `CLAUDE.profile.md`, `CLAUDE.local.md`) too.
+
+```
+README.md                              # this file
+CLAUDE.md                              # rules for an AI agent: generated, then the project's own part
+CLAUDE.profile.md                      # what an agent may do here (open public demo)
+.ocarina-context/CLAUDE.full.md        # the full rules, opened on demand
+CLAUDE.local.md                        # gitignored — machine-specific paths (create if missing)
+CURA_FRD.md                            # functional requirements — read before writing tests
+CURA_TEST_STRATEGY.md                  # test strategy, taxonomy, expected reds and greens
+IDENTIFIED_GAPS.md                     # technical inventory of CURA gaps (source-cited)
+src/
+  main.py                              # entrypoint — run `python src/main.py`
+  pages/                               # Page Object Models (POMBase + SeleniumTitleMixin)
+    login.py
+    appointment.py
+    confirmation.py
+    history.py
+    home.py
+    profile.py
+    components/                         # shared UI components — not pages (see "Shared UI components" rule)
+      sidebar.py                       # site-wide sidebar nav (logout lives here)
+  lib/
+    dates.py                           # date helpers (in_days, ...)
+    errors.py                          # KnownGapError and its subclasses, HttpErrorPageReachedError
+    connectors/test_steps/             # thin action wrappers (closure pattern)
+      login.py
+      appointment.py
+      confirmation.py
+      history.py
+      home.py
+      profile.py
+      sidebar.py                       # connectors for the sidebar component
+    ext/ocarina/adapters/
+      agnostic/act.py                  # act() wrapper; names HTTP error pages
+      selenium/
+        browser_navigation.py          # SeleniumBackAndForwardNavigationMixin (shared back/forward)
+        cli_getters.py                 # reads SeleniumCliStoreSingleton
+        create_drivers_pool.py         # drivers-pool adapter — chrome with password manager off
+        logs.py                        # log + screenshot handler factories
+        test_suite.py                  # TestSuite adapter (autoscreen_on_fail=True)
+        test_campaign.py               # TestCampaign adapter
+    ext/selenium/watchers/
+      php_error_watcher.py             # reports a PHP error printed on a page, nothing else
+  constants/
+    booking.py                         # the facilities and programs of the booking form
+    urls.py                            # CURA_URL + per-page full URLs
+    credentials.py                     # DEMO_USERNAME / DEMO_PASSWORD (public demo creds)
+    transient_errors.py                # the errors that are retried — never a KnownGapError
+  tests/
+    scenarios/                         # one scenario per file; data-driven families are the only exception
+      _fragments/auth.py               # reusable pre/post fragments (e.g. login_as_demo_user)
+      login/
+        valid_login.py
+        failed_logins.py               # data-driven: invalid / empty / wrong-case credentials
+        logout.py
+        post_logout_access.py
+        post_logout_bfcache_exposure.py
+        post_logout_frenetic_navigation.py
+        post_logout_server_invalidation.py
+        rapid_logout_relogin.py
+        unauthenticated_appointment_access.py
+        unauthenticated_history_access.py
+        unauthenticated_profile_access.py
+      appointment/
+        book_appointments.py           # data-driven: Hongkong / Tokyo+readmission / Seoul
+        datasets/booking_cases.py      # parameter matrix (BookingCase tuples)
+        missing_visit_date_validation.py
+        past_date_booking.py
+        enter_on_visit_date_no_submit.py
+        duplicate_booking.py
+        overlapping_appointments.py
+        saturation_booking.py
+      history/
+        view_history.py
+        empty_history.py
+      journey/
+        book_and_verify_history.py
+        history_ordering.py
+        sidebar_navigation.py
+        sidebar_login_navigation.py
+      profile/
+        view_profile.py
+    suites/
+      authentication/
+        baseline.py                    # Suite "Authentication baseline" — smoke gate
+        session_management.py          # Suite "Session management"
+        failure_modes.py               # Suite "Failure modes"
+      appointments/
+        booking.py                     # Suite "Booking"
+        history.py                     # Suite "History"
+      profile.py                       # Suite "Profile access"
+      user_journeys.py                 # Suite "Cross-feature flows"
+    campaigns/
+      prerequisites.py                 # Smoke campaign — TestCycle.smoke_tests_campaigns
+      authentication.py
+      appointments.py
+      profile.py
+      user_journeys.py
+    cycles/
+      e2e.py                           # defines E2E_CYCLE_NAME = "CURA E2E"
+```
 
 ## Setup
 
@@ -73,8 +177,8 @@ pip install . ruff mypy mypy-extensions typing-extensions pre-commit
 pre-commit install --config .pre-commit-config.yaml
 ```
 
-You need a **chromedriver** and/or **geckodriver** binary. Machine-specific paths go in `CLAUDE.local.md` (gitignored) — see `CLAUDE.md` for the
-template. The CURA demo credentials (`John Doe` / `ThisIsNotAPassword`) are public and hardcoded; there is nothing to configure.
+You need a **chromedriver** and/or **geckodriver** binary. Machine-specific paths go in `CLAUDE.local.md` (gitignored) — the template is in
+`.ocarina-context/CLAUDE.full.md`. The CURA demo credentials (`John Doe` / `ThisIsNotAPassword`) are public and hardcoded; there is nothing to configure.
 
 ## Running the suite
 
@@ -106,8 +210,7 @@ The suite runs against the **live** CURA build, so the outcome has stable _categ
 single-test suites, so a raw pass/fail count is meaningless; don't track one.)
 
 - **Most tests pass on both browsers.** That is the baseline.
-- **Intentional gap fails — red on both browsers, by design.** Five tests assert a constraint a healthcare system should enforce but CURA does not
-  (past-date booking, server-side date bypass, duplicate booking, geographic conflict, history ordering). They stay red until CURA is fixed; each is
+- **Intentional gap fails — red on both browsers, by design.** Four tests assert a constraint a healthcare system should enforce but CURA does not (past-date booking, duplicate booking, geographic conflict, history ordering). Each fails once, with an error named after the gap. They stay red until CURA is fixed; each is
   paired with a `CURA_FRD.md` §9 entry and an `IDENTIFIED_GAPS.md` row.
 - **Expected cross-browser reds — red on Chrome, green on Firefox.** Two post-logout back-button tests: Chrome's back-forward cache restores the
   `no-store` history page after logout. A documented browser-behaviour finding, not a regression.
@@ -126,7 +229,7 @@ Every run with `--logger terminal+file` generates, into `.reports/` (gitignored)
 
 | Workflow           | Trigger                      | What it does                                                                 |
 | ------------------ | ---------------------------- | ---------------------------------------------------------------------------- |
-| `ai_proof_ci.yml`  | every PR + pushes to `main`  | Lint + typecheck (`ruff format`, `ruff check`, `mypy`). Fast; gates merges.  |
+| `ai_proof_ci.yml`  | every PR + pushes to `main`  | The `pre-commit` hooks (`ruff`, `mypy`), then the Holy Book's suite gardener. Fast; gates merges. |
 | `ai_proof_e2e.yml` | manual (`workflow_dispatch`) | Full cycle on the Firefox + Chrome matrix, `--workers 3`, uploads artifacts. |
 
 ## License

@@ -39,5 +39,10 @@ ignore = [
     "COM812", # conflicts with ruff formatter
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# A chain is named, then returned. Written in the `return`, mypy accepts two different
+# pages in one `drive_page`: https://github.com/python/mypy/issues/21875
+"src/tests/scenarios/**" = ["RET504"]
+
 [tool.ruff]
 exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__"]

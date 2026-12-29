@@ -46,7 +46,7 @@ def _scenario_post_logout_access(driver: WebDriver, logger: ILogger) -> TestChai
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_sidebar, logout_session)
             .failure(log_error("Failed to logout"))
@@ -66,7 +66,9 @@ def _scenario_post_logout_access(driver: WebDriver, logger: ILogger) -> TestChai
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_post_logout_access = create_selenium_test(

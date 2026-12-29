@@ -24,11 +24,15 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
+# Enough for a cold Heroku dyno or a POST that it drops under load
+# (IDENTIFIED_GAPS.md §A-ENV-1). More would hide a real flake.
+_MAX_RETRIES = 4
+
 
 def _take_screenshot_on_fail(driver: WebDriver, logger: ILogger, prefix: str) -> None:
-    """Take screenshot on test failure."""
+    """Take 4 screenshots of a failure, and one of what a watcher reports."""
     create_selenium_screenshotter(driver, logger).take_screenshot(
-        prefix=prefix, burst_delay=0.350, shots=4
+        prefix=prefix, burst_delay=0.350, shots=4 if prefix == "FAIL" else 1
     )
 
 
@@ -59,7 +63,7 @@ class TestSuite(OriginalTestSuite["WebDriver"]):
             tests=tests,
             only_ids=get_only(),
             exclude_ids=get_exclude(),
-            max_retries_per_test=8,
+            max_retries_per_test=_MAX_RETRIES,
             create_logger=create_logger,
             drivers_pool=drivers_pool,
             autoscreen_on_fail=autoscreen_on_fail,

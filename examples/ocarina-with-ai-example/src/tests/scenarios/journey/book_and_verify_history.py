@@ -8,6 +8,7 @@ Flow:
   → verify history card matches all booking fields
     (facility, program, comment, visit_date)
 
+Watcher: php-errors, which speaks only if a page prints a PHP error
 Pre-fragments: login_as_demo_user
 Post-fragments: (none)
 """
@@ -18,6 +19,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import HONGKONG, MEDICARE
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
@@ -39,6 +41,9 @@ from lib.ext.ocarina.adapters.selenium.logs import (
     create_just_log_success,
     create_log_success_and_take_screenshot,
 )
+from lib.ext.selenium.watchers.php_error_watcher import (
+    create_php_error_watcher,
+)
 from pages.appointment import AppointmentPage
 from pages.confirmation import ConfirmationPage
 from pages.history import HistoryPage
@@ -49,8 +54,8 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
-_FACILITY = "Hongkong CURA Healthcare Center"
-_PROGRAM = "Medicare"
+_FACILITY = HONGKONG
+_PROGRAM = MEDICARE
 _VISIT_DATE = in_days(45)
 _COMMENT = "Journey test - book and verify in history"
 
@@ -67,7 +72,7 @@ def _scenario_book_and_verify_history(driver: WebDriver, logger: ILogger) -> Tes
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment page"))
@@ -113,13 +118,16 @@ def _scenario_book_and_verify_history(driver: WebDriver, logger: ILogger) -> Tes
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_book_and_verify_history = create_selenium_test(
     name="Journey - Book Appointment and Verify in History",
     test_scenario=lambda driver, logger: Scenario(
-        test_chain=_scenario_book_and_verify_history(driver, logger)
+        test_chain=_scenario_book_and_verify_history(driver, logger),
+        watchers=[create_php_error_watcher()],
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
 )

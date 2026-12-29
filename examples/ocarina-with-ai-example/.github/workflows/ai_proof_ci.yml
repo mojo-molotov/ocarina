@@ -41,11 +41,19 @@ jobs:
           python -m venv .venv
           .venv/bin/pip install . ruff mypy mypy-extensions typing-extensions pre-commit
 
-      - name: Ruff format check
-        run: .venv/bin/ruff format src/ --check
+      # The same hooks as on a developer's machine: one list of checks, not two.
+      - name: Pre-commit
+        run: |
+          source .venv/bin/activate
+          pre-commit run --all-files --show-diff-on-failure --config .pre-commit-config.yaml
 
-      - name: Ruff lint
-        run: .venv/bin/ruff check src/
+      - name: Get the suite gardener
+        uses: actions/checkout@v4
+        with:
+          repository: mojo-molotov/ocarina-holy-book
+          ref: 06d0898d19e573520fe701bdd0c9f2d0b81563f2
+          path: .holy-book
+          sparse-checkout: ai/skills/audit-ai-setup/scripts
 
-      - name: Mypy
-        run: .venv/bin/mypy src/
+      - name: Suite hygiene
+        run: python .holy-book/ai/skills/audit-ai-setup/scripts/suite_gardener.py --root . --strict

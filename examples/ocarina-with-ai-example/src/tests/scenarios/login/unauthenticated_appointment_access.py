@@ -45,7 +45,7 @@ def _scenario_unauthenticated_appointment_access(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Navigation to appointment.php failed"))
@@ -54,7 +54,9 @@ def _scenario_unauthenticated_appointment_access(
             .failure(log_error("Appointment form accessible without authentication"))
             .success(log_and_screenshot("Appointment form correctly inaccessible")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_unauthenticated_appointment_access = create_selenium_test(

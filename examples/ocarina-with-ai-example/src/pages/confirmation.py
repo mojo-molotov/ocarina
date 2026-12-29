@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING, final
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common.exceptions import TimeoutException
@@ -9,14 +10,17 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
+from constants.urls import APPOINTMENT_PHP_URL
 from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
     from selenium.webdriver.remote.webdriver import WebDriver
 
+    from lib.errors import KnownGapError
+
 # Fixed assertion window — independent of --wait-timeout so bumping that flag
 # for driver stability doesn't inflate every gap test by the same delta.
-_NOT_CONFIRMED_TIMEOUT: float = 10.0
+_REJECTION_WINDOW: float = 10.0
 
 
 @final
@@ -37,9 +41,13 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
     def verify(self, *, timeout: float | None = None) -> ConfirmationPage:
         """Verify the confirmation section is visible."""
         resolved = timeout if timeout is not None else get_timeout()
-        WebDriverWait(self._driver, resolved).until(
-            ec.visibility_of_element_located(self._heading)
-        )
+        try:
+            WebDriverWait(self._driver, resolved).until(
+                ec.visibility_of_element_located(self._heading)
+            )
+        except TimeoutException as exc:
+            msg = "The appointment confirmation is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_facility(self, expected: str) -> ConfirmationPage:
@@ -51,7 +59,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Facility mismatch: expected '{expected}', got '{actual}'"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self
 
     def verify_visit_date(self, expected: str) -> ConfirmationPage:
@@ -63,7 +71,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Visit date mismatch: expected '{expected}', got '{actual}'"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self
 
     def verify_program(self, expected: str) -> ConfirmationPage:
@@ -75,7 +83,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Program mismatch: expected '{expected}', got '{actual}'"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self
 
     def verify_comment(self, expected: str) -> ConfirmationPage:
@@ -87,20 +95,24 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Comment mismatch: expected '{expected}', got '{actual}'"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self
 
-    def verify_not_confirmed(self, *, timeout: float | None = None) -> ConfirmationPage:
-        """Assert booking was rejected: must not navigate to confirmation page."""
-        resolved = timeout if timeout is not None else _NOT_CONFIRMED_TIMEOUT
+    def verify_rejected(
+        self, *, gap: type[KnownGapError], message: str
+    ) -> ConfirmationPage:
+        """Assert CURA rejected the booking, or raise the known gap it proves.
+
+        Only for bookings that CURA should refuse. While the gap exists, the
+        confirmation arrives at once: `gap` is raised with `message`, and not retried.
+        """
         try:
-            WebDriverWait(self._driver, resolved).until(
-                ec.url_contains("appointment.php")
+            WebDriverWait(self._driver, _REJECTION_WINDOW).until(
+                ec.url_contains(APPOINTMENT_PHP_URL)
             )
         except TimeoutException:
             return self
-        msg = "Confirmation appeared — expected rejection but booking was accepted"
-        raise AssertionError(msg)
+        raise gap(message)
 
     def verify_readmission_confirmed(self) -> ConfirmationPage:
         """Assert hospital readmission is confirmed as 'Yes'."""
@@ -111,5 +123,5 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != "Yes":
             msg = f"Readmission mismatch: expected 'Yes', got '{actual}'"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self

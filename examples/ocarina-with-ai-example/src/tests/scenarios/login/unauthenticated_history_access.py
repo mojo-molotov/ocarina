@@ -44,7 +44,7 @@ def _scenario_unauthenticated_history_access(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Navigation to history URL failed"))
@@ -53,7 +53,9 @@ def _scenario_unauthenticated_history_access(
             .failure(log_error("History section accessible without authentication"))
             .success(log_and_screenshot("History section correctly inaccessible")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_unauthenticated_history_access = create_selenium_test(

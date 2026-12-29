@@ -62,7 +62,7 @@ def _scenario_post_logout_server_invalidation(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))
@@ -98,7 +98,9 @@ def _scenario_post_logout_server_invalidation(
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_post_logout_server_invalidation = create_selenium_test(

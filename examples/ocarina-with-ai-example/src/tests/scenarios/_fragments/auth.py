@@ -38,7 +38,7 @@ def login_as_demo_user(
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)
 
-    return [
+    chain = (
         drive_page(
             act(on_login, open_login_page)
             .failure(log_error("Failed to open login page"))
@@ -50,4 +50,6 @@ def login_as_demo_user(
             .failure(log_error("Login verification failed"))
             .success(log_success("Login verified")),
         ),
-    ]
+    )
+
+    return chain

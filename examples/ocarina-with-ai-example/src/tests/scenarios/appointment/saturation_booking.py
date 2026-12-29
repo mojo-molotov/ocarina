@@ -22,6 +22,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import HONGKONG, NO_PROGRAM
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
@@ -50,8 +51,8 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
-_FACILITY = "Hongkong CURA Healthcare Center"
-_PROGRAM = "None"
+_FACILITY = HONGKONG
+_PROGRAM = NO_PROGRAM
 _SATURATION_COUNT = 5
 _FIRST_VISIT_OFFSET_DAYS = 90
 _VISIT_DATES = [in_days(_FIRST_VISIT_OFFSET_DAYS + n) for n in range(_SATURATION_COUNT)]
@@ -67,7 +68,7 @@ def _saturate_bookings(driver: WebDriver, logger: ILogger) -> TestChain:
 
     def _book(visit_date: str) -> TestChain:
         """Build the two drive_pages that book and confirm one appointment."""
-        return [
+        chain = (
             drive_page(
                 act(on_appointment, open_appointment_page)
                 .failure(log_error(f"Failed to open appointment form ({visit_date})"))
@@ -92,7 +93,9 @@ def _saturate_bookings(driver: WebDriver, logger: ILogger) -> TestChain:
                 .failure(log_error(f"Booking not confirmed ({visit_date})"))
                 .success(log_success(f"Booking confirmed ({visit_date})")),
             ),
-        ]
+        )
+
+        return chain
 
     return [page for visit_date in _VISIT_DATES for page in _book(visit_date)]
 
@@ -107,7 +110,7 @@ def _scenario_saturation_booking(driver: WebDriver, logger: ILogger) -> TestChai
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))
@@ -124,7 +127,9 @@ def _scenario_saturation_booking(driver: WebDriver, logger: ILogger) -> TestChai
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_saturation_booking = create_selenium_test(

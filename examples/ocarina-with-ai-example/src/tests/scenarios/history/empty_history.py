@@ -52,7 +52,7 @@ def _scenario_empty_history(driver: WebDriver, logger: ILogger) -> TestChain:
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to navigate to history page"))
@@ -80,7 +80,9 @@ def _scenario_empty_history(driver: WebDriver, logger: ILogger) -> TestChain:
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_empty_history = create_selenium_test(

@@ -2,8 +2,8 @@
 
 Flow:
   open appointment form → fill (facility, program, valid date, comment)
-  → press Enter on the visit date field → verify NOT confirmed
-  (passes when the datepicker widget intercepts Enter as expected)
+  → press Enter on the visit date field
+  → verify the calendar is open and the form was not sent
 
 The Bootstrap datepicker over the visit-date input swallows Enter to toggle its
 calendar overlay instead of submitting the enclosing form. This scenario asserts
@@ -20,12 +20,13 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICARE, TOKYO
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
     press_enter_on_visit_date,
+    verify_enter_opened_the_calendar,
 )
-from lib.connectors.test_steps.confirmation import verify_booking_not_confirmed
 from lib.dates import in_days
 from lib.ext.ocarina.adapters.agnostic.act import act
 from lib.ext.ocarina.adapters.selenium.logs import (
@@ -34,7 +35,6 @@ from lib.ext.ocarina.adapters.selenium.logs import (
     create_log_success_and_take_screenshot,
 )
 from pages.appointment import AppointmentPage
-from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
@@ -48,7 +48,6 @@ def _scenario_enter_on_visit_date_no_submit(
 ) -> TestChain:
     """Press Enter on the visit date field and verify the form is not submitted."""
     on_appointment = AppointmentPage(driver=driver)
-    on_confirmation = ConfirmationPage(driver=driver)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)
@@ -56,7 +55,7 @@ def _scenario_enter_on_visit_date_no_submit(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment form"))
@@ -64,8 +63,8 @@ def _scenario_enter_on_visit_date_no_submit(
             act(
                 on_appointment,
                 fill_appointment(
-                    facility="Tokyo CURA Healthcare Center",
-                    program="Medicare",
+                    facility=TOKYO,
+                    program=MEDICARE,
                     visit_date=in_days(7),
                     comment="Datepicker Enter key test",
                 ),
@@ -74,10 +73,8 @@ def _scenario_enter_on_visit_date_no_submit(
             .success(log_success("Filled form with valid date")),
             act(on_appointment, press_enter_on_visit_date)
             .failure(log_error("Failed to send Enter to visit date field"))
-            .success(log_and_screenshot("Sent Enter to visit date field")),
-        ),
-        drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
+            .success(log_success("Sent Enter to visit date field")),
+            act(on_appointment, verify_enter_opened_the_calendar)
             .failure(
                 log_error(
                     "Form submitted via Enter on visit date — datepicker"
@@ -91,7 +88,9 @@ def _scenario_enter_on_visit_date_no_submit(
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_enter_on_visit_date_no_submit = create_selenium_test(

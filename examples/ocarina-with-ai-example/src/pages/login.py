@@ -3,8 +3,10 @@
 import random
 from typing import TYPE_CHECKING, final
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as ec
@@ -32,25 +34,24 @@ class LoginPage(SeleniumTitleMixin, POMBase):
         """Initialize login page."""
         self._driver = driver
         self._url = url
-        timeout = get_timeout()
         self._submit_dispatchers: dict[str, Effect] = {
             "click_login_button": lambda: (
-                WebDriverWait(self._driver, timeout)
+                WebDriverWait(self._driver, get_timeout())
                 .until(ec.element_to_be_clickable(self._btn_login))
                 .click()
             ),
             "enter_on_username_field": lambda: (
-                WebDriverWait(self._driver, timeout)
+                WebDriverWait(self._driver, get_timeout())
                 .until(ec.element_to_be_clickable(self._txt_username))
                 .send_keys(Keys.ENTER)
             ),
             "enter_on_password_field": lambda: (
-                WebDriverWait(self._driver, timeout)
+                WebDriverWait(self._driver, get_timeout())
                 .until(ec.element_to_be_clickable(self._txt_password))
                 .send_keys(Keys.ENTER)
             ),
             "enter_on_focused_login_button": lambda: (
-                WebDriverWait(self._driver, timeout)
+                WebDriverWait(self._driver, get_timeout())
                 .until(ec.element_to_be_clickable(self._btn_login))
                 .send_keys(Keys.ENTER)
             ),
@@ -85,9 +86,13 @@ class LoginPage(SeleniumTitleMixin, POMBase):
     def verify(self, *, timeout: float | None = None) -> LoginPage:
         """Verify we're on the login page by checking for login form."""
         resolved_timeout = timeout if timeout is not None else get_timeout()
-        WebDriverWait(self._driver, resolved_timeout).until(
-            ec.presence_of_element_located(self._txt_username)
-        )
+        try:
+            WebDriverWait(self._driver, resolved_timeout).until(
+                ec.presence_of_element_located(self._txt_username)
+            )
+        except TimeoutException as exc:
+            msg = "The login form is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_login_success(self) -> LoginPage:

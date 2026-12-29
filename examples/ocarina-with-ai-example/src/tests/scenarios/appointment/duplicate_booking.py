@@ -26,6 +26,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICARE, TOKYO
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
@@ -33,7 +34,7 @@ from lib.connectors.test_steps.appointment import (
 )
 from lib.connectors.test_steps.confirmation import (
     verify_booking_confirmed,
-    verify_booking_not_confirmed,
+    verify_booking_rejected,
 )
 from lib.connectors.test_steps.history import (
     open_history_page,
@@ -41,6 +42,7 @@ from lib.connectors.test_steps.history import (
     verify_history_page,
 )
 from lib.dates import in_days
+from lib.errors import DuplicateBookingAcceptedError
 from lib.ext.ocarina.adapters.agnostic.act import act
 from lib.ext.ocarina.adapters.selenium.logs import (
     create_just_log_error,
@@ -57,9 +59,9 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
-_FACILITY = "Tokyo CURA Healthcare Center"
+_FACILITY = TOKYO
 _DATE = in_days(30)
-_PROGRAM = "Medicare"
+_PROGRAM = MEDICARE
 
 
 def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain:
@@ -74,7 +76,7 @@ def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment form (first)"))
@@ -119,7 +121,13 @@ def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain
             .success(log_and_screenshot("Submitted duplicate (expecting rejection)")),
         ),
         drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
+            act(
+                on_confirmation,
+                verify_booking_rejected(
+                    gap=DuplicateBookingAcceptedError,
+                    message="CURA confirmed the same facility, date and program twice",
+                ),
+            )
             .failure(log_error("Duplicate booking accepted — no uniqueness constraint"))
             .success(log_and_screenshot("Duplicate booking correctly rejected")),
         ),
@@ -138,7 +146,9 @@ def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_duplicate_booking = create_selenium_test(

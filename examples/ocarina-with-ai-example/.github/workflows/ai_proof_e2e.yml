@@ -112,7 +112,7 @@ jobs:
         run: |
           sync
           find $GITHUB_WORKSPACE/.screenshots -type f 2>/dev/null || true
-          find $GITHUB_WORKSPACE/.ocarina_logs -type f 2>/dev/null || true
+          find $GITHUB_WORKSPACE/.ocarina_logs* -type f 2>/dev/null || true
           find $GITHUB_WORKSPACE/.reports -type f 2>/dev/null || true
 
       - name: Upload screenshots
@@ -123,17 +123,17 @@ jobs:
           path: .screenshots/
           retention-days: 30
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.browser }}
-          path: .ocarina_logs/
+          path: .ocarina_logs*/
           retention-days: 30
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Upload reports
         if: always()
@@ -143,4 +143,4 @@ jobs:
           path: .reports/
           retention-days: 30
           include-hidden-files: true
-          if-no-files-found: ignore
+          if-no-files-found: error

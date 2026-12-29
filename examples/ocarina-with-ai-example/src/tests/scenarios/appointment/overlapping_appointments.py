@@ -26,6 +26,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICAID, MEDICARE, SEOUL, TOKYO
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
@@ -33,9 +34,10 @@ from lib.connectors.test_steps.appointment import (
 )
 from lib.connectors.test_steps.confirmation import (
     verify_booking_confirmed,
-    verify_booking_not_confirmed,
+    verify_booking_rejected,
 )
 from lib.dates import in_days
+from lib.errors import OverlappingBookingAcceptedError
 from lib.ext.ocarina.adapters.agnostic.act import act
 from lib.ext.ocarina.adapters.selenium.logs import (
     create_just_log_error,
@@ -65,7 +67,7 @@ def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> Te
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment form (Tokyo)"))
@@ -73,8 +75,8 @@ def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> Te
             act(
                 on_appointment,
                 fill_appointment(
-                    facility="Tokyo CURA Healthcare Center",
-                    program="Medicare",
+                    facility=TOKYO,
+                    program=MEDICARE,
                     visit_date=_OVERLAPPING_DATE,
                     comment="Geo-conflict test: Tokyo appointment",
                 ),
@@ -97,8 +99,8 @@ def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> Te
             act(
                 on_appointment,
                 fill_appointment(
-                    facility="Seoul CURA Healthcare Center",
-                    program="Medicaid",
+                    facility=SEOUL,
+                    program=MEDICAID,
                     visit_date=_OVERLAPPING_DATE,
                     comment="Geo-conflict test: Seoul same date (impossible)",
                 ),
@@ -110,7 +112,13 @@ def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> Te
             .success(log_and_screenshot("Submitted Seoul (expecting rejection)")),
         ),
         drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
+            act(
+                on_confirmation,
+                verify_booking_rejected(
+                    gap=OverlappingBookingAcceptedError,
+                    message="CURA confirmed Tokyo and Seoul on the same day",
+                ),
+            )
             .failure(
                 log_error(
                     "Geographic impossibility accepted — same-day"
@@ -119,7 +127,9 @@ def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> Te
             )
             .success(log_and_screenshot("Geographic conflict correctly rejected")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_overlapping_appointments = create_selenium_test(

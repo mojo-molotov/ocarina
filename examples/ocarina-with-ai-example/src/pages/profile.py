@@ -2,8 +2,10 @@
 
 from typing import TYPE_CHECKING, final
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
@@ -35,9 +37,13 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
     def verify(self, *, timeout: float | None = None) -> ProfilePage:
         """Verify the profile section is loaded."""
         resolved = timeout if timeout is not None else get_timeout()
-        WebDriverWait(self._driver, resolved).until(
-            ec.presence_of_element_located(self._section)
-        )
+        try:
+            WebDriverWait(self._driver, resolved).until(
+                ec.presence_of_element_located(self._section)
+            )
+        except TimeoutException as exc:
+            msg = "The profile section is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_profile_inaccessible(self) -> ProfilePage:
@@ -55,5 +61,5 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
         )
         if count != 0:
             msg = f"Profile section has {count} editable field(s); expected none"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self

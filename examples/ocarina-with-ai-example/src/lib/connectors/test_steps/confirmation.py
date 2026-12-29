@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lib.errors import KnownGapError
     from pages.confirmation import ConfirmationPage
 
 
@@ -13,9 +14,15 @@ def verify_booking_confirmed(p: ConfirmationPage) -> ConfirmationPage:
     return p.verify()
 
 
-def verify_booking_not_confirmed(p: ConfirmationPage) -> ConfirmationPage:
-    """Assert booking was rejected: confirmation must not appear."""
-    return p.verify_not_confirmed()
+def verify_booking_rejected(
+    *, gap: type[KnownGapError], message: str
+) -> Callable[[ConfirmationPage], ConfirmationPage]:
+    """Assert CURA rejected the booking, or raise the known gap it proves."""
+
+    def unwrapped(p: ConfirmationPage) -> ConfirmationPage:
+        return p.verify_rejected(gap=gap, message=message)
+
+    return unwrapped
 
 
 def verify_facility_on_confirmation(

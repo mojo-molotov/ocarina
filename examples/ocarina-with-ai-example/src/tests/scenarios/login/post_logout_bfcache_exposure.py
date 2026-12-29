@@ -69,7 +69,7 @@ def _scenario_post_logout_bfcache_exposure(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))
@@ -105,7 +105,9 @@ def _scenario_post_logout_bfcache_exposure(
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_post_logout_bfcache_exposure = create_selenium_test(

@@ -50,7 +50,7 @@ def _scenario_sidebar_login_navigation(driver: WebDriver, logger: ILogger) -> Te
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_home, open_home_page)
             .failure(log_error("Failed to open the homepage"))
@@ -63,11 +63,15 @@ def _scenario_sidebar_login_navigation(driver: WebDriver, logger: ILogger) -> Te
             act(on_sidebar, navigate_to_login_via_sidebar)
             .failure(log_error("Sidebar Login link did not navigate"))
             .success(log_success("Clicked Login in the sidebar")),
+        ),
+        drive_page(
             act(on_login, verify_login_page)
             .failure(log_error("Login page did not load from sidebar link"))
             .success(log_and_screenshot("Sidebar Login link → login page")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_sidebar_login_navigation = create_selenium_test(

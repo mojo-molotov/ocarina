@@ -7,9 +7,9 @@ Flow (each case):
 Cases (inline dataset — tiny, lives only here):
 - Invalid Credentials             — invalid_user / invalid_password
 - Empty Credentials               — empty username + empty password
-- Wrong-Case Username (lowercase) — john doe / ThisIsNotAPassword
+- Wrong-Case Username (lowercase) — the demo username in lowercase, right password
   (CURA's `===` comparison is case-sensitive)
-- Wrong-Case Username (uppercase) — JOHN DOE / ThisIsNotAPassword
+- Wrong-Case Username (uppercase) — the same in uppercase
 
 Pre-fragments: (none) — fresh unauthenticated browser is the entry condition
 Post-fragments: (none)
@@ -22,6 +22,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.credentials import DEMO_PASSWORD, DEMO_USERNAME
 from lib.connectors.test_steps.login import (
     login_with_credentials,
     open_login_page,
@@ -66,13 +67,13 @@ _failed_login_cases: Sequence[FailedLoginCase] = (
     ),
     FailedLoginCase(
         label="Wrong-Case Username (lowercase)",
-        username="john doe",
-        password="ThisIsNotAPassword",  # noqa: S106
+        username=DEMO_USERNAME.lower(),
+        password=DEMO_PASSWORD,
     ),
     FailedLoginCase(
         label="Wrong-Case Username (uppercase)",
-        username="JOHN DOE",
-        password="ThisIsNotAPassword",  # noqa: S106
+        username=DEMO_USERNAME.upper(),
+        password=DEMO_PASSWORD,
     ),
 )
 
@@ -89,23 +90,23 @@ def _create_failed_login_scenario(case: FailedLoginCase) -> SeleniumTestScenario
             driver=driver, logger=logger
         )
 
-        return Scenario(
-            test_chain=[
-                drive_page(
-                    act(on_login, open_login_page)
-                    .failure(log_error("Failed to open login page"))
-                    .success(log_success("Opened login page")),
-                    act(on_login, login_with_credentials(case.username, case.password))
-                    .failure(log_error("Failed to submit login form"))
-                    .success(log_success(f"Submitted login: {case.label.lower()}")),
-                    act(on_login, verify_login_failed)
-                    .failure(
-                        log_error(f"Error message not shown after {case.label.lower()}")
-                    )
-                    .success(log_and_screenshot("Login error message displayed")),
-                ),
-            ]
+        chain = (
+            drive_page(
+                act(on_login, open_login_page)
+                .failure(log_error("Failed to open login page"))
+                .success(log_success("Opened login page")),
+                act(on_login, login_with_credentials(case.username, case.password))
+                .failure(log_error("Failed to submit login form"))
+                .success(log_success(f"Submitted login: {case.label.lower()}")),
+                act(on_login, verify_login_failed)
+                .failure(
+                    log_error(f"Error message not shown after {case.label.lower()}")
+                )
+                .success(log_and_screenshot("Login error message displayed")),
+            ),
         )
+
+        return Scenario(test_chain=chain)
 
     return _scenario
 

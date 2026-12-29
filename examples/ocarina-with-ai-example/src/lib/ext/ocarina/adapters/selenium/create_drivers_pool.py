@@ -15,8 +15,11 @@ than a consumer one — disable the password manager and its leak detection at
 driver-build time. This is a fixed environment requirement, not a per-run
 choice, so it lives here and not behind a CLI flag.
 
-Only chrome needs the treatment; firefox / edge / safari delegate to Ocarina
-unchanged.
+Only chrome needs the treatment; firefox / edge / safari delegate to Ocarina.
+
+Every browser gets an implicit wait of 0. The page objects wait explicitly, and next
+to an explicit wait an implicit one makes each empty `find_elements()` last the whole
+timeout.
 """
 
 import atexit
@@ -39,7 +42,7 @@ if TYPE_CHECKING:
 
 
 def _build_clean_chrome(
-    *, profile_path: str, driver_path: str, headless: bool, wait_timeout: int
+    *, profile_path: str, driver_path: str, headless: bool
 ) -> Chrome:
     """Build chrome with the consumer password manager and leak detection off."""
     service = ChromeService(executable_path=driver_path)
@@ -62,7 +65,7 @@ def _build_clean_chrome(
     options.add_argument("--disable-features=PasswordLeakDetection")
 
     driver = Chrome(service=service, options=options)
-    driver.implicitly_wait(wait_timeout)
+    driver.implicitly_wait(0)
     return driver
 
 
@@ -82,7 +85,7 @@ def create_selenium_drivers_pool(  # noqa: PLR0913
     Mirrors `ocarina.infra.selenium.create_drivers_pool.create_selenium_drivers_pool`
     — same signature, same pool wiring — but routes chrome through a builder that
     disables the consumer password manager. Every other browser delegates to
-    Ocarina's `create_selenium_driver` unchanged.
+    Ocarina's `create_selenium_driver`. No browser keeps an implicit wait.
     """
     if browser == "chrome":
         resolved_driver_path = str(Path(driver_path).resolve())
@@ -93,7 +96,6 @@ def create_selenium_drivers_pool(  # noqa: PLR0913
                     profile_path=_profile_path,
                     driver_path=resolved_driver_path,
                     headless=headless,
-                    wait_timeout=wait_timeout,
                 ),
                 profile_path=profile_path,
                 tmp_dir_prefix=tmp_dir_prefix,
@@ -103,7 +105,7 @@ def create_selenium_drivers_pool(  # noqa: PLR0913
     else:
 
         def _create_other() -> BuiltSeleniumWebDriver:
-            return create_selenium_driver(
+            driver, dispose = create_selenium_driver(
                 browser=browser,
                 driver_path=driver_path,
                 headless=headless,
@@ -111,6 +113,8 @@ def create_selenium_drivers_pool(  # noqa: PLR0913
                 profile_path=profile_path,
                 tmp_dir_prefix=tmp_dir_prefix,
             )
+            driver.implicitly_wait(0)
+            return driver, dispose
 
         create_driver = _create_other
 

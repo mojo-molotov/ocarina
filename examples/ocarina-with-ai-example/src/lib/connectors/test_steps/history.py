@@ -18,11 +18,6 @@ def verify_history_page(p: HistoryPage) -> HistoryPage:
     return p.verify()
 
 
-def verify_has_appointments(p: HistoryPage) -> HistoryPage:
-    """Assert at least one appointment card is visible in history."""
-    return p.verify_has_appointments()
-
-
 def verify_history_is_empty(p: HistoryPage) -> HistoryPage:
     """Assert no appointment cards are present (REQ-HIST-4 empty state)."""
     return p.verify_is_empty()

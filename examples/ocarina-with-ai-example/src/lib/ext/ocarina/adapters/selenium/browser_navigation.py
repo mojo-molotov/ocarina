@@ -12,6 +12,9 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 if TYPE_CHECKING:
     from selenium.webdriver.remote.webdriver import WebDriver
 
+# `forward()` answers at once when there is a page to go to.
+_FORWARD_WINDOW: float = 2.0
+
 
 class SeleniumBackAndForwardNavigationMixin:
     """Adds browser back/forward navigation to a Selenium POM.
@@ -38,5 +41,5 @@ class SeleniumBackAndForwardNavigationMixin:
         pre_url = self._driver.current_url
         self._driver.forward()
         with contextlib.suppress(TimeoutException):
-            WebDriverWait(self._driver, get_timeout()).until(ec.url_changes(pre_url))
+            WebDriverWait(self._driver, _FORWARD_WINDOW).until(ec.url_changes(pre_url))
         return self

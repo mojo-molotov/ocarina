@@ -1,7 +1,7 @@
 # CURA Healthcare Service — Functional Requirements Document
 
-**Document Version:** 1.9  
-**Date:** 2026-05-06  
+**Document Version:** 2.0  
+**Date:** 2026-12-29  
 **Status:** Discovery Phase (from application enumeration)  
 **Scope:** Functional requirements for CURA Healthcare Service demo application  
 **Application URL:** https://katalon-demo-cura.herokuapp.com/
@@ -455,11 +455,11 @@ CURA Healthcare Service allows patients to:
 ### 9.1 Server-Side Date Validation Gap
 
 - **Issue:** Visit date field marked `required` (client-side HTML5 attribute) but server does not enforce validation
-- **Evidence:** Removing the `required` attribute via JavaScript and submitting an empty date produces a confirmation — server accepts the booking
-  without a date, confirming the absence of server-side validation.
+- **Evidence:** `appointment.php` compares the names of the submitted fields with a fixed list, then stores them. It never reads the value of
+  `visit_date` (`IDENTIFIED_GAPS.md` §G-DATA-1).
 - **Impact:** Invalid appointments can be created; data integrity risk
-- **Status: BUG / GAP** — Test `Appointment - Server accepts empty date when client bypass applied (FRD §9.1 gap)` intentionally fails to document
-  this. The client-side validation test (`Appointment - Missing visit date is correctly rejected`) still passes.
+- **Status: BUG / GAP**, documented from the source. No test: a user cannot send an empty date, and the suite does not modify the page to do it. The
+  client-side validation test (`Appointment - Missing visit date is correctly rejected`) passes.
 - **Recommendation:** Implement server-side date format and presence validation before booking confirmation
 
 ### 9.2 Profile Page Not Implemented
@@ -614,6 +614,7 @@ check, no rate limit. The following scenarios have been tested:
 
 | Version | Date       | Author     | Changes                                                                                                                                          |
 | ------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2.0     | 2026-12-29 | QA Analyst | §9.1: documented from the source instead of a test that removed the `required` attribute                                                         |
 | 1.9     | 2026-05-06 | QA Analyst | Added §9.8: history ordering reversed — CURA shows earliest date first, contradicting REQ-HIST-3; reclassified ordering test as intentional FAIL |
 | 1.8     | 2026-05-05 | QA Analyst | Added unauthenticated /profile.php redirect test; all three protected pages now verified; corrected document version header                      |
 | 1.7     | 2026-05-05 | QA Analyst | Verified REQ-AUTH-2 post-logout invalidation and unauthenticated appointment redirect; confirmed REQ-HIST-3 ordering and REQ-PROF-1 empty state  |

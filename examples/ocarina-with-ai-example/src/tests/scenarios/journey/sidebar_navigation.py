@@ -60,11 +60,13 @@ def _scenario_sidebar_navigation(driver: WebDriver, logger: ILogger) -> TestChai
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_sidebar, navigate_to_history_via_sidebar)
             .failure(log_error("Sidebar History link did not navigate"))
             .success(log_success("Clicked History in the sidebar")),
+        ),
+        drive_page(
             act(on_history, verify_history_page)
             .failure(log_error("History page did not load from sidebar link"))
             .success(log_and_screenshot("Sidebar History link → history page")),
@@ -73,6 +75,8 @@ def _scenario_sidebar_navigation(driver: WebDriver, logger: ILogger) -> TestChai
             act(on_sidebar, navigate_to_profile_via_sidebar)
             .failure(log_error("Sidebar Profile link did not navigate"))
             .success(log_success("Clicked Profile in the sidebar")),
+        ),
+        drive_page(
             act(on_profile, verify_profile_page)
             .failure(log_error("Profile page did not load from sidebar link"))
             .success(log_and_screenshot("Sidebar Profile link → profile page")),
@@ -81,11 +85,15 @@ def _scenario_sidebar_navigation(driver: WebDriver, logger: ILogger) -> TestChai
             act(on_sidebar, navigate_home_via_sidebar)
             .failure(log_error("Sidebar Home link did not navigate"))
             .success(log_success("Clicked Home in the sidebar")),
+        ),
+        drive_page(
             act(on_home, verify_homepage)
             .failure(log_error("Homepage did not load from sidebar link"))
             .success(log_and_screenshot("Sidebar Home link → homepage")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_sidebar_navigation = create_selenium_test(

@@ -44,7 +44,7 @@ def _scenario_view_history(driver: WebDriver, logger: ILogger):
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_history, open_history_page)
             .failure(log_error("Failed to open history page"))
@@ -55,7 +55,9 @@ def _scenario_view_history(driver: WebDriver, logger: ILogger):
                 log_and_screenshot("History page accessible: section #history present")
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_view_history = create_selenium_test(

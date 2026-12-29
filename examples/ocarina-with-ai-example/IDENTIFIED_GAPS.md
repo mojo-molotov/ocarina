@@ -53,9 +53,10 @@ Mapping to other docs:
 - **Where:** `appointment.php` performs a key check
   (`array_diff_key($_POST, array("facility" => "", "hospital_readmission" => "", "programs" => "", "visit_date" => "", "comment" => ""))`) but never
   validates the _value_ of `visit_date`.
-- **Symptom:** Submitting an empty visit date after removing the HTML5 `required` attribute via JS produces a confirmation. Submitting yesterday's
-  date produces a confirmation. The booking is appended to history with whatever string the client sent.
-- **Tests:** `Appointment - Server accepts empty date when client bypass applied` (FRD §9.1), `Appointment - Past date booking accepted` (FRD §9.7).
+- **Symptom:** Submitting yesterday's date produces a confirmation. An empty date would too, by reading the code above: the browser's `required`
+  attribute is the only guard. The booking is appended to history with whatever string the client sent.
+- **Tests:** `Appointment - Past date booking accepted` (FRD §9.7). The empty date has no test: a user cannot send it, and this suite does not modify
+  the page to get there (FRD §9.1).
 - **FRD ref:** §9.1, §9.7.
 
 ### G-DATA-2 — No uniqueness or conflict check on bookings

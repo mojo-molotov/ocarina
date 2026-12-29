@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING, final
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common.exceptions import TimeoutException
@@ -10,7 +11,7 @@ from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
 
 from constants.urls import HISTORY_URL
-from lib.errors import BackForwardCacheExposureError
+from lib.errors import BackForwardCacheExposureError, HistoryNotSortedByDateError
 from lib.ext.ocarina.adapters.selenium.browser_navigation import (
     SeleniumBackAndForwardNavigationMixin,
 )
@@ -45,17 +46,13 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
     def verify(self, *, timeout: float | None = None) -> HistoryPage:
         """Verify the history section is loaded."""
         resolved = timeout if timeout is not None else get_timeout()
-        WebDriverWait(self._driver, resolved).until(
-            ec.presence_of_element_located(self._section)
-        )
-        return self
-
-    def verify_has_appointments(self) -> HistoryPage:
-        """Assert at least one appointment card is visible."""
-        cards = self._driver.find_elements(*self._appointment_cards)
-        if not cards:
-            msg = "Expected at least one appointment in history, found none"
-            raise AssertionError(msg)
+        try:
+            WebDriverWait(self._driver, resolved).until(
+                ec.presence_of_element_located(self._section)
+            )
+        except TimeoutException as exc:
+            msg = "The appointment history is not displayed"
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_is_empty(self) -> HistoryPage:
@@ -81,7 +78,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         cards = self._driver.find_elements(*self._appointment_cards)
         if not cards:
             msg = "Expected at least one appointment in history, found none"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         if visit_date is None:
             return cards[0]
         for card in cards:
@@ -89,7 +86,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             if headings and headings[0].text.strip() == visit_date:
                 return card
         msg = f"No history card found with visit date '{visit_date}'"
-        raise AssertionError(msg)
+        raise PageVerificationError(msg)
 
     def verify_booking_in_history(
         self,
@@ -116,14 +113,14 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             els = card.find_elements(By.XPATH, f".//*[@id='{field_id}']")
             if not els:
                 msg = f"History card field '{field_id}' not found"
-                raise AssertionError(msg)
+                raise PageVerificationError(msg)
             actual = els[0].text
             if actual != value:
                 msg = (
                     f"History card '{field_id}' mismatch:"
                     f" expected '{value}', got '{actual}'"
                 )
-                raise AssertionError(msg)
+                raise PageVerificationError(msg)
         return self
 
     def verify_facility_in_history(self, expected: str) -> HistoryPage:
@@ -133,7 +130,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
             if expected in el.text:
                 return self
         msg = f"No appointment card found with facility '{expected}'"
-        raise AssertionError(msg)
+        raise PageVerificationError(msg)
 
     def verify_visit_dates_in_history(
         self, expected_dates: Sequence[str]
@@ -149,7 +146,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         missing = [d for d in expected_dates if d not in headings]
         if missing:
             msg = f"History missing cards for visit dates: {missing}"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         return self
 
     def verify_date_order_in_history(
@@ -165,14 +162,14 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         missing = {first_in_list, second_in_list} - positions.keys()
         if missing:
             msg = f"History cards not found for dates: {missing}"
-            raise AssertionError(msg)
+            raise PageVerificationError(msg)
         if positions[first_in_list] >= positions[second_in_list]:
             msg = (
                 f"History ordering: expected '{first_in_list}' before"
                 f" '{second_in_list}', got indices"
                 f" {positions[first_in_list]} vs {positions[second_in_list]}"
             )
-            raise AssertionError(msg)
+            raise HistoryNotSortedByDateError(msg)
         return self
 
     def verify_history_inaccessible(self) -> HistoryPage:
@@ -201,7 +198,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         `BackForwardCacheExposureError` (a dedicated, non-transient exception:
         the finding is deterministic and must never be auto-retried). If the
         reload does not redirect, the server itself is failing to invalidate —
-        the worse finding, raised as a plain `AssertionError`.
+        the worse finding, raised as a `PageVerificationError`.
         """
         if "history.php" not in self._driver.current_url:
             return self
@@ -215,7 +212,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                 "History page still reachable after logout even on a forced"
                 " reload — the server is not invalidating the session"
             )
-            raise AssertionError(msg) from exc
+            raise PageVerificationError(msg) from exc
         msg = (
             "Back-button restored the authenticated history view from the"
             " browser's back-forward cache: the view was on screen after"

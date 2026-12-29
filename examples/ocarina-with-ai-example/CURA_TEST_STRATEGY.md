@@ -2,7 +2,7 @@
 
 **Application:** CURA Healthcare Service — https://katalon-demo-cura.herokuapp.com/  
 **Reference FRD:** `CURA_FRD.md`  
-**Date:** 2026-05-05
+**Date:** 2026-12-29
 
 ---
 
@@ -52,17 +52,20 @@ Paired with a `CURA_FRD.md` note when a gap is found.
 Exercises usage patterns that a well-designed healthcare system should prevent but CURA does not. These tests **intentionally fail** against the
 current build to document the gap; they will pass once CURA enforces the missing constraint.
 
-Implementation rule: gap tests must fail with a clear, specific message — not a generic `TimeoutException`. They use
-`ConfirmationPage.verify_not_confirmed()`, which checks `url_contains("appointment.php")` (fast, not DOM-dependent, not blocked by HTML5 validation
-popups). The assertion window is fixed at `_NOT_CONFIRMED_TIMEOUT` (10 s, defined in `confirmation.py`) and is intentionally **independent of
-`--wait-timeout`**: bumping the global wait flag for driver stability must not silently inflate every gap test's assertion budget.
+Implementation rule: a gap test fails with an error named after the gap, a subclass of `KnownGapError` (`src/lib/errors.py`), never with a
+`TimeoutException` or an `AssertionError`. That error is not in `transient_errors`, so the test fails once, without a retry, and the report names the
+gap. For bookings, `ConfirmationPage.verify_rejected()` raises it as soon as the confirmation page is reached. Its window is fixed (10 s,
+`_REJECTION_WINDOW`) and is intentionally **independent of `--wait-timeout`**: raising the global wait for driver stability must not lengthen every
+gap test.
 
 Distinguishing a gap test from a validation pass:
 
 - **Gap test (intentionally FAILS):** CURA _should_ reject X but doesn't. The test asserts rejection; the failure documents the gap.
 - **Validation test (PASSES):** CURA _does_ correctly reject X. The test asserts rejection; the pass confirms the validation still works.
 
-Each assertive gap test is paired with a `CURA_FRD.md` §9.x entry and an `IDENTIFIED_GAPS.md` row.
+Each assertive gap test is paired with a `CURA_FRD.md` §9.x entry and an `IDENTIFIED_GAPS.md` row. The reverse is not true: a gap that only shows once
+the page is modified, such as the missing server-side date check (§9.1), is documented from CURA's source and not tested. This suite does what a user
+can do.
 
 ### Exploratory / observed-behaviour
 
@@ -147,10 +150,9 @@ in the assertions — the _outcome_ asserted is always deterministic; only the _
 | Book appointment — Tokyo + hospital readmission                             | Happy path      | PASS — all confirmation fields verified (facility, readmission, program, date, comment)  |
 | Book appointment — Hongkong, no readmission                                 | Happy path      | PASS — all confirmation fields verified                                                  |
 | Book appointment — Seoul, no readmission                                    | Happy path      | PASS — all confirmation fields verified                                                  |
-| Book appointment without visit date                                         | Unhappy path    | PASS — required-field validation blocks submission                                       |
-| Enter on visit date field — datepicker intercepts, form not submitted       | Edge case       | PASS — Bootstrap datepicker intercepts Enter; no form submission                         |
+| Book appointment without visit date                                         | Unhappy path    | PASS — the browser reports the date as missing and sends nothing                         |
+| Enter on visit date field — datepicker intercepts, form not submitted       | Edge case       | PASS — the calendar opens; the form is not sent                                          |
 | Book appointment with yesterday's date                                      | Business attack | **INTENTIONAL FAIL** — past-date booking accepted (FRD §9.7 gap)                         |
-| Book appointment without date after removing required attribute             | Business attack | **INTENTIONAL FAIL** — server accepts empty date (FRD §9.1 gap)                          |
 | Duplicate booking (same patient, same facility, same date, same programme)  | Business attack | **INTENTIONAL FAIL** — CURA accepts exact duplicate booking (FRD §9.6 gap)               |
 | Same-day booking at geographically remote facilities (ghost-booking attack) | Business attack | **INTENTIONAL FAIL** — CURA accepts same-day booking at a second facility (FRD §9.6 gap) |
 | Rapid-fire booking across 5 different dates at the same facility            | Edge case       | PASS — distinct slots accepted, no rate limit observed                                   |
@@ -202,12 +204,16 @@ E2E Cycle
        │                               and profile access
        │
        ├─ Appointments
-       │    ├─ Booking               — happy paths (×3 data-driven), unhappy path,
-       │    │                           business attack tests (×3), edge case
-       │    └─ History               — view history
+       │    ├─ Booking               — happy paths (×3 data-driven),
+       │    │                           unhappy path (missing visit date),
+       │    │                           business attacks (×3: past date, duplicate,
+       │    │                           same day at two facilities),
+       │    │                           edge cases (×2: Enter on the date field,
+       │    │                           5 rapid bookings)
+       │    └─ History               — view history, empty state
        │
        ├─ Profile
-       │    └─ Profile access        — authenticated access; empty state confirmed
+       │    └─ Profile access        — authenticated access, no editable field
        │
        └─ User journeys
             └─ Cross-feature flows   — book and verify all fields in history,
@@ -227,65 +233,55 @@ raising a breach-detection modal on the public demo credential, which the chrome
 
 ## 7. Pass / fail criteria
 
-**Current expected outcome against the live CURA build.** Do **not** track a pass/fail total: `--workers 3` randomly clones single-test suites (the
-`[COPY N]` runs), so any raw count is inflated, run-dependent, and meaningless. What is stable — and what a reviewer should check — is the
-_categories_ below: which tests pass, which are intentionally red, and which are the documented cross-browser reds.
+**Expected outcome against the live CURA build.** Do **not** track a total: `--workers 3` clones the single-test suites (the `[COPY N]` runs), so a
+raw count depends on the run. Check the categories.
 
-- **Everything passes on both browsers except the two categories that follow** — every happy path, unhappy path, edge case, and cross-feature flow:
-  datepicker Enter behaviour, case-sensitive authentication, logout via both the sidebar link and the logout URL, sidebar navigation links,
-  server-side session invalidation on reload, the back-button BFcache exposure check, the back/forward frenetic stress, the rapid logout-relogin
-  session-bleed probe, and the rest.
-- **Intentional gap fails — red on both browsers, by design:** past-date booking (§9.7), server-side date bypass (§9.1), history rendered in
-  submission order rather than by date (§9.8), duplicate booking accepted (§9.6), same-day geographic impossibility (§9.6). Each stays red until CURA
-  enforces the missing constraint.
-- **Expected cross-browser reds — red on chrome, green on firefox:** `Logout - Back-button does not restore authenticated history view` and
-  `Logout - Session holds under back-forward stress (3 cycles)`. Chrome's back-forward cache restores the `no-store` history view after logout with no
-  server round-trip (FRD §9.11, `IDENTIFIED_GAPS.md` §B-BROWSER-1) — one checks a single back-press, the other that it holds under repeated
-  back/forward churn. Documented browser-behaviour findings, not regressions — the companion
-  `Logout - Server-side session invalidation enforced on reload` passes on both browsers, proving CURA's server-side invalidation is correct.
-- **Under `--workers 3`**: tests that do rapid 2nd-in-a-row POSTs (saturation, history ordering's second booking) can hit the §A-ENV-1 / FRD §9.10
-  shared-dyno contention flake. This is matrix-wide — three browser instances hammering one Heroku eco dyno — not a browser-specific quirk; it has
-  reproduced on chrome and any browser is exposed. `TimeoutException` is in `transient_errors`, so a single occurrence auto-retries; a failure
-  surviving all retries with that signature is the documented artifact, not a regression.
+| Category           | Firefox | Chrome | Tests                                                    |
+| ------------------ | ------- | ------ | -------------------------------------------------------- |
+| Known gaps of CURA | red     | red    | The first four rows of §8                                |
+| Back-forward cache | green   | red    | The last two rows of §8                                  |
+| Everything else    | green   | green  | Happy and unhappy paths, edge cases, cross-feature flows |
 
-Note on per-day uniqueness: CURA has no enforced per-day uniqueness constraint. Earlier local observations of rejection were coincidental — caused by
-pre-existing account state from prior runs on those specific calendar dates. With a clean CI environment and `--workers 3`, CURA accepts all bookings
-including exact duplicates and same-day overlapping facilities. Both are confirmed §9.6 gaps.
+A red outside this table is a regression, or a network error that survived its retries. A green inside it means that CURA, or the browser, changed:
+find out which before touching the test.
 
-Note on saturation test: passes when the Heroku instance is warm (first requests already handled). When Heroku is cold (dyno sleeping), booking 2
-confirmation may time out; `TimeoutException ⊆ WebDriverException` triggers auto-retry. Treat a saturation fail on first run after inactivity as a
-known cold-start flake, not a regression.
+### Retries
 
-Note on `--workers 3` shared-dyno contention: when three browser workers post second-in-a-row requests within the same moment against a single Heroku
-eco dyno, the dyno intermittently fails to redirect one of them — the POST appears accepted but no confirmation/redirect lands within 10 s. This is
-matrix-wide (three instances hammering one low-concurrency dyno), not a browser-specific quirk; it reproduced on chrome in this campaign's runs and
-any browser is exposed. Not a CSRF problem — per §9.9 the deployed forms have no token — and not a SUT bug at single-worker (one worker books two
-consecutive appointments cleanly in <1 s each). Shows up in `Saturation` and `Journey - History ordered`, and can false-negative the
-duplicate/overlapping gap tests. `TimeoutException` is in `transient_errors`, so a single occurrence auto-retries; documented here and in
-`IDENTIFIED_GAPS.md` §A-ENV-1 so reviewers don't chase it as a CSRF or driver bug.
+A test is retried when its error is in `transient_errors`: a driver error, a page that did not arrive (`PageVerificationError`), an HTTP error page. 4
+retries at most. A known gap is never retried.
 
-Note on chrome and the password-breach modal: `rapid logout-relogin` once failed on chrome and was wrongly lumped in with the contention flake above.
-The real cause was Chrome's password manager raising a breach-detection modal on the public demo credential, swallowing all post-login input
-(`IDENTIFIED_GAPS.md` §A-ENV-2). The chrome driver adapter now disables the password manager, so the test passes at `--workers 3` on both browsers.
+Two causes are documented, and neither is a defect of CURA or of the suite:
 
-Any failure outside the intentional gap fails and the expected chrome BFcache reds listed above (plus the `--workers 3` contention flake) is either a
-regression or a transient network error. Transient errors are auto-retried; persistent failures require investigation.
+- **Load on the shared dyno** (`IDENTIFIED_GAPS.md` §A-ENV-1, FRD §9.10). With three browsers posting at the same moment, the Heroku dyno sometimes
+  drops the second booking of a session, on any browser. It shows in `Saturation` and in `Journey - History ordered`. In the duplicate and same-day
+  gap tests, a dropped booking looks like a rejection: a green there is only believed after a second run.
+- **Cold dyno.** After a period of inactivity, the first requests are slow. The e2e workflow wakes the dyno first.
 
-Note on the post-logout back-button tests: these are a **permanent security regression guard — do not remove or skip them on any browser.** Three
-tests, each one concern:
+### Post-logout back-button tests
 
-- `Logout - Server-side session invalidation enforced on reload` — forces a server round-trip (reload) and confirms CURA's session invalidation is
-  correct. Green on every browser.
-- `Logout - Back-button does not restore authenticated history view` — checks a single back-press does not redisplay the authenticated view. Green on
-  firefox, **red on chrome**.
-- `Logout - Session holds under back-forward stress (3 cycles)` — checks the same thing holds under repeated back/forward churn. Green on firefox,
-  **red on chrome**.
+A **permanent security guard: do not remove, skip or loosen them on any browser.** Each has one concern:
 
-The chrome reds are the finding: chrome's back-forward cache restores the `no-store` page from a local snapshot with no server round-trip, so the back
-button exposes the authenticated view after logout — both on a single press and on every cycle of churn. Back-forward-cache behaviour varies by
-browser and version, which is exactly what the multi-browser matrix exists to surface (FRD §9.11, `IDENTIFIED_GAPS.md` §B-BROWSER-1). Do not "make the
-matrix green" by loosening these. The detection mechanism — `back()` then `refresh()`, see CLAUDE.md "Confirming a back-forward-cache exposure" — is
-the standard way to tell a BFcache restore apart from a genuine server allow.
+- `Logout - Server-side session invalidation enforced on reload`: CURA closes the session. Green everywhere.
+- `Logout - Back-button does not restore authenticated history view`: one back-press. Red on Chrome.
+- `Logout - Session holds under back-forward stress (3 cycles)`: the same, repeated. Red on Chrome.
+
+Chrome restores the `no-store` page from its back-forward cache, without asking the server (FRD §9.11, `IDENTIFIED_GAPS.md` §B-BROWSER-1). `back()`
+then `refresh()` tells such a cached page from a page that the server allowed.
+
+---
+
+## 8. Known gaps
+
+| Gap                                                          | Affected test                                                               | Error type                        | FRD ref |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- | ------- |
+| Past dates are accepted                                      | `Appointment - Past date booking accepted`                                  | `PastDateBookingAcceptedError`    | §9.7    |
+| The same booking is accepted twice                           | `Appointments - Duplicate booking (same facility, date, program)`           | `DuplicateBookingAcceptedError`   | §9.6    |
+| Two remote facilities are accepted on the same day           | `Appointments - Overlapping appointments (same date, different facilities)` | `OverlappingBookingAcceptedError` | §9.6    |
+| The history follows the order of submission, not the dates   | `Journey - History ordered most-recent date first`                          | `HistoryNotSortedByDateError`     | §9.8    |
+| Chrome only: the view comes back after logout                | `Logout - Back-button does not restore authenticated history view`          | `BackForwardCacheExposureError`   | §9.11   |
+| Chrome only: the same, under repeated back and forward moves | `Logout - Session holds under back-forward stress (3 cycles)`               | `BackForwardCacheExposureError`   | §9.11   |
+
+The missing server-side check of the visit date (§9.1) has no test: see §3.
 
 ---
 
@@ -298,17 +294,5 @@ The `ai_proof_e2e.yml` workflow runs the full cycle on a two-browser matrix:
 | Firefox | geckodriver  | `screenshots-firefox`, `logs-firefox`, `reports-firefox` |
 | Chrome  | chromedriver | `screenshots-chrome`, `logs-chrome`, `reports-chrome`    |
 
-Both jobs run with `fail-fast: false` — a failure in one browser does not abort the other. Both must pass before calling the suite green. The matrix
-is the canonical cross-browser baseline; never collapse it to a single browser to "simplify" a run.
-
----
-
-## 8. Known gaps
-
-| Gap                                                                                                                | Affected test                                                                       | FRD ref |
-| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------- |
-| No temporal validation — past dates accepted without rejection                                                     | `Appointment - Past date booking accepted (FRD §9.7 gap)`                           | §9.7    |
-| No server-side visit date validation — server accepts empty date after client bypass                               | `Appointment - Server accepts empty date when client bypass applied (FRD §9.1 gap)` | §9.1    |
-| No uniqueness constraint — CURA accepts duplicate bookings (same patient, facility, date, programme)               | `Appointments - Duplicate booking (same facility, date, program)`                   | §9.6    |
-| No geographic-conflict detection — CURA accepts same-day bookings at geographically remote facilities              | `Appointments - Overlapping appointments (same date, different facilities)`         | §9.6    |
-| History rendered in submission order — CURA never sorts by visit date, contradicting "most-recent date first" spec | `Journey - History ordered most-recent date first (FRD §4.4)`                       | §9.8    |
+`fail-fast: false`: a failure in one browser does not stop the other. **Both jobs end red as long as the gaps of §8 exist**: compare their reds with
+§7. A missing artifact fails the job too. The matrix is the cross-browser reference; never reduce it to one browser to "simplify" a run.

@@ -16,9 +16,6 @@ from tests.scenarios.appointment.overlapping_appointments import (
 )
 from tests.scenarios.appointment.past_date_booking import test_past_date_booking
 from tests.scenarios.appointment.saturation_booking import test_saturation_booking
-from tests.scenarios.appointment.server_side_date_bypass import (
-    test_server_side_date_bypass,
-)
 
 if TYPE_CHECKING:
     from ocarina.custom_types.selenium.web_drivers_pool import SeleniumWebDriversPool
@@ -32,7 +29,6 @@ def create_booking_suite(*, drivers_pool: SeleniumWebDriversPool) -> TestSuite:
             *book_appointment_tests,
             test_missing_visit_date_validation,
             test_enter_on_visit_date_no_submit,
-            test_server_side_date_bypass,
             test_past_date_booking,
             test_duplicate_booking,
             test_overlapping_appointments,

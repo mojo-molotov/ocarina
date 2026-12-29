@@ -20,6 +20,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICARE, TOKYO
 from constants.credentials import DEMO_PASSWORD, DEMO_USERNAME
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
@@ -60,8 +61,8 @@ if TYPE_CHECKING:
     from selenium.webdriver.remote.webdriver import WebDriver
 
 _N_CYCLES = 3
-_FACILITY = "Tokyo CURA Healthcare Center"
-_PROGRAM = "Medicare"
+_FACILITY = TOKYO
+_PROGRAM = MEDICARE
 _VISIT_DATE = in_days(45)
 _COMMENT = "Session rotation probe — initial booking"
 

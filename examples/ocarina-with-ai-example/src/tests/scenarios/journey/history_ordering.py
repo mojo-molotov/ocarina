@@ -22,6 +22,7 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICARE, TOKYO
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
@@ -50,8 +51,8 @@ if TYPE_CHECKING:
     from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
-_FACILITY = "Tokyo CURA Healthcare Center"
-_PROGRAM = "Medicare"
+_FACILITY = TOKYO
+_PROGRAM = MEDICARE
 _EARLIER_DATE = in_days(130)
 _LATER_DATE = in_days(260)
 _COMMENT_A = "Ordering test - earlier date"
@@ -70,7 +71,7 @@ def _scenario_history_ordering(driver: WebDriver, logger: ILogger) -> TestChain:
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment page"))
@@ -130,7 +131,9 @@ def _scenario_history_ordering(driver: WebDriver, logger: ILogger) -> TestChain:
                 )
             ),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_history_ordering = create_selenium_test(

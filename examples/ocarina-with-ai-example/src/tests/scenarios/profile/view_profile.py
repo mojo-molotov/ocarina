@@ -44,7 +44,7 @@ def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> TestChain:
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_profile, open_profile_page)
             .failure(log_error("Failed to navigate to profile page"))
@@ -56,7 +56,9 @@ def _scenario_view_profile(driver: WebDriver, logger: ILogger) -> TestChain:
             .failure(log_error("Profile has editable fields"))
             .success(log_and_screenshot("Profile confirmed: no editable fields")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_view_profile = create_selenium_test(

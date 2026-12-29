@@ -1,13 +1,20 @@
 """Transient error types (errors that trigger automatic retry).
 
-Only genuinely flaky failures belong here — network blips, driver hiccups. A
-deterministic finding must never be listed: retrying it just burns attempts and
-hides the result. `BackForwardCacheExposureError` (`src/lib/errors.py`) is the
-worked example — it is a plain `Exception`, not a `WebDriverException`, on
-purpose, so it can never be matched here.
+Only failures that a second attempt can cure belong here: a cold dyno, a network
+blip, a driver hiccup, a page that did not arrive in time. A deterministic finding
+must never be listed: every `KnownGapError` (`src/lib/errors.py`) is a plain
+`Exception` on purpose, so it can never be matched here.
 """
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from selenium.common.exceptions import WebDriverException
 from urllib3.exceptions import ReadTimeoutError
 
-transient_errors: tuple[type[Exception], ...] = (WebDriverException, ReadTimeoutError)
+from lib.errors import HttpErrorPageReachedError
+
+transient_errors: tuple[type[Exception], ...] = (
+    HttpErrorPageReachedError,
+    PageVerificationError,
+    WebDriverException,
+    ReadTimeoutError,
+)

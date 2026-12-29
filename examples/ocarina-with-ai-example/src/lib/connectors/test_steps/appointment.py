@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from constants.booking import Facility, Program
     from pages.appointment import AppointmentPage
 
 
@@ -13,14 +14,9 @@ def open_appointment_page(p: AppointmentPage) -> AppointmentPage:
     return p.open()
 
 
-def verify_appointment_page(p: AppointmentPage) -> AppointmentPage:
-    """Verify the appointment form is loaded (submit button present)."""
-    return p.verify()
-
-
 def fill_appointment(
-    facility: str,
-    program: str,
+    facility: Facility,
+    program: Program,
     visit_date: str,
     comment: str,
     *,
@@ -38,8 +34,8 @@ def fill_appointment(
 
 
 def fill_appointment_without_date(
-    facility: str,
-    program: str,
+    facility: Facility,
+    program: Program,
     comment: str,
     *,
     apply_readmission: bool = False,
@@ -65,9 +61,14 @@ def press_enter_on_visit_date(p: AppointmentPage) -> AppointmentPage:
     return p.press_enter_on_visit_date()
 
 
-def bypass_visit_date_validation(p: AppointmentPage) -> AppointmentPage:
-    """Remove the HTML5 required attribute from the visit date field."""
-    return p.remove_visit_date_required()
+def verify_blocked_by_missing_date(p: AppointmentPage) -> AppointmentPage:
+    """Assert the browser refused to send the form without a visit date."""
+    return p.verify_blocked_by_missing_date()
+
+
+def verify_enter_opened_the_calendar(p: AppointmentPage) -> AppointmentPage:
+    """Assert Enter on the visit date opened the calendar and sent nothing."""
+    return p.verify_enter_opened_the_calendar()
 
 
 def verify_appointment_inaccessible(p: AppointmentPage) -> AppointmentPage:

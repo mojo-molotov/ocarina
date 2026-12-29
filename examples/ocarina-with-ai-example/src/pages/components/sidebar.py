@@ -9,8 +9,10 @@ single page, so it is modelled as a shared **component** under
 
 from typing import TYPE_CHECKING, final
 
+from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.wait import WebDriverWait
@@ -52,9 +54,13 @@ class Sidebar(SeleniumTitleMixin, POMBase):
     def verify(self, *, timeout: float | None = None) -> Sidebar:
         """Verify the site-wide sidebar toggle is present."""
         resolved = timeout if timeout is not None else get_timeout()
-        WebDriverWait(self._driver, resolved).until(
-            ec.presence_of_element_located(self._menu_toggle)
-        )
+        try:
+            WebDriverWait(self._driver, resolved).until(
+                ec.presence_of_element_located(self._menu_toggle)
+            )
+        except TimeoutException as exc:
+            msg = "The sidebar is not on the page"
+            raise PageVerificationError(msg) from exc
         return self
 
     def _open_and_click(self, link: tuple[str, str]) -> Sidebar:

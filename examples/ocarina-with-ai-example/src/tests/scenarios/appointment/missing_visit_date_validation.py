@@ -2,13 +2,11 @@
 
 Flow:
   open appointment form → fill (facility, program, comment) without date → submit
-  → verify NOT confirmed
-  (passes when client-side `required` blocks the submission)
+  → verify the browser reports the visit date as missing and sends nothing
 
-Server-side validation is not independently testable via the browser UI because
-the HTML5 `required` attribute blocks the request before it leaves. The companion
-scenario `server_side_date_bypass` strips the attribute via JS and probes the
-server independently (§9.1 gap).
+The server does not check the date at all (§9.1 gap). That is documented from CURA's
+source in IDENTIFIED_GAPS.md §G-DATA-1, not tested: reaching it means changing the
+page, which a user cannot do and this suite does not do either.
 
 Pre-fragments: login_as_demo_user
 Post-fragments: (none)
@@ -20,12 +18,13 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import MEDICARE, TOKYO
 from lib.connectors.test_steps.appointment import (
     fill_appointment_without_date,
     open_appointment_page,
     submit_appointment,
+    verify_blocked_by_missing_date,
 )
-from lib.connectors.test_steps.confirmation import verify_booking_not_confirmed
 from lib.ext.ocarina.adapters.agnostic.act import act
 from lib.ext.ocarina.adapters.selenium.logs import (
     create_just_log_error,
@@ -33,7 +32,6 @@ from lib.ext.ocarina.adapters.selenium.logs import (
     create_log_success_and_take_screenshot,
 )
 from pages.appointment import AppointmentPage
-from pages.confirmation import ConfirmationPage
 from tests.scenarios._fragments.auth import login_as_demo_user
 
 if TYPE_CHECKING:
@@ -43,9 +41,8 @@ if TYPE_CHECKING:
 
 
 def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChain:
-    """Submit appointment form without a visit date and assert no confirmation."""
+    """Submit appointment form without a visit date and assert the form is blocked."""
     on_appointment = AppointmentPage(driver=driver)
-    on_confirmation = ConfirmationPage(driver=driver)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)
@@ -53,7 +50,7 @@ def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChai
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment form"))
@@ -61,8 +58,8 @@ def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChai
             act(
                 on_appointment,
                 fill_appointment_without_date(
-                    facility="Tokyo CURA Healthcare Center",
-                    program="Medicare",
+                    facility=TOKYO,
+                    program=MEDICARE,
                     comment="Validation test: no visit date provided",
                     apply_readmission=False,
                 ),
@@ -71,22 +68,14 @@ def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChai
             .success(log_success("Filled form without visit date")),
             act(on_appointment, submit_appointment)
             .failure(log_error("Submit click failed"))
-            .success(
-                log_and_screenshot("Submit clicked (expecting client-side rejection)")
-            ),
+            .success(log_success("Submit clicked (expecting client-side rejection)")),
+            act(on_appointment, verify_blocked_by_missing_date)
+            .failure(log_error("The empty visit date did not block the form"))
+            .success(log_and_screenshot("Form blocked: the visit date is required")),
         ),
-        drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
-            .failure(
-                log_error(
-                    "Booking was accepted despite missing visit date — validation gap"
-                )
-            )
-            .success(
-                log_and_screenshot("Booking correctly rejected: visit date is required")
-            ),
-        ),
-    ]
+    )
+
+    return chain
 
 
 test_missing_visit_date_validation = create_selenium_test(

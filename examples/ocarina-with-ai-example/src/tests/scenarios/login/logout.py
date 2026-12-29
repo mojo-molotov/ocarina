@@ -67,26 +67,24 @@ def _create_logout_scenario(case: LogoutCase) -> SeleniumTestScenario:
             driver=driver, logger=logger
         )
 
-        return Scenario(
-            test_chain=[
-                drive_page(
-                    # `case.logout` drives the Sidebar component; the homepage
-                    # it lands on is the very next drive_page's subject, so the
-                    # screenshot lives there, not here (see CLAUDE.md screenshot
-                    # rules — the component-drive_page exception).
-                    act(on_sidebar, case.logout)
-                    .failure(log_error("Failed to logout"))
-                    .success(log_success("Logged out")),
-                ),
-                drive_page(
-                    act(on_home, verify_homepage)
-                    .failure(log_error("Homepage not displayed after logout"))
-                    .success(
-                        log_and_screenshot("Homepage displayed — session cleared")
-                    ),
-                ),
-            ]
+        chain = (
+            drive_page(
+                # `case.logout` drives the Sidebar component; the homepage
+                # it lands on is the very next drive_page's subject, so the
+                # screenshot lives there, not here (see CLAUDE.md screenshot
+                # rules — the component-drive_page exception).
+                act(on_sidebar, case.logout)
+                .failure(log_error("Failed to logout"))
+                .success(log_success("Logged out")),
+            ),
+            drive_page(
+                act(on_home, verify_homepage)
+                .failure(log_error("Homepage not displayed after logout"))
+                .success(log_and_screenshot("Homepage displayed — session cleared")),
+            ),
         )
+
+        return Scenario(test_chain=chain)
 
     return _scenario
 

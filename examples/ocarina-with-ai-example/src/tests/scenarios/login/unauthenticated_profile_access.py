@@ -44,7 +44,7 @@ def _scenario_unauthenticated_profile_access(
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_profile, open_profile_page)
             .failure(log_error("Navigation to profile URL failed"))
@@ -53,7 +53,9 @@ def _scenario_unauthenticated_profile_access(
             .failure(log_error("Profile section accessible without authentication"))
             .success(log_and_screenshot("Profile section correctly inaccessible")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_unauthenticated_profile_access = create_selenium_test(

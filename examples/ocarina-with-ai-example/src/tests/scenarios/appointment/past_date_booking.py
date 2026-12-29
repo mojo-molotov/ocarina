@@ -20,13 +20,15 @@ from ocarina.custom_types.scenario import Scenario
 from ocarina.dsl.testing.selenium.create_test import create_selenium_test
 from ocarina.opinionated.dsl.drive_page import drive_page
 
+from constants.booking import HONGKONG, MEDICARE
 from lib.connectors.test_steps.appointment import (
     fill_appointment,
     open_appointment_page,
     submit_appointment,
 )
-from lib.connectors.test_steps.confirmation import verify_booking_not_confirmed
+from lib.connectors.test_steps.confirmation import verify_booking_rejected
 from lib.dates import in_days
+from lib.errors import PastDateBookingAcceptedError
 from lib.ext.ocarina.adapters.agnostic.act import act
 from lib.ext.ocarina.adapters.selenium.logs import (
     create_just_log_error,
@@ -54,7 +56,7 @@ def _scenario_past_date_booking(driver: WebDriver, logger: ILogger) -> TestChain
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_appointment, open_appointment_page)
             .failure(log_error("Failed to open appointment form"))
@@ -62,8 +64,8 @@ def _scenario_past_date_booking(driver: WebDriver, logger: ILogger) -> TestChain
             act(
                 on_appointment,
                 fill_appointment(
-                    facility="Hongkong CURA Healthcare Center",
-                    program="Medicare",
+                    facility=HONGKONG,
+                    program=MEDICARE,
                     visit_date=in_days(-1),
                     comment="Past date booking test: yesterday",
                 ),
@@ -77,11 +79,19 @@ def _scenario_past_date_booking(driver: WebDriver, logger: ILogger) -> TestChain
             ),
         ),
         drive_page(
-            act(on_confirmation, verify_booking_not_confirmed)
+            act(
+                on_confirmation,
+                verify_booking_rejected(
+                    gap=PastDateBookingAcceptedError,
+                    message="CURA confirmed a booking for yesterday",
+                ),
+            )
             .failure(log_error("Past-date booking accepted — no temporal validation"))
             .success(log_and_screenshot("Past-date booking correctly rejected")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_past_date_booking = create_selenium_test(

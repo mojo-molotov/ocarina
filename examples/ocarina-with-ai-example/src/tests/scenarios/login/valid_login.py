@@ -43,7 +43,7 @@ def _scenario_valid_login(driver: WebDriver, logger: ILogger):
         driver=driver, logger=logger
     )
 
-    return [
+    chain = (
         drive_page(
             act(on_login_page, open_login_page)
             .failure(log_error("Failed to open login page"))
@@ -55,7 +55,9 @@ def _scenario_valid_login(driver: WebDriver, logger: ILogger):
             .failure(log_error("Login verification failed"))
             .success(log_and_screenshot("Login verified successfully")),
         ),
-    ]
+    )
+
+    return chain
 
 
 test_valid_login = create_selenium_test(

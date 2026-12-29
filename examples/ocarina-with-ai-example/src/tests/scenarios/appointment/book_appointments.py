@@ -91,33 +91,31 @@ def _create_book_appointment_scenario(case: BookingCase) -> SeleniumTestScenario
             .success(log_and_screenshot("All confirmation fields verified")),
         ]
 
-        return Scenario(
-            test_chain=[
-                drive_page(
-                    act(on_appointment, open_appointment_page)
-                    .failure(log_error("Failed to open appointment page"))
-                    .success(log_success("Opened appointment page")),
-                    act(
-                        on_appointment,
-                        fill_appointment(
-                            case.facility,
-                            case.program,
-                            case.visit_date,
-                            case.comment,
-                            apply_readmission=case.apply_readmission,
-                        ),
-                    )
-                    .failure(log_error("Failed to fill appointment form"))
-                    .success(
-                        log_success(f"Filled form: {case.facility} / {case.program}")
+        chain = (
+            drive_page(
+                act(on_appointment, open_appointment_page)
+                .failure(log_error("Failed to open appointment page"))
+                .success(log_success("Opened appointment page")),
+                act(
+                    on_appointment,
+                    fill_appointment(
+                        case.facility,
+                        case.program,
+                        case.visit_date,
+                        case.comment,
+                        apply_readmission=case.apply_readmission,
                     ),
-                    act(on_appointment, submit_appointment)
-                    .failure(log_error("Failed to submit appointment"))
-                    .success(log_and_screenshot("Appointment submitted")),
-                ),
-                drive_page(*confirmation_acts),
-            ]
+                )
+                .failure(log_error("Failed to fill appointment form"))
+                .success(log_success(f"Filled form: {case.facility} / {case.program}")),
+                act(on_appointment, submit_appointment)
+                .failure(log_error("Failed to submit appointment"))
+                .success(log_and_screenshot("Appointment submitted")),
+            ),
+            drive_page(*confirmation_acts),
         )
+
+        return Scenario(test_chain=chain)
 
     return _scenario
 
