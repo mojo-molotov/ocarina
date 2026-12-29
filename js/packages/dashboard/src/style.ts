@@ -163,7 +163,17 @@ main>*{min-width:0}
 /* The count and the reset are one block, at the far right. The filters wrap beside it: it is never alone on a
    line. Only on a phone, too narrow for both, it follows the last filter. */
 .bar-end{display:flex;align-items:center;gap:14px;flex:none;margin-inline-start:auto}
-@media(max-width:640px){.views{display:contents}}
+/* On a phone, the fields come first and all is on the same two columns. The count and the reset fill the last cell,
+   or a whole line when the filters leave none. */
+@media(max-width:640px){
+  .filters{reading-flow:grid-order}
+  .status-bar{order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .views{display:contents}
+  .views button{justify-content:space-between;padding-inline:12px;text-align:start;white-space:normal}
+  .status-bar .bar-end{justify-content:space-between;gap:6px;min-width:0;margin:0;padding-inline-start:12px}
+  .status-bar .shown{min-width:0;font-size:.8125rem;line-height:1.25;text-align:start;white-space:normal}
+  .views:has(button:last-of-type:nth-of-type(even))+.bar-end,.bar-end:only-child{grid-column:1/-1}
+}
 @media(min-width:641px){.status-bar{flex-wrap:nowrap;align-items:flex-start}.views{flex:1}}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 /* Nothing to show: the message sits in the middle of the usual gap before the next block, and adds none. */

@@ -26,7 +26,7 @@
 - **The similarity is that of the original screenshots.** It is computed before any compression, and kept in `fingerprints.json`: a lossy image can hide the pixel that changed.
 - **Only images are copied**, checked by their content: a path in a manifest could lead to any file, and the site may be public.
 - **The viewer opens on the whole screenshot**, never enlarged past its own size. Only when that would make a strip narrower than 320 px, for a very long page, it scrolls instead.
-- **The status filters come first, above the search, the tags and the sort.** The count and the reset are one block at their far right. The filters wrap beside it, never the block itself.
+- **The status filters come first, above the search, the tags and the sort.** The count and the reset are one block at their far right. The filters wrap beside it, never the block itself. On a phone the fields come first, and everything sits on the same two columns, edge to edge.
 - **On arrival, a default never passes for the choice of the address**: nothing is highlighted until the script knows, then the right one shows at once, without a slide.
 - **Every field has a visible label, outside it**: a placeholder leaves with the first letter, and a label inside a menu cuts its value. Fields side by side answer to the mouse in the same way.
 - **Several tags show the tests that have one or the other**; the other filters still narrow the list. The number beside a tag counts the tests that pass the other filters.
