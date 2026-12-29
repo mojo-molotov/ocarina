@@ -23,7 +23,7 @@ Notable features:
 - Railway-based action chains with first-class success/failure handlers.
 - Hierarchical test orchestration: `Test` → `TestSuite` → `TestCampaign` → `TestCycle`.
 - Parallel execution with a thread-safe WebDriver pool.
-- Automatic retries on transient errors.
+- Automatic retries on transient errors. Each failed attempt stays in the JSON report, with its times, its cause and the end of its log: a browser crash (`infra_crash`) is told apart from a flaky test (`app_or_test`).
 - Conditional branching via `match_page` for pages that can render in multiple states.
 - Fluent assertion chains via `validate`.
 - Built-in reporters: pretty-print (ANSI), JSON, DOCX proof documents, timing, screenshots.

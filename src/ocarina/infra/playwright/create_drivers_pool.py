@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from ocarina.infra.drivers_pool import WebDriversPool
 from ocarina.infra.playwright.create_driver import create_playwright_driver
+from ocarina.infra.playwright.is_infra_crash import is_playwright_infra_crash
 
 if TYPE_CHECKING:
     from ocarina.custom_types.playwright.supported_browsers import (
@@ -55,6 +56,7 @@ def create_playwright_drivers_pool(  # noqa: PLR0913
         ),
         max_size=max_size,
         warmup_timeout=warmup_timeout,
+        is_infra_crash=is_playwright_infra_crash,
     )
     atexit.register(drivers_pool.shutdown)
     return drivers_pool

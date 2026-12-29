@@ -40,6 +40,7 @@ class ExecutionOutcome:
         should_retry:   True when the failure is transient and a retry is warranted.
         steps_count:    Number of act() calls recorded during this attempt.
                         -1 when the test was skipped or setup failed.
+        error:          What made the attempt fail, in the setup or in the chain.
 
     """
 
@@ -48,6 +49,7 @@ class ExecutionOutcome:
     setup_failed: bool
     should_retry: bool
     steps_count: int
+    error: Exception | None = None
 
 
 @final
@@ -164,6 +166,7 @@ class TestExecutor[Driver]:
                     setup_failed=True,
                     should_retry=True,
                     steps_count=-1,
+                    error=exc,
                 )
 
         watchers: Sequence[Watcher[Driver]] = test_runner.watchers or []
@@ -201,6 +204,7 @@ class TestExecutor[Driver]:
             setup_failed=False,
             should_retry=should_retry,
             steps_count=steps_count,
+            error=result.error if is_test_result_fail(result) else None,
         )
 
     def _run_chain(  # noqa: PLR0913
