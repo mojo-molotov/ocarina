@@ -24,8 +24,11 @@ class WebDriversPool[Driver]:
         create_driver: Thunk[BuiltWebDriver[Driver]],
         max_size: int,
         warmup_timeout: float | None = None,
+        *,
+        is_infra_crash: IsInfraCrash | None = None,
     ) -> None:
         self._create_driver = create_driver
+        self.is_infra_crash = is_infra_crash
         self._pool: Queue[BuiltWebDriver[Driver]] = Queue(max_size)
         self._semaphore = Semaphore(max_size)
         self._warmup_timeout = (
@@ -39,6 +42,9 @@ class WebDriversPool[Driver]:
 | `Queue(max_size)`     | Queue of _pre-built_ available drivers.                                                          |
 | `Semaphore(max_size)` | Guarantees that **at most `max_size` drivers** live simultaneously (whether queued or acquired). |
 | `warmup_timeout`      | Max no-progress delay during warmup before raising `WarmupTimeoutError`. Default 300s.           |
+| `is_infra_crash`      | Recognizes a dead browser among the errors of the tool.                                          |
+
+The pool never uses `is_infra_crash` itself. It passes it along, because it's the one that knows which tool drives the browsers: `create_selenium_drivers_pool` and `create_playwright_drivers_pool` fill it in on their own. `TestFlow` then uses it to sort the failures. So recognizing a dead browser is not enough to retry the test (see [`../05-orchestration/09-attempts-and-failure-causes.md`](../05-orchestration/09-attempts-and-failure-causes.md)).
 
 ## `acquire()`
 
@@ -202,6 +208,6 @@ That very specific case exposed the possibility of an infinite _hang_, and trigg
 
 - standard acquisition / release,
 - warmup,
-- WarmupTimeoutError detection when the factor stalls,
+- `WarmupTimeoutError` when driver creation stalls,
 - behavior when `create_driver` raises (sem released),
 - shutdown.

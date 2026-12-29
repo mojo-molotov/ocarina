@@ -60,7 +60,7 @@ Cette signature **simple** est la garantie de portabilité&nbsp;: n'importe quel
 Côté adapter (`infra/selenium/create_drivers_pool.py`)&nbsp;:
 
 ```python
-drivers_pool = WebDriversPool(create_driver=..., max_size=max_size, warmup_timeout=warmup_timeout)
+drivers_pool = WebDriversPool(create_driver=..., max_size=max_size, warmup_timeout=warmup_timeout, is_infra_crash=...)
 atexit.register(drivers_pool.shutdown)
 return drivers_pool
 ```

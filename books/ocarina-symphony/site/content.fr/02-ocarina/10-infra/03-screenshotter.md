@@ -36,6 +36,7 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
     default_burst_delay: float = 0.5
     max_filename_retries: int = 500
     uuid_length: int = 8
+    run_id: str | None = None
 ```
 
 | Champ                  | Type                                      | Rôle                                                                           | Default       |
@@ -46,9 +47,25 @@ class ScreenshotterConfig[TDriver: ScreenshotDriver]:
 | `save_full_page`       | `SaveFullPageScreenshot[TDriver] \| None` | `(driver, path) -> bool` pour les screenshots pleine page (Firefox uniquement) | `None`        |
 | `default_burst_delay`  | `float`                                   | Délai entre 2 shots en mode burst                                              | `0.5`s        |
 | `max_filename_retries` | `int`                                     | Max essais pour générer un nom unique                                          | `500`         |
-| `uuid_length`          | `int`                                     | Longueur du suffix UUID dans le nom                                            | `8`           |
+| `uuid_length`          | `int`                                     | Longueur du suffixe UUID dans le nom                                           | `8`           |
+| `run_id`               | `str \| None`                             | Range les images dans `output_dir / run_id`                                    | `None`        |
 
-Immutable. On configure une fois et on exporte.
+La configuration est immuable&nbsp;: on la prépare une fois, et tous les tests s'en servent.
+
+### Un dossier par run
+
+Par défaut, les captures de tous les runs s'entassent dans le même dossier. Au troisième run de la journée, plus moyen de savoir lesquelles viennent du dernier.
+
+Dans les versions qui suivent la `1.1.14`, on peut donner un `run_id`, et chaque run a son propre dossier&nbsp;:
+
+```python
+RUN_ID = create_run_id()   # 20260131T100000Z-1a2b3c4d
+
+def take_screenshot(driver: WebDriver, logger: ILogger, category: str) -> None:
+    create_selenium_screenshotter(driver, logger, run_id=RUN_ID).take_screenshot(prefix=category)
+```
+
+`create_run_id` commence par la date, donc les dossiers se rangent tout seuls dans l'ordre. Il faut l'appeler **une seule fois** pour tout le run, et non à chaque capture, sinon chaque image aurait son dossier.
 
 ## `Screenshotter[TDriver]`
 
@@ -58,11 +75,15 @@ class Screenshotter[TDriver: ScreenshotDriver]:
         self._driver = driver
         self._logger = logger
         self._config = config
-        self._output_dir = config.output_dir
+        self._output_dir = (
+            config.output_dir
+            if config.run_id is None
+            else config.output_dir / config.run_id
+        )
         self._output_dir.mkdir(parents=True, exist_ok=True)
 ```
 
-Note&nbsp;: `output_dir.mkdir(parents=True, exist_ok=True)` à la construction. Pas de race condition entre threads grâce à `exist_ok=True`.
+Le dossier est créé dès la construction. Grâce à `exist_ok=True`, plusieurs threads peuvent le faire en même temps sans se gêner.
 
 ## `take_screenshot`
 
@@ -166,7 +187,7 @@ def _generate_unique_file_path(self, *, prefix: str, counter: int) -> Path | Non
     return None
 ```
 
-UUID v4 tronqué à 8 hex chars&nbsp;→&nbsp;16⁸ ≈ 4 milliards de noms possibles. Les collisions poussant à retry sont très rares.
+UUID v4 tronqué à 8 hex chars&nbsp;→&nbsp;16⁸ ≈ 4 milliards de noms possibles. Tomber deux fois sur le même est donc très rare.
 
 ### 4. Fallback `save_full_page → save_screenshot`
 
@@ -180,7 +201,7 @@ if not success:
     success = self._driver.save_screenshot(str(normalized_file_path))
 ```
 
-Permet d'avoir des **screenshots pleine page** quand le driver le supporte, et un fallback gracieux sinon.
+On obtient donc une **capture de la page entière** quand le driver sait le faire, et une capture de la partie visible sinon.
 
 ## `_selenium_save_full_page`
 
@@ -207,7 +228,7 @@ Quand un screenshot est pris, on log&nbsp;:
 Screenshot: /path/to/.screenshots/SUCCESS_a3f2b1c4.png
 ```
 
-Le `"Screenshot: "` est une **needle** consommée _en aval_ par le plugin `generate_docx_proof` qui parse les logs&nbsp;:
+Ce `"Screenshot: "` est un repère. Le plugin `generate_docx_proof` le cherche ensuite dans les logs&nbsp;:
 
 ```python
 _DEFAULT_SCREENSHOT_NEEDLE = "Screenshot: "
@@ -221,9 +242,9 @@ Quand le plugin DOCX rencontre cette ligne, il **insère l'image** dans le docum
 
 [`tests/scenarios/test_screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/tests/scenarios/test_screenshotter.py) couvre&nbsp;:
 
-- shot simple,
-- burst,
-- healthcheck qui lève (abandon),
-- collision de noms (retries),
-- fallback `save_full_page → save_screenshot`,
-- thread safety (multiple threads, vérification qu'on a bien N shots distincts).
+- une capture simple,
+- une rafale (_burst_),
+- un `health_check` qui lève une exception, donc pas de capture,
+- deux fichiers qui auraient le même nom,
+- le repli de `save_full_page` sur `save_screenshot`,
+- plusieurs threads à la fois, qui doivent produire autant d'images distinctes.

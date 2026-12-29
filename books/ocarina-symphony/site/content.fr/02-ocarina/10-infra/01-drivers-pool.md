@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Fichier source&nbsp;: [`src/ocarina/infra/drivers_pool.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/drivers_pool.py)
 >
-> Pool thread-safe de drivers, max concurrence garantie par sémaphore, _warmup_ asynchrone surveillé, _shutdown_ propre. Pas de réutilisation&nbsp;: chaque `acquire()` détruit son driver à la fin (état propre).
+> Une pool de drivers _thread-safe_&nbsp;: un sémaphore limite le nombre de navigateurs ouverts, le _warmup_ est surveillé, et le _shutdown_ est propre. Pas de réutilisation&nbsp;: chaque `acquire()` détruit son driver à la fin (état propre).
 
 ## Constructeur
 
@@ -24,8 +24,11 @@ class WebDriversPool[Driver]:
         create_driver: Thunk[BuiltWebDriver[Driver]],
         max_size: int,
         warmup_timeout: float | None = None,
+        *,
+        is_infra_crash: IsInfraCrash | None = None,
     ) -> None:
         self._create_driver = create_driver
+        self.is_infra_crash = is_infra_crash
         self._pool: Queue[BuiltWebDriver[Driver]] = Queue(max_size)
         self._semaphore = Semaphore(max_size)
         self._warmup_timeout = (
@@ -39,6 +42,9 @@ class WebDriversPool[Driver]:
 | `Queue(max_size)`     | File des drivers _pré-créés_ disponibles.                                                                      |
 | `Semaphore(max_size)` | Garantit que **jamais plus de `max_size` drivers** ne vivent simultanément (qu'ils soient en queue ou acquis). |
 | `warmup_timeout`      | Délai max sans progression de warmup avant de lever `WarmupTimeoutError`. Par défaut 300s.                     |
+| `is_infra_crash`      | Reconnaît un navigateur mort parmi les erreurs de l'outil.                                                     |
+
+La pool ne se sert jamais elle-même de `is_infra_crash`. Elle le transmet, parce que c'est elle qui sait quel outil pilote les navigateurs&nbsp;: `create_selenium_drivers_pool` et `create_playwright_drivers_pool` le remplissent tout seuls. `TestFlow` s'en sert ensuite pour classer les échecs. Reconnaître un navigateur mort ne suffit donc pas à rejouer le test (cf. [`../05-orchestration/09-attempts-and-failure-causes.md`](../05-orchestration/09-attempts-and-failure-causes.md)).
 
 ## `acquire()`
 
@@ -95,16 +101,16 @@ def acquire(self) -> Iterator[Driver]:
 
 **Aucun driver ne sert pour 2 tests.**
 
-### 2. Pas de leak de sémaphore
+### 2. Le sémaphore est toujours rendu
 
-- Si `pool.get_nowait()` retourne un driver&nbsp;: on l'utilise, on dispose, on release. ✅
-- Si `pool.get_nowait()` lève `Empty`&nbsp;: on acquire le sem, on crée, on utilise, on dispose, on release. ✅
-- Si `create_driver()` lève&nbsp;: on release le sem avant de propager. ✅
-- Si `dispose()` lève&nbsp;: on suppress + on release. ✅
+- Si `pool.get_nowait()` retourne un driver&nbsp;: on l'utilise, on le détruit, on libère la place. ✅
+- Si `pool.get_nowait()` lève `Empty`&nbsp;: on prend une place, on crée le driver, on l'utilise, on le détruit, on libère la place. ✅
+- Si `create_driver()` lève&nbsp;: on libère la place avant de propager l'erreur. ✅
+- Si `dispose()` lève&nbsp;: on ignore l'erreur et on libère la place. ✅
 
-Tous les chemins libèrent le sémaphore. Pas de fuite.
+Quel que soit le chemin, la place est rendue.
 
-### 3. Concurrence garantie ≤ max_size
+### 3. Jamais plus de `max_size` navigateurs
 
 Le sémaphore est acquis **avant** la création, donc tant que `N` drivers sont vivants (créés ou en queue), le `N+1`e appelant attend.
 
@@ -163,7 +169,7 @@ def warmup(self) -> None:
 | **Worker** (daemon)             | Crée des drivers en boucle tant que la queue n'est pas pleine et que `stop_event` n'est pas set. À chaque succès, incrémente `progress["count"]`.                                          |
 | **Watchdog** (thread principal) | Boucle, échantillonne `progress["count"]` toutes les 0.5s. Si la valeur change, **reset** le timer. Si le timer dépasse `warmup_timeout`, `stop_event.set()` + `raise WarmupTimeoutError`. |
 
-C'est un **watchdog basé sur la progression**, pas sur le temps absolu. Si la création d'un driver prend 30s mais que la progression _avance_, c'est OK. Si la création se bloque indéfiniment, la progression stagne&nbsp;→&nbsp;watchdog lève.
+C'est un **watchdog basé sur la progression**, pas sur le temps absolu. Si la création d'un driver prend 30s mais que la progression _avance_, c'est OK. Si la création se bloque indéfiniment, la progression s'arrête, et le watchdog lève une `WarmupTimeoutError`.
 
 ## `shutdown()`
 
@@ -176,8 +182,8 @@ def shutdown(self) -> None:
         self._semaphore.release()
 ```
 
-- Dispose tous les drivers **dans la queue** (pas ceux _acquis_&nbsp;—&nbsp;ils sont gérés par leur `acquire()` context).
-- Release les sémaphores correspondants.
+- Tous les drivers **en attente dans la queue** sont détruits. Ceux qui sont _en cours d'utilisation_ le seront à la sortie de leur `acquire()`.
+- Leurs places sont rendues au sémaphore.
 - `suppress(Exception)`&nbsp;: si un `dispose()` lève, on continue avec les suivants.
 
 Appelé&nbsp;:
@@ -194,14 +200,14 @@ class WarmupTimeoutError(Exception):
 
 «&nbsp;_macOS edge cases_&nbsp;»&nbsp;: lorsqu'on désactive le mode headless et que l'on décide de fermer une fenêtre d'un navigateur piloté par Ocarina, macOS ne "tue" pas le process lié à la fenêtre.
 
-Ce cas très spécifique a mis en avant la possibilité d'un _hang_ infini dans le programme, et donc la mise en place d'un watchdog naïf.
+Ce cas très particulier a montré que le programme pouvait attendre indéfiniment, d'où ce watchdog naïf.
 
 ## Tests dédiés
 
 [`tests/scenarios/test_drivers_pool.py`](https://github.com/mojo-molotov/ocarina/blob/main/tests/scenarios/test_drivers_pool.py) couvre&nbsp;:
 
-- acquisition /&nbsp;release standard,
-- warmup,
-- détection WarmupTimeoutError quand le facteur stalle,
-- comportement quand `create_driver` lève (release du sem),
-- shutdown.
+- l'acquisition et la libération d'un driver,
+- le _warmup_,
+- la `WarmupTimeoutError`, quand la création des drivers reste bloquée,
+- la place rendue au sémaphore quand `create_driver` lève une exception,
+- le _shutdown_.

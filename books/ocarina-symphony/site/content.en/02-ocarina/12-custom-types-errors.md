@@ -14,22 +14,27 @@ tags: ["scenarios", "selenium"]
 
 ## `custom_types/`
 
-| File                             | Contents                                                                                                 |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `effect.py`                      | `type Effect = Callable[[], None]` + `type Effects = tuple[Effect, ...]`                                 |
-| `thunk.py`                       | `type Thunk[T] = Callable[[], T]`                                                                        |
-| `tpom.py`                        | `TypeVar TPOM bound POMBase`                                                                             |
-| `supports_write.py`              | `Protocol SupportsWrite[T]` (`write(s: T) -> Any`)                                                       |
-| `built_web_driver.py`            | `type BuiltWebDriver[Driver] = tuple[Driver, Effect]`                                                    |
-| `scenario.py`                    | `Scenario[Driver]` (frozen dataclass)                                                                    |
-| `test_components.py`             | `TestChain`, `TestSetup`, `TestTeardown`, `TestWatchers[Driver]`                                         |
-| `test_runner.py`                 | `TestRunner[Driver]` (frozen dataclass)                                                                  |
-| `oc_test.py`                     | `TestName`, `TestScenario[Driver]`, `TestScenarioFragment[Driver]`                                       |
-| `oc_test_layers.py`              | `TestId`, `TestResult`, `TestSuiteResult`, `TestSuiteResults`, `TestCampaignResults`, `TestCycleResults` |
-| `selenium/built_web_driver.py`   | `BuiltSeleniumWebDriver = BuiltWebDriver[WebDriver]`                                                     |
-| `selenium/oc_test_scenario.py`   | `SeleniumTestScenario = TestScenario[WebDriver]`                                                         |
-| `selenium/supported_browsers.py` | `type SupportedSeleniumBrowser = Literal["chrome", "firefox", "edge", "safari"]`                         |
-| `selenium/web_drivers_pool.py`   | `type SeleniumWebDriversPool = WebDriversPool[WebDriver]`                                                |
+| File                               | Contents                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `effect.py`                        | `type Effect = Callable[[], None]` + `type Effects = tuple[Effect, ...]`                                 |
+| `thunk.py`                         | `type Thunk[T] = Callable[[], T]`                                                                        |
+| `tpom.py`                          | `TypeVar TPOM bound POMBase`                                                                             |
+| `supports_write.py`                | `Protocol SupportsWrite[T]` (`write(s: T) -> Any`)                                                       |
+| `built_web_driver.py`              | `type BuiltWebDriver[Driver] = tuple[Driver, Effect]`                                                    |
+| `scenario.py`                      | `Scenario[Driver]` (frozen dataclass)                                                                    |
+| `test_components.py`               | `TestChain`, `TestSetup`, `TestTeardown`, `TestWatchers[Driver]`                                         |
+| `test_runner.py`                   | `TestRunner[Driver]` (frozen dataclass)                                                                  |
+| `oc_test.py`                       | `TestName`, `TestScenario[Driver]`, `TestScenarioFragment[Driver]`                                       |
+| `oc_test_layers.py`                | `TestId`, `TestResult`, `TestSuiteResult`, `TestSuiteResults`, `TestCampaignResults`, `TestCycleResults` |
+| `failure_cause.py`                 | `FailureCause`, `IsInfraCrash`                                                                           |
+| `selenium/built_web_driver.py`     | `BuiltSeleniumWebDriver = BuiltWebDriver[WebDriver]`                                                     |
+| `selenium/oc_test_scenario.py`     | `SeleniumTestScenario = TestScenario[WebDriver]`                                                         |
+| `selenium/supported_browsers.py`   | `type SupportedSeleniumBrowser = Literal["chrome", "firefox", "edge", "safari"]`                         |
+| `selenium/web_drivers_pool.py`     | `type SeleniumWebDriversPool = WebDriversPool[WebDriver]`                                                |
+| `playwright/built_web_driver.py`   | `type BuiltPlaywrightDriver = BuiltWebDriver[PlaywrightDriver]`                                          |
+| `playwright/oc_test_scenario.py`   | `PlaywrightTestScenario`, `PlaywrightTestScenarioFragment`                                               |
+| `playwright/supported_browsers.py` | `type SupportedPlaywrightBrowser = Literal["chromium", "firefox", "webkit"]`                             |
+| `playwright/web_drivers_pool.py`   | `type PlaywrightDriversPool = WebDriversPool[PlaywrightDriver]`                                          |
 
 All these files are _excluded from coverage_ (`pyproject.toml#tool.coverage`):
 
@@ -64,6 +69,20 @@ TestCycleResults
 ```
 
 Three levels of nesting, indexed by name. `(TestResult, steps_count, test_id)` is the leaf.
+
+In practice, each leaf is a `RecordedResult`. It is still that tuple of three, so code that unpacks it keeps working, but it also carries the attempts, the tags and the copy number (see [`05-orchestration/09-attempts-and-failure-causes.md`](05-orchestration/09-attempts-and-failure-causes.md)).
+
+## `FailureCause` and `IsInfraCrash`
+
+```python
+# src/ocarina/custom_types/failure_cause.py
+type FailureCause = Literal["infra_crash", "app_or_test"]
+type IsInfraCrash = Callable[[BaseException], bool]
+```
+
+A test failed. Is something wrong with the application, or did the browser collapse? `FailureCause` only knows these two answers: `infra_crash` when the browser or its driver died, and `app_or_test` for everything else.
+
+`IsInfraCrash` is the function that recognizes the errors of a dead browser. It depends on the tool, since Selenium and Playwright don't raise the same ones, so the driver pool is what provides it.
 
 ## `Scenario[Driver]`, `TestRunner[Driver]`, `TestChain`
 
@@ -101,6 +120,7 @@ Two dataclasses + 4 type aliases. No methods, just data bags.
 | `test_framework/pages.py`              | `PageVerificationError`  | Conventionally raised by `POM.verify` when the page isn't the expected one                                                                                                                |
 | `test_framework/driver_died.py`        | `DriverDiedError`        | `driver_healthcheck` when the driver stops responding                                                                                                                                     |
 | `test_framework/campaigns.py`          | `DuplicateTestNameError` | Raised when two tests within the same campaign share the same `name`. Subclass of `DuplicatesError` (itself `InvariantViolationError`); carries the `duplicates` sequence for the report. |
+| `test_framework/no_test_selected.py`   | `NoTestSelectedError`    | `TestCycle.run_all` when no test of the cycle has any of the requested tags (see [`05-orchestration/07-test-cycle-modes.md`](05-orchestration/07-test-cycle-modes.md))                    |
 
 ## `DriverDiedError`
 
@@ -110,7 +130,7 @@ class DriverDiedError(Exception):
     """Raised when a WebDriver instance dies or becomes unresponsive."""
 ```
 
-→ Lets a caller separate "the driver is dead" from "the driver is misbehaving." Ocarina treats it as transient via project adapters (the project adds `DriverDiedError` to its `transient_errors`).
+→ Lets a caller separate "the driver is dead" from "the driver is misbehaving." Ocarina always treats it as transient and retries the test. The project doesn't have to add it to its `transient_errors`.
 
 ## `PageVerificationError`
 

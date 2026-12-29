@@ -1,17 +1,19 @@
 ---
-title: "02.09 — Ports: ILogger, ITakeScreenshot"
-description: "Ocarina's only two ports, ILogger and ITakeScreenshot: the abstractions the DSL lives on, kept distinct from the infra adapters."
+title: "02.09 — Ports: ILogger, ITakeScreenshot, and what a logger may do on top"
+description: "The two ports Ocarina needs to run, ILogger and ITakeScreenshot, and the two abilities a logger is free to have or not."
 weight: 9
 date: 2026-05-20
 series: ["ocarina"]
 series_order: 9
 ---
 
-# 02.09&nbsp;—&nbsp;Ports: `ILogger`, `ITakeScreenshot`
+# 02.09&nbsp;—&nbsp;Ports: `ILogger`, `ITakeScreenshot`, and what a logger may do on top
 
 > Source folder: [`src/ocarina/ports/`](https://github.com/mojo-molotov/ocarina/tree/main/src/ocarina/ports)
 >
-> Two ports. That's it. Everything else (`WebDriversPool`, `Screenshotter`, etc.) lives under `infra/`, not `ports/`. The line is sharp: a _port_ is an abstraction the DSL sits on; an _infra_ is the implementation of _adapters_.
+> Ocarina only needs two ports to run. Everything else (`WebDriversPool`, `Screenshotter`, etc.) lives under `infra/`, not `ports/`. The line is sharp: a _port_ is an abstraction the DSL sits on; an _infra_ is the implementation of _adapters_.
+>
+> The folder also holds two optional abilities for loggers, `IReadableLog` and `IScopedLogger`, added after `1.1.14`.
 
 ## `ILogger`
 
@@ -63,7 +65,7 @@ class ILogger(ABC):
 | `test_name(msg)`                            | Custom level: announces the running test (`logger.test_name(test.name)`).                                          |
 | `success(msg)`                              | Custom level: passed assertion (used by the `.success(...)` handlers).                                             |
 | `exception(msg, exc=)`                      | Logs an exception with the full traceback.                                                                         |
-| `cleanup()`                                 | End-of-life: flush + close (for `FileLogger`). Recycles the log file between retries.                              |
+| `cleanup()`                                 | Resets the log before a retry. `FileLogger` deletes its file.                                                      |
 
 ## Three things that are _not_ in `ILogger`
 
@@ -104,16 +106,10 @@ Consequence for `FileLogger`: creates `e2e/Dashboard login/Login happy paths/Log
 
 ```python
 # src/ocarina/ports/itake_screenshot.py
-class ITakeScreenshot[Driver](Protocol):
-    def __call__(
-        self,
-        driver: Driver,
-        logger: ILogger,
-        category: str,
-    ) -> None: ...
+type ITakeScreenshot[Driver] = Callable[[Driver, ILogger, str], None]
 ```
 
-- **Protocol (PEP 544)**: _structural type_&nbsp;—&nbsp;any callable with the right signature qualifies.
+- **A plain type alias**: any function that takes a driver, a logger and a category qualifies. There is nothing to inherit.
 - **Generic on `Driver`**: `ITakeScreenshot[WebDriver]` is `(WebDriver, ILogger, str) -> None`.
 - **No return**: taking a screenshot is an `Effect` (Ocarina vocabulary) that may silently fail.
 
@@ -124,6 +120,56 @@ def take_screenshot(driver: WebDriver, logger: ILogger, category: str) -> None:
 
 → See [`10-infra/03-screenshotter.md`](10-infra/03-screenshotter.md) for the internal mechanic.
 
+## What a logger may do on top
+
+When a test is retried, `TestFlow` would like to keep the log of the failed attempt before it gets erased. So the logger has to be able to read back what it wrote. But how do you ask for that?
+
+A new method on `ILogger` was an option. Except that every logger already written by a user would have stopped working, for lack of that method. And some couldn't implement it at all: a `PrintLogger` can't read the terminal back.
+
+So these abilities are **optional**, and live in two small protocols of their own:
+
+```python
+# src/ocarina/ports/ireadable_log.py
+@runtime_checkable
+class IReadableLog(Protocol):
+    def read_log(self) -> str: ...
+
+
+# src/ocarina/ports/iscoped_logger.py
+@final
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LogScope:
+    test: tuple[str, ...]        # (cycle, campaign, suite, test_name)
+    attempt: int                 # 1 for the first attempt
+    watcher: str | None = None   # None when the test itself is logging
+
+
+@runtime_checkable
+class IScopedLogger(Protocol):
+    def set_scope(self, scope: LogScope) -> None: ...
+```
+
+| Protocol        | What the logger can do                                     | What it's for                                                                                                                                     | Who has it                                        |
+| --------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `IReadableLog`  | Read back what it wrote since the last `cleanup`           | Keeping the log of every attempt (see [`05-orchestration/09-attempts-and-failure-causes.md`](05-orchestration/09-attempts-and-failure-causes.md)) | `FileLogger`, `PrintAndFileLogger`, `EventLogger` |
+| `IScopedLogger` | Remember which test, attempt and watcher it is working for | Tying every line to its attempt, without guessing                                                                                                 | `EventLogger`                                     |
+
+Ocarina asks the logger whether it has the ability, and does without it otherwise:
+
+```python
+def _read_log(logger: ILogger) -> str:
+    if not isinstance(logger, IReadableLog):
+        return ""
+    try:
+        return logger.read_log()
+    except OSError, UnicodeError:
+        return ""
+```
+
+`@runtime_checkable` is what makes this `isinstance` possible. A logger of your own has nothing to declare or inherit: as soon as it has a `read_log` method, Ocarina uses it.
+
+As for the `except`, it's there because these lines only serve the report. An unreadable log file must not make a test fail.
+
 ## Why these two ports and not others?
 
 Why no `IDriversPool`? `ITestExecutor`? `IInvariant`?
@@ -132,7 +178,7 @@ Why no `IDriversPool`? `ITestExecutor`? `IInvariant`?
 
 The only abstractions _worth_ promoting to ports:
 
-- `ILogger`: multiple canonical implementations (`Print`, `File`, `PrintAndFile`, `Muted`)&nbsp;—&nbsp;users can write their own.
+- `ILogger`: multiple canonical implementations (`Print`, `File`, `PrintAndFile`, `Muted`, `Event`)&nbsp;—&nbsp;users can write their own.
 - `ITakeScreenshot[Driver]`: called _everywhere_, and you want to mock it / reroute it (e.g., in CI: screenshot to S3 instead of local disk).
 
 Everything else is _composed_, not inherited.
@@ -142,15 +188,15 @@ Everything else is _composed_, not inherited.
 Recall ([`05-orchestration/03-test-flow-retries.md`](05-orchestration/03-test-flow-retries.md)):
 
 ```python
-if outcome.should_retry and attempt < max_attempts:
+if will_retry:
     logger_with_taxonomy.cleanup()           # ◄── HERE
     time.sleep(attempt)
     continue
 ```
 
-For `FileLogger`, `cleanup()` closes the current file and recycles it. The next attempt writes to a _fresh_ file.
+`FileLogger` deletes its file, and the next attempt starts from scratch. By default, it prints the content to the terminal first. With `terminal+file` it doesn't bother, since everything has already been printed there.
 
-For `PrintLogger`, `cleanup()` is a no-op.
+For `PrintLogger`, `cleanup()` is a no-op. `EventLogger` passes the call on to the logger it wraps, but keeps its own events.
 
 ## `cleanup()` is _not_ a context manager `__exit__`
 

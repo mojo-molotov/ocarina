@@ -131,6 +131,7 @@ def create_selenium_drivers_pool(
         ),
         max_size=max_size,
         warmup_timeout=warmup_timeout,
+        is_infra_crash=is_selenium_infra_crash,
     )
     atexit.register(drivers_pool.shutdown)
     return drivers_pool
@@ -138,7 +139,8 @@ def create_selenium_drivers_pool(
 
 1. Builds a `WebDriversPool` with `create_driver` closing over the project context (`browser`, `driver_path`, …).
 2. `atexit.register(drivers_pool.shutdown)`: clean shutdown on process exit, guaranteed.
-3. Returns the pool. The caller (typically `main.py`) hands it to `TestSuite`.
+3. Gives the pool a way to recognize a dead browser (see below).
+4. Returns the pool. The caller (typically `main.py`) hands it to `TestSuite`.
 
 ## `driver_healthcheck.py`
 
@@ -153,6 +155,17 @@ def driver_healthcheck(driver: WebDriver) -> None:
 **Bare-minimum ping**: reading `driver.title` (a `@property`, so it _does_ send an instruction under the hood) forces a round-trip to the browser. Browser dead → raises, we re-wrap as `DriverDiedError`.
 
 `DriverDiedError` is defined in [`src/ocarina/custom_errors/test_framework/driver_died.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/driver_died.py).
+
+## `is_infra_crash.py`
+
+A Chrome tab crashes in the middle of a test. Selenium doesn't raise a `TabCrashedException`, there is no such thing, but a plain `WebDriverException`, the same one as for a thousand other reasons. Only its text says what happened.
+
+So `is_selenium_infra_crash` works in two steps:
+
+1. **The type**, when it's enough: the session is gone (`InvalidSessionIdException`), the browser never started (`SessionNotCreatedException`, `NoSuchDriverException`), or the program that drives it no longer answers (`MaxRetryError` and `ProtocolError`, from `urllib3`).
+2. **The text**, for a plain `WebDriverException`: `tab crashed`, `chrome not reachable`, `disconnected`…
+
+A `TimeoutException` is never a crash: the browser is still there, it's the page that isn't the expected one.
 
 ## `SeleniumTitleMixin`
 
@@ -205,6 +218,6 @@ The AI project's `CLAUDE.md` documents the pattern for `SeleniumBackAndForwardNa
 
 > Source folder: [`src/ocarina/infra/playwright/`](https://github.com/mojo-molotov/ocarina/tree/main/src/ocarina/infra/playwright)
 
-The Playwright adapter mirrors the Selenium one file-for-file (`create_driver`, `create_drivers_pool`, `create_screenshotter`, `driver_healthcheck`, `mixins`), with **one extra file**: `driver.py`.
+The Playwright adapter mirrors the Selenium one file-for-file (`create_driver`, `create_drivers_pool`, `create_screenshotter`, `driver_healthcheck`, `is_infra_crash`, `mixins`), with **one extra file**: `driver.py`.
 
 This adapter has its own dedicated page: [`06-playwright-actor.md`](06-playwright-actor.md)

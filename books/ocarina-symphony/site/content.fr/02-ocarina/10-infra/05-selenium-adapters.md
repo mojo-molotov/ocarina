@@ -131,14 +131,16 @@ def create_selenium_drivers_pool(
         ),
         max_size=max_size,
         warmup_timeout=warmup_timeout,
+        is_infra_crash=is_selenium_infra_crash,
     )
     atexit.register(drivers_pool.shutdown)
     return drivers_pool
 ```
 
-1. Crée un `WebDriversPool` avec `create_driver` qui ferme sur le projet (`browser`, `driver_path`, …).
-2. `atexit.register(drivers_pool.shutdown)`&nbsp;: garantit le shutdown propre à la sortie du process.
-3. Retourne la pool. Le caller (typiquement `main.py`) la passe à `TestSuite`.
+1. Crée un `WebDriversPool`. Son `create_driver` retient les réglages du projet (`browser`, `driver_path`, …).
+2. `atexit.register(drivers_pool.shutdown)`&nbsp;: ferme proprement les navigateurs quand le programme s'arrête.
+3. Donne à la pool de quoi reconnaître un navigateur mort (voir plus bas).
+4. Retourne la pool. En général, c'est `main.py` qui la passe ensuite à `TestSuite`.
 
 ## `driver_healthcheck.py`
 
@@ -150,9 +152,20 @@ def driver_healthcheck(driver: WebDriver) -> None:
         raise DriverDiedError from exc
 ```
 
-**Ping minimaliste**&nbsp;: lire `driver.title` (qui est un `@property`, donc envoie bien une instruction _under-the-hood_) provoque un round-trip au navigateur. Si le navigateur est mort, ça lève, on ré-emballe en `DriverDiedError`.
+**Ping minimaliste**&nbsp;: `driver.title` ressemble à un simple attribut, mais c'est une `@property`&nbsp;: la lire envoie une requête au navigateur et attend sa réponse. Si le navigateur est mort, elle lève une exception, qu'on transforme en `DriverDiedError`.
 
 `DriverDiedError` est défini dans [`src/ocarina/custom_errors/test_framework/driver_died.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/driver_died.py)
+
+## `is_infra_crash.py`
+
+Un onglet de Chrome plante en plein test. Selenium ne lève pas une `TabCrashedException`, qui n'existe pas, mais une banale `WebDriverException`, la même que pour mille autres raisons. Seul son texte dit ce qui s'est passé.
+
+`is_selenium_infra_crash` s'y prend donc en deux temps&nbsp;:
+
+1. **Le type**, quand il suffit&nbsp;: la session a disparu (`InvalidSessionIdException`), le navigateur n'a jamais démarré (`SessionNotCreatedException`, `NoSuchDriverException`), ou le programme qui le pilote ne répond plus (`MaxRetryError` et `ProtocolError`, d'`urllib3`).
+2. **Le texte**, pour une simple `WebDriverException`&nbsp;: `tab crashed`, `chrome not reachable`, `disconnected`…
+
+Une `TimeoutException` n'est jamais un crash&nbsp;: le navigateur est toujours là, c'est la page qui n'est pas celle qu'on attendait.
 
 ## `SeleniumTitleMixin`
 
@@ -180,7 +193,7 @@ C'est-à-dire&nbsp;: sans le mixin, on pourrait écrire `class MyPage(POMBase): 
 
 ### 2. L'implémentation triviale de `get_current_title`
 
-`return self._driver.title`. Une ligne. C'est tout. Mais l'utilisateur n'a pas à l'écrire pour chaque POM&nbsp;: il hérite via ce mixin.
+`return self._driver.title`. Ce n'est qu'une ligne, mais grâce au mixin, on n'a pas à la réécrire dans chaque POM.
 
 ## MRO
 
@@ -205,6 +218,6 @@ Le `CLAUDE.md` du projet IA documente le pattern pour le `SeleniumBackAndForward
 
 > Dossier source&nbsp;: [`src/ocarina/infra/playwright/`](https://github.com/mojo-molotov/ocarina/tree/main/src/ocarina/infra/playwright)
 
-L'adapter Playwright reprend la structure de l'adapter Selenium, fichier pour fichier (`create_driver`, `create_drivers_pool`, `create_screenshotter`, `driver_healthcheck`, `mixins`), avec **un fichier en plus**&nbsp;: `driver.py`.
+L'adapter Playwright reprend la structure de l'adapter Selenium, fichier pour fichier (`create_driver`, `create_drivers_pool`, `create_screenshotter`, `driver_healthcheck`, `is_infra_crash`, `mixins`), avec **un fichier en plus**&nbsp;: `driver.py`.
 
 Cet adapter a sa propre page dédiée&nbsp;: [`06-playwright-actor.md`](06-playwright-actor.md)
