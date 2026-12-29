@@ -160,6 +160,44 @@ describe('page', () => {
     assert.match(page, /Attempt 1[\s\S]*SlowPageError[\s\S]*>red line<[\s\S]*Attempt 2/);
   });
 
+  test('puts the error before its copy button, and links every tab to its panel', async () => {
+    const failed = aTest('t', { status: 'failed', error_type: 'E', error_message: 'wrong clinic' });
+    await buildDashboard({ inputs: [await save(aRun('r', [failed]))], output });
+    const page = await read('index.html');
+    assert.match(page, /class="story-plain">wrong clinic<\/p>\s*<button[^>]*class="copy-btn/);
+    const tabs = page.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
+    assert.ok(tabs.length >= 3);
+    for (const tab of tabs) assert.match(tab, /aria-controls="tests"/);
+    assert.match(page, /id="tests"/);
+  });
+
+  test('says what the test was doing on the screenshot that stands for it', async () => {
+    const line = (step: number, message: string, kind = 'success'): object => ({
+      kind,
+      message,
+      at: at(step),
+      attempt: 1,
+      step,
+      error_type: null,
+      error_message: null,
+    });
+    const shot = (step: number): object => ({ path: 'a.png', at: at(step), step, attempt: 1 });
+    await writeFile(join(folder, 'runs', 'a.png'), PNG);
+    const seen = aTest('t', {
+      log: [line(1, 'Opened the page'), line(2, 'Checked the clinic'), line(2, 'boom', 'error')],
+      screenshots: [shot(1), shot(2)],
+    });
+    await buildDashboard({ inputs: [await save(aRun('r', [seen]))], output });
+    const page = await read('index.html');
+    assert.match(page, /data-hero-context="Step 2: Checked the clinic"/);
+    assert.match(page, /data-shots="2"/);
+  });
+
+  test('never names a worker for a test: the manifest does not say it', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    assert.doesNotMatch(await read('index.html'), /Worker \$\{|Worker timeline/);
+  });
+
   test('formats dates and durations', () => {
     assert.equal(utc('2026-01-31T12:00:07+02:00'), '2026-01-31 10:00:07 (UTC)');
     assert.deepEqual([null, 0, 0.25, 59.7, 101, 3725].map(duration), [

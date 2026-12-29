@@ -446,7 +446,7 @@ function rowNote(test: TestCase, attempts: readonly AttemptView[]): Html | null 
     if (attempts.length === 0) return html`<p class="row-why">Did not run.</p>`;
     const { lead } = splitMessage(test.error_message);
     return html`<p class="row-why">
-      Setup failed after ${plural(attempts.length, 'try', 'tries')}${lead ? `: ${lead}` : ''}.
+      Setup failed after ${plural(attempts.length, 'attempt')}${lead ? `: ${lead}` : ''}.
     </p>`;
   }
   if (test.flaky) {
@@ -454,12 +454,12 @@ function rowNote(test: TestCase, attempts: readonly AttemptView[]): Html | null 
     const { lead } = splitMessage(first?.error_message);
     const why = lead || first?.error_type;
     return html`<p class="row-why is-flaky">
-      Passed on try ${attempts.length} after try 1 failed${why ? ` (${why})` : ''}.
+      Passed on attempt ${attempts.length} after attempt 1 failed${why ? ` (${why})` : ''}.
     </p>`;
   }
   if (hasCrash(test)) {
     return html`<p class="row-why is-crash">
-      Browser closed on try 1 (not an app bug), then passed on try ${attempts.length}.
+      Browser closed on attempt 1 (not an app bug), then passed on attempt ${attempts.length}.
     </p>`;
   }
   if (test.warnings?.length) {
@@ -751,7 +751,7 @@ function renderStepStory(
       return html`<li class="${rowCls}">
         <div class="step-head">
           <span class="step-badge ${stepIcon.cls}">
-            ${singleEntry ? html`<span class="ic" aria-hidden="true">${stepIcon.icon}</span>` : null}${
+            <span class="ic" aria-hidden="true">${stepIcon.icon}</span>${
               group.step === null ? 'Event' : `Step ${String(group.step)}`
             }
           </span>
@@ -1101,13 +1101,13 @@ function testStory(
               </span>
               <span class="fail-meta">
                 ${test.error_type ? html`<code>${test.error_type}</code>` : null}
-                ${test.cause ? html`<span>· ${CAUSE[test.cause]}</span>` : null}
+                ${test.cause ? html`<span>${CAUSE[test.cause]}</span>` : null}
               </span>
-              <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
-                Copy error
-              </button>
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
+            <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
+              Copy error
+            </button>
             ${extraLines ? html`<pre class="story-extra" tabindex="0">${extraLines}</pre>` : null}
           </div>`
         : test.status === 'skipped'
@@ -1233,6 +1233,21 @@ function testStory(
   </div>`;
 }
 
+/** What the test was doing when `shot` was taken: the last line logged at that step. */
+function shotContext(test: TestCase, shot: Screenshot | null): string {
+  if (shot === null || shot.step === null) return '';
+  const said = (test.log ?? [])
+    .filter(
+      (entry) =>
+        entry.step === shot.step &&
+        !isErrorKind(entry.kind) &&
+        (shot.attempt === null || entry.attempt === shot.attempt),
+    )
+    .at(-1);
+  const text = said ? splitMessage(said.message).lead : '';
+  return `Step ${String(shot.step)}${text ? `: ${text}` : ''}`;
+}
+
 function testItem(
   { campaign, suite, test }: IndexedTest,
   root: string,
@@ -1263,6 +1278,8 @@ function testItem(
     data-finished="${test.finished_at ?? ''}"
     data-duration="${test.duration_s === null ? '' : String(test.duration_s)}"
     data-hero="${key?.path ? `${root}${key.path}` : ''}"
+    data-hero-context="${key?.path ? shotContext(test, key) : ''}"
+    data-shots="${String((test.screenshots ?? []).filter((shot) => shot.path !== null).length)}"
     data-hero-label="${key?.path ? shotLabel(key, test.status === 'failed') : ''}"
   >
     <details id="${testAnchor(campaign, suite, test.name)}">
@@ -1375,19 +1392,43 @@ const navTabs = (manifest: Manifest): Html => {
   );
   const hasTiming = all.some((test) => test.started_at !== null || test.duration_s !== null);
   return html`<nav class="nav-tabs js-only" role="tablist" aria-label="Views">
-    <button type="button" role="tab" data-mode="tests" aria-selected="true">Tests</button>
-    <button type="button" role="tab" data-mode="campaigns" aria-selected="false">Campaigns</button>
+    <button type="button" role="tab" aria-controls="tests" data-mode="tests" aria-selected="true">
+      Tests
+    </button>
+    <button
+      type="button"
+      role="tab"
+      aria-controls="tests"
+      data-mode="campaigns"
+      aria-selected="false"
+    >
+      Campaigns
+    </button>
     ${
       hasTiming
-        ? html`<button type="button" role="tab" data-mode="timeline" aria-selected="false">
+        ? html`<button
+            type="button"
+            role="tab"
+            aria-controls="tests"
+            data-mode="timeline"
+            aria-selected="false"
+          >
             Timeline
           </button>`
         : null
     }
-    <button type="button" role="tab" data-mode="graphs" aria-selected="false">Graphs</button>
+    <button type="button" role="tab" aria-controls="tests" data-mode="graphs" aria-selected="false">
+      Graphs
+    </button>
     ${
       hasScreens
-        ? html`<button type="button" role="tab" data-mode="screens" aria-selected="false">
+        ? html`<button
+            type="button"
+            role="tab"
+            aria-controls="tests"
+            data-mode="screens"
+            aria-selected="false"
+          >
             Screenshots
           </button>`
         : null
@@ -1536,7 +1577,7 @@ function verdict(summary: Summary): string {
   const { total, failed, passed, skipped } = summary;
   if (failed > 0) return `${plural(failed, 'test')} failed out of ${String(total)}`;
   if (passed === 0) return 'No test ran';
-  if (skipped > 0) return `No failure, but ${plural(skipped, 'test')} did not run`;
+  if (skipped > 0) return `No failure, but ${plural(skipped, 'test')} skipped`;
   return total === 1 ? 'The test passed' : `All ${String(total)} tests passed`;
 }
 
@@ -1566,11 +1607,11 @@ function verdictSummarySentence(manifest: Manifest, summary: Summary): string {
       parts.push(`Failures are in ${names.join(', ')} and ${String(last)}.`);
     }
     if (summary.passed > 0) parts.push(`${plural(summary.passed, 'other test')} passed.`);
-    if (summary.skipped > 0) parts.push(`${String(summary.skipped)} did not run.`);
+    if (summary.skipped > 0) parts.push(`${String(summary.skipped)} skipped.`);
   } else if (summary.passed > 0) {
     const notes: string[] = [];
     if (summary.flaky > 0) {
-      notes.push(`${plural(summary.flaky, 'test')} passed on a second try (flaky)`);
+      notes.push(`${plural(summary.flaky, 'test')} passed on a second attempt (flaky)`);
     }
     if (summary.crashed > 0) {
       notes.push(`the browser crashed in ${plural(summary.crashed, 'test')} (not an app bug)`);
