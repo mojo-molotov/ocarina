@@ -10,6 +10,8 @@ Open `site/index.html`. Build again into the same folder after the next run: the
 
 When there are more workers than tests in a suite, Ocarina adds copies: `[COPY 1] Login`. The pages show them with an icon and a number. `--no-copy-badges`, or `copyBadges: false` in `buildDashboard`, leaves the names as they are.
 
+`--note` writes a sentence at the top of every page. Without manifests, `ocarina-dashboard --output site` draws the site again from the runs it holds: after an update, or to change an option.
+
 ## What it needs
 
 Run manifests, that `generate_run_manifest` writes. Without `EventLogger`, a manifest has no screenshots.

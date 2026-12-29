@@ -14,19 +14,31 @@ import { fingerprintSimilarity, pngFingerprint } from '../dist/similarity.js';
 import { contrastProblems, resolveTheme, themeCss } from '../dist/theme.js';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const chunk = (type: string, data: Buffer): Buffer => {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  return Buffer.concat([length, Buffer.from(type, 'ascii'), data, Buffer.alloc(4)]);
+};
 /** A 200×200 image, whose last pixel is `last`: too small a change for a miniature to see. */
 const aPng = (last = 0): Buffer => {
-  const chunk = (type: string, data: Buffer): Buffer => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    return Buffer.concat([length, Buffer.from(type, 'ascii'), data, Buffer.alloc(4)]);
-  };
   const head = Buffer.from([0, 0, 0, 200, 0, 0, 0, 200, 8, 2, 0, 0, 0]);
   const rows = Buffer.alloc(200 * (200 * 3 + 1));
   rows[rows.length - 1] = last;
   return Buffer.concat([
     PNG,
     chunk('IHDR', head),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+};
+/** The same image as `aPng(last)`, with a palette of two colors, and 1, 2, 4 or 8 bits for each pixel. */
+const aSmallPng = (last: number, bitDepth: number): Buffer => {
+  const rows = Buffer.alloc(200 * ((200 * bitDepth) / 8 + 1));
+  rows[rows.length - 1] = 1;
+  return Buffer.concat([
+    PNG,
+    chunk('IHDR', Buffer.from([0, 0, 0, 200, 0, 0, 0, 200, bitDepth, 3, 0, 0, 0])),
+    chunk('PLTE', Buffer.from([0, 0, 0, 0, 0, last])),
     chunk('IDAT', deflateSync(rows)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
@@ -448,6 +460,22 @@ describe('build', () => {
     assert.equal(page.match(/SlowPageError: try 3/g)?.length, 1);
     assert.equal(page.match(/>As printed</g)?.length, 5);
     assert.doesNotMatch(page, /last lines|Rebuilt from/);
+  });
+
+  test('reads a compressed PNG as the full one', () => {
+    for (const bitDepth of [1, 2, 4, 8]) {
+      assert.deepEqual(pngFingerprint(aSmallPng(9, bitDepth)), pngFingerprint(aPng(9)));
+    }
+  });
+
+  test('draws a site again from its own runs, with a note', async () => {
+    await assert.rejects(buildDashboard({ inputs: [], output }), /No manifest/);
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    assert.doesNotMatch(await read('index.html'), /class="note"/);
+    await buildDashboard({ inputs: [], output, note: 'Demo <1>' });
+    for (const page of ['index.html', 'runs/r/index.html']) {
+      assert.ok((await read(page)).includes('<p class="note">Demo &lt;1&gt;</p>'), page);
+    }
   });
 
   test('says nothing of the other runs when there is only one', async () => {

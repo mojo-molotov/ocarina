@@ -2,7 +2,7 @@
  * Lightweight, zero-dependency image similarity for PNG screenshots.
  * A fingerprint is a 16×16 grayscale miniature (256 bytes), then the SHA-256 of every pixel (32 bytes):
  * the miniature says how much two images look alike, the digest whether they are the same.
- * Non-PNG or non-8-bit images return `null` and fall back to exact SHA-256 path comparison.
+ * Other images return `null` and fall back to exact SHA-256 path comparison.
  */
 
 import { createHash } from 'node:crypto';
@@ -16,13 +16,38 @@ const paeth = (a: number, b: number, c: number): number => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 };
 
-/** Returns the 288-byte fingerprint of standard 8-bit RGB/RGBA PNGs, or `null` otherwise. */
+/** The RGB pixels of an image that stores places in a palette. */
+function inColor(
+  stored: Buffer,
+  palette: Buffer,
+  width: number,
+  height: number,
+  bitDepth: number,
+): Buffer {
+  const pixels = Buffer.allocUnsafe(width * height * 3);
+  const row = Math.ceil((width * bitDepth) / 8);
+  const mask = (1 << bitDepth) - 1;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const bit = x * bitDepth;
+      const byte = stored[y * row + (bit >> 3)] ?? 0;
+      const color = ((byte >> (8 - bitDepth - (bit & 7))) & mask) * 3;
+      const to = (y * width + x) * 3;
+      for (let i = 0; i < 3; i += 1) pixels[to + i] = palette[color + i] ?? 0;
+    }
+  }
+  return pixels;
+}
+
+/** Returns the 288-byte fingerprint of a PNG in 8-bit RGB or RGBA, or with a palette, or `null` otherwise. */
 export function pngFingerprint(bytes: Buffer): Uint8Array | null {
   if (bytes.length < 33 || bytes.readUInt32BE(0) !== 0x89504e47) return null;
   try {
     let width = 0;
     let height = 0;
     let colorType = 0;
+    let bitDepth = 8;
+    let palette: Buffer | null = null;
     const chunks: Buffer[] = [];
     let offset = 8;
     while (offset + 8 <= bytes.length) {
@@ -34,18 +59,21 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
         if (length < 13) return null;
         width = data.readUInt32BE(0);
         height = data.readUInt32BE(4);
-        const bitDepth = data[8];
+        bitDepth = data[8] ?? 0;
         colorType = data[9] ?? 0;
         const interlace = data[12];
         if (
           width === 0 ||
           height === 0 ||
-          bitDepth !== 8 ||
-          (colorType !== 2 && colorType !== 6) ||
+          (colorType === 3
+            ? ![1, 2, 4, 8].includes(bitDepth)
+            : bitDepth !== 8 || (colorType !== 2 && colorType !== 6)) ||
           interlace !== 0
         ) {
           return null;
         }
+      } else if (type === 'PLTE') {
+        palette = data;
       } else if (type === 'IDAT') {
         chunks.push(data);
       } else if (type === 'IEND') {
@@ -55,21 +83,26 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
     }
     if (width === 0 || height === 0 || chunks.length === 0) return null;
 
+    if (colorType === 3 && palette === null) return null;
+
     const bpp = colorType === 6 ? 4 : 3;
     const stride = width * bpp;
+    // What the file holds: colors, or places in the palette, several in a byte for a small one.
+    const unit = colorType === 3 ? 1 : bpp;
+    const row = colorType === 3 ? Math.ceil((width * bitDepth) / 8) : stride;
     const raw = inflateSync(Buffer.concat(chunks));
-    if (raw.length < height * (stride + 1)) return null;
+    if (raw.length < height * (row + 1)) return null;
 
-    const pixels = Buffer.allocUnsafe(height * stride);
+    const stored = Buffer.allocUnsafe(height * row);
     for (let y = 0; y < height; y += 1) {
-      const filter = raw[y * (stride + 1)];
-      const src = y * (stride + 1) + 1;
-      const dst = y * stride;
-      for (let x = 0; x < stride; x += 1) {
+      const filter = raw[y * (row + 1)];
+      const src = y * (row + 1) + 1;
+      const dst = y * row;
+      for (let x = 0; x < row; x += 1) {
         const v = raw[src + x] ?? 0;
-        const a = x >= bpp ? (pixels[dst + x - bpp] ?? 0) : 0;
-        const b = y > 0 ? (pixels[dst - stride + x] ?? 0) : 0;
-        const c = x >= bpp && y > 0 ? (pixels[dst - stride + x - bpp] ?? 0) : 0;
+        const a = x >= unit ? (stored[dst + x - unit] ?? 0) : 0;
+        const b = y > 0 ? (stored[dst - row + x] ?? 0) : 0;
+        const c = x >= unit && y > 0 ? (stored[dst - row + x - unit] ?? 0) : 0;
         const pred =
           filter === 1
             ? a
@@ -80,9 +113,13 @@ export function pngFingerprint(bytes: Buffer): Uint8Array | null {
                 : filter === 4
                   ? paeth(a, b, c)
                   : 0;
-        pixels[dst + x] = (v + pred) & 255;
+        stored[dst + x] = (v + pred) & 255;
       }
     }
+    const pixels =
+      palette === null || colorType !== 3
+        ? stored
+        : inColor(stored, palette, width, height, bitDepth);
 
     const fp = new Uint8Array(288);
     const size = `${String(width)}x${String(height)}x${String(bpp)}:`;

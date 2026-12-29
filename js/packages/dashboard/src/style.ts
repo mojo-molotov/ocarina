@@ -57,6 +57,7 @@ main>*{min-width:0}
 
 .older{padding:12px 16px;border:1px solid color-mix(in srgb,var(--oc-warning) 35%,var(--oc-border));background:${soft('warning', 8)};font-size:.94rem;border-radius:var(--oc-radius)}
 .older a{font-weight:600}
+.note{padding:12px 16px;border:1px solid var(--oc-ink);background:var(--oc-surface);font-weight:600;border-radius:var(--oc-radius)}
 
 /* Verdict — compact editorial header */
 .verdict{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px;padding-bottom:${fluid(16, 20)};border-bottom:1px solid var(--oc-border)}

@@ -48,6 +48,7 @@ export interface PageOptions {
   script: string;
   /** Optional fingerprints (see `similarity.ts`) keyed by screenshot site path. */
   fingerprints?: ReadonlyMap<string, Uint8Array>;
+  note?: string | undefined;
 }
 
 interface IndexedTest {
@@ -1789,6 +1790,7 @@ export function renderPage(options: PageOptions): string {
           </div>
         </header>
         <main>
+          ${options.note === undefined ? null : html`<p class="note">${options.note}</p>`}
           ${
             latest === undefined || latest.run_id === run.run_id
               ? null

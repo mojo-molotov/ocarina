@@ -20,7 +20,7 @@ import { pngFingerprint } from './similarity.ts';
 import { resolveTheme, type Theme } from './theme.ts';
 
 export interface BuildOptions {
-  /** Manifests, or folders of manifests. */
+  /** Manifests, or folders of manifests. None: draw the site again from its own runs. */
   inputs: readonly string[];
   output: string;
   theme?: Theme;
@@ -28,6 +28,8 @@ export interface BuildOptions {
   keep?: number;
   /** Show the copies of a test with an icon and a number. Default: true. */
   copyBadges?: boolean;
+  /** A sentence at the top of every page. */
+  note?: string;
   /** Called for what is missing but does not stop the build. */
   warn?: (message: string) => void;
 }
@@ -201,7 +203,8 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     })),
   );
   const byId = new Map((await previousRuns(output)).map((run) => [run.run.run_id, run]));
-  if (read.length + byId.size === 0) throw new Error(`No manifest in: ${inputs.join(', ')}`);
+  if (read.length + byId.size === 0)
+    throw new Error(`No manifest in: ${[...inputs, output].join(', ')}`);
 
   const script = await readFile(new URL('./client/main.js', import.meta.url), 'utf8');
 
@@ -230,7 +233,16 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     if (fp !== null) fingerprints.set(picture, fp);
   }
   const page = (manifest: Manifest, root: string): string =>
-    renderPage({ manifest: shown(manifest), theme, root, runs, flaky, script, fingerprints });
+    renderPage({
+      manifest: shown(manifest),
+      theme,
+      root,
+      runs,
+      flaky,
+      script,
+      fingerprints,
+      note: options.note,
+    });
 
   for (const manifest of kept) {
     const folder = join(output, 'runs', manifest.run.run_id);
