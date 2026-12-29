@@ -1,0 +1,23 @@
+{{- /* The skills of static/skills/, sorted by name: name and description from their SKILL.md
+       front matter, digest of the very bytes served, catalog texts from data/skills.yaml. */ -}}
+{{- $skills := slice -}}
+{{- range readDir "static/skills" -}}
+  {{- if .IsDir -}}
+    {{- $dir := .Name -}}
+    {{- $source := readFile (printf "static/skills/%s/SKILL.md" $dir) -}}
+    {{- $block := findRESubmatch `(?s)\A---\n(.+?)\n---\n` $source 1 -}}
+    {{- if not $block }}{{ errorf "skill %q: SKILL.md has no YAML front matter" $dir }}{{ end -}}
+    {{- $meta := index (index $block 0) 1 | transform.Unmarshal (dict "format" "yaml") -}}
+    {{- if ne $meta.name $dir }}{{ errorf "skill %q: front matter name is %q" $dir $meta.name }}{{ end -}}
+    {{- if not $meta.description }}{{ errorf "skill %q: no description" $dir }}{{ end -}}
+    {{- $listing := index hugo.Data.skills $dir -}}
+    {{- if not $listing }}{{ errorf "skill %q: no entry in data/skills.yaml" $dir }}{{ end -}}
+    {{- $skills = $skills | append (dict
+      "name" $dir
+      "description" $meta.description
+      "digest" (printf "sha256:%s" (sha256 $source))
+      "url" (printf "skills/%s/SKILL.md" $dir | absURL)
+      "listing" $listing) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $skills -}}

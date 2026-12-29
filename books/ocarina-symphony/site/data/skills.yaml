@@ -1,0 +1,34 @@
+# What the agent catalogs say about each skill of static/skills/, besides the name and
+# description read from its SKILL.md. A skill without an entry here fails the build.
+answer:
+  displayName: Answer from the Ocarina primer
+  tags: [ocarina, primer, questions]
+  representativeQueries:
+    - How does Ocarina handle retries on flaky tests?
+    - Why does Ocarina refuse async/await?
+    - Explain how the Ocarina ecosystem fits together
+fetch:
+  displayName: Fetch Ocarina primer content
+  tags: [ocarina, primer, retrieval]
+  representativeQueries:
+    - Get the raw Markdown of an Ocarina primer article
+    - Should I read the chapter brief or the full article?
+locate:
+  displayName: Locate a symbol in the Ocarina primer
+  tags: [ocarina, primer, symbols]
+  representativeQueries:
+    - Where is ChainRunner documented?
+    - Which article covers the TestExecutor class?
+    - Find the page about the --wait-timeout flag
+navigate:
+  displayName: Navigate the Ocarina primer
+  tags: [ocarina, primer, navigation]
+  representativeQueries:
+    - Which chapter of the Ocarina primer covers CI/CD?
+    - Where should I start reading about Railway-Oriented Programming in Ocarina?
+synthesize:
+  displayName: Synthesize across Ocarina primer chapters
+  tags: [ocarina, primer, synthesis]
+  representativeQueries:
+    - How does the KISS philosophy show up in the Ocarina framework code?
+    - How do the OTP endpoints relate to the ocarina-example suite?
