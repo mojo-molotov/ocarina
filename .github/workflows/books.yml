@@ -40,7 +40,8 @@ jobs:
           version: 11
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 26
+          # "26" would take the runner's own copy, which can be older than the one the book asks for.
+          node-version-file: books/ocarina-melody/package.json
       - run: pnpm install --frozen-lockfile
       - run: pnpm format-check
       - run: pnpm lint
@@ -48,7 +49,17 @@ jobs:
       - name: Check the skills
         run: pnpm garden --strict
       - run: pnpm test
-      - run: pnpm build
+      # Converting the images can hang for ever, on an image that passes the next time. A build takes seconds.
+      - name: Build
+        run: |
+          for try in 1 2; do
+            code=0
+            timeout --kill-after=10 120 pnpm build || code=$?
+            if [ "$code" != 124 ] && [ "$code" != 137 ]; then exit "$code"; fi
+            echo "::warning::Build $try hung for 2 minutes and was stopped."
+            rm -rf docs/public/webp
+          done
+          exit 1
       - name: Check the llms.txt files
         run: python3 ../../tooling/check_llms.py docs/.vitepress/dist https://mojo-molotov.github.io/ocarina/melody/
       - name: Make the links point to the release
