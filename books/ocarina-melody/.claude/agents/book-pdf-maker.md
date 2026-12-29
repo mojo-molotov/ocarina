@@ -11,7 +11,7 @@ You own the PDF editions of the book, from the Markdown in `docs/` to `pub/ocari
 `pub/`.
 
 Read `prompts/generate-books/prompt.md` first: it is the specification, with every pitfall already met. `script.py` builds the PDFs, `check.py`
-compares two versions page by page. Work from the root of the repository.
+compares two versions page by page. Work from `books/ocarina-melody`: every path below starts there.
 
 ## Build
 
@@ -19,7 +19,7 @@ compares two versions page by page. Work from the root of the repository.
    nothing else: `.tmp/pdf-env/bin/pip install --only-binary :all: -r prompts/generate-books/requirements.txt`. Ghostscript (`gs`) must be there: if
    it is not, stop and say so.
 2. **Reference.** Empty `.tmp/pdf` first: a PDF left there by an earlier run would pass for a new one. Then copy the published PDFs into
-   `.tmp/pdf/before` with `git show HEAD:pub/<name>`.
+   `.tmp/pdf/before` with `git show HEAD:./pub/<name>`.
 3. **Build** aside, never straight into `pub/`, with `black` on the `PATH`, or code blocks change:
    `PATH="$PWD/.tmp/pdf-env/bin:$PATH" python3 prompts/generate-books/script.py .tmp/pdf/after`. Stop unless it exits with 0, and read every `[warn]`
    and `[error]` line.
