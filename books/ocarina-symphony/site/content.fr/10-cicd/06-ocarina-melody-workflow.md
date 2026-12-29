@@ -17,6 +17,7 @@ GitHub Pages donne **un site par dépôt**, et le remplace entièrement à chaqu
 
 | Adresse                   | Contenu                  |
 | ------------------------- | ------------------------ |
+| `/ocarina/`               | La page d'accueil        |
 | `/ocarina/melody/`        | La Mélodie d'Ocarina     |
 | `/ocarina/symphony/`      | La Symphonie d'Ocarina   |
 | `/ocarina/allure-report/` | Les tests d'Ocarina      |

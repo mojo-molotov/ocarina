@@ -125,7 +125,7 @@ The Python package and the examples share one version. The dashboard has its own
 The workflow handles it, but **it never starts on its own**. You run it by hand, on `main`, up to three times:
 
 1. **`rehearse`** packs and checks everything, and publishes nothing. It's the dress rehearsal.
-2. **`release`, with a version number**, writes that number in Ocarina and in the examples, then pushes a branch. A person opens the pull request, writes what changed and merges it.
+2. **`release`, with a version number**, writes that number in Ocarina, in the examples and in the pages of this book that name the current version, then pushes a branch. A person opens the pull request, writes what changed and merges it.
 3. **`release`, without a number**, publishes.
 
 The dashboard only goes to npm if its version isn't there yet. If it changed and its version didn't, nothing is published.

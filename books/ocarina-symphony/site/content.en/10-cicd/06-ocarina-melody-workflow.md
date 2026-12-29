@@ -17,6 +17,7 @@ GitHub Pages gives **one site per repository**, and replaces it entirely each ti
 
 | Address                   | Content                 |
 | ------------------------- | ----------------------- |
+| `/ocarina/`               | The front page          |
 | `/ocarina/melody/`        | The Melody of Ocarina   |
 | `/ocarina/symphony/`      | The Symphony of Ocarina |
 | `/ocarina/allure-report/` | The tests of Ocarina    |
