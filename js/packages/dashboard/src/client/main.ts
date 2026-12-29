@@ -2391,6 +2391,49 @@ function placeOfCount(): 'heading' | 'card' | 'line' | 'none' {
   return first?.matches('.wt-card') ? 'card' : 'line';
 }
 
+/** On a phone, the status filters are tabs: as few rows as possible, and as even as possible. Never one tab alone. */
+const statusTabs = one<HTMLElement>('.views');
+const narrowTabs = matchMedia('(max-width: 640px)');
+function balanceTabs(): void {
+  if (!statusTabs) return;
+  for (const old of statusTabs.querySelectorAll('.tab-break')) old.remove();
+  if (!narrowTabs.matches) return;
+  const tabs = [...statusTabs.querySelectorAll<HTMLElement>('[data-view]')];
+  const widths = tabs.map((tab) => {
+    const text = document.createRange();
+    text.selectNodeContents(tab);
+    return text.getBoundingClientRect().width + 16;
+  });
+  const room = statusTabs.clientWidth;
+  // A row that is much shorter than another costs more: the squares choose the even ones.
+  const best = (from: number, rows: number): { cost: number; starts: number[] } => {
+    let found = { cost: Infinity, starts: [] as number[] };
+    let width = 0;
+    for (let end = from; end < tabs.length; end += 1) {
+      width += widths[end] ?? 0;
+      if (width > room && end > from) break;
+      const last = end === tabs.length - 1;
+      if (last !== (rows === 1)) continue;
+      const rest = last ? { cost: 0, starts: [] } : best(end + 1, rows - 1);
+      const cost = width ** 2 + rest.cost;
+      if (cost < found.cost) found = { cost, starts: last ? [] : [end + 1, ...rest.starts] };
+    }
+    return found;
+  };
+  for (let rows = 1; rows <= tabs.length; rows += 1) {
+    const { cost, starts } = best(0, rows);
+    if (cost === Infinity) continue;
+    for (const start of starts) {
+      const line = document.createElement('span');
+      line.className = 'tab-break';
+      tabs[start]?.before(line);
+    }
+    return;
+  }
+}
+balanceTabs();
+if (statusTabs) new ResizeObserver(balanceTabs).observe(statusTabs);
+
 /** The view that the address names: changing it adds a step to the browser's Back button. */
 let savedMode: Mode = 'tests';
 

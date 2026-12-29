@@ -133,6 +133,9 @@ main>*{min-width:0}
 .tag-field,.sort-field{flex:0 1 180px;min-width:min(calc(6.7rem + 50px),100%)}
 .sort-field select,.tag-btn{width:100%;height:44px;font-size:.9rem}
 .tag-field{position:relative}
+/* A field on the last row of its block has its label below; on another row, above. */
+.filter-bar>.field>.field-label{order:1}
+.filter-bar>.tag-field>.tag-panel{top:50px}
 .tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding:0 34px 2px 14px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
 .tag-btn.is-on{border-color:var(--oc-ink);font-weight:600}
 .tag-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-shadow) calc(18%*var(--oc-shadow-strength)),transparent)}
@@ -181,15 +184,18 @@ main>*{min-width:0}
 /* On a phone: the search and the reset, the tags and the sort, then the status filters as tabs right above what
    they change. The count is on the line of the first heading; it has its own line when that one is taken. */
 @media(max-width:640px){
-  .filters{position:relative;grid-template-columns:repeat(auto-fit,minmax(max(calc(50% - 5px),calc(6.7rem + 50px)),1fr));gap:14px 10px;reading-flow:grid-order}
+  .filters{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;reading-flow:grid-order}
   .filter-bar,.bar-end{display:contents}
   .search-field{order:-3;grid-area:1/1/2/-1;margin-inline-end:54px}
   .reset-btn{order:-2;grid-area:1/1/2/-1;place-self:end}
   .tag-field,.sort-field{order:-1;min-width:0}
   .search-field+.sort-field{grid-column:1/-1}
-  .views{grid-column:1/-1;gap:0 18px;margin-top:-4px;background:repeating-linear-gradient(transparent 0 43px,var(--oc-border) 43px 44px)}
-  .views button[aria-pressed],[data-arriving=other] .views button[aria-pressed]{padding:0;border:0;border-radius:0;background:none;color:var(--oc-ink-soft);box-shadow:none}
+  /* The tabs share the whole width of each row; the script balances the rows. */
+  .views{grid-column:1/-1;gap:0;margin-top:-4px;background:repeating-linear-gradient(transparent 0 43px,var(--oc-border) 43px 44px)}
+  .views button[aria-pressed],[data-arriving=other] .views button[aria-pressed]{flex:1 1 auto;padding:0 8px;border:0;border-radius:0;background:none;color:var(--oc-ink-soft);box-shadow:none}
   :root:not([data-arriving=other]) .views button[aria-pressed=true]{color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-accent)}
+  .tab-break{flex:0 0 100%;height:0}
+  :is([data-arriving=other],[data-arriving=default]) .views button{visibility:hidden}
   .shown{grid-column:1/-1;justify-self:end;margin-block:-4px;font-size:.875rem;text-align:end}
   /* With large text on a narrow phone, the two would touch: the count keeps its own line. */
   @media(min-width:18.6em){
@@ -198,9 +204,16 @@ main>*{min-width:0}
   }
   [data-count=none] .shown{position:absolute;clip-path:inset(50%)}
 }
+/* The tags and the sort no longer fit side by side: the longest sort would be cut. */
+@media(max-width:calc(13.4em + 143px)){
+  .filters{grid-template-columns:minmax(0,1fr)}
+  .filter-bar>.tag-field>.field-label{order:0}
+  .filter-bar>.tag-field>.tag-panel{top:calc(100% + 6px)}
+}
 @media(min-width:641px){
   .status-bar{flex-wrap:nowrap;align-items:flex-start}
   .views{flex:1}
+  .tab-break{display:none}
 }
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 /* Nothing to show: the message sits in the middle of the usual gap before the next block, and adds none. */
@@ -710,6 +723,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
 @media(max-width:760px){
   .verdict-stats{justify-items:start;width:100%;flex-basis:100%}
   .search-field{flex-basis:100%}
+  .filter-bar>.search-field>.field-label{order:0}
   .tag-field,.sort-field{flex:1 1 130px}
   .wt-axis span:not(:first-child):not(:last-child){display:none}
 }
@@ -15724,6 +15738,56 @@ function placeOfCount() {
         return 'heading';
     return first?.matches('.wt-card') ? 'card' : 'line';
 }
+/** On a phone, the status filters are tabs: as few rows as possible, and as even as possible. Never one tab alone. */
+const statusTabs = one('.views');
+const narrowTabs = matchMedia('(max-width: 640px)');
+function balanceTabs() {
+    if (!statusTabs)
+        return;
+    for (const old of statusTabs.querySelectorAll('.tab-break'))
+        old.remove();
+    if (!narrowTabs.matches)
+        return;
+    const tabs = [...statusTabs.querySelectorAll('[data-view]')];
+    const widths = tabs.map((tab) => {
+        const text = document.createRange();
+        text.selectNodeContents(tab);
+        return text.getBoundingClientRect().width + 16;
+    });
+    const room = statusTabs.clientWidth;
+    // A row that is much shorter than another costs more: the squares choose the even ones.
+    const best = (from, rows) => {
+        let found = { cost: Infinity, starts: [] };
+        let width = 0;
+        for (let end = from; end < tabs.length; end += 1) {
+            width += widths[end] ?? 0;
+            if (width > room && end > from)
+                break;
+            const last = end === tabs.length - 1;
+            if (last !== (rows === 1))
+                continue;
+            const rest = last ? { cost: 0, starts: [] } : best(end + 1, rows - 1);
+            const cost = width ** 2 + rest.cost;
+            if (cost < found.cost)
+                found = { cost, starts: last ? [] : [end + 1, ...rest.starts] };
+        }
+        return found;
+    };
+    for (let rows = 1; rows <= tabs.length; rows += 1) {
+        const { cost, starts } = best(0, rows);
+        if (cost === Infinity)
+            continue;
+        for (const start of starts) {
+            const line = document.createElement('span');
+            line.className = 'tab-break';
+            tabs[start]?.before(line);
+        }
+        return;
+    }
+}
+balanceTabs();
+if (statusTabs)
+    new ResizeObserver(balanceTabs).observe(statusTabs);
 /** The view that the address names: changing it adds a step to the browser's Back button. */
 let savedMode = 'tests';
 /** Which page of which list: `page` for the only list of a view, `page.passed` for one of several. */
