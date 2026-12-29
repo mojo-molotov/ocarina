@@ -41,6 +41,7 @@ def repo(tmp_path: Path) -> Path:
         "pyproject.toml",
         "js/package-lock.json",
         "js/packages/dashboard/package.json",
+        *release.SYMPHONY_PAGES,
     ]
     for example in release.EXAMPLES:
         folder = ROOT / "examples" / example
@@ -129,6 +130,29 @@ def test_each_book_needs_its_line(
     _edit(repo / "CHANGELOG.md", old, new)
     (problem,) = release.problems(repo)
     assert expected in problem
+
+
+def test_the_symphony_names_the_new_version_only(repo: Path) -> None:
+    identity = repo / release.SYMPHONY / "content.en/02-ocarina/01-identity.md"
+    dependency = 'dependencies = ["python-docx>=1.2.0"]'
+    before = identity.read_text("utf-8")
+    hooks = re.findall(r"rev: (.*)", before)
+    assert hooks
+    assert dependency in before
+    release.bump(repo, "1.1.0")
+
+    text = identity.read_text("utf-8")
+    assert 'version = "1.1.0"' in text
+    assert dependency in text
+    assert re.findall(r"rev: (.*)", text) == hooks
+    matrix = repo / release.SYMPHONY / "content.en/00-big-picture/02-stack-matrix.md"
+    assert "PyPI, v**1.1.0**" in matrix.read_text("utf-8")
+    assert f"npm, v**{release.dashboard_version(repo)}**" in matrix.read_text("utf-8")
+    assert release.problems(repo) == []
+
+    _edit(identity, "version 1.1.0", "version 1.0.0")
+    (problem,) = release.problems(repo)
+    assert "01-identity.md does not name 1.1.0" in problem
 
 
 def test_an_example_left_behind_is_seen(repo: Path) -> None:

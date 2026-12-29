@@ -33,6 +33,30 @@ DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
 NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
 GARDENER = re.compile(r"^( +ref: )\S+( # the suite gardener)$", re.MULTILINE)
 REPOSITORY = "mojo-molotov/ocarina"
+SYMPHONY = "books/ocarina-symphony/site"
+# The pages that name the current version. The others say when something was added:
+# "since 1.2.0" stays true, and must not move.
+SYMPHONY_PAGES = (
+    *(
+        f"{SYMPHONY}/content.{language}/{page}.md"
+        for language in ("en", "fr")
+        for page in (
+            "00-big-picture/02-stack-matrix",
+            "00-big-picture/04-repo-relations",
+            "02-ocarina/01-identity",
+            "02-ocarina/_index",
+        )
+    ),
+    *(
+        f"{SYMPHONY}/static/skills/{skill}/SKILL.md"
+        for skill in ("answer", "locate", "synthesize")
+    ),
+)
+# Never a bare number: python-docx, the dashboard and the hooks have versions too.
+NAMED = re.compile(
+    r"((?:`ocarina ?== ?|\bversion (?:= \")?|PyPI, v\*\*|(?<!rev: )\bv|\b[Pp]ost-v?))"
+    r"(\d+\.\d+\.\d+)(?![.\d])"
+)
 
 
 class ReleaseError(Exception):
@@ -120,6 +144,17 @@ def replace_once(path: Path, pattern: str | re.Pattern[str], new: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def bump_symphony(root: Path, version: str) -> None:
+    """Write Ocarina's version in the pages that name the current one."""
+    for page in SYMPHONY_PAGES:
+        path = root / page
+        text, count = NAMED.subn(rf"\g<1>{version}", path.read_text(encoding="utf-8"))
+        if not count:
+            msg = f"{page} names no version: take it out of SYMPHONY_PAGES."
+            raise ReleaseError(msg)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def bump(root: Path, version: str) -> None:
     """Write Ocarina's version, and give its name to the pending changes."""
     released = max((as_numbers(tag) for tag in tags(root)), default=(0, 0, 0))
@@ -153,6 +188,7 @@ def bump(root: Path, version: str) -> None:
                 encoding="utf-8",
                 newline="\n",
             )
+    bump_symphony(root, version)
 
 
 def bump_dashboard(root: Path, version: str) -> None:
@@ -202,6 +238,10 @@ def problems(root: Path) -> list[str]:
                 for ref in GARDENER.finditer(workflow.read_text("utf-8"))
                 if ref[0].split()[1] != version
             )
+    for page in SYMPHONY_PAGES:
+        named = {match[2] for match in NAMED.finditer((root / page).read_text("utf-8"))}
+        if named != {version}:
+            found.append(f"{page} does not name {version} everywhere.")
     if forgotten := forgotten_dashboard(root):
         found.append(forgotten)
 
