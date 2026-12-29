@@ -1492,9 +1492,7 @@ function testSections(
     </div>
     <div data-panel="split" hidden></div>
     <div data-panel="alt" hidden></div>
-    <p class="empty" hidden>
-      No test matches. <button type="button" data-clear>Clear filters</button>
-    </p>
+    <p class="empty" hidden>No test matches.</p>
   </section>`;
 }
 

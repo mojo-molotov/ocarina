@@ -154,7 +154,11 @@ main>*{min-width:0}
 @media(max-width:640px){.views{display:contents}}
 @media(min-width:641px){.status-bar{flex-wrap:nowrap;align-items:flex-start}.views{flex:1}}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
-.empty button{margin-inline-start:10px}
+/* Nothing to show: the message sits in the middle of the usual gap before the next block, and adds none. */
+.tests-section:has(>.empty:not([hidden])){gap:0}
+.tests-section:has(>.empty:not([hidden]))>[data-panel]{display:none}
+.tests-section:has(>.empty:not([hidden]))+.history{margin-top:0}
+.tests-section>.empty{display:grid;place-items:center;height:calc(${fluid(56, 104)} + ${fluid(18, 24)});margin-bottom:calc(-1*${fluid(18, 24)});padding:0}
 
 /* Tests list */
 .tests-view{display:grid;gap:${fluid(22, 28)}}
@@ -677,7 +681,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
   .tag-btn:hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
   .wt-seg:hover{opacity:.82}

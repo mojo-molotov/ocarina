@@ -2682,10 +2682,6 @@ for (const button of all<HTMLElement>('[data-view]')) {
     if (event.key === 'Escape') hide();
   });
 }
-one('[data-clear]')?.addEventListener('click', () => {
-  clearFilters();
-  search?.focus();
-});
 resetButton?.addEventListener('click', () => {
   if (resetButton.getAttribute('aria-disabled') !== 'true') clearFilters();
 });

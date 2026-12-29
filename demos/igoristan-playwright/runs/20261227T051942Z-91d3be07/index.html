@@ -155,7 +155,11 @@ main>*{min-width:0}
 @media(max-width:640px){.views{display:contents}}
 @media(min-width:641px){.status-bar{flex-wrap:nowrap;align-items:flex-start}.views{flex:1}}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
-.empty button{margin-inline-start:10px}
+/* Nothing to show: the message sits in the middle of the usual gap before the next block, and adds none. */
+.tests-section:has(>.empty:not([hidden])){gap:0}
+.tests-section:has(>.empty:not([hidden]))>[data-panel]{display:none}
+.tests-section:has(>.empty:not([hidden]))+.history{margin-top:0}
+.tests-section>.empty{display:grid;place-items:center;height:calc(clamp(3.5rem,2.3261rem + 5.217vw,6.5rem) + clamp(1.125rem,0.9783rem + 0.652vw,1.5rem));margin-bottom:calc(-1*clamp(1.125rem,0.9783rem + 0.652vw,1.5rem));padding:0}
 
 /* Tests list */
 .tests-view{display:grid;gap:clamp(1.375rem,1.2283rem + 0.652vw,1.75rem)}
@@ -678,7 +682,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   .tag-btn:hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
   .wt-seg:hover{opacity:.82}
@@ -13398,9 +13402,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/corsicamon/
     </div>
     <div data-panel="split" hidden></div>
     <div data-panel="alt" hidden></div>
-    <p class="empty" hidden>
-      No test matches. <button type="button" data-clear>Clear filters</button>
-    </p>
+    <p class="empty" hidden>No test matches.</p>
   </section> <section id="history" class="history">
         <div class="block-head">
           <h2>Last 3 runs</h2>
@@ -15963,10 +15965,6 @@ for (const button of all('[data-view]')) {
             hide();
     });
 }
-one('[data-clear]')?.addEventListener('click', () => {
-    clearFilters();
-    search?.focus();
-});
 resetButton?.addEventListener('click', () => {
     if (resetButton.getAttribute('aria-disabled') !== 'true')
         clearFilters();
