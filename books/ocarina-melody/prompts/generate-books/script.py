@@ -67,6 +67,7 @@ HERE        = Path(__file__).resolve().parent    # prompts/generate-books, with 
 DOCS_DIR    = HERE.parents[1] / "docs"
 FONTS_DIR   = HERE
 OUTPUT_DIR  = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "pub"
+SITE_URL    = "https://mojo-molotov.github.io/ocarina-holy-book"
 PUBLIC_DIR  = DOCS_DIR / "public"   # images referenced by /assets/... in markdown
 
 # Page layout (A4)
@@ -489,6 +490,19 @@ def strip_md_inline(text: str) -> str:
     return text.strip()
 
 # ── Inline markdown → ReportLab XML ──────────────────────────────────────────
+def absolute_url(url: str) -> str:
+    """Give a link between two pages of the site its full address.
+
+    `/using-ocarina-with-ai#skills` works on the site, and leads nowhere from a PDF.
+    """
+    if not url.startswith('/'):
+        return url
+    page, hash_, anchor = url.partition('#')
+    if not page.endswith('/') and not Path(page).suffix:
+        page += '.html'
+    return f'{SITE_URL}{page}{hash_}{anchor}'
+
+
 def inline_to_rl(text: str, footnotes: list | None = None) -> str:
     """
     Convert markdown inline syntax to a ReportLab XML string.
@@ -578,6 +592,7 @@ def inline_to_rl(text: str, footnotes: list | None = None) -> str:
                 # Strip angle brackets from <url> form
                 if url.startswith('<') and url.endswith('>'):
                     url = url[1:-1]
+                url = absolute_url(url)
                 footnotes.append(url)
                 ref_n = len(footnotes)
                 result.append(
@@ -1081,7 +1096,11 @@ class CodeBlock(Flowable):
                     # U+FE0F after base = color emoji sequence
                     has_vs16 = (ci + 1 < len(chars)
                                 and chars[ci + 1] == VARIATION_SEL)
-                    if has_vs16 or _is_emoji_cp(cp):
+                    # Box drawing (├── └──) keeps the monospace font: in the
+                    # fallback font each corner has its own width, and the
+                    # lines of a tree no longer align.
+                    is_box = 0x2500 <= cp <= 0x257F
+                    if not is_box and (has_vs16 or _is_emoji_cp(cp)):
                         seq = ch + VARIATION_SEL if has_vs16 else ch
                         png = render_emoji_png(seq)
                         if png:
@@ -1132,7 +1151,7 @@ class CodeBlock(Flowable):
                                 continue
                     if ch == VARIATION_SEL:   # orphan VS16, strip
                         ci += 1; continue
-                    fb = fallback_font_for(cp)
+                    fb = None if is_box else fallback_font_for(cp)
                     font = fb if fb else self._FONT
                     if font != seg_font:
                         _flush_seg()

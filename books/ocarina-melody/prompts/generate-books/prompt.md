@@ -218,6 +218,17 @@ These are things that have caused bugs in past iterations. They are documented h
 - **Do not substitute emoji with ASCII placeholders.** Emoji in code blocks are rendered via the same per-character fallback pipeline (color PNG at
   512 px or fallback font). Replacing them with text like `[ok]` or `[book]` loses information and looks worse.
 
+### File trees in code blocks
+
+`├`, `─` and `└` must be drawn with NotoMono, which has them, never with the fallback font: there each corner has its own width, and the last line of
+a tree moved to the right. `_is_emoji_cp` also claims these characters: exclude them before that test. `check.py` compares the text, so it does not
+see this fault: look at the page.
+
+### Links between two pages of the site
+
+`[text](/using-ocarina-with-ai)` works on the site only. In a PDF, the footnote printed `/using-ocarina-with-ai` and the link led nowhere.
+`absolute_url` gives it the full address, with `.html`.
+
 ### Date sorting
 
 PyYAML parses `YYYY-MM-DD` as `datetime.date`, not `str`. Use `.isoformat()` before sorting to avoid `TypeError`.
