@@ -5,8 +5,8 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-const LOCALES = ['en', 'fr'] as const;
-type Locale = (typeof LOCALES)[number];
+export const LOCALES = ['en', 'fr'] as const;
+export type Locale = (typeof LOCALES)[number];
 
 const IGNORE = ['**/index.md'];
 
@@ -14,15 +14,30 @@ const BASE_URL = 'https://mojo-molotov.github.io/ocarina/melody';
 
 const TITLE = 'The Melody of Ocarina';
 
-const SUMMARY =
-  "Ocarina is a browser-testing framework, and one piece of a wider stack alongside sibling projects. This file lists this book's pages as Markdown; the Related projects section at the bottom links bridges to the neighbouring repos' canonical docs.";
+/* The folder of a language's own llms.txt and llms-full.txt: the URL says the language. */
+export const LLMS_FOLDER: Record<Locale, string> = { fr: 'fr/', en: '' };
 
-const FULL_SUMMARY = 'Full Markdown text of The Melody of Ocarina. Each page follows a Source line that names its Markdown URL.';
-
-const DETAILS = [
-  'Each documentation link is the Markdown version of the page. Follow it for the full text.',
-  `Full text of every page is in ${BASE_URL}/llms-full.txt. English alone is in ${BASE_URL}/llms-full.en.txt; French alone is in ${BASE_URL}/llms-full.fr.txt.`
-];
+const COPY: Record<Locale, { fullSummary: string; details: string[]; summary: string; pages: string }> = {
+  fr: {
+    details: [
+      'Chaque lien mène à la version Markdown de la page, avec son texte complet.',
+      `Le texte de toutes les pages est dans ${BASE_URL}/fr/llms-full.txt. La version anglaise de ce fichier est ${BASE_URL}/llms.txt.`
+    ],
+    summary:
+      "Ocarina est un framework de tests navigateur. Ce livre explique comment l'installer, écrire des tests avec, et y faire travailler une IA.",
+    fullSummary: "Le texte complet de La Mélodie d'Ocarina, en Markdown. Une ligne Source donne l'adresse de chaque page.",
+    pages: 'Pages'
+  },
+  en: {
+    details: [
+      'Each link leads to the Markdown version of the page, with its full text.',
+      `The text of every page is in ${BASE_URL}/llms-full.txt. The French version of this file is ${BASE_URL}/fr/llms.txt.`
+    ],
+    summary: 'Ocarina is a browser-testing framework. This book explains how to install it, write tests with it, and let an AI work on them.',
+    fullSummary: 'The full text of The Melody of Ocarina, in Markdown. A Source line gives the address of each page.',
+    pages: 'Pages'
+  }
+};
 
 type Page = {
   markdownPath: string;
@@ -30,7 +45,6 @@ type Page = {
   markdownUrl: string;
   content: string;
   locale: Locale;
-  sticky: number;
   title: string;
   date: number;
 };
@@ -69,11 +83,10 @@ export function generateLlms(): Plugin[] {
         const activeLocales = LOCALES.filter((locale) => byLocale[locale].length > 0);
 
         for (const locale of activeLocales) {
-          fs.writeFileSync(path.join(distDir, `llms-full.${locale}.txt`), fullText(localeTitle(locale), byLocale[locale]));
+          const folder = path.join(distDir, LLMS_FOLDER[locale]);
+          fs.writeFileSync(path.join(folder, 'llms-full.txt'), fullText(locale, byLocale[locale]));
+          fs.writeFileSync(path.join(folder, 'llms.txt'), indexText(locale, byLocale[locale]));
         }
-
-        fs.writeFileSync(path.join(distDir, 'llms-full.txt'), fullText(TITLE, ordered));
-        fs.writeFileSync(path.join(distDir, 'llms.txt'), indexText(activeLocales, byLocale));
       },
       name: 'generate-llms:emit',
       enforce: 'post',
@@ -94,10 +107,9 @@ function pageFromSource(id: string, source: string): Page | null {
   const locale: Locale = rel.startsWith('fr/') ? 'fr' : 'en';
 
   return {
-    description: oneLine(frontmatter.description),
+    description: oneLine(frontmatter.llmsNote || frontmatter.description),
     markdownUrl: `${BASE_URL}/${markdownPath}`,
     date: Date.parse(frontmatter.date) || 0,
-    sticky: frontmatter.sticky,
     markdownPath,
     content,
     locale,
@@ -121,32 +133,33 @@ function field(block: string, name: string): string {
   return parts.join(' ');
 }
 
-function indexText(locales: Locale[], byLocale: Record<Locale, Page[]>): string {
-  const lines = [`# ${TITLE}`, '', `> ${SUMMARY}`, '', ...DETAILS.flatMap((detail) => [detail, ''])];
-
-  for (const locale of locales) {
-    lines.push(`## ${locale === 'en' ? 'English' : 'Français'}`, '');
-    for (const page of byLocale[locale]) {
-      lines.push(linkLine(page.title, page.markdownUrl, page.description));
-    }
-    lines.push('');
-  }
-
-  return lines.join('\n');
+function indexText(locale: Locale, pages: Page[]): string {
+  const { pages: heading, details, summary } = COPY[locale];
+  return [
+    `# ${localeTitle(locale)}`,
+    '',
+    `> ${summary}`,
+    '',
+    ...details.flatMap((detail) => [detail, '']),
+    `## ${heading}`,
+    '',
+    ...pages.map((page) => linkLine(page.title, page.markdownUrl, page.description)),
+    ''
+  ].join('\n');
 }
 
-function readFrontmatter(source: string): { description: string; sticky: number; date: string } {
+function readFrontmatter(source: string): { description: string; llmsNote: string; date: string } {
   const match = source.match(/^---\n([\s\S]*?)\n---/);
   const block = match?.[1] ?? '';
   return {
-    sticky: Number(field(block, 'sticky')) || Number.POSITIVE_INFINITY,
     description: field(block, 'description'),
+    llmsNote: field(block, 'llmsNote'),
     date: field(block, 'date')
   };
 }
 
-function fullText(title: string, pages: Page[]): string {
-  const blocks = [`# ${title}`, '', `> ${FULL_SUMMARY}`, ''];
+function fullText(locale: Locale, pages: Page[]): string {
+  const blocks = [`# ${localeTitle(locale)}`, '', `> ${COPY[locale].fullSummary}`, ''];
   for (const page of pages) {
     blocks.push('---', '', `Source: ${page.markdownUrl}`, '', page.content.trim(), '');
   }
@@ -155,7 +168,7 @@ function fullText(title: string, pages: Page[]): string {
 
 function comparePages(a: Page, b: Page): number {
   const localeOrder = (page: Page) => (page.locale === 'en' ? 0 : 1);
-  return localeOrder(a) - localeOrder(b) || a.sticky - b.sticky || b.date - a.date || a.title.localeCompare(b.title);
+  return localeOrder(a) - localeOrder(b) || a.date - b.date || a.title.localeCompare(b.title);
 }
 
 function linkLine(title: string, url: string, notes: string): string {

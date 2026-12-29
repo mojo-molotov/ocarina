@@ -3,6 +3,7 @@ sticky: 1
 description: Si l'on ne croit pas à la liberté d'expression pour les gens qu'on méprise, on n'y croit pas du tout.
 
 date: 2026-04-30
+llmsNote: "Étendre Ocarina : ValidationChain, gestion du succès et de l'échec, plugins de rapport, la grammaire elle-même."
 ---
 
 # Extensibilité

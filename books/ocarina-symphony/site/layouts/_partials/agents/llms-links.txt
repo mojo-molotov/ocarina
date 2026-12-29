@@ -1,0 +1,7 @@
+{{- /* One line for each page of a section, then for those of its own sections. */ -}}
+{{- $diagram := cond (eq .Site.Language.Lang "fr") " Contient un schéma ASCII." " Contains an ASCII diagram." -}}
+{{- range .Pages -}}
+{{- $name := .Title | replaceRE `([\[\]])` `\$1` -}}
+- [{{ $name | safeHTML }}]({{ (.OutputFormats.Get "markdown").Permalink }}){{ with .Description }}: {{ . | safeHTML }}{{ end }}{{ if findRE `[┌┐└┘►▼]` .RawContent 1 }}{{ $diagram }}{{ end }}
+{{ if .IsSection }}{{ partial "agents/llms-links.txt" . }}{{ end -}}
+{{- end -}}

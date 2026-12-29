@@ -8,6 +8,7 @@ head:
   - - meta
     - property: og:image
       content: https://mojo-molotov.github.io/ocarina/melody/assets/content/docs/creatives/mojo-playing-ocarina.png
+llmsNote: 'Faire écrire et relire des tests par un agent IA : installation, usage quotidien, ce qui reste entre nos mains, tous les skills.'
 ---
 
 # Utiliser Ocarina avec l'IA
@@ -240,8 +241,8 @@ Ils produisent un document, un jeu de données ou des tests.
 
 ## Ressources exposées
 
-- https://mojo-molotov.github.io/ocarina/melody/llms.txt
-- https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
+- https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt
+- https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
 - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.selenium.md

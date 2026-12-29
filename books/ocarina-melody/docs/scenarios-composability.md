@@ -3,6 +3,7 @@ sticky: 1
 description: Language is neither reactionary nor progressive; it is quite simply fascist; for fascism does not prevent speech, it compels speech.
 
 date: 2026-04-27
+llmsNote: 'Writing scenarios: act, drive_page and match_page, repetitions, fragments, aliasing.'
 ---
 
 # First scenarios

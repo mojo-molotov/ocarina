@@ -183,10 +183,12 @@
 {{- end -}}
 <link rel="alternate" hreflang="x-default" href="{{ $xdefault }}">
 
-{{- /* AI agents: the llms.txt covering this page, and the agent catalogs. On GitHub Pages the
+{{- /* AI agents: the closest llms.txt, in the language of the page, and the agent catalogs. On GitHub Pages the
        site lives under a path, so its .well-known/ is not at the origin's root, where agents
        look by themselves: these links are how they find it. The page's Markdown version is
        announced by hugo-book's html-head (rel="alternate" type="text/markdown"). */}}
-<link rel="describedby" type="text/markdown" href="{{ "llms.txt" | relURL }}">
+{{- $llms := .Site.Home.OutputFormats.Get "llms" -}}
+{{- with .CurrentSection -}}{{- with .OutputFormats.Get "llms" -}}{{- $llms = . -}}{{- end -}}{{- end }}
+<link rel="describedby" type="text/markdown" href="{{ $llms.RelPermalink }}">
 <link rel="ai-catalog" href="{{ ".well-known/ai-catalog.json" | relURL }}">
 <link rel="ard" href="{{ ".well-known/ard.json" | relURL }}">

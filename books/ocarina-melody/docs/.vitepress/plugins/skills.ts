@@ -3,6 +3,11 @@ import type { Plugin } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
+import type { Locale } from './llm.ts';
+
+import { frontmatterField, firstSentence, oneLine } from './well-known.ts';
+import { LLMS_FOLDER, LOCALES } from './llm.ts';
+
 const SKILLS_DIR = path.resolve(import.meta.dirname, '../../../ai/skills');
 const AI_DIR = path.resolve(import.meta.dirname, '../../../ai');
 const CLAUDE_FILES = ['CLAUDE.md', 'CLAUDE.slim.md', 'CLAUDE.selenium.md', 'CLAUDE.playwright.md'] as const;
@@ -33,21 +38,21 @@ export function generateSkills(): Plugin[] {
   ];
 }
 
+/* The skills only: each one links to its own references. */
 function appendToLlms(files: { abs: string; rel: string }[]) {
-  const mdFiles = files.filter((f) => f.rel.endsWith('.md'));
+  const lines = files
+    .filter(({ rel }) => /^[^/]+\/SKILL\.md$/.test(rel))
+    .map(({ rel, abs }) => {
+      const source = fs.readFileSync(abs, 'utf-8');
+      const note = firstSentence(oneLine(frontmatterField(source, 'description')));
+      return `- [${frontmatterField(source, 'name')}](${PUBLIC_PREFIX}/${rel}): ${note}`;
+    })
+    .sort();
 
-  const indexLines: string[] = ['', '## Skills', ''];
-  for (const { rel, abs } of mdFiles) {
-    const url = `${PUBLIC_PREFIX}/${rel}`;
-    const title = extractTitle(fs.readFileSync(abs, 'utf-8')) ?? rel;
-    const owner = rel.includes('/references/') ? `${rel.split('/')[0]}: ` : '';
-    indexLines.push(`- [${owner}${title}](${url})`);
-  }
-  indexLines.push('');
-  const indexBlock = indexLines.join('\n');
-
-  const llmsTxt = path.join(DIST_DIR, 'llms.txt');
-  if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, indexBlock);
+  appendSection('Skills', lines, {
+    fr: 'Des procédures pour agents IA, rédigées en anglais. Chacune renvoie à ses propres références.',
+    en: 'Procedures for AI agents. Each one links to its own references.'
+  });
 }
 
 function collectFiles(root: string): { abs: string; rel: string }[] {
@@ -65,16 +70,22 @@ function collectFiles(root: string): { abs: string; rel: string }[] {
 }
 
 function appendClaudeFilesToLlms(names: readonly string[]) {
-  const lines = ['', '## Claude Context', ''];
-  for (const name of names) {
+  const links = names.map((name) => {
     const title = extractTitle(fs.readFileSync(path.join(AI_DIR, name), 'utf-8')) ?? name;
-    lines.push(`- [${title}](${BASE_URL}/${name})`);
-  }
-  lines.push('');
-  const block = lines.join('\n');
+    return `- [${title}](${BASE_URL}/${name})`;
+  });
 
-  const llmsTxt = path.join(DIST_DIR, 'llms.txt');
-  if (fs.existsSync(llmsTxt)) fs.appendFileSync(llmsTxt, block);
+  appendSection('CLAUDE.md', links, {
+    fr: "Les règles à donner à l'IA dans un projet de tests, rédigées en anglais.",
+    en: 'The rules to give the AI in a test project.'
+  });
+}
+
+function appendSection(heading: string, links: string[], intro: Record<Locale, string>) {
+  for (const locale of LOCALES) {
+    const file = path.join(DIST_DIR, LLMS_FOLDER[locale], 'llms.txt');
+    if (fs.existsSync(file)) fs.appendFileSync(file, ['', `## ${heading}`, '', intro[locale], '', ...links, ''].join('\n'));
+  }
 }
 
 function copyToPublic(files: { abs: string; rel: string }[]) {

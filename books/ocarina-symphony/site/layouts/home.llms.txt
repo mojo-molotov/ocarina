@@ -1,0 +1,8 @@
+{{- $lang := .Site.Language.Lang -}}
+{{- readFile (printf "llms/%s/_index.md" $lang) }}
+## {{ if eq $lang "fr" }}Chapitres{{ else }}Chapters{{ end }}
+
+{{ range .Sections -}}
+- [{{ .Title }}]({{ (.OutputFormats.Get "llms").Permalink }}): {{ .Description }}
+{{ end }}
+{{ readFile (printf "llms/%s/_links.md" $lang) -}}

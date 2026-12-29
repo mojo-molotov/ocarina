@@ -100,6 +100,13 @@ export function frontmatterField(source: string, name: string): string {
   return unwrapQuotes(parts.join(' '));
 }
 
+export function firstSentence(description: string): string {
+  const plain = description.replaceAll('*', '').replaceAll('`', '');
+  const match = plain.match(/^(.+?[.!?])(?:\s|$)/);
+  const sentence = oneLine(match?.[1] ?? plain);
+  return sentence.length <= 160 ? sentence : `${sentence.slice(0, 157).trimEnd()}…`;
+}
+
 export function oneLine(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
@@ -213,13 +220,6 @@ function skillIndex(skills: Skill[]): { skills: SkillIndexEntry[]; $schema: stri
     })),
     $schema: INDEX_SCHEMA
   };
-}
-
-function firstSentence(description: string): string {
-  const plain = description.replaceAll('*', '').replaceAll('`', '');
-  const match = plain.match(/^(.+?[.!?])(?:\s|$)/);
-  const sentence = oneLine(match?.[1] ?? plain);
-  return sentence.length <= 160 ? sentence : `${sentence.slice(0, 157).trimEnd()}…`;
 }
 
 function skillQueries(skill: Skill): string[] {

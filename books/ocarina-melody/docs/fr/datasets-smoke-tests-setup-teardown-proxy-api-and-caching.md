@@ -3,6 +3,7 @@ sticky: 1
 description: Vois, sous la glace, le ruisseau brille...
 
 date: 2026-04-28
+llmsNote: "Jeux de données, smoke tests, setup et teardown, proxys de driver, appels d'API et verrous, profil du navigateur."
 ---
 
 # Premiers jutsus

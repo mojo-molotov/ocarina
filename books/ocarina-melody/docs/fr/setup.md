@@ -3,6 +3,7 @@ sticky: 1
 description: On ne voyage pas pour arriver, mais pour voyager.
 
 date: 2026-04-26
+llmsNote: 'Du dossier vide à la première exécution : adaptateurs, page object, connecteurs, scénario, suite, campagne, cycle, bootstrap.'
 ---
 
 # Premiers pas

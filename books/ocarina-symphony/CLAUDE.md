@@ -15,19 +15,19 @@ this repo. Before doing one of these tasks by hand, read the matching prompt and
 follow it — they encode the exact procedure, format, and constraints the user
 expects.
 
-- `prompts/update-llm-briefs.md` — syncing the LLM briefs in `site/static/llms/`
-  (and `site/static/llms.txt`) after content under `site/content.en/` changes.
+- `prompts/update-llms-notes.md` — syncing the notes of the `llms.txt` files, in
+  `site/llms/en/` and `site/llms/fr/`, after content under `site/content.*/` changes.
   Follow it whenever primer content is added, removed, or substantially edited so
-  the briefs don't drift from the source.
+  the notes don't drift from the source.
 
 When a task matches a prompt in `prompts/`, that prompt's instructions take
 precedence over improvising. If none matches, proceed normally.
 
-## Measured figures: LLM briefs only, not editorial content
+## Measured figures: llms.txt notes only, not editorial content
 
 Hard numbers measured from the real `ocarina` source — SLOC counts especially —
-belong in the **LLM-facing** files only: the briefs under `site/static/llms/` and
-`site/static/llms.txt`. They are static files an LLM reads to size the codebase;
+belong in the **LLM-facing** files only: the notes under `site/llms/`, which
+become the `llms.txt` files. An LLM reads them to size the codebase;
 they are not rendered as editorial HTML.
 
 Never put such a measured figure in the **editorial content** under
@@ -36,7 +36,7 @@ humans on the site). There, describe size qualitatively instead — e.g. "audita
 in an afternoon", "~2 SBOM entries", "a single runtime dependency" — the way the
 articles already do.
 
-In the briefs, when you cite a measured figure, give a verifiable number and state
+In the notes, when you cite a measured figure, give a verifiable number and state
 how it was measured (e.g. "~4,060 SLOC, AST count excluding blank lines, comments
 and docstrings; ~8,700 raw lines in `src/`") — never a vague "~N lines".
 

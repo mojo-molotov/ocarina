@@ -10,6 +10,7 @@ head:
   - - meta
     - property: og:image
       content: https://mojo-molotov.github.io/ocarina/melody/assets/content/what-is-it/creatives/the-children-tools-battle.png
+llmsNote: 'Why Ocarina exists: what other testing frameworks got wrong, and its own vision.'
 ---
 
 # What is Ocarina?

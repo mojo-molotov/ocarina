@@ -3,6 +3,7 @@ sticky: 1
 description: La seule attitude judicieuse consiste à s'accommoder de l'état des choses.
 
 date: 2026-04-29
+llmsNote: "Les erreurs aléatoires : celles du serveur, d'une étape, de Selenium et de la concurrence. Quoi rejouer, et comment."
 ---
 
 # Premiers obstacles du monde réel

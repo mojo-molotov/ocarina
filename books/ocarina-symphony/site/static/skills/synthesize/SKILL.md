@@ -45,7 +45,7 @@ Fetch the briefs for the identified chapters (using `fetch/SKILL.md`).
 In each brief, read:
 1. **Key concepts** — what are the load-bearing ideas on each side?
 2. **Connections** section — does the brief already name the other chapter? If yes, that connection is documented. If no, the relationship is implicit and you must infer it from the content.
-3. **Articles** table — which specific articles cover the relevant concept?
+3. **Articles** list — which specific articles cover the relevant concept?
 
 **Hard limit**: do not cross more than 3 chapters for one question. If the question seems to require 4+, ask the user to narrow the scope.
 
@@ -59,7 +59,7 @@ Examples:
 
 | Question | Articulation point |
 | --- | --- |
-| "How does KISS show up in the framework?" | `1 runtime dependency` + `~3000 lines` — stated in ch01, enforced as a design invariant visible in ch02's identity article |
+| "How does KISS show up in the framework?" | `1 runtime dependency` + `~4,060 SLOC` — stated in ch01, enforced as a design invariant visible in ch02's identity article |
 | "How does ROP connect to FP?" | `Result[T]` — defined as a discriminated union in ch03, implemented and used throughout ch02's railway section |
 | "How does the watcher pattern work end-to-end?" | `Watcher[Driver]` — specified in ch02, instantiated in ch07's `catch_me_if_you_can` |
 | "Why does Ocarina refuse async?" | Refusal stated in ch11 + ch01, absence of `async` enforced architecturally in ch02 (no async in any signature) |
@@ -73,7 +73,7 @@ If you cannot name a single articulation point: the question is likely two separ
 
 Read only the articles that contain the articulation point — one or two per chapter side, not the full chapter.
 
-Use the brief's Articles table to pick. Prefer:
+Use the brief's list of articles to pick. Prefer:
 - The article that defines the concept (ch02 or ch03 side)
 - The article that applies it (ch07, ch08, or ch11 side)
 

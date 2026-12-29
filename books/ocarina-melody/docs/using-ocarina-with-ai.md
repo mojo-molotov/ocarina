@@ -8,6 +8,7 @@ head:
   - - meta
     - property: og:image
       content: https://mojo-molotov.github.io/ocarina/melody/assets/content/docs/creatives/mojo-playing-ocarina.png
+llmsNote: 'Having an AI agent write and review tests: installation, daily use, what stays with humans, every skill.'
 ---
 
 # Using Ocarina with AI

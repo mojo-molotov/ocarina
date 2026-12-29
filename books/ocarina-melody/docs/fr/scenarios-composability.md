@@ -5,6 +5,7 @@ description:
   d'obliger à dire.
 
 date: 2026-04-27
+llmsNote: 'Écrire des scénarios : act, drive_page et match_page, répétitions, fragments, alias.'
 ---
 
 # Premiers scénarios

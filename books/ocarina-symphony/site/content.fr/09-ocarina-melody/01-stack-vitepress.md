@@ -155,8 +155,8 @@ import webpConfig from "./plugins/webp.ts";
 | Plugin          | Rôle                                                                                          |
 | --------------- | --------------------------------------------------------------------------------------------- |
 | `skills.ts`     | Publie `ai/skills/*/SKILL.md` et les fichiers `CLAUDE*.md`, et les répertorie dans `llms.txt` |
-| `llm.ts`        | Génère `llms.txt`, les fichiers `llms-full*.txt` et la version Markdown de chaque page        |
-| `manual.ts`     | Ajoute à la fin des fichiers `llms*.txt` les liens vers les projets voisins                   |
+| `llm.ts`        | Génère `llms.txt`, `llms-full.txt` et la version Markdown de chaque page        |
+| `manual.ts`     | Ajoute à la fin de `llms.txt` et de `llms-full.txt` les liens vers les projets voisins                   |
 | `well-known.ts` | Génère les catalogues destinés aux agents dans `.well-known/`                                 |
 | `pub.ts`        | Sert les PDFs depuis `pub/`                                                                   |
 | `webp.ts`       | Convertit les images en WebP au build                                                         |
@@ -180,15 +180,15 @@ import { blogTheme } from "./blog-theme.ts";
 
 Génère au build&nbsp;:
 
-1. **`llms.txt`**, index minimaliste pour les LLMs&nbsp;: URLs, descriptions courtes - https://llmstxt.org/
-2. **`llms-full.txt`**&nbsp;: contenu complet en plaintext, scrappable d'un coup. `llms-full.en.txt` et `llms-full.fr.txt` se limitent à une seule langue.
+1. **`llms.txt`**, index minimaliste pour les LLMs&nbsp;: URLs, descriptions courtes - https://llmstxt.org/. L'anglais est à la racine, le français sous `/fr/`.
+2. **`llms-full.txt`**&nbsp;: contenu complet en plaintext, scrappable d'un coup. Là aussi, un fichier par langue.
 3. **Une version Markdown de chaque page** (`/setup.md`, `/fr/setup.md`...), vers laquelle pointe `llms.txt`.
 
 Ces fichiers permettent à un LLM (Claude, ChatGPT) qui visite la Mélodie de récupérer **toute la doc** en quelques appels HTTP.
 
 ### `manual.ts`
 
-Ajoute une section «&nbsp;_Projets liés_&nbsp;» à la fin des fichiers `llms*.txt`. Elle oriente les LLMs vers ce précis quand une question dépasse le cadre de la Mélodie.
+Ajoute une section «&nbsp;_Projets liés_&nbsp;» à la fin de `llms.txt` et de `llms-full.txt`. Elle oriente les LLMs vers ce précis quand une question dépasse le cadre de la Mélodie.
 
 ### `well-known.ts`
 
@@ -197,7 +197,7 @@ Génère les catalogues grâce auxquels un agent découvre les skills&nbsp;:
 - `.well-known/ard.json` et `.well-known/ai-catalog.json` ([ARD](https://agenticresourcediscovery.org/spec/)).
 - `.well-known/agent-skills/index.json`.
 
-Dans `config.mts`, `transformHead` signale les deux premiers dans le `<head>` de chaque page, ainsi que `llms.txt` et la version Markdown de la page.
+Dans `config.mts`, `transformHead` signale les deux premiers dans le `<head>` de chaque page, ainsi que le `llms.txt` dans la langue de la page, et sa version Markdown.
 
 ### `pub.ts`
 
@@ -259,7 +259,7 @@ pnpm build              # → docs/.vitepress/dist/
 ```
 
 Output&nbsp;: `docs/.vitepress/dist/`  
-Contient HTML, assets, `pagefind/`, `llms.txt`, `llms-full*.txt`, les pages en Markdown, `.well-known/`, `skills/`, PDFs (copiés depuis `pub/`).
+Contient HTML, assets, `pagefind/`, `llms.txt`, `llms-full.txt`, les pages en Markdown, `.well-known/`, `skills/`, PDFs (copiés depuis `pub/`).
 
 ## Dans la CI
 

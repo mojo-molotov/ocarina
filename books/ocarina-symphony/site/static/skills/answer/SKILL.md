@@ -17,6 +17,10 @@ This skill is self-contained. Load it alone and follow it start to finish.
 
 ---
 
+**A brief** is the `llms.txt` of a chapter (https://llmstxt.org): its key concepts, what it leaves out, and a link to each article. In French, the same files are under `{base}/fr/`: use them, and the French articles, to answer in French.
+
+---
+
 ## Principles — read once, apply throughout
 
 1. **Never invent.** API signatures, class names, config keys, error types — if you haven't read them in a source, don't write them. "I don't know" is correct; making something plausible up is not.
@@ -39,20 +43,20 @@ Otherwise, match the question against the table below. Pick the **first** matchi
 
 | Topic keywords | Brief | Typical articles to go deeper |
 | --- | --- | --- |
-| ecosystem, repos, overview, stack matrix, execution flow, repo relations | `ch00-big-picture` | `00-big-picture/01-ecosystem-map.md`, `03-global-execution-flow.md` |
-| philosophy, KISS, ISTQB, "why does Ocarina", political, anti-hype, anti-SaaS | `ch01-philosophy` | `01-philosophy/02-istqb-vs-pytest.md`, `04-political-stance.md` |
-| framework, Result, Ok, Fail, ROP, railway, ActionChain, validate, invariant, orchestration, TestSuite, TestCampaign, TestCycle, Scenario, Watcher, POMBase, ports, DriversPool, bootstrap, CLI, retry, saturation | `ch02-ocarina` | `02-ocarina/03-railway/`, `04-invariants/`, `05-orchestration/` |
-| functional, FP, thunk, closure, fold, reduce, lazy, generics, PEP 695, discriminated union, TypeGuard | `ch03-functional` | `03-functional/01-effect-thunk-result.md`, `07-discriminated-unions-typeguards.md` |
-| internal tests, cram, prysk, pytest-mypy-plugins, syrupy, hypothesis, coverage, Allure | `ch04-internal-tests` | `04-internal-tests/` — article matching keyword |
-| igoristan, SUT, React, Vike, wireit, useAuth, OTP, commitlint, Husky, chaotic | `ch05-igoristan` | `05-igoristan/` — article matching keyword |
-| tests-workers, Vercel Edge, OTP endpoint, Corsicadex, Redis, Upstash, authorization, coordination | `ch06-tests-workers` | `06-tests-workers/07-otp-coordination-flow.md` for the big picture |
-| ocarina-example, canonical, adapters, login, Corsicamon, randomness, sacred upload, HumanizedDriver, caches, locks, EnvGetters, watcher catch | `ch07-ocarina-example` | `07-ocarina-example/` — article matching keyword |
-| AI example, Claude, CURA, co-written, gaps, security, data, spec, bfcache | `ch08-ai-example` | `08-ai-example/` — article matching keyword |
-| Melody, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `ch09-ocarina-melody` | `09-ocarina-melody/` — article matching keyword |
-| CI, CD, workflow, GitHub Actions, matrix, geckodriver, Allure history, Vercel deploy | `ch10-cicd` | `10-cicd/01-matrix.md` first, then per-repo article |
-| independence, sovereign, auditability, refusal, async, DSL, No-Code | `ch11-independence` | `11-independence/` — all three articles are short |
-| testing industry, ecosystem coherence, λ-calculus, ROP origins, SaaS fraud | `ch12-context` | `12-ocarina-in-context/` — article matching keyword |
-| glossary, term, definition, cited files | `ch99-references` | `99-references/01-glossary.md` |
+| ecosystem, repos, overview, stack matrix, execution flow, repo relations | `00-big-picture` | `00-big-picture/01-ecosystem-map.md`, `03-global-execution-flow.md` |
+| philosophy, KISS, ISTQB, "why does Ocarina", political, anti-hype, anti-SaaS | `01-philosophy` | `01-philosophy/02-istqb-vs-pytest.md`, `04-political-stance.md` |
+| framework, Result, Ok, Fail, ROP, railway, ActionChain, validate, invariant, orchestration, TestSuite, TestCampaign, TestCycle, Scenario, Watcher, POMBase, ports, DriversPool, bootstrap, CLI, retry, saturation | `02-ocarina` | `02-ocarina/03-railway/`, `04-invariants/`, `05-orchestration/` |
+| functional, FP, thunk, closure, fold, reduce, lazy, generics, PEP 695, discriminated union, TypeGuard | `03-functional` | `03-functional/01-effect-thunk-result.md`, `07-discriminated-unions-typeguards.md` |
+| internal tests, cram, prysk, pytest-mypy-plugins, syrupy, hypothesis, coverage, Allure | `04-internal-tests` | `04-internal-tests/` — article matching keyword |
+| igoristan, SUT, React, Vike, wireit, useAuth, OTP, commitlint, Husky, chaotic | `05-igoristan` | `05-igoristan/` — article matching keyword |
+| tests-workers, Vercel Edge, OTP endpoint, Corsicadex, Redis, Upstash, authorization, coordination | `06-tests-workers` | `06-tests-workers/07-otp-coordination-flow.md` for the big picture |
+| ocarina-example, canonical, adapters, login, Corsicamon, randomness, sacred upload, HumanizedDriver, caches, locks, EnvGetters, watcher catch | `07-ocarina-example` | `07-ocarina-example/` — article matching keyword |
+| AI example, Claude, CURA, co-written, gaps, security, data, spec, bfcache | `08-ai-example` | `08-ai-example/` — article matching keyword |
+| Melody, VitePress, i18n, skills, CLAUDE.md, PDF, public resources | `09-ocarina-melody` | `09-ocarina-melody/` — article matching keyword |
+| CI, CD, workflow, GitHub Actions, matrix, geckodriver, Allure history, Vercel deploy | `10-cicd` | `10-cicd/01-matrix.md` first, then per-repo article |
+| independence, sovereign, auditability, refusal, async, DSL, No-Code | `11-independence` | `11-independence/` — all three articles are short |
+| testing industry, ecosystem coherence, λ-calculus, ROP origins, SaaS fraud | `12-ocarina-in-context` | `12-ocarina-in-context/` — article matching keyword |
+| glossary, term, definition, cited files | `99-references` | `99-references/01-glossary.md` |
 
 **If no row matches**: skip to **Step 4 — Handling gaps**. Do not guess a chapter.
 
@@ -101,8 +105,8 @@ Read the ch02 brief only if you need the overall map. For a precise question, ju
 | WebFetch only, no shell | **Remote** — fetch by URL |
 
 **Fetch the brief first:**
-- Local/Clone: `books/ocarina-symphony/site/static/llms/{brief-slug}.md`
-- Remote: `https://mojo-molotov.github.io/ocarina/symphony/llms/{brief-slug}.md`
+- Local/Clone: `books/ocarina-symphony/site/llms/en/{chapter}.md` for the key concepts, and `ls books/ocarina-symphony/site/content.en/{chapter}` for the articles
+- Remote: `https://mojo-molotov.github.io/ocarina/symphony/{chapter}/llms.txt`
 
 **Read the brief. Stop here if it answers the question.**
 
@@ -110,7 +114,7 @@ Brief is enough when: the question is about what exists, the general flow, or wh
 
 **If article depth is needed**, fetch the specific article:
 - Local/Clone: `books/ocarina-symphony/site/content.en/{article-path}`
-- Remote (GitHub raw): `https://raw.githubusercontent.com/mojo-molotov/ocarina/main/books/ocarina-symphony/site/content.en/{article-path}`
+- Remote: `https://mojo-molotov.github.io/ocarina/symphony/{article-path-without-.md}/index.md`
 
 **Volume guideline**: ~8 articles is roughly the dense content of one full chapter. Beyond that, you're consuming more context than you're producing answer value — ask the user to narrow the scope. Treat it as a soft ceiling, not a hard cliff.
 
@@ -156,7 +160,7 @@ Write the gap declaration in your own words. Be specific about what's missing an
 In decreasing authority:
 
 1. **Melody** `https://mojo-molotov.github.io/ocarina/melody/` — user-facing setup, onboarding, 40+ skills. Fetch `llms-full.txt` for full content.
-2. **Source code** — three public repositories at `https://github.com/mojo-molotov/`: `ocarina` (with the examples and the books), `igoristan` and `tests-workers`. `ocarina` is ~3 000 lines with dense docstrings.
+2. **Source code** — three public repositories at `https://github.com/mojo-molotov/`: `ocarina` (with the examples and the books), `igoristan` and `tests-workers`. `ocarina` is ~4,060 SLOC with dense docstrings.
 3. **Melody skills** — `https://github.com/mojo-molotov/ocarina/tree/main/books/ocarina-melody/ai/skills`
 
 When you synthesize from these rather than quote the primer, label it: _"This is synthesis from [source], not official primer documentation."_

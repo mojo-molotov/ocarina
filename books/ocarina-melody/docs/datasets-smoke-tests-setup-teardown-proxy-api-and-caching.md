@@ -3,6 +3,7 @@ sticky: 1
 description: And under ice, a river glitters...
 
 date: 2026-04-28
+llmsNote: 'Datasets, smoke tests, setup and teardown, driver proxies, API calls and locks, browser profile.'
 ---
 
 # First jutsus

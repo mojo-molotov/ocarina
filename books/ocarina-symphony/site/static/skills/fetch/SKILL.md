@@ -10,7 +10,7 @@ description: "Fetch Ocarina primer content at the right depth, chapter brief or 
 **Primer base URL**: `https://mojo-molotov.github.io/ocarina/symphony/`  
 **Related skills**: `{base}/skills/navigate/SKILL.md` · `{base}/skills/answer/SKILL.md` · `{base}/skills/locate/SKILL.md` · `{base}/skills/synthesize/SKILL.md`
 
-**Prerequisite**: a chapter brief slug and optional article path (from `navigate/SKILL.md`, `locate/SKILL.md`, or `answer/SKILL.md`).
+**Prerequisite**: a chapter folder and optional article path (from `navigate/SKILL.md`, `locate/SKILL.md`, or `answer/SKILL.md`).
 
 ---
 
@@ -29,7 +29,7 @@ description: "Fetch Ocarina primer content at the right depth, chapter brief or 
 The repo is at a known path. Use `Read` directly.
 
 ```
-Brief:    books/ocarina-symphony/site/static/llms/ch{NN}-{slug}.md
+Brief:    books/ocarina-symphony/site/llms/en/{chapter}.md, and the file names of the chapter's folder
 Article:  books/ocarina-symphony/site/content.en/{path-from-navigate}
 ```
 
@@ -46,7 +46,7 @@ No local copy. Run once, then switch to Local mode.
 git clone https://github.com/mojo-molotov/ocarina.git /tmp/ocarina
 ```
 
-Then read from `/tmp/ocarina/books/ocarina-symphony/site/content.en/` and `/tmp/ocarina/books/ocarina-symphony/site/static/llms/`.
+Then read from `/tmp/ocarina/books/ocarina-symphony/site/content.en/` and `/tmp/ocarina/books/ocarina-symphony/site/llms/en/`.
 
 Clone is preferred over remote fetching: the raw markdown is unprocessed, diagrams are intact, all articles are available offline for the session.
 
@@ -59,10 +59,10 @@ No shell access. Use HTTP fetch only.
 ### Fetch the brief
 
 ```
-GET https://mojo-molotov.github.io/ocarina/symphony/llms/ch{NN}-{slug}.md
+GET https://mojo-molotov.github.io/ocarina/symphony/{chapter}/llms.txt
 ```
 
-The brief lists every article with a one-line description and flags which ones contain ASCII diagrams. Read it to decide whether to go deeper.
+The brief is the chapter's `llms.txt`. It lists every article with a one-line description and flags which ones contain ASCII diagrams. Read it to decide whether to go deeper.
 
 ### Fetch a specific article
 
@@ -77,7 +77,7 @@ Example:
 https://mojo-molotov.github.io/ocarina/symphony/02-ocarina/05-orchestration/02-test-executor/index.md
 ```
 
-A chapter's `_index.md` is served at `{chapter}/index.md`. French versions are under `fr/`.
+A chapter's `_index.md` is served at `{chapter}/index.md`. French versions are under `fr/`, `llms.txt` files included.
 
 If that fails, fetch the source from GitHub:
 
@@ -113,6 +113,6 @@ git clone https://github.com/mojo-molotov/ocarina.git
 
 ## Diagram articles
 
-If a question requires a visual structure, check the brief's Diagrams section for the article filename. The raw ASCII diagram is only in the source file — fetch it directly (Local/Clone, or its Markdown version in Remote mode), do not rely on the rendered HTML.
+If a question requires a visual structure, look for the articles that the brief marks "Contains an ASCII diagram". The raw ASCII diagram is only in the source file — fetch it directly (Local/Clone, or its Markdown version in Remote mode), do not rely on the rendered HTML.
 
 Never modify or reformat an ASCII diagram when quoting it.

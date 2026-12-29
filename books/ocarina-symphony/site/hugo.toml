@@ -18,8 +18,8 @@ enableRobotsTXT = true
   # The agent catalogs exist once, at the site's root: English home only.
   # This table replaces [outputs] below, it does not merge with it.
   [languages.en.outputs]
-    home = ["html", "rss", "markdown", "ard", "aicatalog", "agentskills"]
-    section = ["html", "rss", "markdown"]
+    home = ["html", "rss", "markdown", "llms", "ard", "aicatalog", "agentskills"]
+    section = ["html", "rss", "markdown", "llms"]
     page = ["html", "markdown"]
 
 [languages.fr]
@@ -31,9 +31,17 @@ enableRobotsTXT = true
 
 # Every page also has a Markdown version, at <page>/index.md (https://llmstxt.org).
 [outputs]
-  home = ["html", "rss", "markdown"]
-  section = ["html", "rss", "markdown"]
+  home = ["html", "rss", "markdown", "llms"]
+  section = ["html", "rss", "markdown", "llms"]
   page = ["html", "markdown"]
+
+# An llms.txt per language and per chapter, next to the pages it covers (https://llmstxt.org).
+# The articles are listed from the pages; the notes are in llms/<language>/.
+[outputFormats.llms]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
+  notAlternative = true
 
 # What the site offers AI agents, generated from static/skills/ and data/skills.yaml.
 [outputFormats.ard]

@@ -120,8 +120,8 @@ Juste les **règles** (sans justifications détaillées, sans exemples)&nbsp;:
 Les URLs sont stables&nbsp;:
 
 ```
-https://mojo-molotov.github.io/ocarina/melody/llms.txt
-https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
+https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt
+https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
 https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf
@@ -132,8 +132,8 @@ Documentées dans la Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbs
 
 > ## Ressources exposées
 >
-> - https://mojo-molotov.github.io/ocarina/melody/llms.txt
-> - https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
+> - https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt
+> - https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf

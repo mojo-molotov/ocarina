@@ -155,8 +155,8 @@ import webpConfig from "./plugins/webp.ts";
 | Plugin          | Role                                                                                      |
 | --------------- | ----------------------------------------------------------------------------------------- |
 | `skills.ts`     | Publishes `ai/skills/*/SKILL.md` and the `CLAUDE*.md` files, and lists them in `llms.txt` |
-| `llm.ts`        | Generates `llms.txt`, the `llms-full*.txt` files and the Markdown version of each page    |
-| `manual.ts`     | Adds the links to the neighbouring projects at the end of the `llms*.txt` files           |
+| `llm.ts`        | Generates `llms.txt`, `llms-full.txt` and the Markdown version of each page    |
+| `manual.ts`     | Adds the links to the neighbouring projects at the end of the `llms.txt` and `llms-full.txt` files           |
 | `well-known.ts` | Generates the agent catalogs under `.well-known/`                                         |
 | `pub.ts`        | Serves PDFs from `pub/`                                                                   |
 | `webp.ts`       | Converts images to WebP at build                                                          |
@@ -180,15 +180,15 @@ import { blogTheme } from "./blog-theme.ts";
 
 Generates, at build:
 
-1. **`llms.txt`**, a minimal index for LLMs: URLs, short descriptions&nbsp;—&nbsp;https://llmstxt.org/
-2. **`llms-full.txt`**: full plaintext content, scrapable in one shot. `llms-full.en.txt` and `llms-full.fr.txt` hold a single language.
+1. **`llms.txt`**, a minimal index for LLMs: URLs, short descriptions&nbsp;—&nbsp;https://llmstxt.org/. The English one is at the root, the French one under `/fr/`.
+2. **`llms-full.txt`**: full plaintext content, scrapable in one shot. One file per language here too.
 3. **A Markdown version of each page** (`/setup.md`, `/fr/setup.md`...), which `llms.txt` links to.
 
 An LLM visiting the Melody can retrieve **all the docs** in a few HTTP calls.
 
 ### `manual.ts`
 
-Adds a "_Related projects_" section at the end of the `llms*.txt` files. It points LLMs to this primer when a question goes beyond the Melody.
+Adds a "_Related projects_" section at the end of the `llms.txt` and `llms-full.txt` files. It points LLMs to this primer when a question goes beyond the Melody.
 
 ### `well-known.ts`
 
@@ -197,7 +197,7 @@ Generates the catalogs that let an agent discover the skills:
 - `.well-known/ard.json` and `.well-known/ai-catalog.json` ([ARD](https://agenticresourcediscovery.org/spec/)).
 - `.well-known/agent-skills/index.json`.
 
-`transformHead`, in `config.mts`, announces the first two in each page's `<head>`, along with `llms.txt` and the page's Markdown version.
+`transformHead`, in `config.mts`, announces the first two in each page's `<head>`, along with the `llms.txt` in the page's language and the page's Markdown version.
 
 ### `pub.ts`
 
@@ -255,7 +255,7 @@ pnpm build              # → docs/.vitepress/dist/
 ```
 
 Output: `docs/.vitepress/dist/`  
-Contains HTML, assets, `pagefind/`, `llms.txt`, `llms-full*.txt`, the Markdown pages, `.well-known/`, `skills/`, PDFs (copied from `pub/`).
+Contains HTML, assets, `pagefind/`, `llms.txt`, `llms-full.txt`, the Markdown pages, `.well-known/`, `skills/`, PDFs (copied from `pub/`).
 
 ## In the CI
 

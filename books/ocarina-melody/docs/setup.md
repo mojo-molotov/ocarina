@@ -3,6 +3,7 @@ sticky: 1
 description: It's not about the destination, it's about the journey.
 
 date: 2026-04-26
+llmsNote: 'From an empty folder to a first run: adapters, page object, connectors, scenario, suite, campaign, cycle, bootstrap.'
 ---
 
 # First steps

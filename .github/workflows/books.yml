@@ -49,6 +49,8 @@ jobs:
         run: pnpm garden --strict
       - run: pnpm test
       - run: pnpm build
+      - name: Check the llms.txt files
+        run: python3 ../../tooling/check_llms.py docs/.vitepress/dist https://mojo-molotov.github.io/ocarina/melody/
       - name: Make the links point to the release
         if: inputs.tag != ''
         run: python3 ../../tooling/release.py pin-links docs/.vitepress/dist "$TAG"
@@ -101,6 +103,8 @@ jobs:
           --collapse-whitespace --remove-comments --remove-redundant-attributes
           --remove-script-type-attributes --remove-style-link-type-attributes
           --use-short-doctype --decode-entities --minify-css true
+      - name: Check the llms.txt files
+        run: python3 ../../../tooling/check_llms.py public https://mojo-molotov.github.io/ocarina/symphony/
       - name: Make the links point to the release
         if: inputs.tag != ''
         run: python3 ../../../tooling/release.py pin-links public "$TAG"

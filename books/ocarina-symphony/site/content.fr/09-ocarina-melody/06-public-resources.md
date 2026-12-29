@@ -20,8 +20,8 @@ series_order: 6
 | `https://mojo-molotov.github.io/ocarina/melody/what-is-it`         | Article (EN)                                    | Humain                   |
 | `https://mojo-molotov.github.io/ocarina/melody/fr/what-is-it`      | Article (FR)                                    | Humain                   |
 | ... (autres pages doc en EN+FR)                                       | ...                                             | Humain                   |
-| `https://mojo-molotov.github.io/ocarina/melody/llms.txt`           | Index minimaliste pour LLMs                     | LLM                      |
-| `https://mojo-molotov.github.io/ocarina/melody/llms-full.txt`      | Tout le contenu en plaintext                    | LLM, scraper             |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt`        | Index minimaliste pour LLMs                     | LLM                      |
+| `https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt`   | Tout le contenu en plaintext                    | LLM, scraper             |
 | `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md`          | Règles projet complètes                         | LLM, humain (onboarding) |
 | `https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md`     | Règles projet courtes                           | LLM (context budget)     |
 | `https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf`     | Doc en PDF A4 (EN)                              | Humain (offline)         |
@@ -38,20 +38,21 @@ Format type&nbsp;:
 ```
 # La Mélodie d'Ocarina
 
-> Ocarina is Igor's automated web browser testing framework.
+> Ocarina est un framework de tests navigateur. [...]
 
 ## Pages
 
-- [Qu'est donc Ocarina ?](https://mojo-molotov.github.io/ocarina/melody/fr/what-is-it) — Les frameworks de test ont tous fait le même mauvais pari. Ocarina fait le contraire.
-- [Premiers pas](https://mojo-molotov.github.io/ocarina/melody/fr/setup) — Tutoriel d'onboarding.
+- [Qu'est donc Ocarina ?](https://mojo-molotov.github.io/ocarina/melody/fr/what-is-it.md): Pourquoi Ocarina existe [...]
+- [Premiers pas](https://mojo-molotov.github.io/ocarina/melody/fr/setup.md): Du dossier vide à la première exécution [...]
 - ... (toutes les pages)
 
-## Resources
+## Skills
 
-- [llms-full.txt](https://mojo-molotov.github.io/ocarina/melody/llms-full.txt) — Tout le contenu plaintext.
-- [CLAUDE.md](https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md) — Règles pour IA.
-- ... etc
+- [understand-ocarina](https://mojo-molotov.github.io/ocarina/melody/skills/understand-ocarina/SKILL.md): [...]
+- ... (tous les skills)
 ```
+
+Un `llms.txt` couvre les pages situées sous son adresse&nbsp;: celui de la racine est en anglais, celui de `/fr/` est en français.
 
 Un LLM qui visite le site peut **lire `llms.txt` en premier** et savoir tout ce qui existe.
 
@@ -59,7 +60,7 @@ Un LLM qui visite le site peut **lire `llms.txt` en premier** et savoir tout ce 
 
 Le contenu **plain text** de toutes les pages, concaténé. Permet à un LLM (Claude, ChatGPT, etc.) de récupérer la doc en **un seul fetch HTTP** plutôt que N fetchs.
 
-Volume typique&nbsp;: ~500 KB de plain text (pour ~5&nbsp;000 lignes Markdown).
+Un fichier par langue, d'environ 90&nbsp;Ko. Le standard ne définit pas ce fichier&nbsp;: c'est une habitude répandue.
 
 ## `robots.txt`
 
@@ -99,8 +100,8 @@ Le `logo.png` est utilisé dans la bannière, en haut à gauche (`@sugarat/theme
 ## Flot LLM
 
 ```
-1. GET /llms.txt                              → liste des ressources
-2. (option A) GET /llms-full.txt              → tout en un seul fetch
+1. GET /fr/llms.txt                           → liste des ressources
+2. (option A) GET /fr/llms-full.txt           → tout en un seul fetch
    (option B) GET /CLAUDE.md                  → règles compactes
    (option C) GET /<page>                     → page spécifique
 3. Si question sur la mécanique interne :     → fetch le code source d'Ocarina sur GitHub
@@ -114,8 +115,8 @@ La Mélodie (chapitre «&nbsp;_Utiliser Ocarina avec l'IA_&nbsp;») liste les UR
 
 > ## Ressources exposées
 >
-> - https://mojo-molotov.github.io/ocarina/melody/llms.txt
-> - https://mojo-molotov.github.io/ocarina/melody/llms-full.txt
+> - https://mojo-molotov.github.io/ocarina/melody/fr/llms.txt
+> - https://mojo-molotov.github.io/ocarina/melody/fr/llms-full.txt
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md
 > - https://mojo-molotov.github.io/ocarina/melody/CLAUDE.slim.md
 > - https://mojo-molotov.github.io/ocarina/melody/ocarina-en.pdf

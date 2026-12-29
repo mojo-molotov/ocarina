@@ -31,5 +31,5 @@ Standalone skills that `answer` composes — load one directly only when the que
 
 ## See also
 
-- [`../llms.txt`](../llms.txt) — sitemap of chapter briefs and skills.
-- Chapter briefs under [`../llms/`](../llms/) — dense per-chapter summaries; fetch a brief before any article.
+- [`../llms.txt`](../llms.txt) — index of the chapters and skills ([French](../fr/llms.txt)).
+- Chapter briefs: the `llms.txt` in each chapter's folder, such as [`../02-ocarina/llms.txt`](../02-ocarina/llms.txt). Fetch a brief before any article.

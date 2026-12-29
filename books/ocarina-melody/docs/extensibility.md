@@ -3,6 +3,7 @@ sticky: 1
 description: If we don't believe in freedom of expression for people we despise, we don't believe in it at all.
 
 date: 2026-04-30
+llmsNote: 'Extending Ocarina: ValidationChain, success and failure handlers, report plugins, the grammar itself.'
 ---
 
 # Extensibility

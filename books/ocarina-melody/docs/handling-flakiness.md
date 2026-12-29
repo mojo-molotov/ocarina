@@ -3,6 +3,7 @@ sticky: 1
 description: The only sensible thing was to adapt oneself to existing conditions.
 
 date: 2026-04-29
+llmsNote: 'Random errors: from the server, within a step, from Selenium, and those of concurrency. What to retry, and how.'
 ---
 
 # First real-world hurdles

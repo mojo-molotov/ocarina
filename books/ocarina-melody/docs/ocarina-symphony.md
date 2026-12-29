@@ -2,6 +2,7 @@
 sticky: 1
 description: Where to go to see the whole picture.
 date: 2026-05-30
+llmsNote: 'Where to read how Ocarina itself is built, and why.'
 ---
 
 # The Symphony of Ocarina
@@ -17,7 +18,7 @@ _The Symphony of Ocarina_.
 
 A canonical, machine-readable companion — point your model straight at it:
 
-[ocarina-symphony llms.txt](https://mojo-molotov.github.io/ocarina/symphony/llms.txt)
+[The Symphony of Ocarina's llms.txt](https://mojo-molotov.github.io/ocarina/symphony/llms.txt)
 
 <llm-exclude>
 

@@ -61,6 +61,7 @@ exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__",
 
 [tool.ruff.lint.per-file-ignores]
 "tooling/**" = ["INP001", "T201", "TRY301"]
+"tests/test_check_llms.py" = ["INP001"]
 "tests/test_release.py" = ["INP001"]
 
 [tool.pytest.ini_options]

@@ -4,36 +4,29 @@ import fs from 'fs';
 
 import webpConfig, { convertWebpImages } from './plugins/webp.ts';
 import { generateWellKnown } from './plugins/well-known.ts';
+import { articleMarks } from './plugins/article-marks.ts';
 import { generateSkills } from './plugins/skills.ts';
 import { generateManual } from './plugins/manual.ts';
 import { generateLlms } from './plugins/llm.ts';
 import { generatePub } from './plugins/pub.ts';
-import { articleMarks } from './plugins/article-marks.ts';
 import { blogTheme } from './blog-theme.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina/melody/' : '/';
 
 export default defineConfig({
   vite: {
-    resolve: {
-      alias: { 'theme-word-count': path.resolve(import.meta.dirname, '../../node_modules/@sugarat/theme/dist/utils/client/index.mjs') }
-    },
     plugins: [
       {
-        name: 'chapter-numbers',
-        enforce: 'pre',
         transform(source, id) {
           if (id.endsWith('/BlogRecommendArticle.vue')) {
             // Keep the chapter number even when the sidebar is filtered.
             return source.replace('(isSearchActive ? 0 : startIdx) + idx + 1', 'recommendList.length - recommendList.indexOf(v)');
           }
-        }
+        },
+        name: 'chapter-numbers',
+        enforce: 'pre'
       },
       {
-        // Keep both preferences in the same measured group, including the
-        // overflow menu and mobile navigation. VPNavAppearance has no slot.
-        name: 'book-sound-beside-appearance',
-        enforce: 'pre',
         transform(source, id) {
           if (id.endsWith('/theme-default/components/VPNavAppearance.vue')) {
             return source
@@ -45,13 +38,13 @@ const appearanceBusy = inject('appearance-busy')`
               )
               .replace('<VPSwitchAppearance ', '<BookSound /><VPSwitchAppearance :disabled="appearanceBusy" ');
           }
-        }
+        },
+        // Keep both preferences in the same measured group, including the
+        // overflow menu and mobile navigation. VPNavAppearance has no slot.
+        name: 'book-sound-beside-appearance',
+        enforce: 'pre'
       },
       {
-        // Let Vue wait for the wrapper transition, including reduced motion.
-        // The plugin otherwise unmounts the image unconditionally at 300 ms.
-        name: 'dialog-css-duration',
-        enforce: 'pre',
         transform(source, id) {
           if (id.includes('vitepress-plugin-pagefind') && id.endsWith('/CommandDialog.vue')) {
             return source.replace('appear :duration="250"', 'appear');
@@ -59,7 +52,11 @@ const appearanceBusy = inject('appearance-busy')`
           if (id.includes('vitepress-plugin-image-preview') && id.endsWith('/ImagePreview.vue')) {
             return source.replace('appear :duration="300"', 'appear');
           }
-        }
+        },
+        // Let Vue wait for the wrapper transition, including reduced motion.
+        // The plugin otherwise unmounts the image unconditionally at 300 ms.
+        name: 'dialog-css-duration',
+        enforce: 'pre'
       },
       {
         load(id) {
@@ -111,7 +108,10 @@ const appearanceBusy = inject('appearance-busy')`
       ...generateManual(),
       ...generatePub(),
       ...(webpConfig.vite!.plugins as any)
-    ]
+    ],
+    resolve: {
+      alias: { 'theme-word-count': path.resolve(import.meta.dirname, '../../node_modules/@sugarat/theme/dist/utils/client/index.mjs') }
+    }
   },
   locales: {
     fr: {
@@ -143,8 +143,8 @@ const appearanceBusy = inject('appearance-busy')`
           label: 'Table of contents'
         },
         skipToContentLabel: 'Skip to content',
-        sidebarMenuLabel: 'Chapters',
-        returnToTopLabel: 'Return to top'
+        returnToTopLabel: 'Return to top',
+        sidebarMenuLabel: 'Chapters'
       },
       description: "Ocarina is Igor's automated web browser testing framework.",
       title: 'The Melody of Ocarina',
@@ -154,7 +154,7 @@ const appearanceBusy = inject('appearance-busy')`
   },
   transformHead({ page }) {
     const head: ['link', { type?: string; href: string; rel: string }][] = [
-      ['link', { href: `${base}llms.txt`, rel: 'describedby' }],
+      ['link', { href: `${base}${page.startsWith('fr/') ? 'fr/' : ''}llms.txt`, rel: 'describedby' }],
       ['link', { href: `${base}.well-known/ard.json`, rel: 'ard' }],
       ['link', { href: `${base}.well-known/ai-catalog.json`, rel: 'ai-catalog' }]
     ];

@@ -38,20 +38,21 @@ Typical format:
 ```
 # The Melody of Ocarina
 
-> Ocarina is Igor's automated web browser testing framework.
+> Ocarina is a browser-testing framework. [...]
 
 ## Pages
 
-- [What is Ocarina?](https://mojo-molotov.github.io/ocarina/melody/what-is-it) — Test frameworks all made the same bad bet. Ocarina does the opposite.
-- [First steps](https://mojo-molotov.github.io/ocarina/melody/setup) — Onboarding tutorial.
+- [What is Ocarina?](https://mojo-molotov.github.io/ocarina/melody/what-is-it.md): Why Ocarina exists [...]
+- [First steps](https://mojo-molotov.github.io/ocarina/melody/setup.md): From an empty folder to a first run [...]
 - ... (every page)
 
-## Resources
+## Skills
 
-- [llms-full.txt](https://mojo-molotov.github.io/ocarina/melody/llms-full.txt) — All content in plaintext.
-- [CLAUDE.md](https://mojo-molotov.github.io/ocarina/melody/CLAUDE.md) — AI rules.
-- ... etc
+- [understand-ocarina](https://mojo-molotov.github.io/ocarina/melody/skills/understand-ocarina/SKILL.md): [...]
+- ... (every skill)
 ```
+
+An `llms.txt` covers the pages under its own address: the one at the root is in English, the one under `/fr/` is in French.
 
 An LLM visiting the site can **read `llms.txt` first** and know everything that exists.
 
@@ -59,7 +60,7 @@ An LLM visiting the site can **read `llms.txt` first** and know everything that 
 
 The **plain text** content of every page, concatenated. Lets an LLM (Claude, ChatGPT, etc.) fetch the docs in **a single HTTP fetch** rather than N fetches.
 
-Typical volume: ~500 KB of plain text (for ~5,000 Markdown lines).
+One file per language, about 85 KB each. The standard does not define this file: it is a common habit.
 
 ## `robots.txt`
 
