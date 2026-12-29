@@ -664,6 +664,8 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
   [data-nav=menu] :is(.nav-tabs button,.top-link):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface));color:var(--oc-ink);text-decoration:none}
   [data-nav=menu] .nav-tabs button:not([aria-selected=true]):hover{box-shadow:none}
 }
+/* The guarantee: whatever the script does, no tooltip without a mouse. */
+@media not all and (hover:hover) and (pointer:fine){.filter-tip,.pipe-tip{display:none!important}}
 @media(forced-colors:active){
   .bar{border:1px solid CanvasText}
   .bar span{forced-color-adjust:none}

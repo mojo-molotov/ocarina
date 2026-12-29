@@ -25,6 +25,8 @@
 - **A status is always written**, never only a color. Colors are only used for a status.
 - **Only images are copied**, checked by their content: a path in a manifest could lead to any file, and the site may be public.
 - **The viewer opens on the whole screenshot**, never enlarged past its own size. Only when that would make a strip narrower than 320 px, for a very long page, it scrolls instead.
+- **Resizing the window never closes what the reader opened**, nor loses the test being read.
+- **No tooltip without a mouse**, not even the browser's own `title`: a tap would leave it over the page. What it says is never needed to understand.
 - Dates are in UTC, and say so.
 - Every button is at least 44 px high, and nothing needs a mouse over it.
 - **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.

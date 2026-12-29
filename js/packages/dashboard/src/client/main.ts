@@ -46,6 +46,22 @@ const SPLIT_SVG =
 const LIST_SVG =
   '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="7.3" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="12.1" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>';
 
+/** A tooltip needs a real mouse. Without one, there is none at all, not even the browser's own. */
+const withMouse = matchMedia('(hover: hover) and (pointer: fine)');
+const nameTips = (): void => {
+  for (const element of all<HTMLElement>('[title]')) {
+    if (withMouse.matches) continue;
+    element.dataset['tooltip'] = element.title;
+    element.removeAttribute('title');
+  }
+  for (const element of all<HTMLElement>('[data-tooltip]')) {
+    if (!withMouse.matches) continue;
+    element.title = element.dataset['tooltip'] ?? '';
+    delete element.dataset['tooltip'];
+  }
+};
+withMouse.addEventListener('change', nameTips);
+
 const toggle = one<HTMLButtonElement>('[data-theme-toggle]');
 const nameToggle = (): void => {
   if (!toggle) return;
@@ -54,6 +70,7 @@ const nameToggle = (): void => {
   const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
+  nameTips();
   // The color of the browser's own bar, on a phone.
   one('meta[name=theme-color]')?.setAttribute(
     'content',
@@ -412,6 +429,7 @@ const syncLayoutButton = (): void => {
   const label = active ? 'Switch to single-column list' : 'Switch to split view';
   layoutToggle.setAttribute('aria-label', label);
   layoutToggle.title = label;
+  nameTips();
 };
 syncLayoutButton();
 
@@ -606,6 +624,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     selectedIdx = 0;
     state.selectedId = visible[0]?.id ?? '';
   }
+  state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
 
   const left = document.createElement('div');
   left.className = 'split-left';
@@ -667,6 +686,14 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
       const cloned = sourceStory.cloneNode(true) as HTMLElement;
       detail.append(cloned);
       wireStoryInteractive(cloned);
+      // What is opened here is also opened in the list, and is found again after a change of layout.
+      const panels = all<HTMLDetailsElement>('details', sourceStory);
+      all<HTMLDetailsElement>('details', cloned).forEach((panel, at) => {
+        panel.addEventListener('toggle', () => {
+          const twin = panels[at];
+          if (twin) twin.open = panel.open;
+        });
+      });
       requestAnimationFrame(() => {
         showFailures(cloned);
       });
@@ -982,7 +1009,8 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const hideTip = (): void => {
       tip.hidden = true;
     };
-    const showTip = (event: MouseEvent, text: string): void => {
+    const showTip = (event: PointerEvent, text: string): void => {
+      if (event.pointerType !== 'mouse' || !withMouse.matches) return;
       tip.textContent = text;
       tip.hidden = false;
       const x = Math.min(window.innerWidth - tip.offsetWidth - 12, event.clientX + 12);
@@ -1063,10 +1091,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
           `${t.name} (${statusLabelOf(t)}, ${t.tookText || 'Unknown'})`,
         );
         const tipLabel = `${t.name} · ${statusLabelOf(t)} · ${t.tookText || 'Unknown'}`;
-        seg.addEventListener('mousemove', (event) => {
+        seg.addEventListener('pointermove', (event) => {
           showTip(event, tipLabel);
         });
-        seg.addEventListener('mouseleave', hideTip);
+        seg.addEventListener('pointerleave', hideTip);
         seg.addEventListener('click', (event) => {
           event.preventDefault();
           hideTip();
@@ -1229,10 +1257,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         const mark = document.createElement('span');
         mark.className = `pipe-mark ${cls}${seen.size > 0 && !seen.has(key) ? ' is-new' : ''}`;
         const label = `${t.name} · ${t.campaign}${t.tookText ? ` · ${t.tookText}` : ''}`;
-        mark.addEventListener('mousemove', (event) => {
+        mark.addEventListener('pointermove', (event) => {
           showTip(event, label);
         });
-        mark.addEventListener('mouseleave', hideTip);
+        mark.addEventListener('pointerleave', hideTip);
         row.append(mark);
       }
       return row;
@@ -2458,6 +2486,7 @@ for (const button of all<HTMLElement>('[data-view]')) {
     tip.hidden = true;
   };
   const show = (button: HTMLElement): void => {
+    if (!withMouse.matches) return;
     const text = document.getElementById(
       button.getAttribute('aria-describedby') ?? button.dataset['tip'] ?? '',
     );
@@ -2512,6 +2541,32 @@ one('[data-clear]')?.addEventListener('click', () => {
 resetButton?.addEventListener('click', () => {
   if (resetButton.getAttribute('aria-disabled') !== 'true') clearFilters();
 });
+/** From the list to the split view, or back: the test being read stays open, with its panels. */
+function changeLayout(): void {
+  const isOpen = (test: TestEntry): boolean =>
+    one<HTMLDetailsElement>(':scope > details', test.element)?.open ?? false;
+  const inSight = tests.filter((test) => test.element.offsetParent !== null && isOpen(test));
+  const wasSplit = splitPanel !== null && !splitPanel.hidden;
+  const passedOpen = passedGroup?.open ?? false;
+  if (!wasSplit && inSight.length > 0 && !inSight.some((test) => test.id === state.selectedId)) {
+    state.selectedId = inSight[0]?.id ?? '';
+  }
+  const read = tests.find((test) => test.id === state.selectedId);
+  const group = read?.element.closest<HTMLElement>('[data-group]');
+  if (wasSplit && read && group) {
+    const at = all<HTMLElement>('.test:not([hidden])', group).indexOf(read.element);
+    if (at >= 0) groupPages.set(group.dataset['group'] ?? '', Math.floor(at / PAGE_SIZE_TESTS) + 1);
+  }
+  show();
+  if (passedGroup) passedGroup.open = passedOpen;
+  if (!wasSplit || !read || testsPanel?.hidden !== false) return;
+  for (let part: Element | null = one(':scope > details', read.element); part;) {
+    if (part instanceof HTMLDetailsElement) part.open = true;
+    part = part.parentElement;
+  }
+  const { top } = read.element.getBoundingClientRect();
+  if (top < 0 || top > window.innerHeight) read.element.scrollIntoView();
+}
 layoutToggle?.addEventListener('click', () => {
   state.layout = state.layout === 'split' ? 'list' : 'split';
   storage.write(LAYOUT_KEY, state.layout);
@@ -2521,10 +2576,11 @@ layoutToggle?.addEventListener('click', () => {
     save();
     return;
   }
-  show();
+  changeLayout();
 });
 desktopSplitMedia.addEventListener('change', () => {
-  if (state.mode === 'tests') show();
+  // The list is the same at every width: only the split view comes and goes.
+  if (state.mode === 'tests' && state.layout === 'split') changeLayout();
 });
 addEventListener('hashchange', () => {
   // A link to a place of this page, such as #history, keeps the view and its filters.

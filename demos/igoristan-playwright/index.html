@@ -665,6 +665,8 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
   [data-nav=menu] :is(.nav-tabs button,.top-link):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface));color:var(--oc-ink);text-decoration:none}
   [data-nav=menu] .nav-tabs button:not([aria-selected=true]):hover{box-shadow:none}
 }
+/* The guarantee: whatever the script does, no tooltip without a mouse. */
+@media not all and (hover:hover) and (pointer:fine){.filter-tip,.pipe-tip{display:none!important}}
 @media(forced-colors:active){
   .bar{border:1px solid CanvasText}
   .bar span{forced-color-adjust:none}
@@ -13532,6 +13534,23 @@ const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" ar
 /** Like the theme's: the drawing is the layout that a click gives. */
 const SPLIT_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 3V15M4.3 6.2H5.7M4.3 9H5.7M4.3 11.8H5.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const LIST_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="7.3" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="12.1" width="14" height="3.4" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>';
+/** A tooltip needs a real mouse. Without one, there is none at all, not even the browser's own. */
+const withMouse = matchMedia('(hover: hover) and (pointer: fine)');
+const nameTips = () => {
+    for (const element of all('[title]')) {
+        if (withMouse.matches)
+            continue;
+        element.dataset['tooltip'] = element.title;
+        element.removeAttribute('title');
+    }
+    for (const element of all('[data-tooltip]')) {
+        if (!withMouse.matches)
+            continue;
+        element.title = element.dataset['tooltip'] ?? '';
+        delete element.dataset['tooltip'];
+    }
+};
+withMouse.addEventListener('change', nameTips);
 const toggle = one('[data-theme-toggle]');
 const nameToggle = () => {
     if (!toggle)
@@ -13541,6 +13560,7 @@ const nameToggle = () => {
     const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
+    nameTips();
     // The color of the browser's own bar, on a phone.
     one('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--oc-surface').trim());
 };
@@ -13829,6 +13849,7 @@ const syncLayoutButton = () => {
     const label = active ? 'Switch to single-column list' : 'Switch to split view';
     layoutToggle.setAttribute('aria-label', label);
     layoutToggle.title = label;
+    nameTips();
 };
 syncLayoutButton();
 const accentOf = (t) => {
@@ -14013,6 +14034,7 @@ function renderSplitView(visible) {
         selectedIdx = 0;
         state.selectedId = visible[0]?.id ?? '';
     }
+    state.splitPage = Math.floor(selectedIdx / PAGE_SIZE_SPLIT) + 1;
     const left = document.createElement('div');
     left.className = 'split-left';
     const list = document.createElement('div');
@@ -14069,6 +14091,15 @@ function renderSplitView(visible) {
             const cloned = sourceStory.cloneNode(true);
             detail.append(cloned);
             wireStoryInteractive(cloned);
+            // What is opened here is also opened in the list, and is found again after a change of layout.
+            const panels = all('details', sourceStory);
+            all('details', cloned).forEach((panel, at) => {
+                panel.addEventListener('toggle', () => {
+                    const twin = panels[at];
+                    if (twin)
+                        twin.open = panel.open;
+                });
+            });
             requestAnimationFrame(() => {
                 showFailures(cloned);
             });
@@ -14332,6 +14363,8 @@ function renderTimelineView(visible) {
             tip.hidden = true;
         };
         const showTip = (event, text) => {
+            if (event.pointerType !== 'mouse' || !withMouse.matches)
+                return;
             tip.textContent = text;
             tip.hidden = false;
             const x = Math.min(window.innerWidth - tip.offsetWidth - 12, event.clientX + 12);
@@ -14401,10 +14434,10 @@ function renderTimelineView(visible) {
                 seg.style.width = `${widthPct.toFixed(2)}%`;
                 seg.setAttribute('aria-label', `${t.name} (${statusLabelOf(t)}, ${t.tookText || 'Unknown'})`);
                 const tipLabel = `${t.name} · ${statusLabelOf(t)} · ${t.tookText || 'Unknown'}`;
-                seg.addEventListener('mousemove', (event) => {
+                seg.addEventListener('pointermove', (event) => {
                     showTip(event, tipLabel);
                 });
-                seg.addEventListener('mouseleave', hideTip);
+                seg.addEventListener('pointerleave', hideTip);
                 seg.addEventListener('click', (event) => {
                     event.preventDefault();
                     hideTip();
@@ -14556,10 +14589,10 @@ function renderTimelineView(visible) {
                 const mark = document.createElement('span');
                 mark.className = `pipe-mark ${cls}${seen.size > 0 && !seen.has(key) ? ' is-new' : ''}`;
                 const label = `${t.name} · ${t.campaign}${t.tookText ? ` · ${t.tookText}` : ''}`;
-                mark.addEventListener('mousemove', (event) => {
+                mark.addEventListener('pointermove', (event) => {
                     showTip(event, label);
                 });
-                mark.addEventListener('mouseleave', hideTip);
+                mark.addEventListener('pointerleave', hideTip);
                 row.append(mark);
             }
             return row;
@@ -15688,6 +15721,8 @@ for (const button of all('[data-view]')) {
         tip.hidden = true;
     };
     const show = (button) => {
+        if (!withMouse.matches)
+            return;
         const text = document.getElementById(button.getAttribute('aria-describedby') ?? button.dataset['tip'] ?? '');
         if (!text)
             return;
@@ -15746,6 +15781,36 @@ resetButton?.addEventListener('click', () => {
     if (resetButton.getAttribute('aria-disabled') !== 'true')
         clearFilters();
 });
+/** From the list to the split view, or back: the test being read stays open, with its panels. */
+function changeLayout() {
+    const isOpen = (test) => one(':scope > details', test.element)?.open ?? false;
+    const inSight = tests.filter((test) => test.element.offsetParent !== null && isOpen(test));
+    const wasSplit = splitPanel !== null && !splitPanel.hidden;
+    const passedOpen = passedGroup?.open ?? false;
+    if (!wasSplit && inSight.length > 0 && !inSight.some((test) => test.id === state.selectedId)) {
+        state.selectedId = inSight[0]?.id ?? '';
+    }
+    const read = tests.find((test) => test.id === state.selectedId);
+    const group = read?.element.closest('[data-group]');
+    if (wasSplit && read && group) {
+        const at = all('.test:not([hidden])', group).indexOf(read.element);
+        if (at >= 0)
+            groupPages.set(group.dataset['group'] ?? '', Math.floor(at / PAGE_SIZE_TESTS) + 1);
+    }
+    show();
+    if (passedGroup)
+        passedGroup.open = passedOpen;
+    if (!wasSplit || !read || testsPanel?.hidden !== false)
+        return;
+    for (let part = one(':scope > details', read.element); part;) {
+        if (part instanceof HTMLDetailsElement)
+            part.open = true;
+        part = part.parentElement;
+    }
+    const { top } = read.element.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight)
+        read.element.scrollIntoView();
+}
 layoutToggle?.addEventListener('click', () => {
     state.layout = state.layout === 'split' ? 'list' : 'split';
     storage.write(LAYOUT_KEY, state.layout);
@@ -15755,11 +15820,12 @@ layoutToggle?.addEventListener('click', () => {
         save();
         return;
     }
-    show();
+    changeLayout();
 });
 desktopSplitMedia.addEventListener('change', () => {
-    if (state.mode === 'tests')
-        show();
+    // The list is the same at every width: only the split view comes and goes.
+    if (state.mode === 'tests' && state.layout === 'split')
+        changeLayout();
 });
 addEventListener('hashchange', () => {
     // A link to a place of this page, such as #history, keeps the view and its filters.
