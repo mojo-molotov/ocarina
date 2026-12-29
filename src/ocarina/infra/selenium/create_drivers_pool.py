@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from ocarina.infra.drivers_pool import WebDriversPool
 from ocarina.infra.selenium.create_driver import create_selenium_driver
+from ocarina.infra.selenium.is_infra_crash import is_selenium_infra_crash
 
 if TYPE_CHECKING:
     from ocarina.custom_types.selenium.supported_browsers import (
@@ -36,6 +37,7 @@ def create_selenium_drivers_pool(  # noqa: PLR0913
         ),
         max_size=max_size,
         warmup_timeout=warmup_timeout,
+        is_infra_crash=is_selenium_infra_crash,
     )
     atexit.register(drivers_pool.shutdown)
     return drivers_pool

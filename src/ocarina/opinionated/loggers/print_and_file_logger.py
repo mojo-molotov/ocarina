@@ -66,6 +66,10 @@ class PrintAndFileLogger(ILogger):
         self._print_logger.exception(msg, *args, **kwargs)  # noqa: LOG004
         self._file_logger.exception(msg, *args, **kwargs)  # noqa: LOG004
 
+    def read_log(self) -> str:
+        """Return the content of the log file linked to the taxonomy."""
+        return self._file_logger.read_log()
+
     def cleanup(self) -> None:
         self._print_logger.cleanup()
         self._file_logger.cleanup()

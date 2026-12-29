@@ -87,6 +87,12 @@ class FileLogger(PrintLogger):
         elif self._with_fallback_on_print_logger_when_no_taxonomy_effect:
             super()._write_log_hook(output, exc, stream)
 
+    def read_log(self) -> str:
+        """Return the content of the log file linked to the taxonomy."""
+        if not self._has_taxonomy() or not self._log_file_path.exists():
+            return ""
+        return self._log_file_path.read_text(encoding="utf-8")
+
     def cleanup(self) -> None:
         """Remove the log file linked to the taxonomy, flushing it first."""
         if self._has_taxonomy():

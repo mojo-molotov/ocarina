@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from ocarina.custom_types.built_web_driver import BuiltWebDriver
+    from ocarina.custom_types.failure_cause import IsInfraCrash
     from ocarina.custom_types.thunk import Thunk
 
 
@@ -36,6 +37,8 @@ class WebDriversPool[Driver]:
         create_driver: Thunk[BuiltWebDriver[Driver]],
         max_size: int,
         warmup_timeout: float | None = None,
+        *,
+        is_infra_crash: IsInfraCrash | None = None,
     ) -> None:
         """Initialize the pool.
 
@@ -43,9 +46,12 @@ class WebDriversPool[Driver]:
             create_driver: Factory returning (driver, dispose) tuple.
             max_size: Maximum concurrent drivers allowed.
             warmup_timeout: Seconds without progress before warmup is aborted.
+            is_infra_crash: Recognises a dead browser in the errors of the tool that
+                            drives it. Sorts the retries, never triggers one.
 
         """
         self._create_driver = create_driver
+        self.is_infra_crash = is_infra_crash
         self._pool: Queue[BuiltWebDriver[Driver]] = Queue(max_size)
         self._semaphore = Semaphore(max_size)
         self._warmup_timeout = (
