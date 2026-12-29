@@ -12,7 +12,7 @@ tags: ["ocarina"]
 
 > Fichiers source&nbsp;: [`run_manifest.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/run_manifest.py), [`dashboard.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/plugins/reports/dashboard.py), [`run_id.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/run_id.py) et [`js/packages/dashboard/`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard)
 >
-> Ajouté après la `1.1.14`.
+> Ajouté dans la `1.2.0`.
 
 Le run de cette nuit a échoué, et on veut comprendre pourquoi. Le JSON dit quel test est tombé. Les captures d'écran sont dans un dossier, avec des noms tirés au hasard. Les logs sont dans un autre. Et si le run d'hier est encore là, il faut comparer les dates pour savoir quel fichier appartient à quel run.
 
@@ -120,7 +120,7 @@ Un second fichier, `latest.json`, indique le dernier manifeste écrit. Un script
 
 `@ocarina/dashboard` est un outil Node.js. Ocarina, lui, reste en Python et n'en a pas besoin&nbsp;: si le dashboard n'est pas installé, `generate_dashboard` écrit un avertissement et le run continue. Il en va de même si le dashboard plante. Un rapport ne fait jamais échouer les tests.
 
-Il s'installe avec `npm install --save-dev @ocarina/dashboard`, dès que le paquet sera publié avec la prochaine version, et demande Node.js 24. `generate_dashboard` ne lance que la version installée dans le projet, dans `node_modules`. Il ne va jamais en chercher une sur Internet pendant un run.
+Il s'installe avec `npm install --save-dev @ocarina/dashboard` et demande Node.js 24. `generate_dashboard` ne lance que la version installée dans le projet, dans `node_modules`. Il ne va jamais en chercher une sur Internet pendant un run.
 
 ```python
 def generate_dashboard(

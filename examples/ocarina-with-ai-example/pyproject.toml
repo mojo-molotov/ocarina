@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "CURA Healthcare Service test suite (Ocarina)"
 requires-python = ">=3.14"
 dependencies = [
-    "ocarina>=1.1.0",
+    "ocarina==1.2.0",
     "selenium>=4.47.0",
 ]
 

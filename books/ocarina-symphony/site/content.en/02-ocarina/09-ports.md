@@ -13,7 +13,7 @@ series_order: 9
 >
 > Ocarina only needs two ports to run. Everything else (`WebDriversPool`, `Screenshotter`, etc.) lives under `infra/`, not `ports/`. The line is sharp: a _port_ is an abstraction the DSL sits on; an _infra_ is the implementation of _adapters_.
 >
-> The folder also holds two optional abilities for loggers, `IReadableLog` and `IScopedLogger`, added after `1.1.14`.
+> The folder also holds two optional abilities for loggers, `IReadableLog` and `IScopedLogger`, added in `1.2.0`.
 
 ## `ILogger`
 

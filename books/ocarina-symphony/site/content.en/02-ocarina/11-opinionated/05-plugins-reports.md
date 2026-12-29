@@ -88,7 +88,7 @@ def _result_to_serializable(v: Any) -> dict[str, str]:
     raise TypeError(f"Expected Ok or Fail instances, but got: {type(v)}")
 ```
 
-A skipped test is written `[null, -1, test_id]`. For all the others, versions after `1.1.14` add how the test went. This one comes from a real run, where the test passed on the third attempt:
+A skipped test is written `[null, -1, test_id]`. For all the others, since `1.2.0`, the report adds how the test went. This one comes from a real run, where the test passed on the third attempt:
 
 ```json
 {

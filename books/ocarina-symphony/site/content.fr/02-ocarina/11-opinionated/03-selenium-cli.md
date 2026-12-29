@@ -44,7 +44,7 @@ type SeleniumCliStoreKeys = Literal[
 ]
 ```
 
-`--tag`, ajouté après la `1.1.14`, peut accompagner `--only` ou `--exclude` (cf. [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
+`--tag`, ajouté dans la `1.2.0`, peut accompagner `--only` ou `--exclude` (cf. [`../05-orchestration/08-filter-tests-by-ids.md`](../05-orchestration/08-filter-tests-by-ids.md)).
 
 Ces clés sont l'unique vocabulaire du store. Les call-sites les utilisent&nbsp;: `store.get("workers")`, `store.get("browser")`, etc.
 

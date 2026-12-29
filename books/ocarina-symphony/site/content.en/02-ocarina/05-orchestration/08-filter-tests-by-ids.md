@@ -164,7 +164,7 @@ You can _filter_ with `--only`, which applies **to every suite**.
 
 An ID points at one precise test. But how do you run "everything about logging in", or "everything that covers risk RI-03"? You would have to maintain a list of IDs, and remember to add every new test to it.
 
-With tags, added after `1.1.14`, the test itself says what it is about. You can put them on a test, a suite or a campaign, and they are inherited downward:
+With tags, added in `1.2.0`, the test itself says what it is about. You can put them on a test, a suite or a campaign, and they are inherited downward:
 
 ```python
 TestCampaign(name="Smoke", tags=("smoke",), suites=[
