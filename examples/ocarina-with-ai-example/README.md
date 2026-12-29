@@ -42,6 +42,7 @@ A red cell in this suite usually _means_ something. See [Reading the results](#r
 | [`CURA_FRD.md`](CURA_FRD.md)                     | Reconstructed functional requirements: pages, element IDs, URL map, business rules, known bugs. |
 | [`CURA_TEST_STRATEGY.md`](CURA_TEST_STRATEGY.md) | Test strategy: cycle structure, test taxonomy, coverage tables, expected pass/fail.             |
 | [`IDENTIFIED_GAPS.md`](IDENTIFIED_GAPS.md)       | Source-cited technical inventory of CURA's gaps — symptom paired with the PHP evidence.         |
+| [`RISK_MATRIX.md`](RISK_MATRIX.md) | What could go wrong for a clinic, in order, and how hard each case is tested |
 
 > **About `CURA_FRD.md`.** CURA is a public demo app — **no functional requirements document for it exists anywhere.** `CURA_FRD.md` was written
 > from scratch, entirely by AI, by exploring the live application and reading its open-source PHP. It is a _reconstructed_ spec — the AI's
@@ -76,6 +77,7 @@ CLAUDE.local.md                        # gitignored — machine-specific paths (
 CURA_FRD.md                            # functional requirements — read before writing tests
 CURA_TEST_STRATEGY.md                  # test strategy, taxonomy, expected reds and greens
 IDENTIFIED_GAPS.md                     # technical inventory of CURA gaps (source-cited)
+RISK_MATRIX.md                         # product risks, by impact and likelihood
 src/
   main.py                              # entrypoint — run `python src/main.py`
   pages/                               # Page Object Models (POMBase + SeleniumTitleMixin)
