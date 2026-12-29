@@ -190,7 +190,15 @@ describe('page', () => {
     await buildDashboard({ inputs: [await save(aRun('r', [seen]))], output });
     const page = await read('index.html');
     assert.match(page, /data-hero-context="Step 2: Checked the clinic"/);
-    assert.match(page, /data-shots="2"/);
+    // In the order they were taken, though both images share one file.
+    const gallery = /data-gallery="([^"]*)"/.exec(page)?.[1]?.replaceAll('&quot;', '"') ?? '[]';
+    const labels = (JSON.parse(gallery) as string[][]).map(([, label]) => label);
+    assert.deepEqual(
+      labels.map((label) => label?.slice(0, 6)),
+      ['Step 1', 'Step 2'],
+    );
+    assert.match(page, /data-shot="1"/);
+    assert.match(page, /data-shot="2"/);
   });
 
   test('never names a worker for a test: the manifest does not say it', async () => {

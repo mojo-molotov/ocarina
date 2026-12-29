@@ -91,6 +91,7 @@ function wireStoryInteractive(scope: ParentNode): void {
       const label = frame.dataset['frameLabel'] ?? '';
       if (!src) return;
       stageLink.href = src;
+      stageLink.dataset['shot'] = frame.dataset['frameNumber'] ?? '';
       stageLink.dataset['title'] = testTitle ? `${testTitle}: ${label}` : label;
       stageImg.src = src;
       stageImg.alt = label;
@@ -131,7 +132,7 @@ function wireStoryInteractive(scope: ParentNode): void {
     shot.addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      zoom(shot);
+      zoomFrom(shot);
     });
   }
 }
@@ -168,6 +169,17 @@ const desktopSplitMedia = matchMedia('(min-width: 1024px)');
 const runWorkersRaw = section?.dataset['runWorkers'] ?? '';
 const runWorkers = runWorkersRaw === '' ? null : Number(runWorkersRaw);
 
+interface GalleryShot {
+  src: string;
+  label: string;
+}
+
+const galleryOf = (test: HTMLElement | null): GalleryShot[] =>
+  (JSON.parse(test?.dataset['gallery'] ?? '[]') as [string, string][]).map(([src, label]) => ({
+    src,
+    label,
+  }));
+
 interface TestEntry {
   element: HTMLElement;
   id: string;
@@ -183,7 +195,10 @@ interface TestEntry {
   hero: string;
   heroLabel: string;
   heroContext: string;
-  shots: number;
+  /** Every screenshot of the test, in the order they were taken. */
+  gallery: GalleryShot[];
+  /** The place, in the gallery, of the screenshot that stands for the test. */
+  heroIndex: number;
   views: string[];
   tags: string[];
   text: string;
@@ -213,7 +228,8 @@ const tests: TestEntry[] = all<HTMLElement>('.test').map((element) => {
     hero: element.dataset['hero'] ?? '',
     heroLabel: element.dataset['heroLabel'] ?? '',
     heroContext: element.dataset['heroContext'] ?? '',
-    shots: Number(element.dataset['shots'] ?? '0'),
+    gallery: galleryOf(element),
+    heroIndex: Math.max(0, Number(element.dataset['heroNumber'] ?? '') - 1),
     views: (element.dataset['views'] ?? '').split(' '),
     tags: JSON.parse(element.dataset['tags'] ?? '[]') as string[],
     text: [
@@ -1952,9 +1968,9 @@ function renderSortedTestsView(visible: readonly TestEntry[]): HTMLElement {
 }
 
 const SCREEN_GROUPS = [
-  { key: 'failed', title: 'Failed', note: 'The page when the test failed' },
-  { key: 'look', title: 'Worth a look', note: 'The last page of the test' },
-  { key: 'passed', title: 'Passed', note: 'The last page of the test' },
+  { key: 'failed', title: 'Failed' },
+  { key: 'look', title: 'Worth a look' },
+  { key: 'passed', title: 'Passed' },
 ] as const;
 
 const screenGroupOf = (t: TestEntry): (typeof SCREEN_GROUPS)[number]['key'] =>
@@ -1985,12 +2001,6 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     const start = (page - 1) * PAGE_SIZE_SCREENS;
     const slice = ordered.slice(start, start + PAGE_SIZE_SCREENS);
 
-    const intro = document.createElement('p');
-    intro.className = 'gal-intro';
-    intro.textContent =
-      'One screenshot per test: the page where it failed, or its last page. Select an image to see every screenshot of that test.';
-    wrap.append(intro);
-
     const makeCard = (t: TestEntry): HTMLElement => {
       const card = document.createElement('article');
       card.className = `gal-card is-${accentOf(t)}`;
@@ -2020,7 +2030,8 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
       const imgBtn = document.createElement('button');
       imgBtn.type = 'button';
       imgBtn.className = 'gal-img-btn';
-      const count = t.shots > 1 ? `See all ${String(t.shots)} screenshots` : 'Enlarge';
+      const count =
+        t.gallery.length > 1 ? `See all ${String(t.gallery.length)} screenshots` : 'Enlarge';
       imgBtn.setAttribute('aria-label', `${count}: ${t.name}`);
       const img = document.createElement('img');
       img.src = t.hero;
@@ -2032,9 +2043,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
       more.textContent = count;
       imgBtn.append(img, more);
       imgBtn.addEventListener('click', () => {
-        const shots = all<HTMLAnchorElement>('.shot', t.element);
-        const opener = shots.find((shot) => shot.getAttribute('href') === t.hero) ?? shots[0];
-        if (opener) zoom(opener, imgBtn);
+        zoom(t.name, t.gallery, t.heroIndex, imgBtn, whyHere(t));
       });
 
       card.append(meta, imgBtn);
@@ -2048,7 +2057,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     };
 
     if (state.sort === 'status') {
-      for (const { key, title, note } of SCREEN_GROUPS) {
+      for (const { key, title } of SCREEN_GROUPS) {
         const here = slice.filter((t) => screenGroupOf(t) === key);
         if (here.length === 0) continue;
         const group = document.createElement('section');
@@ -2057,10 +2066,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
         head.className = `gal-head is-${key}`;
         const h2 = document.createElement('h2');
         h2.textContent = `${title} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
-        const said = document.createElement('p');
-        said.className = 'muted';
-        said.textContent = note;
-        head.append(h2, said);
+        head.append(h2);
         group.append(head, makeGrid(here));
         wrap.append(group);
       }
@@ -2381,11 +2387,37 @@ for (const image of all<HTMLImageElement>('.shot img')) {
   });
 }
 
-function zoom(opener: HTMLAnchorElement, returnTo: HTMLElement = opener): void {
-  // The other screenshots of the same test, in order.
-  const scope = opener.closest('.split-detail, .test') ?? document;
-  const group = all<HTMLAnchorElement>('.shot', scope);
-  let index = group.indexOf(opener);
+/** Why the viewer opens on the screenshot that stands for the test, and not on the first one. */
+const whyHere = (t: TestEntry): string =>
+  t.status === 'failed'
+    ? 'This is the page when the test failed'
+    : 'This is the last page of the test';
+
+/** Opens the viewer on the screenshot that was selected, among all those of its test. */
+function zoomFrom(opener: HTMLAnchorElement): void {
+  const inSplit = opener.closest('.split-detail') !== null;
+  const entry = tests.find((t) =>
+    inSplit ? t.id === state.selectedId : t.element.contains(opener),
+  );
+  const number = Number(opener.dataset['shot'] ?? '');
+  if (entry && number >= 1 && number <= entry.gallery.length) {
+    const failure = entry.status === 'failed' && number - 1 === entry.heroIndex;
+    zoom(entry.name, entry.gallery, number - 1, opener, failure ? whyHere(entry) : '');
+    return;
+  }
+  // Seen by a watcher: not one of the numbered screenshots of the test.
+  const label = opener.dataset['title'] ?? '';
+  zoom('', [{ src: opener.href, label }], 0, opener);
+}
+
+function zoom(
+  testName: string,
+  group: readonly GalleryShot[],
+  first: number,
+  returnTo: HTMLElement,
+  why = '',
+): void {
+  let index = first;
   let level = 1;
   const dialog = document.createElement('dialog');
   dialog.className = 'zoom';
@@ -2404,10 +2436,11 @@ function zoom(opener: HTMLAnchorElement, returnTo: HTMLElement = opener): void {
   const draw = (): void => {
     const shot = group[index];
     if (!shot) return;
-    const name = shot.dataset['title'] ?? '';
-    title.textContent = `${name} (${String(index + 1)} of ${String(group.length)})`;
+    const name = testName ? `${testName}: ${shot.label}` : shot.label;
+    title.textContent =
+      group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
     dialog.setAttribute('aria-label', name);
-    image.src = shot.href;
+    image.src = shot.src;
     image.alt = name;
     image.style.width = `${String(level * 100)}%`;
     // Marked, never disabled: a disabled button would lose the focus.
@@ -2424,10 +2457,29 @@ function zoom(opener: HTMLAnchorElement, returnTo: HTMLElement = opener): void {
     element.addEventListener('click', act);
     return element;
   };
+  // Two screenshots of a burst can be the same: the number is what shows that the page changed.
+  const flash = (): void => {
+    if (group.length < 2) return;
+    one('.zoom-number', dialog)?.remove();
+    const number = document.createElement('p');
+    number.className = 'zoom-number';
+    number.setAttribute('aria-hidden', 'true');
+    const total = document.createElement('span');
+    total.textContent = ` / ${String(group.length)}`;
+    number.append(String(index + 1), total);
+    number.addEventListener('animationend', () => {
+      number.remove();
+    });
+    dialog.append(number);
+  };
   const go = (step: number): void => {
-    index = Math.min(group.length - 1, Math.max(0, index + step));
+    const target = Math.min(group.length - 1, Math.max(0, index + step));
+    if (target === index) return;
+    index = target;
+    one('.zoom-toast', dialog)?.remove();
     stage.scrollTo(0, 0);
     draw();
+    flash();
   };
   const scale = (factor: number): void => {
     level = Math.min(4, Math.max(0.25, level * factor));
@@ -2453,6 +2505,8 @@ function zoom(opener: HTMLAnchorElement, returnTo: HTMLElement = opener): void {
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' && level <= 1) go(-1);
     if (event.key === 'ArrowRight' && level <= 1) go(1);
+    if (event.key === 'Home' && level <= 1) go(-group.length);
+    if (event.key === 'End' && level <= 1) go(group.length);
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
@@ -2461,5 +2515,23 @@ function zoom(opener: HTMLAnchorElement, returnTo: HTMLElement = opener): void {
   draw();
   document.body.append(dialog);
   dialog.showModal();
+  flash();
+  if (why && first > 0) {
+    const toast = document.createElement('div');
+    toast.className = 'zoom-toast';
+    toast.setAttribute('role', 'status');
+    const text = document.createElement('p');
+    const toFirst = button('Go to screenshot 1', 'Go to screenshot 1', () => {
+      go(-group.length);
+      close.focus();
+    });
+    toast.append(text, toFirst);
+    toast.addEventListener('animationend', () => {
+      if (toast.contains(document.activeElement)) close.focus();
+      toast.remove();
+    });
+    dialog.append(toast);
+    text.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}. ${why}.`;
+  }
   close.focus();
 }

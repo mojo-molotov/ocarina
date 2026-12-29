@@ -99,6 +99,7 @@ const splitMessage = (text: string | null | undefined): { lead: string; rest: st
 };
 
 interface ShotView {
+  number?: string;
   path: string | null;
   label: string;
 }
@@ -121,17 +122,33 @@ const shortStepLabel = (shot: Screenshot, atFailure = false): string => {
 const lazyImg = (src: string, alt: string): Html =>
   html`<img src="${src}" alt="${alt}" loading="lazy" decoding="async" />`;
 
+/**
+ * The place of a screenshot among those of its test, from 1, in the order they were taken.
+ * Not its file: the same images of a burst share one file.
+ */
+const shotNumbers = new WeakMap<Screenshot, number>();
+const numberShots = (test: TestCase): Screenshot[] => {
+  const kept = (test.screenshots ?? []).filter((shot) => shot.path !== null);
+  kept.forEach((shot, i) => shotNumbers.set(shot, i + 1));
+  return kept;
+};
+const numberOf = (shot: Screenshot): string => String(shotNumbers.get(shot) ?? '');
+
 const thumbGrid = (list: readonly ShotView[], name: string, root: string): Html | null =>
   list.length === 0
     ? null
     : html`<ul class="shots">
         ${list.map(
-          ({ path, label }) =>
+          ({ path, label, number }) =>
             html`<li>
               ${
                 path === null
                   ? html`<span class="missing">Screenshot missing</span>`
-                  : html`<a class="shot" href="${root}${path}" data-title="${name}: ${label}"
+                  : html`<a
+                      class="shot"
+                      href="${root}${path}"
+                      data-title="${name}: ${label}"
+                      data-shot="${number ?? ''}"
                       >${lazyImg(`${root}${path}`, label)}</a
                     >`
               }<span class="caption">${label}</span>
@@ -303,6 +320,7 @@ function screenshotSequence(
               class="shot hero-shot-link"
               href="${root}${key.path}"
               data-title="${test.name}: ${heroLabel}"
+              data-shot="${numberOf(key)}"
               data-stage-link
               >${lazyImg(`${root}${key.path}`, heroLabel)}</a
             >`
@@ -337,6 +355,7 @@ function screenshotSequence(
                       class="frame-btn is-stage-ref"
                       data-frame-src="${shot.path ? `${root}${shot.path}` : ''}"
                       data-frame-label="${fullLabel}"
+                      data-frame-number="${numberOf(shot)}"
                       data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                       aria-current="true"
                     >
@@ -358,8 +377,10 @@ function screenshotSequence(
                     class="shot frame-shot"
                     href="${root}${shot.path}"
                     data-title="${test.name}: ${fullLabel}"
+                    data-shot="${numberOf(shot)}"
                     data-frame-src="${root}${shot.path}"
                     data-frame-label="${fullLabel}"
+                    data-frame-number="${numberOf(shot)}"
                     data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                     >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
                   >
@@ -593,7 +614,11 @@ function renderStepShots(
           ${
             shot.path === null
               ? html`<span class="missing step-missing">Screenshot missing</span>`
-              : html`<a class="shot" href="${root}${shot.path}" data-title="${testName}: ${label}"
+              : html`<a
+                  class="shot"
+                  href="${root}${shot.path}"
+                  data-title="${testName}: ${label}"
+                  data-shot="${numberOf(shot)}"
                   >${lazyImg(`${root}${shot.path}`, label)}</a
                 >`
           }<span class="caption">${time(shot.at)} UTC</span>
@@ -624,6 +649,7 @@ function renderStepShots(
               class="shot hero-shot-link"
               href="${root}${key.path}"
               data-title="${testName}: ${heroLabel}"
+              data-shot="${numberOf(key)}"
               data-stage-link
               >${lazyImg(`${root}${key.path}`, heroLabel)}</a
             >`
@@ -654,6 +680,7 @@ function renderStepShots(
                       class="frame-btn is-stage-ref"
                       data-frame-src="${shot.path ? `${root}${shot.path}` : ''}"
                       data-frame-label="${fullLabel}"
+                      data-frame-number="${numberOf(shot)}"
                       data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                       aria-current="true"
                     >
@@ -673,8 +700,10 @@ function renderStepShots(
                     class="shot frame-shot"
                     href="${root}${shot.path}"
                     data-title="${testName}: ${fullLabel}"
+                    data-shot="${numberOf(shot)}"
                     data-frame-src="${root}${shot.path}"
                     data-frame-label="${fullLabel}"
+                    data-frame-number="${numberOf(shot)}"
                     data-frame-step="${shot.step === null ? '' : String(shot.step)}"
                     >${lazyImg(`${root}${shot.path}`, fullLabel)}</a
                   >
@@ -890,7 +919,11 @@ function renderLoggedStory(
           leftoverShots.length === 0
             ? null
             : thumbGrid(
-                leftoverShots.map((s) => ({ path: s.path, label: shotLabel(s, false) })),
+                leftoverShots.map((s) => ({
+                  path: s.path,
+                  number: numberOf(s),
+                  label: shotLabel(s, false),
+                })),
                 test.name,
                 root,
               )
@@ -944,7 +977,11 @@ function renderLoggedStory(
           : html`<div class="unlinked-shots">
               <p class="muted">Other screenshots</p>
               ${thumbGrid(
-                unlinkedShots.map((s) => ({ path: s.path, label: shotLabel(s, false) })),
+                unlinkedShots.map((s) => ({
+                  path: s.path,
+                  number: numberOf(s),
+                  label: shotLabel(s, false),
+                })),
                 test.name,
                 root,
               )}
@@ -978,7 +1015,11 @@ function renderLoggedStory(
       : html`<div class="unlinked-shots">
           <p class="muted">Additional screenshots</p>
           ${thumbGrid(
-            unlinkedShots.map((s) => ({ path: s.path, label: shotLabel(s, false) })),
+            unlinkedShots.map((s) => ({
+              path: s.path,
+              number: numberOf(s),
+              label: shotLabel(s, false),
+            })),
             test.name,
             root,
           )}
@@ -1248,6 +1289,10 @@ function testItem(
   const attempts = attemptsOf(test);
   const note = compact ? null : rowNote(test, attempts);
   const { key } = splitKeyScreenshot(test, attempts);
+  const gallery = numberShots(test).map((shot) => [
+    `${root}${String(shot.path)}`,
+    shotLabel(shot, test.status === 'failed' && shot === key),
+  ]);
   const accent =
     test.status === 'failed'
       ? 'failed'
@@ -1270,7 +1315,8 @@ function testItem(
     data-duration="${test.duration_s === null ? '' : String(test.duration_s)}"
     data-hero="${key?.path ? `${root}${key.path}` : ''}"
     data-hero-context="${key?.path ? shotContext(test, key) : ''}"
-    data-shots="${String((test.screenshots ?? []).filter((shot) => shot.path !== null).length)}"
+    data-hero-number="${key ? numberOf(key) : ''}"
+    data-gallery="${JSON.stringify(gallery)}"
     data-hero-label="${key?.path ? shotLabel(key, test.status === 'failed') : ''}"
   >
     <details id="${testAnchor(campaign, suite, test.name)}">
