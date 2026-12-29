@@ -538,6 +538,19 @@ describe('build', () => {
     );
   });
 
+  test('offers every tag as a box to check, and a search when there are many', async () => {
+    const draw = async (tags: string[]): Promise<string> => {
+      await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
+      return read('index.html');
+    };
+    const few = await draw(['b', 'a"<']);
+    assert.match(few, /type="checkbox" data-tag="a&quot;&lt;"[\s\S]*data-tag="b"/);
+    assert.doesNotMatch(few, /<input\s+type="search"\s+data-tag-search/);
+    const many = await draw([...'abcdefghi']);
+    assert.match(many, /<input\s+type="search"\s+data-tag-search/);
+    assert.doesNotMatch(await draw([]), /<button[^>]*data-tag-toggle/);
+  });
+
   test('names the cause of a failure only when it is a crash of the browser', async () => {
     const failed = { status: 'failed', error_type: 'E', error_message: 'no' };
     const tests = [

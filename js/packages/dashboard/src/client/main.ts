@@ -237,7 +237,12 @@ const PLAY_INTERVAL_MS = 2500;
 const section = one<HTMLElement>('#tests');
 const form = one<HTMLFormElement>('.filters');
 const search = one<HTMLInputElement>('[name=q]');
-const tagSelect = one<HTMLSelectElement>('[name=tag]');
+const tagField = one<HTMLElement>('[data-tag-field]');
+const tagButton = one<HTMLButtonElement>('[data-tag-toggle]');
+const tagPanel = one<HTMLElement>('#tag-panel');
+const tagSearch = one<HTMLInputElement>('[data-tag-search]');
+const tagBoxes = all<HTMLInputElement>('[data-tag]');
+const tagClear = one<HTMLButtonElement>('[data-tag-clear]');
 const sortSelect = one<HTMLSelectElement>('[name=sort]');
 const resetButton = one<HTMLButtonElement>('[data-reset]');
 const resetTip = document.getElementById('tip-reset');
@@ -354,7 +359,7 @@ const state: {
   sortedListPage: number;
   view: string;
   q: string;
-  tag: string;
+  tags: string[];
   screensPage: number;
   slowPage: number;
 } = {
@@ -366,7 +371,8 @@ const state: {
   sortedListPage: 1,
   view: '',
   q: '',
-  tag: '',
+  /** A test with one of them is shown. They are not in the address. */
+  tags: [],
   screensPage: 1,
   slowPage: 1,
 };
@@ -588,7 +594,7 @@ const openTestById = (id: string): void => {
   state.sort = 'status';
   state.view = '';
   state.q = '';
-  state.tag = '';
+  state.tags = [];
   state.selectedId = id;
   if (useSplitNow()) {
     const idx = tests.findIndex((t) => t.id === id);
@@ -2239,6 +2245,22 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
   drawHistoryPage();
 })();
 
+/** The button names a single tag and counts several. A count is that of the other filters. */
+function drawTags(counts: ReadonlyMap<string, number>): void {
+  if (!tagButton) return;
+  const [first = 'Any', ...others] = state.tags;
+  tagButton.textContent =
+    others.length === 0 ? `Tag: ${first}` : `Tags: ${String(state.tags.length)}`;
+  tagButton.classList.toggle('is-on', state.tags.length > 0);
+  tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
+  for (const box of tagBoxes) {
+    const tag = box.dataset['tag'] ?? '';
+    box.checked = state.tags.includes(tag);
+    const count = box.closest('.tag-option')?.querySelector('.tag-n');
+    if (count) count.textContent = String(counts.get(tag) ?? 0);
+  }
+}
+
 function show(): void {
   if (cleanupAltView) {
     cleanupAltView();
@@ -2246,13 +2268,16 @@ function show(): void {
   }
 
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const filtering = state.view !== '' || state.q !== '' || state.tag !== '';
+  const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
   const visibleTests: TestEntry[] = [];
+  const tagCounts = new Map<string, number>();
   for (const test of tests) {
-    const visible =
+    const others =
       (state.view === '' || test.views.includes(state.view)) &&
-      (state.tag === '' || test.tags.includes(state.tag)) &&
       words.every((word) => test.text.includes(word));
+    if (others) for (const tag of test.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    const visible =
+      others && (state.tags.length === 0 || state.tags.some((tag) => test.tags.includes(tag)));
     test.element.hidden = !visible;
     if (visible) visibleTests.push(test);
   }
@@ -2282,7 +2307,7 @@ function show(): void {
     button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
   }
   if (search && search.value !== state.q) search.value = state.q;
-  if (tagSelect) tagSelect.value = state.tag;
+  drawTags(tagCounts);
   if (sortSelect) sortSelect.value = state.sort;
   // Disabled, not hidden: nothing moves in the bar.
   if (sortSelect) sortSelect.disabled = state.mode === 'timeline' || state.mode === 'graphs';
@@ -2355,7 +2380,6 @@ function save(): void {
   if (state.sort !== 'status') entries.push(['sort', state.sort]);
   if (state.view !== '') entries.push(['view', state.view]);
   if (state.q !== '') entries.push(['q', state.q]);
-  if (state.tag !== '') entries.push(['tag', state.tag]);
   const hash = new URLSearchParams(entries).toString();
   const address = hash === '' ? location.pathname + location.search : `#${hash}`;
   if (state.mode === savedMode) history.replaceState(null, '', address);
@@ -2367,7 +2391,7 @@ function save(): void {
 function clearFilters(): void {
   resetPages();
   collapseOpenDetails();
-  Object.assign(state, { sort: 'status', view: '', q: '', tag: '' });
+  Object.assign(state, { sort: 'status', view: '', q: '', tags: [] });
   save();
 }
 
@@ -2392,7 +2416,7 @@ function follow(): void {
       const idx = all<HTMLElement>('.test', group).indexOf(testEl);
       if (idx >= 0) groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
     }
-    Object.assign(state, { mode: 'tests', view: '', q: '', tag: '' });
+    Object.assign(state, { mode: 'tests', view: '', q: '', tags: [] });
     savedMode = 'tests';
     show();
     for (let parent = details.parentElement; parent; parent = parent.parentElement) {
@@ -2412,7 +2436,6 @@ function follow(): void {
   state.sort = isSortMode(s) ? s : 'status';
   state.view = given.get('view') ?? '';
   state.q = given.get('q') ?? '';
-  state.tag = given.get('tag') ?? '';
   show();
 }
 
@@ -2425,12 +2448,83 @@ search?.addEventListener('input', () => {
   state.q = search.value;
   save();
 });
-tagSelect?.addEventListener('change', () => {
-  resetPages();
-  collapseOpenDetails();
-  state.tag = tagSelect.value;
-  save();
-});
+// The tags: several at a time, the list stays open.
+{
+  const openTags = (open: boolean): void => {
+    if (!tagPanel || !tagButton || tagPanel.hidden !== open) return;
+    tagPanel.hidden = !open;
+    tagButton.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    if (tagSearch) {
+      tagSearch.value = '';
+      findTags();
+    }
+    // Not on a phone: its keyboard would cover the list.
+    if (withMouse.matches) (tagSearch ?? tagBoxes[0])?.focus();
+  };
+  const plain = (text: string): string =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+  const findTags = (): void => {
+    const wanted = plain(tagSearch?.value.trim() ?? '');
+    let found = 0;
+    for (const box of tagBoxes) {
+      const row = box.closest<HTMLElement>('.tag-option');
+      if (!row) continue;
+      row.hidden = !plain(box.dataset['tag'] ?? '').includes(wanted);
+      if (!row.hidden) found += 1;
+    }
+    const none = one<HTMLElement>('.tag-none', tagPanel ?? document);
+    if (none) none.hidden = found > 0;
+  };
+  const choose = (tags: string[]): void => {
+    resetPages();
+    collapseOpenDetails();
+    state.tags = tags;
+    save();
+  };
+  tagButton?.addEventListener('click', () => {
+    openTags(tagPanel?.hidden ?? false);
+  });
+  tagSearch?.addEventListener('input', findTags);
+  for (const box of tagBoxes) {
+    box.addEventListener('change', () => {
+      choose(tagBoxes.filter((one) => one.checked).map((one) => one.dataset['tag'] ?? ''));
+    });
+  }
+  tagClear?.addEventListener('click', () => {
+    if (state.tags.length > 0) choose([]);
+  });
+  tagField?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && tagPanel?.hidden === false) {
+      event.preventDefault();
+      openTags(false);
+      tagButton?.focus();
+      return;
+    }
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+      if (event.target.type === 'checkbox') event.target.click();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step === undefined || tagPanel?.hidden !== false) return;
+    const stops = all<HTMLElement>('input,button', tagPanel).filter((stop) => stop.offsetParent);
+    const at = stops.findIndex((stop) => stop === document.activeElement);
+    event.preventDefault();
+    stops[Math.min(stops.length - 1, Math.max(0, at + step))]?.focus();
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !tagField?.contains(event.target)) openTags(false);
+  });
+  tagField?.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !tagField.contains(event.relatedTarget)) {
+      openTags(false);
+    }
+  });
+}
 sortSelect?.addEventListener('change', () => {
   resetPages();
   collapseOpenDetails();

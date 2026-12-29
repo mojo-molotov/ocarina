@@ -78,7 +78,7 @@ html:not(.js) .run-when{white-space:normal}
 
 .skip-link{position:absolute;left:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
 .skip-link:focus{top:12px}
-main:focus{outline:none}
+main:focus,.tag-panel:focus{outline:none}
 
 main{display:grid;gap:clamp(1.125rem,0.9783rem + 0.652vw,1.5rem);padding-top:clamp(1.125rem,0.9293rem + 0.870vw,1.625rem)}
 main>*{min-width:0}
@@ -114,7 +114,22 @@ main>*{min-width:0}
 .search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
 .tag-field,.sort-field{display:flex;align-items:center;flex:0 1 180px;min-width:130px}
-.tag-field select,.sort-field select{width:100%;height:44px;font-size:.9rem}
+.sort-field select,.tag-btn{width:100%;height:44px;font-size:.9rem}
+.tag-field{position:relative}
+.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding-right:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
+.tag-btn.is-on{border-color:var(--oc-ink);font-weight:600}
+.tag-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-ink) 18%,transparent)}
+.tag-panel [type=search]{width:100%;margin-bottom:6px;font-size:.9rem}
+.tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
+.tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
+.tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
+.tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums}
+.tag-option:has(:focus-visible){outline:3px solid var(--oc-accent);outline-offset:-3px}
+.tag-option :focus-visible{outline:none}
+.tag-none{padding:12px 10px;color:var(--oc-ink-soft);font-size:.94rem}
+.tag-clear{width:100%;justify-content:flex-start;margin-top:6px;padding:0 10px;border:0;border-top:1px solid var(--oc-border);border-radius:0;font-size:.9rem}
+.tag-clear[aria-disabled=true]{opacity:.45;cursor:default}
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .views button{height:44px;padding:0 14px;font-size:.9rem;font-weight:500;background:var(--oc-surface);border-color:var(--oc-border);white-space:nowrap}
 .views .pill-n{font-variant-numeric:tabular-nums;font-weight:700}
@@ -132,6 +147,13 @@ main>*{min-width:0}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
 .shown>*,.shown::after{grid-area:1/1}
+/* On a wide screen, two rows: what to look for, then the filters, their count, and the reset at the end. */
+@media(min-width:1024px){
+  .filter-bar{row-gap:0}
+  .filter-bar::after{content:'';order:1;flex-basis:100%}
+  .views,.shown,.reset-btn{order:2;margin-top:10px}
+  .reset-btn{order:3;margin-inline-start:auto}
+}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 
@@ -653,6 +675,8 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:clamp(1.25rem,0.956
 }
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
+  .tag-btn:hover{border-color:var(--oc-muted)}
+  .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
   .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-ink) 6%,transparent)}
@@ -13724,7 +13748,12 @@ const PLAY_INTERVAL_MS = 2500;
 const section = one('#tests');
 const form = one('.filters');
 const search = one('[name=q]');
-const tagSelect = one('[name=tag]');
+const tagField = one('[data-tag-field]');
+const tagButton = one('[data-tag-toggle]');
+const tagPanel = one('#tag-panel');
+const tagSearch = one('[data-tag-search]');
+const tagBoxes = all('[data-tag]');
+const tagClear = one('[data-tag-clear]');
 const sortSelect = one('[name=sort]');
 const resetButton = one('[data-reset]');
 const resetTip = document.getElementById('tip-reset');
@@ -13800,7 +13829,8 @@ const state = {
     sortedListPage: 1,
     view: '',
     q: '',
-    tag: '',
+    /** A test with one of them is shown. They are not in the address. */
+    tags: [],
     screensPage: 1,
     slowPage: 1,
 };
@@ -13998,7 +14028,7 @@ const openTestById = (id) => {
     state.sort = 'status';
     state.view = '';
     state.q = '';
-    state.tag = '';
+    state.tags = [];
     state.selectedId = id;
     if (useSplitNow()) {
         const idx = tests.findIndex((t) => t.id === id);
@@ -15462,18 +15492,39 @@ function renderScreensView(visible) {
     };
     drawHistoryPage();
 })();
+/** The button names a single tag and counts several. A count is that of the other filters. */
+function drawTags(counts) {
+    if (!tagButton)
+        return;
+    const [first = 'Any', ...others] = state.tags;
+    tagButton.textContent =
+        others.length === 0 ? `Tag: ${first}` : `Tags: ${String(state.tags.length)}`;
+    tagButton.classList.toggle('is-on', state.tags.length > 0);
+    tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
+    for (const box of tagBoxes) {
+        const tag = box.dataset['tag'] ?? '';
+        box.checked = state.tags.includes(tag);
+        const count = box.closest('.tag-option')?.querySelector('.tag-n');
+        if (count)
+            count.textContent = String(counts.get(tag) ?? 0);
+    }
+}
 function show() {
     if (cleanupAltView) {
         cleanupAltView();
         cleanupAltView = null;
     }
     const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const filtering = state.view !== '' || state.q !== '' || state.tag !== '';
+    const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
     const visibleTests = [];
+    const tagCounts = new Map();
     for (const test of tests) {
-        const visible = (state.view === '' || test.views.includes(state.view)) &&
-            (state.tag === '' || test.tags.includes(state.tag)) &&
+        const others = (state.view === '' || test.views.includes(state.view)) &&
             words.every((word) => test.text.includes(word));
+        if (others)
+            for (const tag of test.tags)
+                tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+        const visible = others && (state.tags.length === 0 || state.tags.some((tag) => test.tags.includes(tag)));
         test.element.hidden = !visible;
         if (visible)
             visibleTests.push(test);
@@ -15505,8 +15556,7 @@ function show() {
     }
     if (search && search.value !== state.q)
         search.value = state.q;
-    if (tagSelect)
-        tagSelect.value = state.tag;
+    drawTags(tagCounts);
     if (sortSelect)
         sortSelect.value = state.sort;
     // Disabled, not hidden: nothing moves in the bar.
@@ -15589,8 +15639,6 @@ function save() {
         entries.push(['view', state.view]);
     if (state.q !== '')
         entries.push(['q', state.q]);
-    if (state.tag !== '')
-        entries.push(['tag', state.tag]);
     const hash = new URLSearchParams(entries).toString();
     const address = hash === '' ? location.pathname + location.search : `#${hash}`;
     if (state.mode === savedMode)
@@ -15603,7 +15651,7 @@ function save() {
 function clearFilters() {
     resetPages();
     collapseOpenDetails();
-    Object.assign(state, { sort: 'status', view: '', q: '', tag: '' });
+    Object.assign(state, { sort: 'status', view: '', q: '', tags: [] });
     save();
 }
 const isMode = (value) => value === 'tests' ||
@@ -15627,7 +15675,7 @@ function follow() {
             if (idx >= 0)
                 groupPages.set(key, Math.floor(idx / PAGE_SIZE_TESTS) + 1);
         }
-        Object.assign(state, { mode: 'tests', view: '', q: '', tag: '' });
+        Object.assign(state, { mode: 'tests', view: '', q: '', tags: [] });
         savedMode = 'tests';
         show();
         for (let parent = details.parentElement; parent; parent = parent.parentElement) {
@@ -15648,7 +15696,6 @@ function follow() {
     state.sort = isSortMode(s) ? s : 'status';
     state.view = given.get('view') ?? '';
     state.q = given.get('q') ?? '';
-    state.tag = given.get('tag') ?? '';
     show();
 }
 form?.addEventListener('submit', (event) => {
@@ -15660,12 +15707,92 @@ search?.addEventListener('input', () => {
     state.q = search.value;
     save();
 });
-tagSelect?.addEventListener('change', () => {
-    resetPages();
-    collapseOpenDetails();
-    state.tag = tagSelect.value;
-    save();
-});
+// The tags: several at a time, the list stays open.
+{
+    const openTags = (open) => {
+        if (!tagPanel || !tagButton || tagPanel.hidden !== open)
+            return;
+        tagPanel.hidden = !open;
+        tagButton.setAttribute('aria-expanded', String(open));
+        if (!open)
+            return;
+        if (tagSearch) {
+            tagSearch.value = '';
+            findTags();
+        }
+        // Not on a phone: its keyboard would cover the list.
+        if (withMouse.matches)
+            (tagSearch ?? tagBoxes[0])?.focus();
+    };
+    const plain = (text) => text
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .toLowerCase();
+    const findTags = () => {
+        const wanted = plain(tagSearch?.value.trim() ?? '');
+        let found = 0;
+        for (const box of tagBoxes) {
+            const row = box.closest('.tag-option');
+            if (!row)
+                continue;
+            row.hidden = !plain(box.dataset['tag'] ?? '').includes(wanted);
+            if (!row.hidden)
+                found += 1;
+        }
+        const none = one('.tag-none', tagPanel ?? document);
+        if (none)
+            none.hidden = found > 0;
+    };
+    const choose = (tags) => {
+        resetPages();
+        collapseOpenDetails();
+        state.tags = tags;
+        save();
+    };
+    tagButton?.addEventListener('click', () => {
+        openTags(tagPanel?.hidden ?? false);
+    });
+    tagSearch?.addEventListener('input', findTags);
+    for (const box of tagBoxes) {
+        box.addEventListener('change', () => {
+            choose(tagBoxes.filter((one) => one.checked).map((one) => one.dataset['tag'] ?? ''));
+        });
+    }
+    tagClear?.addEventListener('click', () => {
+        if (state.tags.length > 0)
+            choose([]);
+    });
+    tagField?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && tagPanel?.hidden === false) {
+            event.preventDefault();
+            openTags(false);
+            tagButton?.focus();
+            return;
+        }
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+            event.preventDefault();
+            if (event.target.type === 'checkbox')
+                event.target.click();
+            return;
+        }
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (step === undefined || tagPanel?.hidden !== false)
+            return;
+        const stops = all('input,button', tagPanel).filter((stop) => stop.offsetParent);
+        const at = stops.findIndex((stop) => stop === document.activeElement);
+        event.preventDefault();
+        stops[Math.min(stops.length - 1, Math.max(0, at + step))]?.focus();
+    });
+    document.addEventListener('pointerdown', (event) => {
+        if (event.target instanceof Node && !tagField?.contains(event.target))
+            openTags(false);
+    });
+    tagField?.addEventListener('focusout', (event) => {
+        if (event.relatedTarget instanceof Node && !tagField.contains(event.relatedTarget)) {
+            openTags(false);
+        }
+    });
+}
 sortSelect?.addEventListener('change', () => {
     resetPages();
     collapseOpenDetails();

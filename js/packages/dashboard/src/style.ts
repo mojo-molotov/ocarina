@@ -77,7 +77,7 @@ html:not(.js) .run-when{white-space:normal}
 
 .skip-link{position:absolute;left:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
 .skip-link:focus{top:12px}
-main:focus{outline:none}
+main:focus,.tag-panel:focus{outline:none}
 
 main{display:grid;gap:${fluid(18, 24)};padding-top:${fluid(18, 26)}}
 main>*{min-width:0}
@@ -113,7 +113,22 @@ main>*{min-width:0}
 .search-field{display:flex;align-items:center;flex:1 1 280px;min-width:min(200px,100%)}
 .search-field input{width:100%;height:44px;padding:0 14px;font-size:.94rem}
 .tag-field,.sort-field{display:flex;align-items:center;flex:0 1 180px;min-width:130px}
-.tag-field select,.sort-field select{width:100%;height:44px;font-size:.9rem}
+.sort-field select,.tag-btn{width:100%;height:44px;font-size:.9rem}
+.tag-field{position:relative}
+.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding-right:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
+.tag-btn.is-on{border-color:var(--oc-ink);font-weight:600}
+.tag-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-ink) 18%,transparent)}
+.tag-panel [type=search]{width:100%;margin-bottom:6px;font-size:.9rem}
+.tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
+.tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
+.tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
+.tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums}
+.tag-option:has(:focus-visible){outline:3px solid var(--oc-accent);outline-offset:-3px}
+.tag-option :focus-visible{outline:none}
+.tag-none{padding:12px 10px;color:var(--oc-ink-soft);font-size:.94rem}
+.tag-clear{width:100%;justify-content:flex-start;margin-top:6px;padding:0 10px;border:0;border-top:1px solid var(--oc-border);border-radius:0;font-size:.9rem}
+.tag-clear[aria-disabled=true]{opacity:.45;cursor:default}
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .views button{height:44px;padding:0 14px;font-size:.9rem;font-weight:500;background:var(--oc-surface);border-color:var(--oc-border);white-space:nowrap}
 .views .pill-n{font-variant-numeric:tabular-nums;font-weight:700}
@@ -131,6 +146,13 @@ main>*{min-width:0}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
 .shown>*,.shown::after{grid-area:1/1}
+/* On a wide screen, two rows: what to look for, then the filters, their count, and the reset at the end. */
+@media(min-width:1024px){
+  .filter-bar{row-gap:0}
+  .filter-bar::after{content:'';order:1;flex-basis:100%}
+  .views,.shown,.reset-btn{order:2;margin-top:10px}
+  .reset-btn{order:3;margin-inline-start:auto}
+}
 .empty{padding:32px 0;text-align:center;color:var(--oc-ink-soft)}
 .empty button{margin-inline-start:10px}
 
@@ -652,6 +674,8 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:${fluid(20, 32)};fo
 }
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
+  .tag-btn:hover{border-color:var(--oc-muted)}
+  .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
   .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.empty button:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-ink) 6%,transparent)}

@@ -1217,13 +1217,44 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
       ${
         tags.length === 0
           ? null
-          : html`<label class="tag-field"
-              ><span class="sr-only">Filter by tag</span>
-              <select name="tag">
-                <option value="">Tag: Any</option>
-                ${tags.map((tag) => html`<option>${tag}</option>`)}
-              </select></label
-            >`
+          : html`<div class="tag-field" data-tag-field>
+              <button
+                type="button"
+                class="tag-btn"
+                data-tag-toggle
+                aria-expanded="false"
+                aria-controls="tag-panel"
+              >
+                Tag: Any
+              </button>
+              <fieldset class="tag-panel" id="tag-panel" tabindex="-1" hidden>
+                <legend class="sr-only">Tags</legend>
+                ${
+                  tags.length > 8
+                    ? html`<input
+                        type="search"
+                        data-tag-search
+                        autocomplete="off"
+                        aria-label="Find a tag"
+                        placeholder="Find a tag…"
+                      />`
+                    : null
+                }
+                <div class="tag-options">
+                  ${tags.map(
+                    (tag) =>
+                      html`<label class="tag-option"
+                        ><input type="checkbox" data-tag="${tag}" />
+                        <span class="tag-name">${tag}</span> <span class="tag-n"></span
+                      ></label>`,
+                  )}
+                  <p class="tag-none" hidden>No tag</p>
+                </div>
+                <button type="button" class="tag-clear" data-tag-clear aria-disabled="true">
+                  Clear tags
+                </button>
+              </fieldset>
+            </div>`
       }
       <label class="sort-field"
         ><span class="sr-only">Sort tests</span>
