@@ -26,6 +26,7 @@ EXAMPLES = (
     "ocarina-with-playwright-example",
 )
 PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
+DASHBOARD = re.compile(r'"@ocarina/dashboard": "[^"]+"')
 GARDENER = re.compile(r"^( +ref: )\S+( # the suite gardener)$", re.MULTILINE)
 REPOSITORY = "mojo-molotov/ocarina"
 
@@ -111,6 +112,9 @@ def bump(root: Path, version: str) -> None:
     for example in EXAMPLES:
         folder = root / "examples" / example
         replace_once(folder / "pyproject.toml", PIN, f'"ocarina=={version}"')
+        replace_once(
+            folder / "package.json", DASHBOARD, f'"@ocarina/dashboard": "{version}"'
+        )
         for workflow in (folder / ".github" / "workflows").glob("*.yml"):
             text = workflow.read_text(encoding="utf-8")
             workflow.write_text(
@@ -147,6 +151,9 @@ def problems(root: Path) -> list[str]:
             "utf-8"
         ):
             found.append(f"{example} does not ask for ocarina=={version}.")
+        node = json.loads((folder / "package.json").read_text("utf-8"))
+        if node["devDependencies"]["@ocarina/dashboard"] != version:
+            found.append(f"{example} does not ask for @ocarina/dashboard {version}.")
         for workflow in (folder / ".github" / "workflows").glob("*.yml"):
             found.extend(
                 f"{example}/{workflow.name}: gardener not at {version}."

@@ -20,6 +20,7 @@ allure-report/
 
 .venv/
 *.reports/
+node_modules/
 .screenshots/
 .webdriver_*
 

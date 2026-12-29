@@ -24,7 +24,7 @@ Add `--not-headless` to watch it work.
 
 ## What a run leaves
 
-- `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) turns it into a site.
+- `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 24). Without it, the run only says that there is no dashboard.
 - `.screenshots/`: every step, and every failure. The API key is blacked out.
 - `.ocarina_logs/`: the logs.
 

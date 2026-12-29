@@ -23,6 +23,7 @@ from ocarina.opinionated.loggers.utils.format_metadata_str import (
     format_current_thread_metadata_str,
     format_utc_date_metadata_str,
 )
+from ocarina.opinionated.plugins.reports.dashboard import generate_dashboard
 from ocarina.opinionated.plugins.reports.docx_tests_proofs import generate_docx_proof
 from ocarina.opinionated.plugins.reports.pretty_print_results import (
     pretty_print_results,
@@ -48,6 +49,38 @@ from tests.cycles.e2e import E2E_CYCLE_NAME, create_e2e_test_cycle
 
 if TYPE_CHECKING:
     from ocarina.custom_types.oc_test_layers import TestCycleResults
+
+
+def _describe_run(results: TestCycleResults) -> None:
+    """Write the run manifest, then the dashboard that reads it."""
+    manifests = Path.cwd() / ".reports" / "runs"
+    generate_run_manifest(
+        results=results,
+        run=RunMetadata(
+            run_id=RUN_ID,
+            adapter="selenium",
+            browser=get_browser(),
+            workers=get_max_workers(),
+            headless=get_headless(),
+            wait_timeout=get_timeout(),
+            logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
+            docx_dir=Path.cwd() / ".reports" / "tests_docx_output",
+            events_file=EVENTS_FILE,
+        ),
+        events=EVENTS.events,
+        output_dir=manifests,
+        logger=create_matching_logger("terminal").set_domain_taxonomy(
+            ("Generate run manifest plugin",)
+        ),
+    )
+    generate_dashboard(
+        manifests_dir=manifests,
+        output_dir=Path.cwd() / ".reports" / "dashboard",
+        logger=create_matching_logger("terminal").set_domain_taxonomy(
+            ("Generate dashboard plugin",)
+        ),
+    )
+
 
 if __name__ == "__main__":
     CliStoreSingleton().push(create_selenium_auto_cli_store())
@@ -92,25 +125,7 @@ if __name__ == "__main__":
                         ("Generate JSON report file plugin",)
                     ),
                 ),
-                lambda: generate_run_manifest(
-                    results=results,
-                    run=RunMetadata(
-                        run_id=RUN_ID,
-                        adapter="selenium",
-                        browser=get_browser(),
-                        workers=get_max_workers(),
-                        headless=get_headless(),
-                        wait_timeout=get_timeout(),
-                        logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
-                        docx_dir=Path.cwd() / ".reports" / "tests_docx_output",
-                        events_file=EVENTS_FILE,
-                    ),
-                    events=EVENTS.events,
-                    output_dir=Path.cwd() / ".reports" / "runs",
-                    logger=create_matching_logger("terminal").set_domain_taxonomy(
-                        ("Generate run manifest plugin",)
-                    ),
-                ),
+                lambda: _describe_run(results),
                 exceptions_logger=PrintLogger()
                 .set_prefix(
                     lambda: concat_metadata(
