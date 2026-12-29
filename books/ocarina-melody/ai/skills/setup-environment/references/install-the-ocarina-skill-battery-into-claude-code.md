@@ -25,27 +25,22 @@ when they must not appear in the other projects.
 descriptions say when to use each skill. The list then has a limited space, 2% of the context window, and the whole battery takes about 19,000
 characters. Copy only the families you need, or raise `skills.max_context_tokens`.
 
-Copy every skill directory (`ai/skills/*/` matches only directories, so `README.md` is excluded; the `SKILL.md` check is the belt-and-suspenders):
+From the suite's root, run the script of the clone. Try it with `--dry-run` first:
 
 ```bash
 HOLY_BOOK="<path to the ocarina-holy-book clone>"   # the path recorded in CLAUDE.local.md
 
-# Pick ONE destination:
-DEST="$HOME/.claude/skills"        # Claude Code, every project of this machine
-# DEST=".claude/skills"            # Claude Code, this project only
-# DEST="$HOME/.agents/skills"      # Codex, Cursor, Copilot, OpenCode: every project
-# DEST=".agents/skills"            # the same, this project only
-
-mkdir -p "$DEST"
-for skill in "$HOLY_BOOK"/ai/skills/*/; do
-  [ -f "${skill}SKILL.md" ] || continue   # only directories that hold a SKILL.md
-  cp -R "${skill%/}" "$DEST/"             # no trailing slash: macOS would copy the contents, not the directory
-done
+# --agent claude: Claude Code. --agent agents: Codex, Cursor, Copilot, OpenCode.
+# --scope project: this project only. --scope user: every project of this machine.
+python "$HOLY_BOOK/ai/skills/setup-environment/scripts/install_skills.py" --agent claude --scope project
 ```
 
-If you chose **this project only**, add that folder to `.gitignore` — the copy is a per-machine artifact and `ai/skills/` stays the single tracked
-source of truth. Committing the copy would duplicate the battery inside its own repo.
+For another folder, or for only some of the families, copy by hand or give `--dest <folder>`.
 
-This is a **copy**, not a symlink: it snapshots the Holy Book's `ai/skills/` as it is now. When that directory changes (a `git pull` in the Holy Book
-clone adds, removes, or edits skills), re-run this step to refresh the copy — see "When to re-run this skill". A copy survives the clone being moved
-or deleted; the cost is that a renamed or removed skill leaves a stale directory at `$DEST` to delete by hand.
+- **It is a copy**, which survives the clone being moved or deleted. After a `git pull` in the clone, run it again: it updates the skills that changed
+  and removes those that the Holy Book no longer has.
+- **It never touches a skill it did not write**, nor a copy that was changed by hand. It names them, changes nothing and exits with 2. Show that list
+  to the user: a copy made by the older `cp -R` step is refused too, once it differs. Move those folders away only when they agree.
+
+If you chose **this project only**, add that folder to `.gitignore`: the copy belongs to one machine, and `ai/skills/` stays the single tracked
+source.

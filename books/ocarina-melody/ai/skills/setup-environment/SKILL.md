@@ -35,6 +35,9 @@ Read `references/pre-commit-hooks.md` before this step: it has the details.
 
 ## Step 4 — Install the Ocarina skill battery
 
+Ask which agent and which scope (this project, or every project of the machine), then run `scripts/install_skills.py`. It never overwrites a skill
+that it did not write.
+
 Read `references/install-the-ocarina-skill-battery-into-claude-code.md` before this step: it has the details.
 
 ## Step 5 — Pick the driver adapter
