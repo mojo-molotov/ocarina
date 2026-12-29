@@ -36,7 +36,7 @@ jobs:
       # The previous runs. The cache goes away after 7 days without a build: the
       # dashboard then starts again with this run.
       - if: ${{ !cancelled() }}
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: site
           key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
@@ -45,6 +45,12 @@ jobs:
       # Red tests are the first thing to publish: never only on success.
       - if: ${{ !cancelled() }}
         run: npx --yes @ocarina/dashboard@latest .reports/runs --output site
+      # Saved by hand: actions/cache alone keeps nothing when a test is red.
+      - if: ${{ !cancelled() }}
+        uses: actions/cache/save@v5
+        with:
+          path: site
+          key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
       - if: ${{ !cancelled() }}
         uses: actions/upload-pages-artifact@v4
         with:
