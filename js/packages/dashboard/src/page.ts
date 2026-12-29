@@ -1204,7 +1204,12 @@ const VIEWS = [
 const filters = (manifest: Manifest, summary: Summary): Html => {
   const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].sort();
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
-  return html`<form class="filters js-only" role="search" aria-label="Filter and search tests">
+  return html`<form
+    class="filters js-only"
+    data-count="${activeViews.some(([view]) => view !== 'passed') ? 'heading' : 'line'}"
+    role="search"
+    aria-label="Filter and search tests"
+  >
     <div class="filter-bar status-bar">
       ${
         activeViews.length === 0

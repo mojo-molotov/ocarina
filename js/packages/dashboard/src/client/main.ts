@@ -2376,6 +2376,19 @@ function show(): void {
 
   const empty = one<HTMLElement>('.empty');
   if (empty) empty.hidden = visibleTests.length > 0;
+  const form = one<HTMLElement>('.filters');
+  if (form) form.dataset['count'] = placeOfCount();
+}
+
+/** On a phone, the count shares the line of the first heading, when nothing is at the right of it. */
+function placeOfCount(): 'heading' | 'card' | 'line' | 'none' {
+  if (one<HTMLElement>('.empty')?.hidden === false) return 'none';
+  const panel = [testsPanel, altPanel].find((one) => one && !one.hidden);
+  const from = panel === altPanel ? panel?.firstElementChild : panel;
+  if (from?.matches('.graphs-grid')) return 'card';
+  const first = [...(from?.children ?? [])].find((child) => !(child as HTMLElement).hidden);
+  if (first?.matches('.block,.gal-group')) return 'heading';
+  return first?.matches('.wt-card') ? 'card' : 'line';
 }
 
 /** The view that the address names: changing it adds a step to the browser's Back button. */
