@@ -10,6 +10,7 @@ Standard library only: the release runs it before anything is installed.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -180,6 +181,20 @@ def state(root: Path) -> str:
     return "version" if current_version(root) in tags(root) else "publish"
 
 
+def refresh_digests(folder: Path) -> None:
+    """Give the index of the skills the digests of the files as they are now."""
+    skills = folder / ".well-known/agent-skills"
+    index = skills / "index.json"
+    if not index.is_file():
+        return
+    text = index.read_text(encoding="utf-8")
+    for skill in json.loads(text)["skills"]:
+        content = (skills / skill["name"] / "SKILL.md").read_bytes()
+        digest = f"sha256:{hashlib.sha256(content).hexdigest()}"
+        text = text.replace(skill["digest"], digest)
+    index.write_text(text, encoding="utf-8", newline="")
+
+
 def pin_links(folder: Path, tag: str) -> int:
     """Make the links to the repository's files point to a tag, in a built book."""
     link = re.compile(
@@ -195,6 +210,7 @@ def pin_links(folder: Path, tag: str) -> int:
         if changed:
             path.write_text(text, encoding="utf-8", newline="")
             count += changed
+    refresh_digests(folder)
     return count
 
 

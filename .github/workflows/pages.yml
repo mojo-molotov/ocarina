@@ -91,6 +91,7 @@ jobs:
         env:
           TAG: ${{ needs.which.outputs.tag }}
         run: |
+          cp books/llms.txt site/llms.txt
           cp books/index.html site/index.html
           cp books/index.html site/404.html
           printf '{"release": "%s", "commit": "%s"}\n' "$TAG" "$GITHUB_SHA" > site/version.json
@@ -122,7 +123,9 @@ jobs:
           for page in "" version.json allure-report/ \
             {melody,symphony}/{,fr/}{,llms.txt} \
             {melody,symphony}/.well-known/{ard.json,ai-catalog.json,agent-skills/index.json} \
-            melody/ocarina-{en,fr}.pdf; do
+            melody/.well-known/agent-skills/understand-ocarina/SKILL.md \
+            symphony/.well-known/agent-skills/answer/SKILL.md \
+            melody/ocarina-{en,fr}.pdf llms.txt; do
             curl --fail --silent --show-error --location --output /dev/null \
               --retry 5 --retry-delay 5 --retry-all-errors "${SITE%/}/$page" ||
               { echo "::error::Not published: $page"; missing=1; }
