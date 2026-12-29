@@ -69,9 +69,10 @@ jobs:
           python-version: "3.14"
       - name: Install the example with this Ocarina
         run: pip install . "./examples/${{ matrix.example }}"
+      # No --with-deps: the runner already has the system packages, and apt took some 10 s each time.
       - name: Install Playwright's browser
         if: matrix.browser == 'chromium'
-        run: playwright install --with-deps chromium
+        run: playwright install chromium
       # The runner has Firefox, Chrome and their drivers, which match.
       - name: Run the tests
         working-directory: examples/${{ matrix.example }}
