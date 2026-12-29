@@ -192,6 +192,7 @@ Neutral CLI flags (all optional with defaults; every adapter exposes them):
 | `--workers N`                    | Parallelism                                    |
 | `--wait-timeout`                 | Per-operation wait, seconds                    |
 | `--only ID …` / `--exclude ID …` | Filter tests by id                             |
+| `--tag TAG …`                    | Run only the tests with one of these tags      |
 | `--logger`                       | `mute` / `terminal` / `file` / `terminal+file` |
 
 `--browser` is shared but its **values are adapter-specific** (`chrome|firefox|edge|safari` vs `chromium|firefox|webkit`); the driver flags

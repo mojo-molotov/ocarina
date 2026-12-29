@@ -194,6 +194,35 @@ cat 🐱).
 Capture all Selenium errors and watch the retries in the logs.  
 From there, it becomes easy to identify tests that could use some improvement.
 
+## Tests that pass, but not the first time
+
+All these retries have a downside: a test that passes on its third attempt ends up as passed, like the others. So the summary at the end of the run
+gives it away:
+
+```
+  › Random error page render
+    » PASSED
+      ↻ Attempt 1: HttpErrorPageReachedError (app_or_test)
+      ↻ Attempt 2: HttpErrorPageReachedError (app_or_test)
+
+...
+
+Test results:
+47 PASSED
+1 RETRIED, 1 FLAKY
+```
+
+This test from `ocarina-example` ran into a 500 error twice before it passed. Each failed attempt is there, with its error and, in parentheses, where
+it came from:
+
+- `app_or_test`: the application or the test gave a wrong answer. That's where to look first.
+- `infra_crash`: the browser or its driver died. The test itself has nothing to answer for.
+
+`RETRIED` counts all the tests that were retried. `FLAKY` only counts those whose result changed from one attempt to the next without a browser crash
+to explain it. Those are the ones to fix first.
+
+The JSON report says the same, and adds how long each test took and the end of the log of each failed attempt.
+
 ## Discrete random errors
 
 Even more surprising: applications displaying error toasts for no apparent reason, or forms reporting validation errors on perfectly correct inputs,

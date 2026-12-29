@@ -14,5 +14,5 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ### Books
 
-- Melody: TODO
+- Melody: tags, the run manifest and the dashboard in "First steps", and tests that pass only after a retry in "First real-world hurdles". "Using Ocarina with AI" is rewritten. The skills are shorter, some of their checks are now scripts, and other agents than Claude Code can use them. The site turns its pages like a real book, and the PDFs print full addresses.
 - Symphony: two new pages, on the attempts of a test and on the way from a run to the dashboard. Every chapter was checked again against the code, in both languages.
