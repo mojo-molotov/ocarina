@@ -25,15 +25,17 @@ class ExecutionOutcome:
     setup_failed: bool
     should_retry: bool
     steps_count: int
+    error: Exception | None = None
 ```
 
-| Field          | Type                                 | Meaning                                                          |
-| -------------- | ------------------------------------ | ---------------------------------------------------------------- |
-| `result`       | `TestResult` = `Result[Any] \| None` | The chain's result (Ok, Fail), or `None` if skip / setup_failed. |
-| `skipped`      | `bool`                               | True if `test_runner.skipped` (i.e. `Test(skipped=True)`).       |
-| `setup_failed` | `bool`                               | True if the scenario's `setup()` raised.                         |
-| `should_retry` | `bool`                               | True if the _retry rule_ applies (transient_error detected).     |
-| `steps_count`  | `int`                                | Number of `act` calls; `-1` if skip or setup_failed.             |
+| Field          | Type                                 | Meaning                                                                              |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `result`       | `TestResult` = `Result[Any] \| None` | The chain's result (Ok, Fail), or `None` if skip / setup_failed.                     |
+| `skipped`      | `bool`                               | True if `test_runner.skipped` (i.e. `Test(skipped=True)`).                           |
+| `setup_failed` | `bool`                               | True if the scenario's `setup()` raised.                                             |
+| `should_retry` | `bool`                               | True if the failure deserves a retry: a `transient_error`, or a `setup` that failed. |
+| `steps_count`  | `int`                                | Number of `act` calls; `-1` if skip or setup_failed.                                 |
+| `error`        | `Exception \| None`                  | What made the attempt fail, in the `setup` or in the chain. `None` otherwise.        |
 
 - **`slots=True`**: blocks dynamic attribute addition, saves memory. This object rides the hot path&nbsp;—&nbsp;`slots` earns its keep.
 - **`frozen=True`**: immutable, safe to share across threads.
@@ -117,10 +119,11 @@ def execute(
             if test_runner.teardown is not None:
                 self._run_teardown(test_runner.teardown, test_name=test.name, logger=logger_with_taxonomy)
             return ExecutionOutcome(result=None, skipped=False, setup_failed=True,
-                                    should_retry=True, steps_count=-1)
+                                    should_retry=True, steps_count=-1, error=exc)
 
     watchers: Sequence[Watcher[Driver]] = test_runner.watchers or []
-    self._start_watchers(watchers, driver=driver, test_name=test.name, taxonomy=taxonomy)
+    self._start_watchers(watchers, driver=driver, test_name=test.name,
+                         taxonomy=taxonomy, attempt=attempt)
 
     result, should_retry = self._run_chain(
         test_runner.chain_runners, test_name=test.name, attempt=attempt,
@@ -135,7 +138,8 @@ def execute(
 
     steps_count = self._act_counter.get()
     return ExecutionOutcome(result=result, skipped=False, setup_failed=False,
-                            should_retry=should_retry, steps_count=steps_count)
+                            should_retry=should_retry, steps_count=steps_count,
+                            error=result.error if is_test_result_fail(result) else None)
 ```
 
 ## Two loggers: why
@@ -209,7 +213,7 @@ Teardown **never fails** a test. If it raises, a warning gets logged and executi
 ## `_start_watchers`
 
 ```python
-def _start_watchers(self, watchers, *, driver, test_name, taxonomy):
+def _start_watchers(self, watchers, *, driver, test_name, taxonomy, attempt):
     for index, watcher in enumerate(watchers):
         with suppress(Exception):
             watcher_name = (
@@ -219,12 +223,17 @@ def _start_watchers(self, watchers, *, driver, test_name, taxonomy):
             )
             watcher_taxonomy = (*taxonomy[:-1], watcher_name)
             scoped_logger = self._create_logger().set_domain_taxonomy(watcher_taxonomy)
+            if isinstance(scoped_logger, IScopedLogger):
+                scoped_logger.set_scope(
+                    LogScope(test=taxonomy, attempt=attempt, watcher=watcher.name)
+                )
             watcher.start(driver, scoped_logger, self._take_screenshot)
 ```
 
 1. **`[1]`, `[2]` indexing** only kicks in with **multiple** watchers. Readability, _plus_ no log-filename collisions across watchers.
 2. **Taxonomy = `(*taxonomy[:-1], watcher_name)`**: we _swap_ the last element (`test_name`) for `<test_name> - <watcher_name>`. Net effect on the `FileLogger`: one `.log` per watcher, sibling to the test's `.log`. The DOCX report plugin emits them side-by-side in the same folder.
-3. **`with suppress(Exception)`**: a watcher whose `start` blows up doesn't block the test. Watchers are _bonuses_, not critical.
+3. **`set_scope`**: some loggers want to know who they are working for, `EventLogger` for instance. They get the test, the number of the attempt and the name of the watcher. A report can then tie a watcher to its test without guessing from a file name.
+4. **`with suppress(Exception)`**: a watcher whose `start` blows up doesn't block the test. Watchers are _bonuses_, not critical.
 
 ## `_stop_watchers`
 

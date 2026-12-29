@@ -23,17 +23,17 @@ type Mode = Literal[
 ]
 ```
 
-| Mode                                                            | Comportement                                                                                               |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `fail-fast-on-first-smoke-campaigns-sequence-fail` (par défaut) | Dès qu'une campagne de smoke fail, les **suivantes** sont _skippées_.                                      |
-| `wait-for-all-smoke-tests`                                      | **Toutes** les campagnes de smoke s'exécutent. Si _au moins une_ fail, les campagnes _main_ sont skippées. |
+| Mode                                                            | Comportement                                                                                                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `fail-fast-on-first-smoke-campaigns-sequence-fail` (par défaut) | Dès qu'une campagne de smoke échoue, les **suivantes** sont _skippées_.                                      |
+| `wait-for-all-smoke-tests`                                      | **Toutes** les campagnes de smoke s'exécutent. Si _au moins une_ échoue, les campagnes _main_ sont skippées. |
 
 | Cas                                                                           | Mode                                                 |
 | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Smoke par dépendance (par exemple&nbsp;: "login" puis "dashboard accessible") | `fail-fast` (si login échoue, dashboard est inutile) |
-| Smoke parallèles (par exemple&nbsp;: "homepage" + "API ping")                 | `wait-for-all` (on veut voir les deux)               |
+| Smoke indépendants (par exemple&nbsp;: "homepage" + "API ping")               | `wait-for-all` (on veut voir les deux)               |
 
-Le default est `fail-fast` parce que c'est le cas le plus fréquent.
+`fail-fast` est le mode par défaut, parce que c'est le cas le plus fréquent.
 
 ## Code
 
@@ -80,6 +80,12 @@ class TestCycle[Driver]:
 
     def run_all(self, *, saturate_workers: bool = True) -> TestCycleResults:
         self._results.clear()
+
+        # suites = toutes les suites, smoke et main
+        if any(suite.has_tag_filter for suite in suites) and not any(
+            suite.test_names_and_ids for suite in suites
+        ):
+            raise NoTestSelectedError(f"{self.name}: no test has any of the requested tags.")
 
         def _run_smoke(*, fail_fast: bool) -> bool:
             failed = False
@@ -137,10 +143,21 @@ chain_validations(
 
 Depuis `1.1.10`, l'unicité des noms aux trois niveaux est insensible à la casse (NFC + casefold).
 
-Levé _à la construction_.  
-Si l'utilisateur a une collision ou un nommage invalide, il l'apprend immédiatement.
+Tout cela est vérifié _à la construction_. Un nom invalide ou en double se voit donc immédiatement, avant le premier test.
 
-## Sélection de mode via dispatch table
+## Un tag que personne ne porte
+
+On lance la CI avec `--tag smok`. Il manque une lettre, donc aucun test ne correspond. Que doit-il se passer&nbsp;?
+
+Un run sans test n'a aucun échec. Si on le laissait aller au bout, la CI annoncerait un succès alors que rien n'a été vérifié, et la faute de frappe pourrait rester là pendant des mois. `run_all` commence donc par compter les tests qui restent. S'il n'y en a plus un seul dans tout le cycle, il lève un `NoTestSelectedError`&nbsp;:
+
+```
+NoTestSelectedError: e2e: no test has any of the requested tags.
+```
+
+Une suite vide n'est pas un problème tant qu'il reste des tests ailleurs&nbsp;: c'est même ce qui arrive presque à chaque fois qu'on filtre.
+
+## Le choix du mode, dans une table
 
 ```python
 dispatch: dict[Mode, Thunk[bool]] = {
@@ -153,9 +170,9 @@ dispatch: dict[Mode, Thunk[bool]] = {
 skip_all = dispatch[self._mode]()
 ```
 
-Pattern fonctionnel&nbsp;: on indexe une table de _thunks_ par la valeur du `Literal`. Le checker peut vérifier l'exhaustivité de la table par rapport au `Literal` (`Mode = Literal["a", "b"]`&nbsp;→&nbsp;table doit avoir les 2 clés).
+Pattern fonctionnel&nbsp;: on indexe une table de _thunks_ par la valeur du `Literal`. En théorie, le type checker pourrait vérifier que la table couvre toutes les valeurs du `Literal`.
 
-> ⚠️ **Limite Python actuelle**&nbsp;: à l'heure où l'on écrit ces lignes, le type checker Python **ne vérifie pas réellement** l'exhaustivité de ce pattern (ce qu'on aurait en TypeScript avec un `Record<Mode, ...>` exhaustif). C'est une **limitation acceptée**, à documenter, pas une feature à corriger. Si on ajoute un membre au `Literal` et qu'on oublie de l'ajouter au dispatch, mypy ne le criera pas (c'est ballot). De plus, l'idiome `match` de Python a le même comportement non exhaustif.&nbsp;:'(
+> ⚠️ **Limite Python actuelle**&nbsp;: à l'heure où l'on écrit ces lignes, le type checker Python **ne vérifie pas réellement** l'exhaustivité de ce pattern (ce qu'on aurait en TypeScript avec un `Record<Mode, ...>` exhaustif). C'est une **limitation acceptée**. Si l'on ajoute une valeur au `Literal` et qu'on oublie de l'ajouter à la table, mypy ne dira rien (c'est ballot). Le `match` de Python ne fait pas mieux.&nbsp;:'(
 
 ## _Flux complet_ d'un cycle
 
@@ -203,7 +220,7 @@ def has_test_cycle_failed(results: TestCycleResults) -> bool:
 2. `campaigns.values()`&nbsp;: itère sur les `TestSuiteResults` (un par suite).
 3. `tests.values()`&nbsp;: itère sur les `TestSuiteResult` (un par test).
 
-Court-circuit sur le premier `Fail` trouvé.
+La recherche s'arrête au premier `Fail` trouvé.
 
 C'est ce que le `main.py` de l'utilisateur appelle dans son `post_exec`&nbsp;:
 
@@ -217,8 +234,8 @@ def _post_exec(results: TestCycleResults) -> None:
 
 ## Pourquoi `mode` est facultatif
 
-Le default `"fail-fast-..."` couvre 80% des cas.
+Le mode par défaut, `"fail-fast-..."`, convient dans la plupart des cas.
 
-L'exemple `ocarina-example` utilise `wait-for-all-smoke-tests` parce qu'il a deux campagnes smoke (`global_smoke_tests` + `corsicamon_smoke`) qui sont _indépendantes_, on veut voir les deux fail si elles fail.
+L'exemple `ocarina-example` utilise `wait-for-all-smoke-tests` parce qu'il a deux campagnes smoke (`global_smoke_tests` + `corsicamon_smoke`) qui sont _indépendantes_&nbsp;: si les deux échouent, on veut le savoir tout de suite.
 
-L'exemple `ocarina-with-ai-example` reste sur le default (fail-fast) parce qu'il n'a qu'une campagne smoke (`prerequisites`).
+L'exemple `ocarina-with-ai-example` garde le mode par défaut (fail-fast), parce qu'il n'a qu'une campagne smoke (`prerequisites`).

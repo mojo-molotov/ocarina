@@ -26,6 +26,7 @@ class Test[Driver]:
         pre_test_scenarios_fragments: Sequence[TestScenarioFragment[Driver]] | None = None,
         post_test_scenarios_fragments: Sequence[TestScenarioFragment[Driver]] | None = None,
         skipped: bool = False,
+        tags: Iterable[str] = (),
     ) -> None:
         if test_id is None:
             test_id = name
@@ -35,9 +36,11 @@ class Test[Driver]:
         self._pre_test_scenarios_fragments = pre_test_scenarios_fragments or []
         self._post_test_scenarios_fragments = post_test_scenarios_fragments or []
         self._skipped = skipped
+        self.tags = as_tags(tags)
+        self.copy: TestCopy | None = None
 ```
 
-Six paramètres&nbsp;:
+Sept paramètres&nbsp;:
 
 | Paramètre                       | Type                                                                             | Rôle                                                                                                                       |
 | ------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -47,6 +50,7 @@ Six paramètres&nbsp;:
 | `pre_test_scenarios_fragments`  | `Sequence[TestScenarioFragment[Driver]] \| None`                                 | Fonctions `(driver, logger) -> TestChain` exécutées **avant** le scénario principal.                                       |
 | `post_test_scenarios_fragments` | `Sequence[TestScenarioFragment[Driver]] \| None`                                 | Fonctions `(driver, logger) -> TestChain` exécutées **après** le scénario principal.                                       |
 | `skipped`                       | `bool`                                                                           | Si `True`, le test est enregistré mais pas exécuté.                                                                        |
+| `tags`                          | `Iterable[str]`                                                                  | Étiquettes pour choisir le test avec `--tag`. Elles s'ajoutent à celles de sa suite et de sa campagne.                     |
 
 ### 1. `@final`
 
@@ -68,7 +72,7 @@ Test(
 
 ### 3. `test_id is None → test_id = name`
 
-Dans tous les cas, on a besoin d'un ID. Mais si on n'est pas interfacé à un système qui exige un ID distinct du nom, le `name` fait l'affaire, l'unicité des `name` est de toute façon vérifiée.
+Il faut toujours un ID. Mais tant qu'aucun autre système n'en réclame un différent du nom, le `name` fait l'affaire, puisque son unicité est vérifiée de toute façon.
 
 ### 4. `pre_test_scenarios_fragments or []`
 
@@ -77,6 +81,23 @@ Le `or []` permet de passer `None`. La séquence par défaut est `[]`, pas un `t
 ### 5. Pas de `_driver` ni de `_logger`
 
 Les dépendances runtime sont injectées par `spawn`, pas par `__init__`. Cela garantit qu'un `Test` est une **valeur**&nbsp;: on peut le sérialiser, le mocker, le passer en argument sans aucun contexte d'exécution.
+
+### 6. `tags` et la virgule oubliée
+
+Un tag est un mot libre&nbsp;: un risque, une fonctionnalité, un quadrant. On le donne au test, puis on ne lance que les tests qui le portent, avec `--tag` (cf. [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)).
+
+```python
+Test(name="Login", tags=("auth", "RI-03"), ...)
+
+Test(name="Login", tags=("auth"), ...)   # <- [!] Il manque la virgule
+# TypeError: tags must be a sequence of strings, such as ("auth",)
+```
+
+En Python, `("auth")` n'est pas un tuple, c'est la chaîne `"auth"` entre parenthèses. Sans cette vérification, le test aurait reçu quatre tags&nbsp;: `a`, `u`, `t` et `h`. `as_tags` refuse donc une chaîne toute seule.
+
+### 7. `copy`
+
+`copy` vaut `None` pour un test qu'on a écrit soi-même. C'est la suite qui le remplit quand elle clone un test pour occuper tous ses workers (cf. [`05-saturation.md`](05-saturation.md)).
 
 ## `spawn(driver, logger) -> TestRunner[Driver]`
 
@@ -115,7 +136,7 @@ C'est exactement la signature d'un `test_scenario` mais qui retourne directement
 | Différence                                                                     | Raison                                                                                                                        |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | Un fragment **n'a pas de** `setup` /&nbsp;`teardown` /&nbsp;`watchers` propres | Les fragments sont _de la glue_&nbsp;—&nbsp;ils s'attendent à utiliser le `setup`/`teardown`/`watchers` du scénario principal |
-| Un fragment **est concaténé** plutôt qu'**imbriqué**                           | La chain final est `[pre.chain..., scenario.chain..., post.chain...]`, plat                                                   |
+| Un fragment **est concaténé** plutôt qu'**imbriqué**                           | La chaîne finale est plate&nbsp;: `[pre.chain..., scenario.chain..., post.chain...]`                                          |
 
 Le `CLAUDE.md` du projet IA détaille le pattern&nbsp;:
 
@@ -145,14 +166,14 @@ Frozen dataclass, immutable, juste un agrégateur de données. C'est ce que cons
 
 ## Quand utiliser le `skipped=True`
 
-Le `skipped` flag est un échappatoire&nbsp;:
+`skipped` est une échappatoire&nbsp;:
 
 - Pour les tests «&nbsp;_WIP_&nbsp;» qui ne doivent pas tourner mais doivent rester documentés.
 - Pour les tests temporairement cassés (avec ticket en regard, idéalement référencé dans le nom&nbsp;: `name="[WIP] Some test"`).
 
 Le `Test.skipped` est lu par `TestExecutor.execute`. Si `True`, il renvoie immédiatement un `ExecutionOutcome(skipped=True)`.
 
-À noter&nbsp;: on peut aussi _skipper dynamiquement_ via `--exclude <test_id>` ou via `--only` (cf. [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)). Subtilité ici&nbsp;: les tests non ciblés sont **détruits** plutôt que vraiment "skippés". Ils n'apparaissent donc pas explicitement comme _skipped_, le cycle de tests est simplement **rétréci**.
+On peut aussi écarter des tests au lancement, avec `--exclude`, `--only` ou `--tag` (cf. [`08-filter-tests-by-ids.md`](08-filter-tests-by-ids.md)). Mais ce n'est pas la même chose&nbsp;: les tests écartés sont **retirés** du cycle. Ils n'apparaissent donc nulle part dans le rapport, même pas comme _skipped_.
 
 ## La factory `create_selenium_test`
 
@@ -167,6 +188,7 @@ def create_selenium_test(
     pre_test_scenarios_fragments: Sequence[TestScenarioFragment[WebDriver]] | None = None,
     post_test_scenarios_fragments: Sequence[TestScenarioFragment[WebDriver]] | None = None,
     skipped: bool = False,
+    tags: Iterable[str] = (),
 ):
     return Test(
         name=name,
@@ -175,7 +197,8 @@ def create_selenium_test(
         pre_test_scenarios_fragments=pre_test_scenarios_fragments,
         post_test_scenarios_fragments=post_test_scenarios_fragments,
         skipped=skipped,
+        tags=tags,
     )
 ```
 
-Juste un alias typé `Driver = WebDriver`. Permet aux call-sites de ne pas avoir à écrire `Test[WebDriver](...)` à chaque test.
+Elle fixe seulement le type du driver, `Driver = WebDriver`, pour qu'on n'ait pas à écrire `Test[WebDriver](...)` à chaque test. `create_playwright_test` fait la même chose avec `PlaywrightDriver`.

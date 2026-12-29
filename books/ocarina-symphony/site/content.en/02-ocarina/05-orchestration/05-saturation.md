@@ -50,22 +50,39 @@ def _prepare_tests_for_saturated_threading(
 
         cloned = copy.copy(original)
         space = " " if self._put_space_after_copy_indicator else ""
-        cloned.name = (
-            f"[{self._copy_indicator}{space}{copy_counters[original.name]}]"
-            f" {original.name}"
-        )
+        number = copy_counters[original.name]
+        indicator = f"[{self._copy_indicator}{space}{number}]"
+        cloned.name = f"{indicator} {original.name}"
+        cloned.copy = TestCopy(number=number, indicator=indicator)
         extra_tests.append(cloned)
 
     return base_tests + extra_tests
 ```
 
 1. **Base list**: convert to `list` (mutation).
-2. **Short-circuit on empty**: `--only` or `--exclude` could have emptied the suite, hence the check.
+2. **Short-circuit on empty**: `--only`, `--exclude` or `--tag` could have emptied the suite, hence the check.
 3. **Loop** `max_workers - len(base_tests)`:
    - **`random.choice(base_tests)`**: random pick (the same test can land twice).
    - **`copy.copy(original)`**: shallow copy. Scenario factory shared by reference, `name` mutable. Safe thanks to IoC + scenarios being **idempotent by design**.
    - **Rename**: `[COPY 1] <name>`, `[COPY 2] <name>`. Counter is per-test.
+   - **Label**: `cloned.copy` remembers the number of the copy.
 4. **Return**: `base + extras`.
+
+### Telling a copy apart
+
+How does a report know that `[COPY 1] Login` is a copy, and not a test that really has that name? It could read the name, but the prefix is configurable, and nothing stops you from writing a test whose name starts with a bracket.
+
+So the suite spells it out, with a `TestCopy`:
+
+```python
+@final
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TestCopy:
+    number: int       # 1 for the first copy
+    indicator: str    # "[COPY 1]", as it appears in the name
+```
+
+You get it back from the result, with `copy_of(result)`. It returns `None` for the original.
 
 Notes:
 

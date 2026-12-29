@@ -25,6 +25,7 @@ class TestCampaign[Driver]:
         suites: Sequence[TestSuite[Driver]],
         max_workers: int,
         saturate_workers: bool | None = None,
+        tags: Iterable[str] = (),
     ) -> None:
         validate_test_suites_names(suites=suites, name="suites").execute().raise_if_invalid()
 
@@ -33,9 +34,11 @@ class TestCampaign[Driver]:
         self._results: TestCampaignResults = {}
         self._max_workers = max_workers
         self._saturate_workers = saturate_workers
+        self.tags = as_tags(tags)
 
         for suite in self._suites:
             suite._campaign_name = self.name
+            suite._campaign_tags = self.tags
 
     def run_all(
         self, *, skip_all: bool = False, saturate_workers: bool = True
@@ -50,10 +53,7 @@ class TestCampaign[Driver]:
 
         if skip_all:
             for suite in self._suites:
-                self._results[suite.name] = {
-                    name: (None, -1, test_id)
-                    for name, test_id in suite.test_names_and_ids
-                }
+                self._results[suite.name] = suite.skip_all()
             return self._results
 
         for suite in self._suites:
@@ -83,14 +83,15 @@ validate_test_suites_names(suites=suites, name="suites").execute().raise_if_inva
 
 → Les noms de suites de la campagne doivent être uniques&nbsp;— de façon insensible à la casse depuis `1.1.10` (NFC + casefold). Levé _dès la construction_.
 
-### Injection du nom de campagne dans les suites
+### La campagne donne son nom et ses tags aux suites
 
 ```python
 for suite in self._suites:
     suite._campaign_name = self.name
+    suite._campaign_tags = self.tags
 ```
 
-On touche directement à `suite._campaign_name`. C'est volontaire&nbsp;: on _attache_ le nom de campagne à chaque suite pour que `TestFlow` puisse construire la taxonomie `(cycle, campaign, suite, test_name)` plus tard.
+On écrit directement dans la suite, et c'est volontaire. Son nom servira à `TestFlow` pour construire la taxonomie `(cycle, campaign, suite, test_name)`. Ses tags s'ajoutent à ceux de chaque test&nbsp;: une campagne qui porte le tag `smoke` le donne à tous les siens, sans qu'on ait à le répéter partout.
 
 ### Séquentialité
 
@@ -105,26 +106,23 @@ for suite in self._suites:
 Une suite après l'autre. La parallélisation vit dans une suite, pas entre les suites.  
 → La séquentialité inter-suites est un invariant de design, pas une limitation.
 
-### `max_workers` est _campagne-level_
+### `max_workers` se règle au niveau de la campagne
 
-Le `max_workers` est défini une fois pour toute la campagne, partagé entre toutes ses suites. On ne veut pas qu'une suite «&nbsp;_riche_&nbsp;» ait plus de workers qu'une suite «&nbsp;_pauvre_&nbsp;». Et on permet à un projet de _scinder_ les workloads via plusieurs campagnes (ex. une campagne «&nbsp;_smoke_&nbsp;» avec 2 workers, une «&nbsp;_load_&nbsp;» avec 8).
+`max_workers` est défini une seule fois, pour toutes les suites de la campagne. On ne veut pas qu'une suite «&nbsp;_riche_&nbsp;» ait plus de workers qu'une suite «&nbsp;_pauvre_&nbsp;». Et si un projet a besoin de réglages différents, il peut répartir ses tests entre plusieurs campagnes (ex. une campagne «&nbsp;_smoke_&nbsp;» avec 2 workers, une «&nbsp;_load_&nbsp;» avec 8).
 
 ### `skip_all=True`
 
 ```python
-self._results[suite.name] = {
-    name: (None, -1, test_id)
-    for name, test_id in suite.test_names_and_ids
-}
+self._results[suite.name] = suite.skip_all()
 ```
 
-Chaque test skippé reçoit `(None, -1, test_id)`.
+Aucun test n'est lancé, et chacun reçoit le résultat `(None, -1, test_id)`, avec ses tags.
 
-1. **`None`** parce qu'on **ne peut pas dire** que c'est Ok ou Fail. C'est une troisième valeur, logique, pour un skip.
-2. **`-1`** comme nombre de pas de test, parce que c'est un **détrompeur** clair (régulièrement utilisé pour ça en programmation).
+1. **`None`**, parce qu'on **ne peut dire** ni Ok, ni Fail. Un test qui n'a pas tourné a droit à une troisième valeur.
+2. **`-1`** pour le nombre de pas de test, parce que c'est une valeur impossible. On ne risque donc pas de la confondre avec un vrai compte.
 3. **`test_id`** conservé pour le rapport.
 
-Invoqué par `TestCycle` quand le smoke a fail&nbsp;: «&nbsp;_skip toutes les campagnes principales avec un statut SKIPPED_&nbsp;».
+C'est ce que demande `TestCycle` quand un smoke a échoué&nbsp;: toutes les campagnes principales finissent en SKIPPED.
 
 ## `campaign_has_failed`
 
@@ -141,7 +139,7 @@ def campaign_has_failed(results: TestCampaignResults) -> bool:
 2. `campaign_results.values()` itère sur les `TestSuiteResult` (un par test dans la suite).
 3. `outcome, _, _` déballe `(TestResult, steps_count, test_id)`.
 
-Le `any` court-circuite dès qu'un `Fail` est trouvé.
+`any` s'arrête au premier `Fail` trouvé.
 
 ## Quand `TestCycle` appelle-t-il `campaign_has_failed`&nbsp;?
 
@@ -156,13 +154,13 @@ def _run_smoke(*, fail_fast: bool) -> bool:
     return failed
 ```
 
-`campaign_has_failed` est utilisé **uniquement** par `TestCycle` pour décider de la suite (skipper les campagnes principales).
+`campaign_has_failed` est utilisé **uniquement** par `TestCycle` pour savoir s'il faut _skipper_ les campagnes principales.
 
 ## Tableau récapitulatif
 
 | Aspect                   | `TestCampaign`                                                 |
 | ------------------------ | -------------------------------------------------------------- |
-| Concurrence inter-suites | **Séquentielle**, jamais parallèle                             |
-| Concurrence intra-suites | Délégué à `TestSuite` (qui parallélise avec une ThreadPool)    |
+| Concurrence inter-suites | Aucune&nbsp;: une suite après l'autre                          |
+| Concurrence intra-suites | C'est `TestSuite` qui s'en charge, avec une ThreadPool         |
 | `max_workers`            | Une seule valeur partagée                                      |
 | `saturate_workers`       | Cascade `bootstrap > campaign > suite` (le plus profond gagne) |

@@ -12,7 +12,7 @@ tags: ["ocarina", "watcher"]
 
 > Fichier source&nbsp;: [`src/ocarina/dsl/testing/internals/test_executor.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/internals/test_executor.py)
 
-> **Responsabilité unique**&nbsp;: exécuter **une seule tentative** d'un test, avec **un seul driver**. Ne connaît ni le rejeu, ni la pool de drivers, ni l'agrégation au niveau suite.
+> **Responsabilité unique**&nbsp;: exécuter **une seule tentative** d'un test, avec **un seul driver**. Ne connaît ni le rejeu, ni la pool de drivers, ni l'agrégation au niveau de la suite.
 
 ## `ExecutionOutcome`
 
@@ -25,17 +25,19 @@ class ExecutionOutcome:
     setup_failed: bool
     should_retry: bool
     steps_count: int
+    error: Exception | None = None
 ```
 
-| Champ          | Type                                 | Sens                                                                        |
-| -------------- | ------------------------------------ | --------------------------------------------------------------------------- |
-| `result`       | `TestResult` = `Result[Any] \| None` | Le résultat de la chaîne (Ok, Fail), ou `None` si skip /&nbsp;setup_failed. |
-| `skipped`      | `bool`                               | True si `test_runner.skipped` (i.e. `Test(skipped=True)`).                  |
-| `setup_failed` | `bool`                               | True si la fonction `setup()` du scénario a levé.                           |
-| `should_retry` | `bool`                               | True si la _règle de rejeu_ s'applique (transient_error détecté).           |
-| `steps_count`  | `int`                                | Nombre d'`act` appelés&nbsp;; `-1` si skip ou setup_failed.                 |
+| Champ          | Type                                 | Sens                                                                                             |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `result`       | `TestResult` = `Result[Any] \| None` | Le résultat de la chaîne (Ok, Fail), ou `None` si skip /&nbsp;setup_failed.                      |
+| `skipped`      | `bool`                               | True si `test_runner.skipped` (i.e. `Test(skipped=True)`).                                       |
+| `setup_failed` | `bool`                               | True si la fonction `setup()` du scénario a levé.                                                |
+| `should_retry` | `bool`                               | True si l'échec mérite un rejeu&nbsp;: une `transient_error`, ou un `setup` qui a échoué.        |
+| `steps_count`  | `int`                                | Nombre d'`act` appelés&nbsp;; `-1` si skip ou setup_failed.                                      |
+| `error`        | `Exception \| None`                  | Ce qui a fait échouer la tentative, que ce soit dans le `setup` ou dans la chaîne. `None` sinon. |
 
-- **`slots=True`**&nbsp;: empêche l'ajout dynamique d'attributs et économise mémoire. C'est un objet qui circule en hot-path, le `slots` est justifié.
+- **`slots=True`**&nbsp;: on ne peut pas lui ajouter d'attributs après coup, et il prend un peu moins de mémoire.
 - **`frozen=True`**&nbsp;: immutable, sûr à partager entre threads.
 - **`@final`**&nbsp;: pas d'héritage.
 
@@ -117,10 +119,11 @@ def execute(
             if test_runner.teardown is not None:
                 self._run_teardown(test_runner.teardown, test_name=test.name, logger=logger_with_taxonomy)
             return ExecutionOutcome(result=None, skipped=False, setup_failed=True,
-                                    should_retry=True, steps_count=-1)
+                                    should_retry=True, steps_count=-1, error=exc)
 
     watchers: Sequence[Watcher[Driver]] = test_runner.watchers or []
-    self._start_watchers(watchers, driver=driver, test_name=test.name, taxonomy=taxonomy)
+    self._start_watchers(watchers, driver=driver, test_name=test.name,
+                         taxonomy=taxonomy, attempt=attempt)
 
     result, should_retry = self._run_chain(
         test_runner.chain_runners, test_name=test.name, attempt=attempt,
@@ -135,19 +138,20 @@ def execute(
 
     steps_count = self._act_counter.get()
     return ExecutionOutcome(result=result, skipped=False, setup_failed=False,
-                            should_retry=should_retry, steps_count=steps_count)
+                            should_retry=should_retry, steps_count=steps_count,
+                            error=result.error if is_test_result_fail(result) else None)
 ```
 
 ## Deux loggers&nbsp;: pourquoi
 
 `logger_with_taxonomy` vs `logger_without_taxonomy`&nbsp;:
 
-| Logger                    | Domain taxonomy                       | Cas d'usage                                                                                                 |
-| ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `logger_with_taxonomy`    | `(cycle, campaign, suite, test_name)` | Logs de la chaîne&nbsp;—&nbsp;écrits dans `<base>/cycle/campaign/suite/test_name.log`                       |
-| `logger_without_taxonomy` | _(vide)_                              | Annonces administratives (`test_name(...)`, message de retry)&nbsp;—&nbsp;vont en console /&nbsp;par défaut |
+| Logger                    | Domain taxonomy                       | Cas d'usage                                                                                                       |
+| ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `logger_with_taxonomy`    | `(cycle, campaign, suite, test_name)` | Logs de la chaîne&nbsp;—&nbsp;écrits dans `<base>/cycle/campaign/suite/test_name.log`                             |
+| `logger_without_taxonomy` | _(vide)_                              | Annonces administratives (`test_name(...)`, message de retry)&nbsp;—&nbsp;s'affichent dans la console, par défaut |
 
-Sans cette distinction, l'annonce de retry «&nbsp;_`Test died! Life: 3/9`_&nbsp;» serait écrite dans le fichier de log du test, qui est précisément le fichier qu'on va recycler à la prochaine tentative. Décorrélation propre.
+Sans cette distinction, l'annonce de retry «&nbsp;_`Test died! Life: 3/9`_&nbsp;» serait écrite dans le fichier de log du test, c'est-à-dire précisément dans le fichier qu'on s'apprête à vider.
 
 ## `_run_chain`
 
@@ -191,7 +195,7 @@ def _run_chain(
 | Chain `Fail` + non-transient (ou plus de tentatives) + `autoscreen_on_fail` | Screenshots automatiques, retourne `(result, False)`.                                                                             |
 | Chain `Fail` + non-transient (ou plus de tentatives) + pas d'autoscreen     | Retourne `(result, False)`.                                                                                                       |
 
-Subtilité&nbsp;: le `try/except` autour de `chain_runner.run()` attrape les exceptions qui auraient échappé _au-delà_ du DSL ROP (un bug dans un thunk, etc.) et les ré-emballe en `Fail`.
+Le `try/except` autour de `chain_runner.run()` rattrape les exceptions qui seraient passées à travers le DSL ROP, par exemple à cause d'un bug dans un _thunk_, et en fait des `Fail` comme les autres.
 
 ## `_run_teardown`
 
@@ -204,12 +208,12 @@ def _run_teardown(self, teardown: Effect, *, test_name: str, logger: ILogger) ->
         logger.warning(msg)
 ```
 
-Le teardown ne **fait jamais échouer** un test. Même s'il lève, on log un warning et on continue. C'est cohérent avec l'isolation&nbsp;: le test a déjà donné son verdict (Pass /&nbsp;Fail)&nbsp;; un teardown défaillant est un problème d'infrastructure à signaler, pas un résultat de test.
+Le teardown ne **fait jamais échouer** un test. S'il lève une exception, on écrit un avertissement dans le log et on continue. À ce moment-là, le test a déjà donné son verdict. Un `teardown` défaillant est un problème à signaler, pas un résultat de test.
 
 ## `_start_watchers`
 
 ```python
-def _start_watchers(self, watchers, *, driver, test_name, taxonomy):
+def _start_watchers(self, watchers, *, driver, test_name, taxonomy, attempt):
     for index, watcher in enumerate(watchers):
         with suppress(Exception):
             watcher_name = (
@@ -219,12 +223,17 @@ def _start_watchers(self, watchers, *, driver, test_name, taxonomy):
             )
             watcher_taxonomy = (*taxonomy[:-1], watcher_name)
             scoped_logger = self._create_logger().set_domain_taxonomy(watcher_taxonomy)
+            if isinstance(scoped_logger, IScopedLogger):
+                scoped_logger.set_scope(
+                    LogScope(test=taxonomy, attempt=attempt, watcher=watcher.name)
+                )
             watcher.start(driver, scoped_logger, self._take_screenshot)
 ```
 
 1. **Indexation `[1]`, `[2]`** seulement si **plusieurs** watchers. Lisibilité, _et_ pour éviter les collisions de noms de fichiers de logs générés par les watchers.
-2. **Taxonomy = `(*taxonomy[:-1], watcher_name)`**&nbsp;: on _remplace_ le dernier élément (le `test_name`) par `<test_name> - <watcher_name>`. Conséquence côté `FileLogger`&nbsp;: un fichier `.log` par watcher, au même niveau que le fichier `.log` du test. Le plugin de génération de rapports DOCX les génère côte-à-côte dans le même dossier.
-3. **`with suppress(Exception)`**&nbsp;: un watcher qui rate son `start` ne bloque pas le test. Les watchers sont des _bonus_, pas du critique.
+2. **Taxonomy = `(*taxonomy[:-1], watcher_name)`**&nbsp;: on _remplace_ le dernier élément (le `test_name`) par `<test_name> - <watcher_name>`. Conséquence côté `FileLogger`&nbsp;: un fichier `.log` par watcher, au même niveau que le fichier `.log` du test. Le plugin DOCX range donc leurs rapports côte à côte, dans le même dossier.
+3. **`set_scope`**&nbsp;: certains loggers veulent savoir pour qui ils travaillent, comme l'`EventLogger`. On leur donne alors le test, le numéro de la tentative et le nom du watcher. Un rapport peut ainsi rattacher un watcher à son test sans avoir à deviner à partir du nom du fichier.
+4. **`with suppress(Exception)`**&nbsp;: un watcher qui rate son `start` ne bloque pas le test. Les watchers sont un _bonus_, le test peut s'en passer.
 
 ## `_stop_watchers`
 
@@ -235,13 +244,13 @@ def _stop_watchers(self, watchers: Sequence[Watcher[Driver]]) -> None:
             watcher.stop()
 ```
 
-Idem&nbsp;: on suppress les erreurs. Un watcher mal écrit ne doit pas faire planter l'orchestration.
+Là aussi, les erreurs sont ignorées&nbsp;: un watcher mal écrit ne doit pas faire planter l'orchestration.
 
 ## Lien avec le retry et la pool
 
-`TestExecutor` est strictement **stateless** par rapport au rejeu et à la pool. C'est&nbsp;:
+`TestExecutor` ne retient rien d'une tentative à l'autre, et ne s'occupe ni du rejeu ni de la pool. Pour cela, il y a&nbsp;:
 
-- `TestFlow` qui acquiert un driver et qui décide de re-jouer (cf. [`03-test-flow-retries.md`](03-test-flow-retries.md)).
-- `TestSuite` qui dispatch avec parallélisation (cf. [`04-test-suite.md`](04-test-suite.md)).
+- `TestFlow`, qui acquiert un driver et décide de rejouer (cf. [`03-test-flow-retries.md`](03-test-flow-retries.md)).
+- `TestSuite`, qui répartit les tests entre les workers (cf. [`04-test-suite.md`](04-test-suite.md)).
 
 `TestExecutor` est appelé **par tentative**. À chaque tentative, on lui passe `(driver, attempt, max_attempts, ...)`.

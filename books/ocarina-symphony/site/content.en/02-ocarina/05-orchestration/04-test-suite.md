@@ -12,7 +12,7 @@ tags: ["ocarina", "parallelization"]
 
 > Source file: [`src/ocarina/dsl/testing/oc_test_suite.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/dsl/testing/oc_test_suite.py)
 >
-> **One job**: run a sequence of `Test`s in parallel, handle _saturation_, ID filtering, and pre-execution invariant validation.
+> **One job**: run a sequence of `Test`s in parallel, handle _saturation_, ID and tag filtering, and pre-execution invariant validation.
 
 ## Constructor
 
@@ -34,10 +34,14 @@ def __init__(
     saturate_workers: bool | None = None,
     only_ids: Iterable[str] = (),
     exclude_ids: Iterable[str] = (),
+    tags: Iterable[str] = (),
+    only_tags: Iterable[str] = (),
 ) -> None:
     self._guards_on_invoke(tests)
     # ... assignments ...
-    self._tests = filter_tests_by_ids(
+    self.tags = as_tags(tags)
+    self._only_tags = as_tags(only_tags)
+    self._tests_by_ids = filter_tests_by_ids(
         tests,
         only=only_ids,
         exclude=exclude_ids,
@@ -45,22 +49,24 @@ def __init__(
     )
 ```
 
-| Parameter                        | Type                          | Role                                                                | Default                                        |
-| -------------------------------- | ----------------------------- | ------------------------------------------------------------------- | ---------------------------------------------- |
-| `name`                           | `str`                         | Suite name (appears in logs & reports)                              | &nbsp;—&nbsp;                                  |
-| `tests`                          | `Sequence[Test[Driver]]`      | List of tests to run                                                | &nbsp;—&nbsp;                                  |
-| `create_logger`                  | `Thunk[ILogger]`              | Logger factory                                                      | &nbsp;—&nbsp;                                  |
-| `drivers_pool`                   | `WebDriversPool[Driver]`      | Shared pool                                                         | &nbsp;—&nbsp;                                  |
-| `take_screenshot`                | `ITakeScreenshot[Driver]`     | Callable `(driver, logger, category) -> None`                       | &nbsp;—&nbsp;                                  |
-| `act_counter`                    | `ActCounter \| None`          | If `None` → `ThreadsBasedActCounter()`                              | `None`                                         |
-| `transient_errors`               | `tuple[type[Exception], ...]` | Exceptions that trigger a retry                                     | `()`                                           |
-| `copy_indicator`                 | `str`                         | Prefix for saturation-cloned tests                                  | `"COPY"`                                       |
-| `put_space_after_copy_indicator` | `bool`                        | `[COPY 1]` (`True`) vs `[COPY1]` (`False`)                          | `True`                                         |
-| `max_retries_per_test`           | `int \| None`                 | Max retries for a potentially flaky test                            | `None` → `_DEFAULT_MAX_RETRIES_PER_TEST` (8)   |
-| `autoscreen_on_fail`             | `bool`                        | Automatically capture one or several screenshots (burst) on failure | `False`                                        |
-| `saturate_workers`               | `bool \| None`                | Clone tests to saturate every worker if the pool is large enough    | `None` → cascade: suite > campaign > bootstrap |
-| `only_ids`                       | `Iterable[str]`               | `--only` filter                                                     | `()`                                           |
-| `exclude_ids`                    | `Iterable[str]`               | `--exclude` filter                                                  | `()`                                           |
+| Parameter                        | Type                          | Role                                                                          | Default                                        |
+| -------------------------------- | ----------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
+| `name`                           | `str`                         | Suite name (appears in logs & reports)                                        | &nbsp;—&nbsp;                                  |
+| `tests`                          | `Sequence[Test[Driver]]`      | List of tests to run                                                          | &nbsp;—&nbsp;                                  |
+| `create_logger`                  | `Thunk[ILogger]`              | Logger factory                                                                | &nbsp;—&nbsp;                                  |
+| `drivers_pool`                   | `WebDriversPool[Driver]`      | Shared pool                                                                   | &nbsp;—&nbsp;                                  |
+| `take_screenshot`                | `ITakeScreenshot[Driver]`     | Callable `(driver, logger, category) -> None`                                 | &nbsp;—&nbsp;                                  |
+| `act_counter`                    | `ActCounter \| None`          | If `None` → `ThreadsBasedActCounter()`                                        | `None`                                         |
+| `transient_errors`               | `tuple[type[Exception], ...]` | Exceptions that trigger a retry                                               | `()`                                           |
+| `copy_indicator`                 | `str`                         | Prefix for saturation-cloned tests                                            | `"COPY"`                                       |
+| `put_space_after_copy_indicator` | `bool`                        | `[COPY 1]` (`True`) vs `[COPY1]` (`False`)                                    | `True`                                         |
+| `max_retries_per_test`           | `int \| None`                 | Max retries for a potentially flaky test                                      | `None` → `_DEFAULT_MAX_RETRIES_PER_TEST` (8)   |
+| `autoscreen_on_fail`             | `bool`                        | Automatically capture one or several screenshots (burst) on failure           | `False`                                        |
+| `saturate_workers`               | `bool \| None`                | Clone tests to keep every worker busy when there are fewer tests than workers | `None` → cascade: suite > campaign > bootstrap |
+| `only_ids`                       | `Iterable[str]`               | `--only` filter                                                               | `()`                                           |
+| `exclude_ids`                    | `Iterable[str]`               | `--exclude` filter                                                            | `()`                                           |
+| `tags`                           | `Iterable[str]`               | Labels given to every test of the suite                                       | `()`                                           |
+| `only_tags`                      | `Iterable[str]`               | `--tag` filter                                                                | `()`                                           |
 
 ## Guardrails
 
@@ -96,15 +102,20 @@ def run(self, *, max_workers: int, saturate_workers: bool = True) -> TestSuiteRe
 ## Sequential vs parallel mode
 
 ```python
+selected = self._tests
+
+def _run(test: Test[Driver]) -> RecordedResult:
+    return flow.run(test, tags=self._all_tags_of(test))
+
 if max_workers == 1:
-    self._guards_with_mounted_tests(self._tests)
-    for test in self._tests:
-        self._results[test.name] = flow.run(test)
+    self._guards_with_mounted_tests(selected)
+    for test in selected:
+        self._results[test.name] = _run(test)
 else:
     # ... saturation ...
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(flow.run, test): (test.name, test.test_id)
+            executor.submit(_run, test): (test.name, test.test_id)
             for test in tests
         }
         while futures:
@@ -144,7 +155,7 @@ while futures:
         self._results[name] = future.result()
 ```
 
-1. **`wait(futures, return_when=FIRST_COMPLETED)`**: blocks until **at least one** future finishes. More efficient than `as_completed` (which iterates).
+1. **`wait(futures, return_when=FIRST_COMPLETED)`**: blocks until **at least one** future finishes. Each result gets handled as soon as it lands.
 2. **`futures.pop(future)`**: drops it from the dict so the next `wait` doesn't see it again.
 3. **`future.result()`**: grabs the return value (or re-raises the exception thrown in the thread).
 4. **`self._results[name] = ...`**: _aggregate into a dict_, keyed by test name.
@@ -194,21 +205,35 @@ def test_names_and_ids(self) -> Sequence[tuple[str, TestId]]:
     return [(test.name, test.test_id) for test in self._tests]
 ```
 
-Used by `TestCampaign.run_all(skip_all=True)`: producing an _empty_ results dict (global skip) needs names and IDs without touching the tests.
+Used by `TestCycle.run_all`, to know whether at least one test is left after filtering by tags (see [`07-test-cycle-modes.md`](07-test-cycle-modes.md)).
 
-## `_campaign_name` and `_cycle_name` fields injected post-construction
+## `skip_all`
+
+```python
+def skip_all(self) -> TestSuiteResults:
+    return {
+        test.name: RecordedResult(None, -1, test.test_id, tags=self._all_tags_of(test))
+        for test in self._tests
+    }
+```
+
+After a smoke failure, the main suites don't run, but their tests still have to show up in the report. So `TestCampaign` calls `skip_all`, which declares every test of the suite skipped without running any. Their tags are kept, so you can also see which risks weren't covered.
+
+## The fields that the campaign and the cycle fill in afterwards
 
 ```python
 self._campaign_name: str = ""
 self._cycle_name: str = ""
+self._campaign_tags: Tags = frozenset()
 ```
 
-These fields are **injected after the fact** by `TestCampaign.__init__` and `TestCycle.__init__`:
+These fields are **filled in after the fact** by `TestCampaign.__init__` and `TestCycle.__init__`:
 
 ```python
 # TestCampaign.__init__
 for suite in self._suites:
     suite._campaign_name = self.name  # noqa: SLF001
+    suite._campaign_tags = self.tags  # noqa: SLF001
 
 # TestCycle.__init__
 for campaign in self._campaigns:
@@ -216,4 +241,8 @@ for campaign in self._campaigns:
         suite._cycle_name = name
 ```
 
-This enables **dynamic taxonomy construction**, wired just in time before the run. The merge is **bidirectional** and **strictly internal** to the framework&nbsp;—&nbsp;hence the access to "private" values via `# noqa: SLF001` (Self001). Deliberate: we **really don't want** to expose a setter or allow this publicly. It's a _hack_, but a justified one that leans on _laziness_&nbsp;—&nbsp;since execution is deferred, you can wire things ad hoc before the program even starts.
+A suite is created before its campaign, and a campaign before its cycle. So when the suite is built, it can't know their names or their tags. They arrive just in time, before the run, to build the **taxonomy** of the logs and to filter by tags.
+
+All of this stays **strictly internal** to the framework, hence the access to "private" attributes and the `# noqa: SLF001`. We **really don't want** to expose a setter. It's a _hack_, but a justified one that leans on _laziness_: since execution is deferred, there is time to wire everything before the program starts.
+
+That's also why `_tests` is a property and not a list computed in the constructor: the tag filter has to wait for the campaign's tags.
