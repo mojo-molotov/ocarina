@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from ocarina.custom_types.failure_cause import FailureCause
     from ocarina.custom_types.oc_test_layers import TestId, TestResult, TestSuiteResult
     from ocarina.dsl.testing.tags import Tags
+    from ocarina.dsl.testing.test_copy import TestCopy
 
 
 @final
@@ -49,8 +50,9 @@ class RecordedResult(tuple["TestResult", int, "TestId"]):  # noqa: SLOT001 — a
 
     attempts: tuple[Attempt, ...]
     tags: Tags
+    copy: TestCopy | None
 
-    def __new__(
+    def __new__(  # noqa: PLR0913
         cls,
         result: TestResult,
         steps_count: int,
@@ -58,11 +60,13 @@ class RecordedResult(tuple["TestResult", int, "TestId"]):  # noqa: SLOT001 — a
         *,
         attempts: Sequence[Attempt] = (),
         tags: Tags = frozenset(),
+        copy: TestCopy | None = None,
     ) -> Self:
         """Build the tuple, then attach the rest."""
         self = super().__new__(cls, (result, steps_count, test_id))
         self.attempts = tuple(attempts)
         self.tags = tags
+        self.copy = copy
         return self
 
 
@@ -74,6 +78,11 @@ def attempts_of(result: TestSuiteResult) -> tuple[Attempt, ...]:
 def tags_of(result: TestSuiteResult) -> Tags:
     """Return the tags of a result. Empty for a plain tuple."""
     return result.tags if isinstance(result, RecordedResult) else frozenset()
+
+
+def copy_of(result: TestSuiteResult) -> TestCopy | None:
+    """Return which copy of a test it is. None for the original, or a plain tuple."""
+    return result.copy if isinstance(result, RecordedResult) else None
 
 
 def is_retried(attempts: Sequence[Attempt]) -> bool:

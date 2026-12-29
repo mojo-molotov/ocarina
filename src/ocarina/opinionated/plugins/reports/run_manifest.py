@@ -19,6 +19,7 @@ Format (every path is relative to the manifest's own directory):
 A test:
     {
       "name": "[COPY 1] Login", "id": "Login",
+      "copy": {"number": 1, "indicator": "[COPY 1]"},  # null for the original
       "tags": ["RI-01", "quadrant:Q1"],  # with those of the suite and campaign
       "status": "passed" | "failed" | "skipped",
       "step": 4,                 # acts started in the last attempt
@@ -49,12 +50,13 @@ writes none.
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, final
 
 from ocarina.dsl.testing.attempts import (
     attempts_of,
+    copy_of,
     is_flaky,
     is_retried,
     tags_of,
@@ -206,6 +208,7 @@ def _test(
     return {
         "name": name,
         "id": test_id,
+        "copy": None if (copy := copy_of(test)) is None else asdict(copy),
         "tags": sorted(tags_of(test)),
         "status": _status(test),
         "step": steps_count if steps_count >= 0 else None,

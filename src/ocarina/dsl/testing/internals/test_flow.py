@@ -196,11 +196,11 @@ class TestFlow[Driver]:
                 )
                 logger_with_taxonomy.warning(msg)
                 return RecordedResult(
-                    None, -1, test.test_id, attempts=attempts, tags=tags
+                    None, -1, test.test_id, attempts=attempts, tags=tags, copy=test.copy
                 )
 
             if outcome.skipped:
-                return RecordedResult(None, -1, test.test_id, tags=tags)
+                return RecordedResult(None, -1, test.test_id, tags=tags, copy=test.copy)
 
             attempts.append(
                 self._record(
@@ -232,9 +232,16 @@ class TestFlow[Driver]:
                 f" {max_attempts} attempts. Fix the setup before retrying."
             )
             logger_with_taxonomy.warning(msg)
-            return RecordedResult(None, -1, test.test_id, attempts=attempts, tags=tags)
+            return RecordedResult(
+                None, -1, test.test_id, attempts=attempts, tags=tags, copy=test.copy
+            )
 
         self._act_counter.reset()
         return RecordedResult(
-            last_result, last_steps_count, test.test_id, attempts=attempts, tags=tags
+            last_result,
+            last_steps_count,
+            test.test_id,
+            attempts=attempts,
+            tags=tags,
+            copy=test.copy,
         )

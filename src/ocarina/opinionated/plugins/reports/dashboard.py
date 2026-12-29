@@ -38,7 +38,8 @@ def generate_dashboard(
         manifests_dir: Where ``generate_run_manifest`` writes.
         output_dir:    Where the site goes. The previous runs stay there.
         logger:        Logger for progress and error reporting.
-        command:       How to call the dashboard. Add ``--theme`` or ``--keep`` here.
+        command:       How to call the dashboard. Add ``--theme``, ``--keep`` or
+                       ``--no-copy-badges`` here.
         timeout:       Seconds before giving up. Default: 300.
 
     """

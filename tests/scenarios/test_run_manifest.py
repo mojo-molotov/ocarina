@@ -420,3 +420,27 @@ def test_manifest_has_the_text_of_each_attempt(tmp_path: Path) -> None:
     )
     test = _tests(_manifest(results, tmp_path))["test"]
     assert test["attempt_logs"] is None
+
+
+@allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
+@allure.title("The manifest tells a copy from the original test")  # type: ignore[no-untyped-call,untyped-decorator]
+def test_manifest_tells_a_copy_from_the_original(tmp_path: Path) -> None:
+    suite = TestSuite(
+        name="suite",
+        tests=[make_test("[1] test", scenario=scenario_of("step"))],
+        create_logger=MutedLogger,
+        drivers_pool=make_pool(max_size=3),
+        take_screenshot=_take_screenshot(tmp_path / "shots"),
+        copy_indicator="TWIN",
+        put_space_after_copy_indicator=False,
+    )
+    results = {"campaign": {"suite": suite.run(max_workers=3)}}
+    tests = _tests(_manifest(results, tmp_path))
+
+    assert {name: test["copy"] for name, test in tests.items()} == {
+        "[1] test": None,
+        "[TWIN1] [1] test": {"number": 1, "indicator": "[TWIN1]"},
+        "[TWIN2] [1] test": {"number": 2, "indicator": "[TWIN2]"},
+    }
