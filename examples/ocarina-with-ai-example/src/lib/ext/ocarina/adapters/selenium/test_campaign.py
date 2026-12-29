@@ -22,10 +22,12 @@ class TestCampaign(OriginalTestCampaign[WebDriver]):
         *,
         name: str,
         suites: Sequence[TestSuite],
+        tags: Sequence[str] = (),
     ) -> None:
         """Initialize the TestCampaign."""
         super().__init__(
             name=name,
             suites=suites,
             max_workers=get_max_workers(),
+            tags=tags,
         )

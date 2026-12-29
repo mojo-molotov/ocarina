@@ -77,6 +77,8 @@ quadrantChart
 |                                     | `RI-10` | One known-gap test                                                                                      | Nothing before CURA is fixed                                                |
 | **Q4**, low impact and likelihood   | `RI-08` | The booking journey, and five bookings in a row                                                         | Nothing: the first to cut if time is short                                  |
 
+Each test has the identifier of its risk as a tag: `--tag smoke RI-06` runs the tests of `RI-06`, after the login.
+
 A missing test above is a proposal. Its test data needs an approval first.
 
 ## When to do it again

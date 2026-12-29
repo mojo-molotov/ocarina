@@ -13,6 +13,7 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import (
     get_exclude,
     get_logger_mode,
     get_only,
+    get_tags,
 )
 
 if TYPE_CHECKING:
@@ -49,6 +50,7 @@ class TestSuite(OriginalTestSuite["WebDriver"]):
         create_logger: Thunk[ILogger] | None = None,
         autoscreen_on_fail: bool = True,
         saturate_workers: bool | None = None,
+        tags: Sequence[str] = (),
     ) -> None:
         """Initialize the TestSuite."""
         if create_logger is None:
@@ -70,4 +72,6 @@ class TestSuite(OriginalTestSuite["WebDriver"]):
             take_screenshot=_take_screenshot_on_fail,
             transient_errors=transient_errors,
             saturate_workers=saturate_workers,
+            tags=tags,
+            only_tags=get_tags(),
         )

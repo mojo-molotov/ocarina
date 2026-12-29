@@ -84,4 +84,5 @@ test_missing_visit_date_validation = create_selenium_test(
         test_chain=_scenario_missing_visit_date(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-06"],
 )

@@ -157,4 +157,5 @@ test_duplicate_booking = create_selenium_test(
         test_chain=_scenario_duplicate_booking(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["RI-07"],
 )

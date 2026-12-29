@@ -45,6 +45,12 @@ def get_exclude() -> list[str]:
     return exclude
 
 
+def get_tags() -> list[str]:
+    """Get the tags to run from CLI."""
+    tags: list[str] = SeleniumCliStoreSingleton().get("tag")
+    return tags
+
+
 def get_browser() -> SupportedSeleniumBrowser:
     """Get browser from CLI."""
     browser: SupportedSeleniumBrowser = SeleniumCliStoreSingleton().get("browser")

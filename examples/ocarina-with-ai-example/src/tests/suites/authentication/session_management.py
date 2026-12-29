@@ -36,4 +36,5 @@ def create_session_management_suite(
             test_rapid_logout_relogin,
         ],
         drivers_pool=drivers_pool,
+        tags=["session"],
     )

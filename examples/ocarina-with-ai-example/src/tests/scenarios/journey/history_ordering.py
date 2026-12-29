@@ -142,4 +142,5 @@ test_history_ordering = create_selenium_test(
         test_chain=_scenario_history_ordering(driver, logger)
     ),
     pre_test_scenarios_fragments=[login_as_demo_user],
+    tags=["history", "RI-09"],
 )
