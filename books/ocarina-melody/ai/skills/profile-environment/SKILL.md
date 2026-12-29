@@ -83,6 +83,9 @@ regenerate here (Steps 1–4) then re-run Step 7 — same copy-not-symlink lifec
 
 ### Step 6 — Surface the summary; the human signs off
 
+_Autonomy_ or _Change surface_ is tightened, or the agent will work alone? Offer the hook that refuses the matching actions: `scripts/agent_guard.py`,
+with `references/guardrail-hooks.md`. The user installs it.
+
 Print the profile table and the rules-in-force list. The human confirms the envelope before any further work runs under it. The envelope is the
 deliverable; everything downstream (which tests get written, which probes get run) now operates inside it.
 

@@ -41,3 +41,8 @@ pre-commit install --config .pre-commit-config.yaml
 
 `pre-commit install` only wires `.git/hooks/pre-commit`; it does not validate the config content. Re-run it whenever the hook config changes
 substantively (new hook IDs, new mirror revs).
+
+## Keep the agent from skipping them
+
+An agent in a hurry can write `git commit --no-verify`. `agent_guard.py`, in the `profile-environment` skill, refuses it before it runs, with
+`--block verify`. Its `references/guardrail-hooks.md` has the configuration, the limits and the other groups. Show it to the user, who installs it.
