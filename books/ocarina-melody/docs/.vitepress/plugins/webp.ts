@@ -1,60 +1,62 @@
-// PROUDLY vibe-coded using the 'make no mistake' prompt
+import type { MarkdownRenderer } from 'vitepress';
 
-import type { Plugin } from 'vitepress';
-
-import { optimizeImages } from 'vitepress-plugin-image-optimize';
-import { defineConfig } from 'vitepress';
-import { createRequire } from 'module';
+import { createHash } from 'crypto';
+import sharp from 'sharp';
 import path from 'path';
 import fs from 'fs';
 
-function createWebpDirs(assetsDir: string, webpDir: string): Plugin {
-  return {
-    buildStart() {
-      const walk = (dir: string) => {
-        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-          if (entry.isDirectory()) {
-            const relative = path.relative(assetsDir, path.join(dir, entry.name));
-            fs.mkdirSync(path.join(webpDir, relative), { recursive: true });
-            walk(path.join(dir, entry.name));
-          }
-        }
-      };
-      walk(assetsDir);
-    },
-    name: 'create-webp-dirs'
+const PUBLIC = 'docs/public';
+const QUALITY = 90;
+
+interface WebpImage {
+  height: number;
+  width: number;
+  url: string;
+}
+
+async function convert(source: string): Promise<[string, WebpImage]> {
+  const content = fs.readFileSync(source);
+  const src = `/${path.relative(PUBLIC, source).split(path.sep).join('/')}`;
+  // The name follows the content: a changed image gets a new address, and only that one.
+  const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
+  const url = `/webp${src}-${QUALITY}-${hash}.webp`;
+  const destination = path.join(PUBLIC, url);
+
+  if (!fs.existsSync(destination)) {
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    // Renamed once complete: a build that stops halfway leaves no broken image behind.
+    const partial = `${destination}.${process.pid}.tmp`;
+    await sharp(content).webp({ quality: QUALITY }).toFile(partial);
+    fs.renameSync(partial, destination);
+  }
+
+  const { height, width } = await sharp(content).metadata();
+  return [src, { height, width, url }];
+}
+
+async function convertAll(): Promise<Map<string, WebpImage>> {
+  const assets = path.join(PUBLIC, 'assets');
+  const sources = fs.readdirSync(assets, { encoding: 'utf-8', recursive: true }).filter((file) => /\.(png|jpe?g)$/i.test(file));
+  return new Map(await Promise.all(sources.map((file) => convert(path.join(assets, file)))));
+}
+
+// VitePress makes several Markdown renderers: they share one conversion.
+let converted: Promise<Map<string, WebpImage>> | undefined;
+
+// Shows the images of docs/public/assets in WebP. They are all converted before the first
+// page is drawn: Vite looks for the files, and drawing a page cannot wait for one.
+// While the book is served for writing, a new image stays in its own format until a restart.
+export async function webpImages(md: MarkdownRenderer): Promise<void> {
+  const images = await (converted ??= convertAll());
+  const drawImage = md.renderer.rules.image!;
+
+  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+    const image = images.get(decodeURI(token.attrGet('src') ?? ''));
+    if (!image) return drawImage(tokens, idx, options, env, self);
+
+    const alt = md.utils.escapeHtml(token.content);
+    const title = md.utils.escapeHtml(token.attrGet('title') ?? '');
+    return `<img src="${encodeURI(image.url)}" alt="${alt}" title="${title}" width="${image.width}" height="${image.height}" loading="lazy" style="width: ${image.width}px;" />`;
   };
 }
-
-// sharp belongs to the image plugin: resolve it from there, pnpm does not hoist it.
-const sharp = createRequire(fs.realpathSync('node_modules/vitepress-plugin-image-optimize/src/index.mjs'))('sharp');
-
-// The image plugin queues its conversions and nothing waits for them: Vite can copy
-// a file that is still empty, or still the PNG. Convert again into the build output.
-export async function convertWebpImages(outDir: string): Promise<void> {
-  const webpDir = 'docs/public/webp';
-  for (const file of fs.readdirSync(webpDir, { encoding: 'utf-8', recursive: true })) {
-    const [, image, quality] = /^(.+)-(\d+)-\d+\.webp$/.exec(file) ?? [];
-    if (!image) continue;
-
-    const source = path.join('docs/public', image);
-    if (!fs.existsSync(source)) continue;
-
-    const destination = path.join(outDir, 'webp', file);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    await sharp(source)
-      .webp({ quality: Number(quality) })
-      .toFile(destination);
-  }
-}
-
-export default defineConfig({
-  markdown: {
-    config: (md) => {
-      md.use(optimizeImages({ lazyLoading: true, srcDir: 'docs', quality: 90 }));
-    }
-  },
-  vite: {
-    plugins: [createWebpDirs('docs/public/assets', 'docs/public/webp/assets')]
-  }
-});
