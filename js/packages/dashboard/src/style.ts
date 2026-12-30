@@ -695,7 +695,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
 .zoom-head [aria-disabled=true]{opacity:.5}
 .zoom-sim{flex:none;margin:0 8px 0 0}
 .zoom-sim .frame-sim{display:inline-block;padding:3px 10px;font-size:.875rem}
-.zoom-stage{grid-area:2 / 1;display:grid;overflow:auto;padding:16px}
+.zoom-stage{grid-area:2 / 1;display:grid;overflow:auto;overscroll-behavior:contain;padding:16px}
 .zoom-number{grid-area:2 / 1;place-self:center;z-index:1;pointer-events:none;padding:.12em .3em;border-radius:.16em;background:color-mix(in srgb,var(--oc-ink) 82%,transparent);color:var(--oc-bg);font:700 clamp(5rem,24vmin,13rem)/1 var(--oc-text);font-variant-numeric:tabular-nums;white-space:nowrap;animation:zoom-number 1.3s ease-in forwards}
 .zoom-number span{font-size:.4em;font-weight:600}
 .zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:min(400px,calc(100vw - 32px));margin:20px 16px 0;padding:14px 10px 14px 16px;border:1px solid var(--oc-border);border-radius:calc(var(--oc-radius) + 4px);background:var(--oc-surface);color:var(--oc-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--oc-shadow) calc(10%*var(--oc-shadow-strength)),transparent),0 12px 32px color-mix(in srgb,var(--oc-shadow) calc(22%*var(--oc-shadow-strength)),transparent);animation:toast-in .5s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .4s ease-in 7s forwards}
@@ -751,7 +751,9 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .suite-mini{display:none}
   .suite-body{padding:8px}
   .fail-callout{grid-template-columns:minmax(0,1fr)}
-  .zoom-head h2{flex-basis:100%}
+  /* The buttons first, then the score and the cross at the end of their line, whatever the title below. */
+  .zoom-head h2{order:3;flex-basis:100%}
+  .zoom-close{order:2;margin-inline-start:auto}
   /* Whatever is left of the buttons' line: the score wraps inside, never under them. */
   .zoom-sim{order:1;flex:1 1 40px;min-width:0;margin:0;text-align:end}
   .zoom-sim .frame-sim{max-width:100%;padding:2px 8px;white-space:normal;text-align:center;line-height:1.25;font-size:.8125rem;border-radius:var(--oc-radius)}

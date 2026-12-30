@@ -2921,6 +2921,9 @@ function zoomFrom(opener: HTMLAnchorElement): void {
 /** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
 const SMALLEST_SHOT = 320;
 
+/** Shorter than this, in pixels, a finger only touched the screenshot. */
+const SWIPE = 50;
+
 function zoom(
   testName: string,
   group: readonly GalleryShot[],
@@ -3060,6 +3063,7 @@ function zoom(
   const close = button('Close', '×', () => {
     dialog.close();
   });
+  close.className = 'zoom-close';
   head.append(title, score, previous, next, out, more, close);
   dialog.append(head, stage);
   dialog.addEventListener('keydown', (event) => {
@@ -3067,6 +3071,28 @@ function zoom(
     if (event.key === 'ArrowRight' && turns()) go(1);
     if (event.key === 'Home' && turns()) go(-group.length);
     if (event.key === 'End' && turns()) go(group.length);
+  });
+  // One finger changes the screenshot as the arrows do. Two fingers zoom the page: nothing turns then.
+  let swipe: Touch | null = null;
+  stage.addEventListener(
+    'touchstart',
+    (event) => {
+      const whole = turns() && (visualViewport?.scale ?? 1) <= 1.01;
+      swipe = event.touches.length === 1 && whole ? (event.touches[0] ?? null) : null;
+    },
+    { passive: true },
+  );
+  stage.addEventListener('touchcancel', () => {
+    swipe = null;
+  });
+  stage.addEventListener('touchend', (event) => {
+    const end = event.changedTouches[0];
+    if (!swipe || !end) return;
+    const x = end.clientX - swipe.clientX;
+    const y = end.clientY - swipe.clientY;
+    swipe = null;
+    // Mostly up or down, the finger scrolls a long screenshot.
+    if (Math.abs(x) >= SWIPE && Math.abs(x) > 1.5 * Math.abs(y)) go(x < 0 ? 1 : -1);
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
