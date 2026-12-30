@@ -39,9 +39,10 @@ Each README has one link to what is new, which these commands replace. The rest 
 
 ### Before a release
 
-`bash tooling/check-alerts.sh` lists the open Dependabot alerts, and the updates that Dependabot could not make: those open no pull request, so nobody hears of them. For each one:
+`bash tooling/check-alerts.sh` lists the open Dependabot alerts, and the updates that Dependabot could not make: those open no pull request, so nobody hears of them. It also runs `pnpm audit` and `npm audit`, which show flaws that Dependabot dismisses by itself. For each one:
 
 - **A fix exists, and Dependabot failed.** Read its log, then make the update by hand. When several packages bring the flawed one, `pnpm update <package> --lockfile-only -r` can leave one of them behind: run it again until `pnpm why <package>` shows a single version. Not `pnpm dedupe`, which moves other packages too. Then run the checks and the build of that folder.
+- **The fix is out of range of the package that brings it.** Never add an override (`overrides`, `resolutions`): it forces on a package a version that its authors never tested, and it stays there, forgotten. Update that package, wait for its next version, or replace it when nobody maintains it any more.
 - **No fix exists.** Look for the flawed function in our code, and write in the alert whether we use it.
 - **It can wait for the next release** when only our own tools use the package. It cannot when a published package or site brings it to its users.
 

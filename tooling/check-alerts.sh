@@ -6,6 +6,7 @@
 set -euo pipefail
 
 repo="${1:-mojo-molotov/ocarina}"
+root="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo 'Open alerts:'
 alerts="$(gh api --paginate "repos/$repo/dependabot/alerts?state=open&per_page=100" --jq '.[] |
@@ -21,3 +22,18 @@ failed="$(gh run list --repo "$repo" --limit 100 --json workflowName,displayTitl
   | group_by(.update)[] | max_by(.createdAt) | select(.conclusion == "failure")
   | "  \(.update)\n     \(.url)"')"
 echo "${failed:-  none}"
+
+# An audit exits 1 when it finds something: that is an answer here, not a failure.
+echo 'pnpm audit, the Melody:'
+(cd "$root/books/ocarina-melody" && pnpm audit --json || true) | jq --raw-output '
+  if .advisories == null then error("no answer from pnpm audit") else . end
+  | [.advisories[] | "  \(.severity) \(.module_name) \(.findings[0].version), fixed in \(.patched_versions)\n     \(.title)\n     brought by \(.findings[0].paths[0])"]
+  | if length == 0 then "  none" else .[] end'
+echo 'npm audit, the dashboard:'
+(cd "$root/js" && npm audit --package-lock-only --json || true) | jq --raw-output '
+  if .vulnerabilities == null then error("no answer from npm audit") else . end
+  | [.vulnerabilities[] | "  \(.severity) \(.name) \(.range)"]
+  | if length == 0 then "  none" else .[] end'
+
+echo 'Overrides, which we never add:'
+git -C "$root" grep --line-number --extended-regexp '^ *"?(overrides|resolutions)"? *:' -- '*package.json' '*pnpm-workspace.yaml' | sed 's/^/  /' || echo '  none'
