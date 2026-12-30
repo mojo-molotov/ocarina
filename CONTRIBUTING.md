@@ -37,11 +37,29 @@ Each README has one link to what is new, which these commands replace. The rest 
 
 `python tooling/release.py check` says what is missing, a dashboard that changed without a new version included. It also wants one line for each book in the changelog: what changed in it, or why nothing had to.
 
+### Before a release
+
+`bash tooling/check-alerts.sh` lists the open Dependabot alerts, and the updates that Dependabot could not make: those open no pull request, so nobody hears of them. It also runs `pnpm audit` and `npm audit`, which show flaws that Dependabot dismisses by itself. For each one:
+
+- **A fix exists, and Dependabot failed.** Read its log, then make the update by hand. When several packages bring the flawed one, `pnpm update <package> --lockfile-only -r` can leave one of them behind: run it again until `pnpm why <package>` shows a single version. Not `pnpm dedupe`, which moves other packages too. Then run the checks and the build of that folder.
+- **The fix is out of range of the package that brings it.** Never add an override (`overrides`, `resolutions`): it forces on a package a version that its authors never tested, and it stays there, forgotten. Update that package, wait for its next version, or replace it when nobody maintains it any more.
+- **No fix exists.** Look for the flawed function in our code, and write in the alert whether we use it.
+- **It can wait for the next release** when only our own tools use the package. It cannot when a published package or site brings it to its users.
+
+### The release
+
 To release, run the `Release` workflow by hand, on `main`:
 
 1. `rehearse` packs and checks everything, on Ubuntu and Windows, and publishes nothing.
 2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
 3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
+
+When the dashboard has a new version, npm needs a [trusted publisher](https://docs.npmjs.com/trusted-publishers), which only lives for the time of a release:
+
+1. After the rehearsal, add it in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. The workflow still needs "Allow npm publish". A new one expires after 2 days without a publication.
+2. Once the whole release is green, delete it. The package keeps "Require two-factor authentication and disallow tokens".
+
+npm can take a few minutes to serve a new version to everyone.
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
