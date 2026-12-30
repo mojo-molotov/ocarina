@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@sugarat/theme": "0.5.34",
+    "sharp": "0.35.6",
     "three": "0.188.0"
   },
   "directories": {
@@ -38,7 +39,6 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitepress": "2.0.0-alpha.21",
-    "vitepress-plugin-image-optimize": "1.5.1",
     "vue": "3.5.48"
   },
   "engines": {

@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 import path from 'path';
 import fs from 'fs';
 
-import webpConfig, { convertWebpImages } from './plugins/webp.ts';
+import { webpImages } from './plugins/webp.ts';
 import { generateWellKnown } from './plugins/well-known.ts';
 import { articleMarks } from './plugins/article-marks.ts';
 import { generateSkills } from './plugins/skills.ts';
@@ -106,8 +106,7 @@ const appearanceBusy = inject('appearance-busy')`
       ...generateSkills(),
       ...generateWellKnown(),
       ...generateManual(),
-      ...generatePub(),
-      ...(webpConfig.vite!.plugins as any)
+      ...generatePub()
     ],
     resolve: {
       alias: { 'theme-word-count': path.resolve(import.meta.dirname, '../../node_modules/@sugarat/theme/dist/utils/client/index.mjs') }
@@ -193,14 +192,11 @@ const appearanceBusy = inject('appearance-busy')`
     logo: '/logo.png'
   },
   markdown: {
-    config: (md) => {
-      webpConfig.markdown!.config!(md);
+    config: async (md) => {
+      await webpImages(md);
       const text = md.renderer.rules.text!;
       md.renderer.rules.text = (...args) => articleMarks(text(...args));
     }
-  },
-  async buildEnd({ outDir }) {
-    await convertWebpImages(outDir);
   },
   head: [['link', { href: `${base}favicon.ico`, rel: 'icon' }]],
   extends: blogTheme,
