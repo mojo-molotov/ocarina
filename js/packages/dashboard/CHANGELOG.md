@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.2.1
+
+- **In the screenshot viewer**, the buttons and the screenshot stay in place when the "99% similar" label appears or goes away. Below 900 px, the label is shorter, and leaves its room to the title.
+
 ## 0.2.0
 
 **Breaking**: the site keeps 5 runs by default, not 20. The next build of a site without `--keep` removes the others: pass `--keep 20` to keep them.

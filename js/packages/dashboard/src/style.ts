@@ -697,10 +697,13 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
 /* Only the viewer scrolls: the page behind it stays where it was. */
 html:has(.zoom[open]){overflow:hidden}
 .zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.zoom-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
-.zoom-head h2{flex:1 1 200px;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
+/* The buttons hold on to the top: a title on more lines does not move them. */
+.zoom-head{display:flex;gap:8px;align-items:flex-start;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
+.zoom-head h2{flex:1 1 200px;align-self:center;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
 .zoom-head [aria-disabled=true]{opacity:.5}
-.zoom-sim{flex:none;margin:0 8px 0 0}
+.zoom-sim{flex:none;position:relative;display:grid;align-items:center;min-height:44px;margin:0 8px 0 0}
+.zoom-sim.is-none,.sim-room{visibility:hidden}
+.zoom-sim>.frame-sim{grid-area:1 / 1;justify-self:end}
 .zoom-sim .frame-sim{display:inline-block;padding:3px 10px;font-size:.875rem}
 .zoom-stage{grid-area:2 / 1;position:relative;display:grid;overflow:auto;overscroll-behavior:contain;padding:16px}
 .zoom-stage.is-sliding{overflow:hidden}
@@ -746,6 +749,10 @@ html:has(.zoom[open]){overflow:hidden}
   /* An open test and its neighbour go one above the other. No other pair changes. */
   :is(.suite-rows,.tl-list)>:is([open],:nth-child(odd):has(+[open]),[open]:nth-child(odd)+*){flex-basis:100%}
 }
+@media(max-width:900px){
+  /* Said, not shown: the title needs the room. */
+  .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @media(max-width:760px){
   .verdict-stats{grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;width:100%;flex-basis:100%}
   .verdict-stats>.bar{grid-column:1/-1}
@@ -762,12 +769,13 @@ html:has(.zoom[open]){overflow:hidden}
   .suite-body{padding:8px}
   .fail-callout{grid-template-columns:minmax(0,1fr)}
   /* The buttons first, with the cross at the end of their line, whatever the title below. */
+  .zoom-head{flex-wrap:wrap}
   .zoom-head h2{order:2;flex-basis:100%}
   .zoom-close{order:1;margin-inline-start:auto}
   /* In the bottom right corner, over the screenshot: the bar keeps its room, and a finger goes through. */
-  .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
+  .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
   .zoom-sim .frame-sim{display:block}
-  .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .zoom-sim .sim-room{display:none}
   .fail-callout>.copy-btn{grid-column:1;grid-row:auto;justify-self:start}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
