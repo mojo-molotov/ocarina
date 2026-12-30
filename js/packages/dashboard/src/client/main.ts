@@ -2929,6 +2929,33 @@ function zoomFrom(opener: HTMLAnchorElement): void {
 /** Below this width, a page is only a strip: a very long one is not shown whole, it scrolls. */
 const SMALLEST_SHOT = 320;
 
+/** A finger that moved less than this, in pixels, never changes the screenshot, however fast it was. */
+const SWIPE_LEAST = 40;
+/** How far the screenshot must be going, for a part of the width, and at most in pixels. */
+const SWIPE_PART = 0.4;
+const SWIPE_MOST = 200;
+/** How long the speed of the finger still counts once it is up, in milliseconds. */
+const SWIPE_CARRIES = 180;
+/** The springs that bring a screenshot into place: the way back is softer. Per millisecond. */
+const SPRING_ON = 0.014;
+const SPRING_BACK = 0.01;
+
+/**
+ * Where a spring takes something, one position every 1/60 s: it leaves at the speed of the finger,
+ * slows down, and stops on `to` without going past it.
+ */
+function spring(from: number, to: number, speed: number, stiffness: number): number[] {
+  const away = from - to;
+  const push = speed + stiffness * away;
+  const places = [from];
+  for (let at = 1000 / 60; at < 1500; at += 1000 / 60) {
+    const left = (away + push * at) * Math.exp(-stiffness * at);
+    if (Math.abs(left) < 0.5 || Math.sign(left) !== Math.sign(away)) break;
+    places.push(to + left);
+  }
+  return [...places, to];
+}
+
 function zoom(
   testName: string,
   group: readonly GalleryShot[],
@@ -2939,6 +2966,8 @@ function zoom(
   let index = first;
   /** 1 is the size at which the viewer opens: the whole screenshot. */
   let level = 1;
+  /** Ends at once the slide of a swipe, when there is one. */
+  let settle: (() => void) | null = null;
   const dialog = document.createElement('dialog');
   dialog.className = 'zoom';
   const head = document.createElement('div');
@@ -2981,18 +3010,14 @@ function zoom(
     fit();
   };
   /** The widths of the screenshot, in pixels: as the viewer opens, the smallest and the largest. */
-  const widths = (): { opened: number; least: number; most: number } | null => {
-    if (image.naturalWidth === 0) return null;
+  const widths = (of = image): { opened: number; least: number; most: number } | null => {
+    if (of.naturalWidth === 0) return null;
     const room = getComputedStyle(stage);
     const wide = stage.offsetWidth - parseFloat(room.paddingLeft) - parseFloat(room.paddingRight);
     const high = stage.offsetHeight - parseFloat(room.paddingTop) - parseFloat(room.paddingBottom);
-    const whole = Math.min(
-      wide,
-      (high * image.naturalWidth) / image.naturalHeight,
-      image.naturalWidth,
-    );
+    const whole = Math.min(wide, (high * of.naturalWidth) / of.naturalHeight, of.naturalWidth);
     const opened = Math.max(whole, Math.min(SMALLEST_SHOT, wide));
-    return { opened, least: whole, most: Math.max(opened, image.naturalWidth) * 2 };
+    return { opened, least: whole, most: Math.max(opened, of.naturalWidth) * 2 };
   };
   const fit = (): void => {
     const size = widths();
@@ -3001,6 +3026,8 @@ function zoom(
     image.style.width = `${String(Math.floor(width))}px`;
     out.setAttribute('aria-disabled', String(width <= size.least));
     more.setAttribute('aria-disabled', String(width >= size.most));
+    // Sideways, the finger is for the swipe, until there is something to see on the sides.
+    stage.style.touchAction = turns() ? 'pan-y pinch-zoom' : '';
   };
   image.addEventListener('load', fit);
   const button = (label: string, text: string, act: () => void): HTMLButtonElement => {
@@ -3027,6 +3054,7 @@ function zoom(
     dialog.append(number);
   };
   const go = (step: number): void => {
+    settle?.();
     const target = Math.min(group.length - 1, Math.max(0, index + step));
     if (target === index) return;
     index = target;
@@ -3068,6 +3096,7 @@ function zoom(
   const close = button('Close', '×', () => {
     dialog.close();
   });
+  close.className = 'zoom-close';
   head.append(title, score, previous, next, out, more, close);
   dialog.append(head, stage);
   dialog.addEventListener('keydown', (event) => {
@@ -3076,6 +3105,231 @@ function zoom(
     if (event.key === 'Home' && turns()) go(-group.length);
     if (event.key === 'End' && turns()) go(group.length);
   });
+  /*
+   * A swipe: the screenshot follows the finger, with its neighbour beside it, then both slide into
+   * place. The arrows stay immediate: that is how two screenshots that look the same are compared.
+   */
+  interface Swipe {
+    x: number;
+    y: number;
+    /** Where the finger took the screenshot. Null: it has not said yet if it goes sideways. */
+    by: number | null;
+    /** 1 for the next screenshot, -1 for the previous one. */
+    step: number;
+    beside: HTMLElement | null;
+    /** The last places of the finger, to know its speed. */
+    trail: { x: number; at: number }[];
+  }
+  let swipe: Swipe | null = null;
+  /** The two neighbours, loaded and decoded before a finger brings them in. By place: two can be the same file. */
+  const neighbours = new Map<number, HTMLImageElement>();
+  const prepare = (): void => {
+    for (const place of neighbours.keys()) {
+      if (Math.abs(place - index) > 1) neighbours.delete(place);
+    }
+    for (const place of [index + 1, index - 1]) {
+      const shot = group[place];
+      if (!shot || neighbours.has(place)) continue;
+      const picture = document.createElement('img');
+      picture.alt = '';
+      picture.src = shot.src;
+      // A missing file shows nothing here, and says so once it is in its place.
+      picture.decode().catch(() => undefined);
+      neighbours.set(place, picture);
+    }
+  };
+  // Not before the screenshot itself: that one is being waited for.
+  image.addEventListener('load', prepare);
+  const besideOf = (step: number): HTMLElement | null => {
+    const shot = group[index + step];
+    if (!shot) return null;
+    const beside = document.createElement('div');
+    beside.className = 'zoom-beside';
+    beside.setAttribute('aria-hidden', 'true');
+    beside.style.top = `${String(stage.scrollTop)}px`;
+    beside.style.width = `${String(stage.clientWidth)}px`;
+    beside.style.height = `${String(stage.clientHeight)}px`;
+    prepare();
+    const picture = neighbours.get(index + step);
+    if (!picture) return null;
+    const size = (): void => {
+      const found = widths(picture);
+      if (!found) return;
+      const width = Math.min(found.most, Math.max(found.least, found.opened * level));
+      picture.style.width = `${String(Math.floor(width))}px`;
+    };
+    size();
+    if (!picture.complete) {
+      // Slower than the finger: it fades in, rather than popping up.
+      picture.style.opacity = '0';
+      picture.addEventListener(
+        'load',
+        () => {
+          size();
+          picture.style.opacity = '';
+          picture.animate({ opacity: [0, 1] }, 180);
+        },
+        { once: true },
+      );
+    }
+    beside.append(picture);
+    stage.append(beside);
+    return beside;
+  };
+  const similarAt = (place: number): number | null => group[place]?.similar ?? null;
+  /** The score leaves with its screenshot, when the one that comes has none. */
+  const scoreAt = (moved: Swipe, by: number): number =>
+    moved.beside && similarAt(index) !== null && similarAt(index + moved.step) === null
+      ? Math.max(0, 1 - Math.abs(by) / (stage.clientWidth / 2))
+      : 1;
+  const move = (moved: Swipe, by: number): void => {
+    const step = by < 0 ? 1 : -1;
+    if (moved.by === null || step !== moved.step) {
+      moved.beside?.remove();
+      moved.step = step;
+      moved.beside = besideOf(step);
+    }
+    // Nothing on that side: it resists.
+    moved.by = moved.beside ? by : by / 4;
+    image.style.transform = `translateX(${String(moved.by)}px)`;
+    score.style.opacity = String(scoreAt(moved, moved.by));
+    if (moved.beside) {
+      const from = moved.by + step * stage.clientWidth;
+      moved.beside.style.transform = `translateX(${String(from)}px)`;
+    }
+  };
+  const release = (moved: Swipe, turned: boolean, speed: number): void => {
+    const { beside, step, by } = moved;
+    if (by === null) {
+      stage.classList.remove('is-sliding');
+      return;
+    }
+    const far = turned && beside ? -step * stage.clientWidth : 0;
+    const places = matchMedia('(prefers-reduced-motion:reduce)').matches
+      ? [far, far]
+      : spring(by, far, beside ? speed : 0, far === 0 ? SPRING_BACK : SPRING_ON);
+    const timing = { duration: ((places.length - 1) * 1000) / 60, fill: 'forwards' as const };
+    const slide = (element: HTMLElement, shift: number): Animation =>
+      element.animate(
+        places.map((place) => ({ transform: `translateX(${String(place + shift)}px)` })),
+        timing,
+      );
+    const slides = [slide(image, 0)];
+    if (beside) slides.push(slide(beside, step * stage.clientWidth));
+    slides.push(
+      score.animate(
+        places.map((place) => ({ opacity: scoreAt(moved, place) })),
+        timing,
+      ),
+    );
+    const done = (): void => {
+      if (settle !== done) return;
+      settle = null;
+      image.style.transform = '';
+      score.style.opacity = '';
+      if (beside) beside.style.transform = '';
+      for (const slide of slides) slide.cancel();
+      const clear = (): void => {
+        beside?.remove();
+        if (!swipe) stage.classList.remove('is-sliding');
+      };
+      if (far === 0 || !beside) {
+        clear();
+        return;
+      }
+      // The neighbour covers the screenshot until that one is ready: nothing blinks.
+      beside.style.top = '0';
+      const without = score.hidden;
+      go(step);
+      if (without && !score.hidden) score.animate({ opacity: [0, 1] }, 180);
+      image.decode().then(() => {
+        fit();
+        clear();
+      }, clear);
+    };
+    settle = done;
+    slides[0]?.finished.then(done, () => undefined);
+  };
+  /** `at` is when the finger went up. Null: the swipe was interrupted, and goes back. */
+  const letGo = (at: number | null): void => {
+    const moved = swipe;
+    swipe = null;
+    if (!moved) return;
+    const recent = moved.trail.filter((place) => at !== null && at - place.at < 80);
+    const [first, last] = [recent[0], recent.at(-1)];
+    const time = first && last ? last.at - first.at : 0;
+    // A finger that stopped before it went up has no speed left.
+    const speed = first && last && time > 0 ? (last.x - first.x) / time : 0;
+    const by = moved.by ?? 0;
+    const going = (by + speed * SWIPE_CARRIES) * Math.sign(by);
+    const enough = Math.min(stage.clientWidth * SWIPE_PART, SWIPE_MOST);
+    release(moved, at !== null && Math.abs(by) >= SWIPE_LEAST && going >= enough, speed);
+  };
+  /** Where the screenshot is on its way back, for a finger that catches it. */
+  const onItsWay = (): number => new DOMMatrixReadOnly(getComputedStyle(image).transform).m41;
+  stage.addEventListener(
+    'touchstart',
+    (event) => {
+      // A second finger zooms the page: nothing turns.
+      if (event.touches.length > 1) {
+        letGo(null);
+        return;
+      }
+      prepare();
+      const caught = onItsWay();
+      const before = index;
+      settle?.();
+      const finger = event.touches[0];
+      if (!finger || !turns() || (visualViewport?.scale ?? 1) > 1.01) return;
+      const at = { x: finger.clientX, at: event.timeStamp };
+      swipe = { x: at.x, y: finger.clientY, by: null, step: 0, beside: null, trail: [at] };
+      if (index === before && Math.abs(caught) > 1) {
+        stage.classList.add('is-sliding');
+        swipe.x -= caught;
+        move(swipe, caught);
+      }
+    },
+    { passive: true },
+  );
+  stage.addEventListener(
+    'touchmove',
+    (event) => {
+      const finger = event.touches[0];
+      if (!swipe || !finger) return;
+      swipe.trail = [...swipe.trail.slice(-9), { x: finger.clientX, at: event.timeStamp }];
+      const x = finger.clientX - swipe.x;
+      const y = finger.clientY - swipe.y;
+      if (swipe.by === null) {
+        if (Math.max(Math.abs(x), Math.abs(y)) < 8) return;
+        // Up or down, the finger scrolls a long screenshot.
+        if (group.length < 2 || Math.abs(x) <= Math.abs(y)) {
+          swipe = null;
+          return;
+        }
+        stage.classList.add('is-sliding');
+      }
+      move(swipe, x);
+    },
+    { passive: true },
+  );
+  stage.addEventListener('touchend', (event) => {
+    letGo(event.timeStamp);
+  });
+  stage.addEventListener('touchcancel', () => {
+    letGo(null);
+  });
+  // A phone can hand the page behind a finger that has nothing to scroll here, whatever the CSS says.
+  dialog.addEventListener(
+    'touchmove',
+    (event) => {
+      const inside = stage.contains(event.target as Node);
+      const scrolls =
+        stage.scrollHeight > stage.clientHeight || stage.scrollWidth > stage.clientWidth;
+      const zoomed = event.touches.length > 1 || (visualViewport?.scale ?? 1) > 1.01;
+      if (event.cancelable && !zoomed && !(inside && scrolls)) event.preventDefault();
+    },
+    { passive: false },
+  );
   dialog.addEventListener('close', () => {
     dialog.remove();
     returnTo.focus();

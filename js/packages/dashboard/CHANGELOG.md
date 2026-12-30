@@ -1,0 +1,18 @@
+# Changelog of @ocarina/dashboard
+
+## 0.2.0
+
+**Breaking**: the site keeps 5 runs by default, not 20. The next build of a site without `--keep` removes the others: pass `--keep 20` to keep them.
+
+- **New limits**: `--keep-days` removes the runs that are too old, `--keep-mb` keeps the site under a size, and `all` takes a limit away. The latest run always stays.
+- **The site remembers the limits**: the next build follows them without the options. Each build says how many runs it removed.
+- **On a phone**: swipe from one screenshot to the next, which slides in under the finger. The page behind the viewer no longer scrolls. The button that closes the viewer stays in the top right corner, whatever the length of the title.
+- **On GitHub Pages**: the [example workflow](examples/pages.yml) keeps the previous runs on a branch, `dashboard-history`, and no longer in a cache that goes away after 7 days.
+- **What folds shows it**: the suites of the campaigns view and the slowest tests get an arrow, and the open list of passed tests says "Hide".
+- **Similar screenshots**: the note uses the singular when there is only one.
+
+In code: `buildDashboard` takes `keepDays` and `keepMb`, `keep` also takes `'all'`, and the result has `removed`. `reports.json` has `retention`.
+
+## 0.1.0
+
+The first version: a static site of the runs, with their results, screenshots, flaky tests, browser crashes and warnings.

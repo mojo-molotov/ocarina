@@ -694,13 +694,18 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
 
 /* Screenshot zoom lightbox */
 .zoom{overflow:hidden;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:var(--oc-bg);color:var(--oc-ink)}
+/* Only the viewer scrolls: the page behind it stays where it was. */
+html:has(.zoom[open]){overflow:hidden}
 .zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 .zoom-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
 .zoom-head h2{flex:1 1 200px;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
 .zoom-head [aria-disabled=true]{opacity:.5}
 .zoom-sim{flex:none;margin:0 8px 0 0}
 .zoom-sim .frame-sim{display:inline-block;padding:3px 10px;font-size:.875rem}
-.zoom-stage{grid-area:2 / 1;display:grid;overflow:auto;padding:16px}
+.zoom-stage{grid-area:2 / 1;position:relative;display:grid;overflow:auto;overscroll-behavior:contain;padding:16px}
+.zoom-stage.is-sliding{overflow:hidden}
+/* Never under a finger: a touch that starts on it would be lost when it goes away. */
+.zoom-beside{pointer-events:none;position:absolute;left:0;display:grid;overflow:hidden;padding:16px;background:var(--oc-bg)}
 .zoom-number{grid-area:2 / 1;place-self:center;z-index:1;pointer-events:none;padding:.12em .3em;border-radius:.16em;background:color-mix(in srgb,var(--oc-ink) 82%,transparent);color:var(--oc-bg);font:700 clamp(5rem,24vmin,13rem)/1 var(--oc-text);font-variant-numeric:tabular-nums;white-space:nowrap;animation:zoom-number 1.3s ease-in forwards}
 .zoom-number span{font-size:.4em;font-weight:600}
 .zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:min(400px,calc(100vw - 32px));margin:20px 16px 0;padding:14px 10px 14px 16px;border:1px solid var(--oc-border);border-radius:calc(var(--oc-radius) + 4px);background:var(--oc-surface);color:var(--oc-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--oc-shadow) calc(10%*var(--oc-shadow-strength)),transparent),0 12px 32px color-mix(in srgb,var(--oc-shadow) calc(22%*var(--oc-shadow-strength)),transparent);animation:toast-in .5s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .4s ease-in 7s forwards}
@@ -756,10 +761,12 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .suite-mini{display:none}
   .suite-body{padding:8px}
   .fail-callout{grid-template-columns:minmax(0,1fr)}
-  .zoom-head h2{flex-basis:100%}
-  /* Whatever is left of the buttons' line: the score wraps inside, never under them. */
-  .zoom-sim{order:1;flex:1 1 40px;min-width:0;margin:0;text-align:end}
-  .zoom-sim .frame-sim{max-width:100%;padding:2px 8px;white-space:normal;text-align:center;line-height:1.25;font-size:.8125rem;border-radius:var(--oc-radius)}
+  /* The buttons first, with the cross at the end of their line, whatever the title below. */
+  .zoom-head h2{order:2;flex-basis:100%}
+  .zoom-close{order:1;margin-inline-start:auto}
+  /* In the bottom right corner, over the screenshot: the bar keeps its room, and a finger goes through. */
+  .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
+  .zoom-sim .frame-sim{display:block}
   .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .fail-callout>.copy-btn{grid-column:1;grid-row:auto;justify-self:start}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
@@ -768,7 +775,7 @@ footer{display:grid;gap:10px;padding-block:0 40px;margin-top:var(--block-gap);fo
   .step-head{grid-template-columns:minmax(0,1fr);gap:4px}
   .step-line-top{display:grid;gap:2px}
 }
-@media(max-width:380px){.zoom-head{gap:8px 5px}.zoom-sim .frame-sim{padding:2px 4px;font-size:.72rem}}
+@media(max-width:380px){.zoom-head{gap:8px 5px}}
 @media(hover:hover) and (pointer:fine){
   .nav-tabs button:not([aria-selected=true]):hover{color:var(--oc-ink);box-shadow:inset 0 -2px var(--oc-border)}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}

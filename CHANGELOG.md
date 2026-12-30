@@ -1,13 +1,11 @@
 # Changelog
 
-The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own.
+The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
 ## Unreleased
 
-- **Dashboard, breaking**: it keeps 5 runs by default, not 20. The next build of a site without `--keep` removes the others: pass `--keep 20` to keep them.
-- **Dashboard**: `--keep-days` also removes the runs that are too old, `--keep-mb` keeps the site under a size, `--keep all` removes none, the site remembers these limits, and each build says how many runs it removed.
-- **Dashboard**: the note on similar screenshots uses the singular when there is only one (“1 of 2 screenshots is identical”). Once open, the list of passed tests says “Hide”, with an arrow, like the other parts that fold. The suites of the campaigns view and the slowest tests get this arrow too.
-- **Dashboard on GitHub Pages**: the example workflow keeps the previous runs on a branch, `dashboard-history`, and no longer in a cache that goes away after 7 days.
+- **Dashboard 0.2.0**: it keeps 5 runs by default, not 20, with new limits by age and by size, and the screenshots swipe on a phone. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#020)
+- **README**: a link to what is new in the version.
 
 ### Books
 

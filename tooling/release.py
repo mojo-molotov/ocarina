@@ -30,6 +30,8 @@ EXAMPLES = (
 PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
 DASHBOARD = "js/packages/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
+# One link in each README, replaced at each version: the README never grows with them.
+NEWS = re.compile(r"\[What's new in [^\]]+\]\([^)]+\)")
 NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
 GARDENER = re.compile(r"^( +ref: )\S+( # the suite gardener)$", re.MULTILINE)
 REPOSITORY = "mojo-molotov/ocarina"
@@ -134,6 +136,13 @@ def section(changelog: str, title: str) -> str | None:
     return found[1].strip() if found else None
 
 
+def news(path: str, heading: str) -> str:
+    """Give the link of a README to the part of a changelog under ``## heading``."""
+    anchor = re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+    url = f"https://github.com/{REPOSITORY}/blob/main/{path}#{anchor}"
+    return f"[What's new in {heading.split(maxsplit=1)[0]}]({url})"
+
+
 def replace_once(path: Path, pattern: str | re.Pattern[str], new: str) -> None:
     """Change one place in a file, and refuse to guess when there are several."""
     text = path.read_text(encoding="utf-8")
@@ -178,6 +187,7 @@ def bump(root: Path, version: str) -> None:
         re.compile(r"^## Unreleased\n", re.MULTILINE),
         f"## Unreleased\n\n## {version} ({today})\n",
     )
+    replace_once(root / "README.md", NEWS, news("CHANGELOG.md", f"{version} ({today})"))
     for example in EXAMPLES:
         folder = root / "examples" / example
         replace_once(folder / "pyproject.toml", PIN, f'"ocarina=={version}"')
@@ -200,6 +210,11 @@ def bump_dashboard(root: Path, version: str) -> None:
     replace_once(
         root / DASHBOARD / "package.json", NPM_VERSION, f'  "version": "{version}"'
     )
+    replace_once(
+        root / DASHBOARD / "README.md",
+        NEWS,
+        news(f"{DASHBOARD}/CHANGELOG.md", version),
+    )
     for example in EXAMPLES:
         replace_once(
             root / "examples" / example / "package.json",
@@ -214,6 +229,35 @@ def bump_dashboard(root: Path, version: str) -> None:
         encoding="utf-8",
         newline="\n",
     )
+
+
+def crowded_readme(root: Path, folder: str, version: str) -> list[str]:
+    """Say when a README holds more about the versions than one link to the last one.
+
+    PyPI and npm show these files. What changed goes in the changelog: a README that
+    tells each version would grow for ever.
+    """
+    changelog = (root / folder / "CHANGELOG.md").read_text("utf-8")
+    heading = re.search(
+        rf"^## ({re.escape(version)}(?: [^\n]*)?)$", changelog, re.MULTILINE
+    )
+    if heading is None:
+        return []  # Another check says that the changelog has nothing about it.
+    name = (Path(folder) / "README.md").as_posix()
+    text = (root / name).read_text("utf-8")
+    link = news((Path(folder) / "CHANGELOG.md").as_posix(), heading[1])
+    found = []
+    if text.count(link) != 1:
+        found.append(f"{name} must have this link, once: {link}")
+    found.extend(
+        f"{name}, line {number}: only the What's new link talks about a version. "
+        f"Write the rest in the changelog."
+        for number, line in enumerate(text.splitlines(), start=1)
+        if re.search(
+            r"CHANGELOG|What's new|\d+\.\d+\.\d+", line.replace(link, ""), re.IGNORECASE
+        )
+    )
+    return found
 
 
 def problems(root: Path) -> list[str]:
@@ -242,6 +286,10 @@ def problems(root: Path) -> list[str]:
         named = {match[2] for match in NAMED.finditer((root / page).read_text("utf-8"))}
         if named != {version}:
             found.append(f"{page} does not name {version} everywhere.")
+    if not section((root / DASHBOARD / "CHANGELOG.md").read_text("utf-8"), dashboard):
+        found.append(f"{DASHBOARD}/CHANGELOG.md says nothing about {dashboard}.")
+    found += crowded_readme(root, "", version)
+    found += crowded_readme(root, DASHBOARD, dashboard)
     if forgotten := forgotten_dashboard(root):
         found.append(forgotten)
 

@@ -71,6 +71,8 @@ jobs:
             echo "::error::$current waits to be published: leave the version empty."
             exit 1
           fi
+          # Also refuses a README that tells the versions: PyPI and npm show it, so it has one link
+          # to what is new, and the changelog has the rest.
           python tooling/release.py check
           if [ "$MODE" = release ]; then
             say "$current is packed, verified, then published."
