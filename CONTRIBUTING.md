@@ -54,6 +54,13 @@ To release, run the `Release` workflow by hand, on `main`:
 2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
 3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
 
+When the dashboard has a new version, npm needs a [trusted publisher](https://docs.npmjs.com/trusted-publishers), which only lives for the time of a release:
+
+1. After the rehearsal, add it in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. The workflow still needs "Allow npm publish". A new one expires after 2 days without a publication.
+2. Once the whole release is green, delete it. The package keeps "Require two-factor authentication and disallow tokens".
+
+npm can take a few minutes to serve a new version to everyone.
+
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
 ## The site
