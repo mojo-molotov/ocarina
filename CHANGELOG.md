@@ -8,6 +8,7 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 - **Dashboard 0.2.0**: it keeps 5 runs by default, not 20, with new limits by age and by size, and the screenshots swipe on a phone. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#020)
 - **README**: a link to what is new in the version.
+- The code of the Python package works as in 1.2.1.
 
 ### Books
 
