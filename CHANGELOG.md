@@ -4,7 +4,7 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
-- **Dashboard 0.1.1**: the note on similar screenshots uses the singular when there is only one (“1 of 2 screenshots is identical”). Once open, the list of passed tests says “Hide”, with an arrow, like the other parts that fold.
+- **Dashboard 0.1.1**: the note on similar screenshots uses the singular when there is only one (“1 of 2 screenshots is identical”). Once open, the list of passed tests says “Hide”, with an arrow, like the other parts that fold. The suites of the campaigns view and the slowest tests get this arrow too.
 
 ### Books
 

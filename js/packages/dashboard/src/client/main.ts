@@ -632,6 +632,15 @@ function opensInPlace(row: HTMLDetailsElement, test: TestEntry): void {
   });
 }
 
+/** The arrow of what folds. The style turns it down once open. */
+function chevron(): HTMLElement {
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.setAttribute('aria-hidden', 'true');
+  chev.textContent = '›';
+  return chev;
+}
+
 function testRow(test: TestEntry, subText: string): HTMLDetailsElement {
   const accent = accentOf(test);
   const row = document.createElement('details');
@@ -665,11 +674,7 @@ function testRow(test: TestEntry, subText: string): HTMLDetailsElement {
   const dur = document.createElement('span');
   dur.className = 'took';
   dur.textContent = test.tookText;
-  const chev = document.createElement('span');
-  chev.className = 'chev';
-  chev.setAttribute('aria-hidden', 'true');
-  chev.textContent = '›';
-  right.append(dur, chev);
+  right.append(dur, chevron());
   head.append(main, right);
   row.append(head);
   opensInPlace(row, test);
@@ -998,7 +1003,7 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
           mini.append(seg);
         }
       }
-      right.append(counts, mini);
+      right.append(counts, mini, chevron());
       head.append(name, right);
 
       const body = document.createElement('div');
@@ -1725,7 +1730,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         const dur = document.createElement('span');
         dur.className = 'tl-dur';
         dur.textContent = t.tookText || 'Unknown';
-        top.append(name, dur);
+        const right = document.createElement('div');
+        right.className = 'row-right';
+        right.append(dur, chevron());
+        top.append(name, right);
 
         const meta = document.createElement('span');
         meta.className = 'tl-meta';
