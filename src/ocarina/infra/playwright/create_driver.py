@@ -58,9 +58,7 @@ def create_playwright_driver(  # noqa: PLR0913
         is_in(_SUPPORTED_BROWSERS)
     ).execute().raise_if_invalid()
 
-    extra_kwargs = (
-        {} if call_timeout is None else {"call_timeout": call_timeout}
-    )
+    extra_kwargs = {} if call_timeout is None else {"call_timeout": call_timeout}
 
     return DriverBuilder(
         build_driver=lambda user_data_dir: PlaywrightDriver(

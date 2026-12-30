@@ -190,8 +190,8 @@ def test_boot_times_out_into_driver_died_without_hanging() -> None:
     """
     release = threading.Event()
     fake_pw = MagicMock()
-    fake_pw.chromium.launch_persistent_context.side_effect = (
-        lambda *_args, **_kwargs: release.wait()
+    fake_pw.chromium.launch_persistent_context.side_effect = lambda *_args, **_kwargs: (
+        release.wait()
     )
     fake_sync = MagicMock(return_value=MagicMock(start=MagicMock(return_value=fake_pw)))
 
@@ -261,8 +261,8 @@ def test_boot_timeout_owner_thread_drains_once_wedged_call_returns() -> None:
     baseline = _owner_thread_count()
     release = threading.Event()
     fake_pw = MagicMock()
-    fake_pw.chromium.launch_persistent_context.side_effect = (
-        lambda *_args, **_kwargs: release.wait()
+    fake_pw.chromium.launch_persistent_context.side_effect = lambda *_args, **_kwargs: (
+        release.wait()
     )
     fake_sync = MagicMock(return_value=MagicMock(start=MagicMock(return_value=fake_pw)))
 

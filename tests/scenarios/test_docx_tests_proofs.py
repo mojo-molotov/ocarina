@@ -606,9 +606,7 @@ def test_partial_failure_reports_success_ratio(tmp_path: Path) -> None:  # noqa:
     produced = _only_docx(output_root)
     assert [p.stem for p in produced] == ["good"]
     assert not any("Plugin execution done." in m for m in logger.info_msgs)
-    assert any(
-        "done with errors" in m and "1/2" in m for m in logger.warning_msgs
-    )
+    assert any("done with errors" in m and "1/2" in m for m in logger.warning_msgs)
 
 
 @allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
