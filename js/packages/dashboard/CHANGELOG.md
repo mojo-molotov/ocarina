@@ -6,7 +6,7 @@
 
 - **New limits**: `--keep-days` removes the runs that are too old, `--keep-mb` keeps the site under a size, and `all` takes a limit away. The latest run always stays.
 - **The site remembers the limits**: the next build follows them without the options. Each build says how many runs it removed.
-- **On a phone**: swipe from one screenshot to the next. The button that closes the viewer stays in the top right corner, whatever the length of the title.
+- **On a phone**: swipe from one screenshot to the next, which slides in under the finger. The page behind the viewer no longer scrolls. The button that closes the viewer stays in the top right corner, whatever the length of the title.
 - **On GitHub Pages**: the [example workflow](examples/pages.yml) keeps the previous runs on a branch, `dashboard-history`, and no longer in a cache that goes away after 7 days.
 
 In code: `buildDashboard` takes `keepDays` and `keepMb`, `keep` also takes `'all'`, and the result has `removed`. `reports.json` has `retention`.
