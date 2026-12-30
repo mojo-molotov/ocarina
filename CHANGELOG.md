@@ -8,7 +8,7 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ### Books
 
-- Symphony: the front page of the site, and what a release writes in this book.
+- Symphony: the front page of the site, what a release writes in this book, and the dashboard's version.
 
 ## 1.2.1 (2026-12-29)
 
