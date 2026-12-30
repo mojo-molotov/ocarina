@@ -621,7 +621,7 @@ run_plugins(
 ```
 
 Une fois l'exécution terminée, il suffit d'ouvrir `.reports/dashboard/index.html` dans un navigateur&nbsp;: aucun serveur n'est nécessaire. Les
-exécutions suivantes s'ajouteront au même site, qui garde les vingt dernières par défaut.
+exécutions suivantes s'ajouteront au même site, qui garde les cinq dernières par défaut.
 
 > ℹ️ Si le dashboard n'est pas installé, ou s'il échoue, les logs le signalent et l'exécution continue. Un rapport ne fait jamais échouer les tests.
 

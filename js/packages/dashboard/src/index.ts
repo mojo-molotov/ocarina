@@ -1,4 +1,4 @@
-export { buildDashboard, type BuildOptions, type BuildResult } from './build.ts';
+export { buildDashboard, type BuildOptions, type BuildResult, type Limit } from './build.ts';
 export {
   type Manifest,
   ManifestError,

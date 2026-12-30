@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { buildDashboard } from './build.ts';
+import { buildDashboard, DEFAULT_KEEP, type Limit } from './build.ts';
 import { contrastProblems, resolveTheme, type Theme } from './theme.ts';
 
 const HELP = `Usage: ocarina-dashboard [manifests...] --output <folder>
@@ -10,11 +10,17 @@ const HELP = `Usage: ocarina-dashboard [manifests...] --output <folder>
                      None: draw the site again from the runs it holds
   --output <folder>  Where the site goes. Its previous runs are kept
   --theme <file>     JSON file: title, light, dark, fonts, radius
-  --keep <n>         Number of runs to keep (default: 20)
+  --keep <n>         Number of runs to keep, or all (default: ${String(DEFAULT_KEEP)})
+  --keep-days <n>    Also remove the runs older than n days, or all to stop
+  --keep-mb <n>      Also remove the oldest runs until the site is at most n MB, or all to stop
+                     The site remembers these three limits
   --note <text>      A sentence at the top of every page
   --no-copy-badges   Leave [COPY 1] in the names, instead of an icon and a number
   --help             Show this help
 `;
+
+const limit = (text: string | undefined): Limit | undefined =>
+  text === undefined || text === 'all' ? text : Number(text);
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -22,7 +28,9 @@ async function main(): Promise<void> {
     options: {
       output: { type: 'string' },
       theme: { type: 'string' },
-      keep: { type: 'string', default: '20' },
+      keep: { type: 'string' },
+      'keep-days': { type: 'string' },
+      'keep-mb': { type: 'string' },
       note: { type: 'string' },
       'no-copy-badges': { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
@@ -41,16 +49,20 @@ async function main(): Promise<void> {
   for (const problem of contrastProblems(resolveTheme(theme))) {
     warn(`hard to read, below 4.5 (${problem})`);
   }
-  const { runs, index } = await buildDashboard({
+  const { runs, removed, index } = await buildDashboard({
     inputs: positionals,
     output: values.output,
     theme,
-    keep: Number(values.keep),
+    keep: limit(values.keep),
+    keepDays: limit(values['keep-days']),
+    keepMb: limit(values['keep-mb']),
     copyBadges: !values['no-copy-badges'],
     ...(values.note === undefined ? {} : { note: values.note }),
     warn,
   });
-  process.stdout.write(`${index} (${String(runs.length)} ${runs.length === 1 ? 'run' : 'runs'})\n`);
+  const count = `${String(runs.length)} ${runs.length === 1 ? 'run' : 'runs'}`;
+  const gone = removed === 0 ? '' : `, ${String(removed)} removed`;
+  process.stdout.write(`${index} (${count}${gone})\n`);
 }
 
 try {

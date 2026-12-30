@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
@@ -317,6 +317,93 @@ describe('build', () => {
     assert.match(await read('index.html'), /Last 2 runs/);
     assert.ok(!(await read('index.html')).includes('This is an older run'));
     assert.match(await read('runs', 'run-2', 'index.html'), /This is an older run/);
+  });
+
+  const daysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
+  const addRuns = async (...ages: number[]): Promise<void> => {
+    for (const age of ages) {
+      const id = `run-${String(age)}`;
+      await save(aRun(id, [aTest('t')], daysAgo(age)), id);
+    }
+  };
+  const keptIds = ({ runs }: { runs: { run_id: string }[] }): string[] =>
+    runs.map((run) => run.run_id);
+
+  test('keeps 5 runs when nobody chose, and says how many it removed', async () => {
+    const inputs = [join(folder, 'runs')];
+    await addRuns(7, 6, 5, 4, 3);
+    assert.equal((await buildDashboard({ inputs, output })).removed, 0);
+    await addRuns(2, 1);
+    const built = await buildDashboard({ inputs, output });
+    assert.deepEqual(keptIds(built), ['run-1', 'run-2', 'run-3', 'run-4', 'run-5']);
+    assert.equal(built.removed, 2);
+    // The manifests are still there: a higher limit brings the runs back.
+    assert.equal((await buildDashboard({ inputs, output, keep: 'all' })).runs.length, 7);
+  });
+
+  test('remembers the limits, each on its own', async () => {
+    const inputs = [join(folder, 'runs')];
+    await addRuns(40, 7, 6, 5, 4, 3, 2, 1);
+    await buildDashboard({ inputs, output, keep: 'all' });
+    assert.equal((await buildDashboard({ inputs: [], output })).runs.length, 8);
+    assert.equal((await buildDashboard({ inputs: [], output, keepDays: 30 })).runs.length, 7);
+    assert.equal((await buildDashboard({ inputs, output })).runs.length, 7);
+    assert.equal((await buildDashboard({ inputs, output, keepDays: 'all' })).runs.length, 8);
+    const { retention } = JSON.parse(await read('reports.json')) as { retention: unknown };
+    assert.deepEqual(retention, { keep: 'all', keep_days: 'all' });
+  });
+
+  test('keeps the site under a size, and remembers it', async () => {
+    const sizeOf = async (): Promise<number> => {
+      const entries = await readdir(output, { recursive: true, withFileTypes: true });
+      const files = entries.filter((entry) => entry.isFile());
+      const sizes = files.map(async (file) => (await stat(join(file.parentPath, file.name))).size);
+      return (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
+    };
+    const addHeavy = async (age: number, bytes: number): Promise<void> => {
+      const id = `run-${String(age)}`;
+      const image = Buffer.concat([PNG, Buffer.alloc(bytes, age)]);
+      await writeFile(join(folder, `${id}.png`), image);
+      const heavy = aTest('t', { screenshots: [shot(`../${id}.png`)] });
+      await save(aRun(id, [heavy], daysAgo(age)), id);
+    };
+    const inputs = [join(folder, 'runs')];
+    for (const age of [5, 4, 3, 2]) await addHeavy(age, 500_000);
+    const all = await buildDashboard({ inputs, output });
+    assert.equal(all.runs.length, 4);
+    assert.ok((await sizeOf()) > 2_000_000);
+    const built = await buildDashboard({ inputs: [], output, keepMb: 2 });
+    assert.deepEqual(keptIds(built), ['run-2', 'run-3', 'run-4'].slice(0, built.runs.length));
+    assert.ok(built.runs.length >= 2);
+    assert.equal(built.removed, 4 - built.runs.length);
+    assert.ok((await sizeOf()) <= 2_000_000);
+
+    // Too heavy on its own, but the latest: it stays, and the build says so.
+    await addHeavy(1, 2_500_000);
+    const warnings: string[] = [];
+    const last = await buildDashboard({ inputs, output, warn: (text) => warnings.push(text) });
+    assert.deepEqual(keptIds(last), ['run-1']);
+    assert.match(warnings.join(), /latest run alone is over 2 MB/);
+  });
+
+  test('an age limit never removes the latest run, nor a run without a date', async () => {
+    await addRuns(50, 40);
+    await save(aRun('undated', [aTest('t')], null), 'undated');
+    const built = await buildDashboard({ inputs: [join(folder, 'runs')], output, keepDays: 30 });
+    assert.deepEqual(keptIds(built), ['run-40', 'undated']);
+  });
+
+  test('a wrong limit stops the build before it removes anything', async () => {
+    await addRuns(2, 1);
+    await buildDashboard({ inputs: [join(folder, 'runs')], output });
+    for (const wrong of [0, -1, 1.5, NaN]) {
+      await assert.rejects(buildDashboard({ inputs: [], output, keep: wrong }), /keep must be/);
+      await assert.rejects(
+        buildDashboard({ inputs: [], output, keepDays: wrong }),
+        /keepDays must be/,
+      );
+    }
+    assert.equal((await readdir(join(output, 'runs'))).length, 2);
   });
 
   test('keeps the whole JSON of a run, even what it does not know, and links to it', async () => {
@@ -876,6 +963,16 @@ describe('command line', () => {
     assert.match(stdout, /index\.html \(1 run\)/);
     assert.match(stderr, /hard to read.*dark: failed on bg/);
     assert.match(await read('index.html'), /<title>The test passed · Shop<\/title>/);
+  });
+
+  test('takes the limits, and says what it removed', async () => {
+    for (const day of [1, 2, 3]) {
+      await save(aRun(`r${String(day)}`, [aTest('t')], at(day)), `r${String(day)}`);
+    }
+    await cli(join(folder, 'runs'), '--output', output, '--keep', 'all', '--keep-days', 'all');
+    const { stdout } = await cli('--output', output, '--keep', '1');
+    assert.match(stdout, /\(1 run, 2 removed\)/);
+    await assert.rejects(cli('--output', output, '--keep', 'many'), /keep must be/);
   });
 
   test('fails with a message, without a stack', async () => {

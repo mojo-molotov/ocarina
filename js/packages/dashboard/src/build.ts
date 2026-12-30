@@ -5,9 +5,9 @@
  *     runs/<run_id>/index.html    each kept run
  *     runs/<run_id>/data.json     its whole manifest, with the screenshots' paths from the site's root
  *     screenshots/<sha256>.png
- *     reports.json                the list of the runs
+ *     reports.json                the list of the runs, and the limits chosen for them
  *
- * The site is its own archive: build again into the same folder, and the previous runs stay, up to `keep`.
+ * The site is its own archive: build again into the same folder, and the previous runs stay, within the limits.
  */
 
 import { createHash } from 'node:crypto';
@@ -19,13 +19,29 @@ import { type FlakyEntry, renderPage, type RunEntry } from './page.ts';
 import { FINGERPRINT_BYTES, pngFingerprint } from './similarity.ts';
 import { resolveTheme, type Theme } from './theme.ts';
 
+/** A number, or no limit. */
+export type Limit = number | 'all';
+
+/** How many runs to keep when nobody chose. */
+export const DEFAULT_KEEP = 5;
+
 export interface BuildOptions {
   /** Manifests, or folders of manifests. None: draw the site again from its own runs. */
   inputs: readonly string[];
   output: string;
   theme?: Theme;
-  /** How many runs to keep. Default: 20. */
-  keep?: number;
+  /** How many runs to keep. Default: what the site was last built with, or 5. */
+  keep?: Limit | undefined;
+  /**
+   * Also remove the runs that started more than this many days ago. The latest run always stays, and so
+   * does a run without a date. Default: what the site was last built with, or 'all'.
+   */
+  keepDays?: Limit | undefined;
+  /**
+   * Also remove the oldest runs until the site is at most this many megabytes (1 MB = 1,000,000 bytes).
+   * The latest run always stays. Default: what the site was last built with, or 'all'.
+   */
+  keepMb?: Limit | undefined;
   /** Show the copies of a test with an icon and a number. Default: true. */
   copyBadges?: boolean;
   /** A sentence at the top of every page. */
@@ -37,6 +53,8 @@ export interface BuildOptions {
 export interface BuildResult {
   /** Latest first. */
   runs: RunEntry[];
+  /** How many runs of the previous site are gone from it. */
+  removed: number;
   index: string;
 }
 
@@ -147,6 +165,41 @@ async function previousRuns(output: string): Promise<KeptRun[]> {
   );
 }
 
+/** The limits that somebody chose. The site remembers them: a build that forgets one deletes nothing more. */
+interface Retention {
+  keep?: unknown;
+  keep_days?: unknown;
+  keep_mb?: unknown;
+}
+
+async function previousRetention(output: string): Promise<Retention> {
+  const file = join(output, 'reports.json');
+  if (!existsSync(file)) return {};
+  const reports = await readJson(file);
+  return isRecord(reports) && isRecord(reports['retention']) ? reports['retention'] : {};
+}
+
+function limitOf(name: string, value: unknown): Limit {
+  if (value === 'all') return value;
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 1) return value;
+  throw new Error(`${name} must be a whole number, 1 or more, or 'all'`);
+}
+
+/** More than what a run adds to `reports.json` around its figures: its two paths, and the spaces. */
+const REPORT_BYTES = 1000;
+/** More than the line of a screenshot in `fingerprints.json`: its path, and the fingerprint in base64. */
+const FINGERPRINT_LINE_BYTES = 100 + Math.ceil(FINGERPRINT_BYTES / 3) * 4;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** `runs` is sorted, latest first. */
+function withinLimits(runs: readonly KeptRun[], keep: Limit, keepDays: Limit): KeptRun[] {
+  const oldest = keepDays === 'all' ? -Infinity : Date.now() - keepDays * DAY_MS;
+  return runs.slice(0, keep === 'all' ? undefined : keep).filter(({ manifest: { run } }, at) => {
+    return at === 0 || run.started_at === null || Date.parse(run.started_at) >= oldest;
+  });
+}
+
 const latestFirst = (a: Manifest, b: Manifest): number =>
   Date.parse(b.run.started_at ?? '1970-01-01') - Date.parse(a.run.started_at ?? '1970-01-01') ||
   b.run.run_id.localeCompare(a.run.run_id, 'en');
@@ -244,8 +297,7 @@ async function prune(output: string, kept: readonly Manifest[]): Promise<void> {
 }
 
 export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
-  const { inputs, output, keep = 20, copyBadges = true, warn = () => undefined } = options;
-  if (!Number.isInteger(keep) || keep < 1) throw new Error('keep must be 1 or more');
+  const { inputs, output, copyBadges = true, warn = () => undefined } = options;
   const theme = resolveTheme(options.theme);
 
   // Read everything first: a wrong file must not leave half a site.
@@ -257,6 +309,14 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     }),
   );
   const byId = new Map((await previousRuns(output)).map((run) => [run.manifest.run.run_id, run]));
+  const before = [...byId.keys()];
+  const chosen = await previousRetention(output);
+  if (options.keep !== undefined) chosen.keep = options.keep;
+  if (options.keepDays !== undefined) chosen.keep_days = options.keepDays;
+  const keep = limitOf('keep', chosen.keep ?? DEFAULT_KEEP);
+  if (options.keepMb !== undefined) chosen.keep_mb = options.keepMb;
+  const keepDays = limitOf('keepDays', chosen.keep_days ?? 'all');
+  const keepMb = limitOf('keepMb', chosen.keep_mb ?? 'all');
   if (read.length + byId.size === 0)
     throw new Error(`No manifest in: ${[...inputs, output].join(', ')}`);
 
@@ -271,38 +331,72 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     const brought = await bringScreenshots(manifest, base, output, warn);
     byId.set(manifest.run.run_id, { manifest: brought, source });
   }
-  const keptRuns = [...byId.values()]
-    .sort((a, b) => latestFirst(a.manifest, b.manifest))
-    .slice(0, keep);
-  const kept = keptRuns.map(({ manifest }) => manifest);
-  const runs = kept.map((manifest) => ({
-    run_id: manifest.run.run_id,
-    started_at: manifest.run.started_at,
-    duration_s: manifest.run.duration_s,
-    summary: summarize(manifest),
-  }));
+  const candidates = withinLimits(
+    [...byId.values()].sort((a, b) => latestFirst(a.manifest, b.manifest)),
+    keep,
+    keepDays,
+  );
   const shown = (manifest: Manifest): Manifest => (copyBadges ? manifest : withoutCopies(manifest));
-  const flaky = flakyTests(kept.map(shown));
-  const fingerprints = await fingerprintsOf(output, new Set(kept.flatMap(picturesOf)));
-  const page = (manifest: Manifest, root: string): string =>
-    renderPage({
-      manifest: shown(manifest),
-      theme,
-      root,
-      runs,
-      flaky,
-      script,
-      fingerprints,
-      note: options.note,
-    });
+  /** Everything the site says about these runs, before it is written. */
+  const draw = async (kept: readonly Manifest[]) => {
+    const runs = kept.map((manifest) => ({
+      run_id: manifest.run.run_id,
+      started_at: manifest.run.started_at,
+      duration_s: manifest.run.duration_s,
+      summary: summarize(manifest),
+    }));
+    const flaky = flakyTests(kept.map(shown));
+    const fingerprints = await fingerprintsOf(output, new Set(kept.flatMap(picturesOf)));
+    const page = (manifest: Manifest, root: string): string =>
+      renderPage({
+        manifest: shown(manifest),
+        theme,
+        root,
+        runs,
+        flaky,
+        script,
+        fingerprints,
+        note: options.note,
+      });
+    return { runs, page };
+  };
+  const dataOf = ({ manifest, source }: KeptRun): string =>
+    `${JSON.stringify(whole(source, manifest), null, 2)}\n`;
 
-  for (const { manifest, source } of keptRuns) {
+  let keptRuns = candidates;
+  if (keepMb !== 'all') {
+    // Drawn with every candidate: with fewer runs, a page is only lighter.
+    const { runs, page } = await draw(candidates.map(({ manifest }) => manifest));
+    const pictures = new Set<string>();
+    const lightest: KeptRun[] = [];
+    let total = 0;
+    for (const [at, run] of candidates.entries()) {
+      const html = Buffer.byteLength(page(run.manifest, '../../'));
+      // The latest run is also the front page.
+      total += Buffer.byteLength(dataOf(run)) + html * (at === 0 ? 2 : 1);
+      total += Buffer.byteLength(JSON.stringify(runs[at], null, 2)) + REPORT_BYTES;
+      for (const picture of picturesOf(run.manifest)) {
+        if (picture === null || pictures.has(picture)) continue;
+        pictures.add(picture);
+        const file = await stat(join(output, picture)).catch(() => null);
+        total += (file?.size ?? 0) + FINGERPRINT_LINE_BYTES;
+      }
+      if (total > keepMb * 1_000_000) {
+        if (at > 0) break;
+        warn(`The latest run alone is over ${String(keepMb)} MB: it stays`);
+      }
+      lightest.push(run);
+    }
+    keptRuns = lightest;
+  }
+  const kept = keptRuns.map(({ manifest }) => manifest);
+  const { runs, page } = await draw(kept);
+
+  for (const run of keptRuns) {
+    const { manifest } = run;
     const folder = join(output, 'runs', manifest.run.run_id);
     await mkdir(folder, { recursive: true });
-    await writeFile(
-      join(folder, 'data.json'),
-      `${JSON.stringify(whole(source, manifest), null, 2)}\n`,
-    );
+    await writeFile(join(folder, 'data.json'), dataOf(run));
     await writeFile(join(folder, 'index.html'), page(manifest, '../../'));
   }
   const [latest] = kept;
@@ -310,6 +404,7 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   if (latest) await writeFile(index, page(latest, './'));
   const list = {
     schema_version: 1,
+    retention: chosen,
     latest: latest?.run.run_id,
     runs: runs.map((run) => ({
       ...run,
@@ -319,5 +414,6 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   };
   await writeFile(join(output, 'reports.json'), `${JSON.stringify(list, null, 2)}\n`);
   await prune(output, kept);
-  return { runs, index };
+  const ids = new Set(runs.map((run) => run.run_id));
+  return { runs, removed: before.filter((id) => !ids.has(id)).length, index };
 }
