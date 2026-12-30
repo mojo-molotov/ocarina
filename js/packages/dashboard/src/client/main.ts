@@ -2983,6 +2983,20 @@ function zoom(
   stage.append(image);
   const score = document.createElement('p');
   score.className = 'zoom-sim';
+  score.hidden = group.every((shot) => shot.similar === null);
+  const pillOf = (percent: number): HTMLElement => {
+    const to = document.createElement('span');
+    to.className = 'sim-to';
+    to.textContent = ' to the one before';
+    const pill = document.createElement('span');
+    pill.className = 'frame-sim';
+    pill.append(`${String(percent)}% similar`, to);
+    return pill;
+  };
+  // The widest score, never seen: it keeps the place of the others in the bar.
+  const room = pillOf(100);
+  room.classList.add('sim-room');
+  room.setAttribute('aria-hidden', 'true');
 
   const draw = (): void => {
     const shot = group[index];
@@ -2992,16 +3006,8 @@ function zoom(
       group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
     dialog.setAttribute('aria-label', name);
     // Its place in the bar is kept: from one screenshot to the next, no button moves.
-    score.hidden = shot.similar === null;
-    if (shot.similar !== null) {
-      const to = document.createElement('span');
-      to.className = 'sim-to';
-      to.textContent = ' to the one before';
-      const pill = document.createElement('span');
-      pill.className = 'frame-sim';
-      pill.append(`${String(shot.similar)}% similar`, to);
-      score.replaceChildren(pill);
-    }
+    score.classList.toggle('is-none', shot.similar === null);
+    score.replaceChildren(room, ...(shot.similar === null ? [] : [pillOf(shot.similar)]));
     image.src = shot.src;
     image.alt = name;
     // Marked, never disabled: a disabled button would lose the focus.

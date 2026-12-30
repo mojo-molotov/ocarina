@@ -15,6 +15,7 @@ series_order: 1
 {
   "dependencies": {
     "@sugarat/theme": "0.5.34",
+    "sharp": "0.35.6",
     "three": "0.188.0"
   },
   "devDependencies": {
@@ -33,7 +34,6 @@ series_order: 1
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitepress": "2.0.0-alpha.21",
-    "vitepress-plugin-image-optimize": "1.5.1",
     "vue": "3.5.48"
   },
   "engines": {
@@ -48,7 +48,7 @@ series_order: 1
 | `vitepress 2.0.0-alpha.21`        | SSG framework, Vite-based                                |
 | `@sugarat/theme`                  | First-class blog theme (templates, auto sidebar, covers) |
 | `vue 3.5.48`                      | Required by VitePress                                    |
-| `vitepress-plugin-image-optimize` | Build-time image optimization                            |
+| `sharp`                           | Converts the images to WebP                              |
 | `pagefind 1.6.0`                  | Static search engine (full-text, side-CDN)               |
 | `sass-embedded`                   | Compiles SCSS (used by `@sugarat/theme`)                 |
 | `three`                           | Draws the turning pages                                  |
@@ -66,7 +66,7 @@ import { generateManual } from './plugins/manual.ts';
 import { generateLlms } from './plugins/llm.ts';
 import { generatePub } from './plugins/pub.ts';
 import { blogTheme } from './blog-theme.ts';
-import webpConfig from './plugins/webp.ts';
+import { webpImages } from './plugins/webp.ts';
 
 const base = process.env.GITHUB_ACTIONS === 'true' ? '/ocarina/melody/' : '/';
 
@@ -143,7 +143,7 @@ import { generateSkills } from "./plugins/skills.ts";
 import { generateManual } from "./plugins/manual.ts";
 import { generateLlms } from "./plugins/llm.ts";
 import { generatePub } from "./plugins/pub.ts";
-import webpConfig from "./plugins/webp.ts";
+import { webpImages } from "./plugins/webp.ts";
 ```
 
 | Plugin          | Role                                                                                               |
@@ -208,7 +208,7 @@ Walks `ai/skills/*/SKILL.md` and generates public pages under `/skills/<name>`. 
 
 ### `webp.ts`
 
-Image optimization: converts PNG/JPG to WebP at build, writes `<picture>` tags for fallback.
+Image optimization: converts each PNG/JPG to WebP once, before the pages are drawn, with `sharp`. The `<img>` tags get their size and load lazily, and the name of a file follows its content.
 
 ## `docs/.vitepress/blog-theme.ts`
 
