@@ -8,6 +8,8 @@
 - **The site remembers the limits**: the next build follows them without the options. Each build says how many runs it removed.
 - **On a phone**: swipe from one screenshot to the next, which slides in under the finger. The page behind the viewer no longer scrolls. The button that closes the viewer stays in the top right corner, whatever the length of the title.
 - **On GitHub Pages**: the [example workflow](examples/pages.yml) keeps the previous runs on a branch, `dashboard-history`, and no longer in a cache that goes away after 7 days.
+- **What folds shows it**: the suites of the campaigns view and the slowest tests get an arrow, and the open list of passed tests says "Hide".
+- **Similar screenshots**: the note uses the singular when there is only one.
 
 In code: `buildDashboard` takes `keepDays` and `keepMb`, `keep` also takes `'all'`, and the result has `removed`. `reports.json` has `retention`.
 
