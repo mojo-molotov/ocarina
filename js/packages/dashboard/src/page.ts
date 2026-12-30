@@ -1487,7 +1487,10 @@ function testSections(
                   <span data-group-count>${clean.length}</span>
                   ${clean.length === 1 ? 'test passed without issues' : 'tests passed without issues'}
                 </span>
-                <span class="passed-action">Show ›</span>
+                <span class="passed-action">
+                  <span class="when-closed">Show</span><span class="when-open">Hide</span>
+                  <span class="chev" aria-hidden="true">›</span>
+                </span>
               </summary>
               <div class="passed-campaigns">
                 ${cleanByCampaign.map(

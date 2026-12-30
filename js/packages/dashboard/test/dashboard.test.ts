@@ -410,6 +410,11 @@ describe('build', () => {
     assert.ok(page.indexOf('Flaky pass') < page.indexOf('Clean pass'));
     assert.match(page, /<details\s+class="passed-group"[^>]*>/);
     assert.doesNotMatch(page, /<details\s+class="passed-group"[^>]*\bopen\b/);
+    // Its bar says how to open it, and how to fold it again.
+    const bar = /<summary class="passed-summary">[\s\S]*?<\/summary>/.exec(page)?.[0] ?? '';
+    assert.match(bar, /class="when-closed">Show</);
+    assert.match(bar, /class="when-open">Hide</);
+    assert.match(bar, /class="chev" aria-hidden="true">›</);
     // Failed test highlights its failing step and screenshot.
     assert.match(page, /Stopped at step 2/);
     assert.match(page, /Step 2 \(at failure\)/);

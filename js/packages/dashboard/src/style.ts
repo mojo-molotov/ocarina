@@ -451,9 +451,10 @@ main>*{min-width:0}
 .passed-summary::-webkit-details-marker{display:none}
 .passed-title{font-weight:600;color:var(--oc-ink-soft)}
 .passed-title .ic{color:var(--oc-passed)}
-.passed-action{font-size:.9rem;color:var(--oc-ink-soft)}
+.passed-action{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--oc-ink-soft)}
 .passed-group[open]>.passed-summary{border-bottom:1px solid var(--oc-border);background:var(--oc-surface-alt)}
-.passed-group[open]>.passed-summary .passed-action{display:none}
+.passed-group:not([open])>.passed-summary .when-open,.passed-group[open]>.passed-summary .when-closed{display:none}
+.passed-group[open]>.passed-summary .chev{transform:rotate(90deg)}
 .passed-campaigns{display:grid;gap:20px;padding:18px;background:var(--oc-bg)}
 .passed-campaign{display:grid;gap:8px}
 .passed-campaign h3{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;color:var(--oc-ink-soft)}
