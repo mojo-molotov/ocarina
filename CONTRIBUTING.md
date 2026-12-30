@@ -26,7 +26,7 @@ When you change what a user of Ocarina writes:
 
 1. change the three examples in the same pull request;
 2. change the pages of The Melody of Ocarina that show it;
-3. write it in `CHANGELOG.md`, under `Unreleased`.
+3. write it in `CHANGELOG.md`, under `## Unreleased`, above the last version. Add this heading when it is not there: each release takes it away, and it never stays empty.
 
 ## Two versions
 

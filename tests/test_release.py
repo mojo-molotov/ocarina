@@ -121,6 +121,21 @@ def test_no_change_is_no_version(repo: Path) -> None:
         release.bump(repo, "1.1.0")
 
 
+def test_a_release_leaves_no_unreleased_heading(repo: Path) -> None:
+    release.bump(repo, "1.1.0")
+    changelog = repo / "CHANGELOG.md"
+    assert "Unreleased" not in changelog.read_text("utf-8")
+    assert release.problems(repo) == []
+
+    _edit(changelog, "# Changelog\n", "# Changelog\n\n## Unreleased\n")
+    assert release.problems(repo) == [release.EMPTY_UNRELEASED]
+
+
+def test_the_real_changelog_has_no_empty_unreleased_heading() -> None:
+    changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
+    assert release.empty_unreleased(changelog) == []
+
+
 @pytest.mark.parametrize(
     ("old", "new", "expected"),
     [
@@ -220,7 +235,7 @@ def test_each_readme_has_one_link_to_what_is_new(repo: Path) -> None:
     for version in ("1.1.0", "1.2.0"):
         release.bump(repo, version)
         changelog = repo / "CHANGELOG.md"
-        _edit(changelog, "## Unreleased\n", "## Unreleased\n\n- More.\n")
+        _edit(changelog, "# Changelog\n", "# Changelog\n\n## Unreleased\n\n- More.\n")
     after = (repo / "README.md").read_text("utf-8")
     assert len(after.splitlines()) == len(before.splitlines())
     today = datetime.now(UTC).date().isoformat()
