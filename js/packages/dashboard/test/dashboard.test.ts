@@ -410,6 +410,11 @@ describe('build', () => {
     assert.ok(page.indexOf('Flaky pass') < page.indexOf('Clean pass'));
     assert.match(page, /<details\s+class="passed-group"[^>]*>/);
     assert.doesNotMatch(page, /<details\s+class="passed-group"[^>]*\bopen\b/);
+    // Its bar says how to open it, and how to fold it again.
+    const bar = /<summary class="passed-summary">[\s\S]*?<\/summary>/.exec(page)?.[0] ?? '';
+    assert.match(bar, /class="when-closed">Show</);
+    assert.match(bar, /class="when-open">Hide</);
+    assert.match(bar, /class="chev" aria-hidden="true">›</);
     // Failed test highlights its failing step and screenshot.
     assert.match(page, /Stopped at step 2/);
     assert.match(page, /Step 2 \(at failure\)/);
@@ -658,6 +663,28 @@ describe('build', () => {
     assert.match(page, />99% similar</);
     assert.match(page, /2 of 3 screenshots look almost the same/);
     assert.match(page, /Open them to be sure/);
+  });
+
+  test('speaks of one similar screenshot in the singular', async () => {
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const cases = [
+      ['../a.png', /1 of 2 screenshots is identical to the one before/],
+      ['../b.png', /1 of 2 screenshots looks almost the same as the one before/],
+    ] as const;
+    for (const [second, expected] of cases) {
+      const screenshots = ['../a.png', second].map((path, i) => ({
+        path,
+        at: at(i),
+        attempt: 1,
+        step: 1,
+      }));
+      await buildDashboard({
+        inputs: [await save(aRun('r', [aTest('t', { screenshots })]))],
+        output,
+      });
+      assert.match(await read('index.html'), expected);
+    }
   });
 
   test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
