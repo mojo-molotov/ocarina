@@ -30,6 +30,11 @@ EXAMPLES = (
 PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
 DASHBOARD = "js/packages/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
+# Read quickly, an empty heading seems to cover the versions below it.
+EMPTY_UNRELEASED = (
+    "CHANGELOG.md has nothing under Unreleased: take the heading out. "
+    "The next change to write puts it back."
+)
 # One link in each README, replaced at each version: the README never grows with them.
 NEWS = re.compile(r"\[What's new in [^\]]+\]\([^)]+\)")
 NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
@@ -185,7 +190,7 @@ def bump(root: Path, version: str) -> None:
     replace_once(
         changelog,
         re.compile(r"^## Unreleased\n", re.MULTILINE),
-        f"## Unreleased\n\n## {version} ({today})\n",
+        f"## {version} ({today})\n",
     )
     replace_once(root / "README.md", NEWS, news("CHANGELOG.md", f"{version} ({today})"))
     for example in EXAMPLES:
@@ -260,6 +265,11 @@ def crowded_readme(root: Path, folder: str, version: str) -> list[str]:
     return found
 
 
+def empty_unreleased(changelog: str) -> list[str]:
+    """Say when the changelog has the heading of pending changes, and none under it."""
+    return [EMPTY_UNRELEASED] if section(changelog, "Unreleased") == "" else []
+
+
 def problems(root: Path) -> list[str]:
     """Say everything that prevents this version from going out."""
     version = current_version(root)
@@ -293,7 +303,9 @@ def problems(root: Path) -> list[str]:
     if forgotten := forgotten_dashboard(root):
         found.append(forgotten)
 
-    notes = section((root / "CHANGELOG.md").read_text("utf-8"), version)
+    changelog = (root / "CHANGELOG.md").read_text("utf-8")
+    found += empty_unreleased(changelog)
+    notes = section(changelog, version)
     if notes is None:
         found.append(f"CHANGELOG.md says nothing about {version}.")
         return found

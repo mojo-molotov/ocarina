@@ -2,8 +2,6 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
-## Unreleased
-
 ## 1.2.2 (2026-12-30)
 
 - **Dashboard 0.2.0**: it keeps 5 runs by default, not 20, with new limits by age and by size, and the screenshots swipe on a phone. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#020)
