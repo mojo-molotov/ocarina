@@ -31,7 +31,9 @@ When you change what a user of Ocarina writes:
 ## Two versions
 
 - **Ocarina**: the Python package and the examples. The `Release` workflow writes it with `python tooling/release.py bump 1.2.0`, and each example then asks for exactly that Ocarina. The pages of the Symphony that name the current version follow too.
-- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request. A release publishes it only if npm doesn't have that version yet.
+- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request, and write what changed in its own `CHANGELOG.md`. A release publishes it only if npm doesn't have that version yet.
+
+Each README has one link to what is new, which these commands replace. The rest goes in the changelogs: PyPI and npm show the READMEs, which must not grow with the versions. The `Release` workflow refuses a README that names a version anywhere else.
 
 `python tooling/release.py check` says what is missing, a dashboard that changed without a new version included. It also wants one line for each book in the changelog: what changed in it, or why nothing had to.
 

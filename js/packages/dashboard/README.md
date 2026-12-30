@@ -2,19 +2,13 @@
 
 Turns the runs of [Ocarina](https://github.com/mojo-molotov/ocarina) into a static site: results, screenshots, flaky tests, browser crashes, warnings. No server, no dependency.
 
+[Live demos](https://mojo-molotov.github.io/ocarina/demos/) · [What's new in 0.2.0](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#020)
+
 ```bash
 npx @ocarina/dashboard .reports/runs --output site
 ```
 
-Open `site/index.html`. Build again into the same folder after the next run: the previous runs stay, 5 by default.
-
-## How long the runs stay
-
-- `--keep 50`: the 50 latest runs. `--keep all`: every run.
-- `--keep-days 30`: also removes the runs that started more than 30 days ago. The latest run always stays. `--keep-days all` takes this limit away.
-- `--keep-mb 900`: also removes the oldest runs until the site is at most 900 MB. The latest run always stays, with a warning when it is over the limit alone. `--keep-mb all` takes this limit away.
-
-The site remembers all three: the next build follows them without the options. Each build says how many runs it removed. It only removes them from the site: the manifests stay where they are, so a build with a higher limit brings back the runs whose manifests and screenshots you still have.
+Open `site/index.html`. Build again into the same folder after the next run: the previous runs stay, 5 by default. `--keep 50`, `--keep-days 30` and `--keep-mb 900` set other limits, `all` takes one away, and the site remembers them. The manifests are never removed.
 
 When there are more workers than tests in a suite, Ocarina adds copies: `[COPY 1] Login`. The pages show them with an icon and a number. `--no-copy-badges`, or `copyBadges: false` in `buildDashboard`, leaves the names as they are.
 

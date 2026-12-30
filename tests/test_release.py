@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -40,7 +41,10 @@ def repo(tmp_path: Path) -> Path:
     files = [
         "pyproject.toml",
         "js/package-lock.json",
+        "README.md",
         "js/packages/dashboard/package.json",
+        "js/packages/dashboard/README.md",
+        "js/packages/dashboard/CHANGELOG.md",
         *release.SYMPHONY_PAGES,
     ]
     for example in release.EXAMPLES:
@@ -72,6 +76,12 @@ def repo(tmp_path: Path) -> Path:
     ):
         subprocess.run([*git, *command], cwd=tmp_path, check=True)
     return tmp_path
+
+
+def _bump_dashboard(repo: Path, version: str) -> None:
+    release.bump_dashboard(repo, version)
+    log = repo / "js/packages/dashboard/CHANGELOG.md"
+    log.write_text(f"{log.read_text('utf-8')}\n## {version}\n\n- New.\n", "utf-8")
 
 
 def _edit(path: Path, old: str, new: str) -> None:
@@ -177,7 +187,7 @@ def test_an_example_left_behind_is_seen(repo: Path) -> None:
 
 def test_the_dashboard_has_its_own_version(repo: Path) -> None:
     release.bump(repo, "1.1.0")
-    release.bump_dashboard(repo, "7.0.0")
+    _bump_dashboard(repo, "7.0.0")
 
     assert release.current_version(repo) == "1.1.0"
     assert release.dashboard_version(repo) == "7.0.0"
@@ -201,8 +211,58 @@ def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
     page.write_text("new", "utf-8")
     (problem,) = release.problems(repo)
     assert "changed since 1.0.1" in problem
-    release.bump_dashboard(repo, "7.0.0")
+    _bump_dashboard(repo, "7.0.0")
     assert release.problems(repo) == []
+
+
+def test_each_readme_has_one_link_to_what_is_new(repo: Path) -> None:
+    before = (repo / "README.md").read_text("utf-8")
+    for version in ("1.1.0", "1.2.0"):
+        release.bump(repo, version)
+        changelog = repo / "CHANGELOG.md"
+        _edit(changelog, "## Unreleased\n", "## Unreleased\n\n- More.\n")
+    after = (repo / "README.md").read_text("utf-8")
+    assert len(after.splitlines()) == len(before.splitlines())
+    today = datetime.now(UTC).date().isoformat()
+    assert after.count("What's new in") == 1
+    assert f"[What's new in 1.2.0](https://github.com/{release.REPOSITORY}" in after
+    assert f"/CHANGELOG.md#120-{today})" in after
+
+
+@pytest.mark.parametrize("folder", ["", "js/packages/dashboard/"])
+@pytest.mark.parametrize(
+    "more",
+    ["New in 1.0.5: tags.", "See the [changelog](CHANGELOG.md).", "## What's new"],
+)
+def test_a_readme_that_tells_the_versions_is_refused(
+    repo: Path, folder: str, more: str
+) -> None:
+    release.bump(repo, "1.1.0")
+    readme = repo / f"{folder}README.md"
+    lines = len(readme.read_text("utf-8").splitlines())
+    readme.write_text(f"{readme.read_text('utf-8')}{more}\n", "utf-8")
+    (problem,) = release.problems(repo)
+    assert problem.startswith(f"{folder}README.md, line {lines + 1}: only the")
+
+
+def test_a_readme_without_the_right_link_is_refused(repo: Path) -> None:
+    release.bump(repo, "1.1.0")
+    _edit(repo / "README.md", "What's new in 1.1.0", "What's new in 1.0.0")
+    found = release.problems(repo)
+    assert found[0].startswith(
+        "README.md must have this link, once: [What's new in 1.1"
+    )
+
+
+def test_the_dashboard_says_what_changed(repo: Path) -> None:
+    release.bump(repo, "1.1.0")
+    release.bump_dashboard(repo, "7.0.0")
+    readme = (repo / "js/packages/dashboard/README.md").read_text("utf-8")
+    assert "[What's new in 7.0.0]" in readme
+    assert "/js/packages/dashboard/CHANGELOG.md#700)" in readme
+    assert release.problems(repo) == [
+        "js/packages/dashboard/CHANGELOG.md says nothing about 7.0.0."
+    ]
 
 
 def test_links_point_to_the_release(tmp_path: Path) -> None:
