@@ -1,7 +1,11 @@
 # Runs the suite, then publishes its dashboard on GitHub Pages.
 # Copy it to .github/workflows/, and choose "GitHub Actions" in Settings > Pages.
 #
-# The site is public if the repository is. Hide the secrets on the screenshots first.
+# GitHub replaces the whole site each time. The previous runs wait on a branch of their own,
+# "dashboard-history": the workflow creates it, and replaces its only commit after each run.
+#
+# The site is public if the repository is, and so is that branch. Hide the secrets on the
+# screenshots first.
 name: Tests and dashboard
 
 on:
@@ -21,44 +25,86 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
 
       # Your own steps: install the suite, then run it. main.py calls
       # generate_run_manifest, with output_dir=".reports/runs".
       - run: pip install . && playwright install --with-deps chromium
       - run: python -u src/main.py --browser chromium --workers 3
 
-      # The previous runs. The cache goes away after 7 days without a build: the
-      # dashboard then starts again with this run.
-      - if: ${{ !cancelled() }}
-        uses: actions/cache/restore@v5
-        with:
-          path: site
-          key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: dashboard-
-
       # Red tests are the first thing to publish: never only on success.
       - if: ${{ !cancelled() }}
-        run: npx --yes @ocarina/dashboard@latest .reports/runs --output site
-      # Saved by hand: actions/cache alone keeps nothing when a test is red.
-      - if: ${{ !cancelled() }}
-        uses: actions/cache/save@v5
+        uses: actions/upload-artifact@v7
         with:
-          path: site
-          key: dashboard-${{ github.run_id }}-${{ github.run_attempt }}
-      - if: ${{ !cancelled() }}
-        uses: actions/upload-pages-artifact@v4
+          name: reports
+          # The manifests, and the folder where your suite saves its screenshots.
+          path: |
+            .reports
+            .screenshots
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Apart from the tests: only this job can write to the repository.
+  dashboard:
+    needs: tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      BRANCH: dashboard-history
+      REMOTE: ${{ github.server_url }}/${{ github.repository }}.git
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: reports
+
+      - name: Get the previous runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="${REMOTE/:\/\//://x-access-token:$GH_TOKEN@}"
+          code=0
+          git ls-remote --exit-code "$remote" "refs/heads/$BRANCH" || code=$?
+          case "$code" in
+            0) git clone --quiet --depth 1 --branch "$BRANCH" "$remote" site && rm -rf site/.git ;;
+            2) echo 'No previous runs: this is the first one.' ;;
+            # Not reachable is not empty: going on would replace the history with this run.
+            *) exit "$code" ;;
+          esac
+
+      # 5 runs by default: add --keep <n> or --keep-days <n> to change it. GitHub Pages holds 1 GB.
+      - run: npx --yes @ocarina/dashboard@latest .reports/runs --output site --keep-mb 900
+
+      - name: Keep the runs on their branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="${REMOTE/:\/\//://x-access-token:$GH_TOKEN@}"
+          cd site
+          git init --quiet
+          git add --all --force
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet --message "Dashboard of run $GITHUB_RUN_ID"
+          git push --quiet --force "$remote" "HEAD:refs/heads/$BRANCH"
+          rm -rf .git
+
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
   publish:
-    needs: tests
-    if: ${{ !cancelled() }}
+    needs: dashboard
+    if: ${{ !cancelled() && needs.dashboard.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

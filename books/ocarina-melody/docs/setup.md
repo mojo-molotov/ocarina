@@ -611,7 +611,7 @@ run_plugins(
 ```
 
 Once the run is over, open `.reports/dashboard/index.html` in a browser: no server is needed. The next runs will be added to the same site, which
-keeps the last twenty by default.
+keeps the last five by default.
 
 > ℹ️ If the dashboard isn't installed, or if it fails, the logs say so and the run goes on. A report never makes the tests fail.
 

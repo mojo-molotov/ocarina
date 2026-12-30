@@ -134,13 +134,15 @@ def generate_dashboard(
 ) -> None: ...
 ```
 
-The site needs no server: open its `index.html`, and you see the results, the screenshots, the flaky tests, the browsers that crashed and the warnings. Build it again into the same folder after the next run, and the previous runs stay there. It keeps twenty by default.
+The site needs no server: open its `index.html`, and you see the results, the screenshots, the flaky tests, the browsers that crashed and the warnings. Build it again into the same folder after the next run, and the previous runs stay there. It keeps five by default, and remembers the limits you give it.
 
 `options` passes these settings on to the dashboard:
 
 | Option             | Effect                                                          |
 | ------------------ | --------------------------------------------------------------- |
-| `--keep <n>`       | How many runs to keep                                           |
+| `--keep <n>`       | How many runs to keep, or `all`                                 |
+| `--keep-days <n>`  | Also removes the runs older than `n` days, except the latest    |
+| `--keep-mb <n>`    | Also removes the oldest runs, until the site is at most `n` MB  |
 | `--theme <file>`   | The title, the colors and the fonts, in a JSON file             |
 | `--note <text>`    | A sentence at the top of every page                             |
 | `--no-copy-badges` | Leaves `[COPY 1]` in the names, instead of an icon and a number |
@@ -170,3 +172,5 @@ Either way, mask the full-page shot **and** the plain one. Ocarina falls back to
 **The paths.** A Python traceback contains the full path of the files, and often the name of the account: `/Users/igor/projects/…`. In CI, that name tells nobody anything. From your own machine, think before you publish.
 
 As for the publishing itself, [`pages.yml`](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/examples/pages.yml) is a ready-made GitHub Actions workflow. It publishes the site even when tests failed, since that's precisely when you need it.
+
+GitHub replaces the whole site each time it is published, so the previous runs have to be kept somewhere else. The workflow keeps them on a branch of their own, `dashboard-history`. That branch has a single commit, replaced after each run: a run that leaves the dashboard leaves the branch too.

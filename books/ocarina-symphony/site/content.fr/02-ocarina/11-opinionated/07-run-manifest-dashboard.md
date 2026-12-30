@@ -134,13 +134,15 @@ def generate_dashboard(
 ) -> None: ...
 ```
 
-Le site n'a pas besoin de serveur&nbsp;: on ouvre son `index.html`, et on y voit les résultats, les captures, les tests instables, les navigateurs qui ont planté et les avertissements. Si l'on reconstruit le site dans le même dossier après le run suivant, les anciens runs y restent. Il en garde vingt par défaut.
+Le site n'a pas besoin de serveur&nbsp;: on ouvre son `index.html`, et on y voit les résultats, les captures, les tests instables, les navigateurs qui ont planté et les avertissements. Si l'on reconstruit le site dans le même dossier après le run suivant, les anciens runs y restent. Il en garde cinq par défaut, et retient les limites qu'on lui donne.
 
 `options` transmet ces réglages au dashboard&nbsp;:
 
 | Option              | Effet                                                               |
 | ------------------- | ------------------------------------------------------------------- |
-| `--keep <n>`        | Le nombre de runs à garder                                          |
+| `--keep <n>`        | Le nombre de runs à garder, ou `all`                                |
+| `--keep-days <n>`   | Retire aussi les runs de plus de `n` jours, sauf le dernier         |
+| `--keep-mb <n>`     | Retire aussi les plus anciens runs, pour un site d'au plus `n` Mo   |
 | `--theme <fichier>` | Le titre, les couleurs et les polices, dans un fichier JSON         |
 | `--note <texte>`    | Une phrase en haut de chaque page                                   |
 | `--no-copy-badges`  | Laisse `[COPY 1]` dans les noms, au lieu d'une icône et d'un numéro |
@@ -170,3 +172,5 @@ Dans les deux cas, il faut masquer la capture de la page entière **et** la capt
 **Les chemins.** Une trace d'erreur Python contient le chemin complet des fichiers, et souvent le nom du compte&nbsp;: `/Users/igor/projets/…`. En CI, ce nom n'apprend rien à personne. Depuis sa propre machine, on réfléchit avant de publier.
 
 Pour la publication elle-même, [`pages.yml`](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/examples/pages.yml) est un workflow GitHub Actions tout prêt. Il publie le site même quand des tests ont échoué, car c'est justement là qu'on en a besoin.
+
+GitHub remplace tout le site à chaque publication. Les anciens runs doivent donc être gardés ailleurs. Le workflow les garde sur une branche à part, `dashboard-history`. Cette branche n'a qu'un seul commit, remplacé après chaque run&nbsp;: un run qui quitte le dashboard quitte aussi la branche.

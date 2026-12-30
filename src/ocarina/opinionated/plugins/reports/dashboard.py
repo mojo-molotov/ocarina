@@ -46,9 +46,11 @@ def generate_dashboard(  # noqa: PLR0913
 
     Args:
         manifests_dir: Where ``generate_run_manifest`` writes.
-        output_dir:    Where the site goes. The previous runs stay there.
+        output_dir:    Where the site goes. The latest runs stay there, 5 by
+                       default: see ``--keep``.
         logger:        Logger for progress and error reporting.
-        options:       ``--theme``, ``--keep`` or ``--no-copy-badges``.
+        options:       ``--keep``, ``--keep-days``, ``--keep-mb``, ``--theme``,
+                       ``--note`` or ``--no-copy-badges``.
         command:       Another way to call the dashboard. Default: the version in
                        the project's ``node_modules``.
         timeout:       Seconds before giving up. Default: 300.

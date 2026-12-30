@@ -4,9 +4,15 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+- **Dashboard, breaking**: it keeps 5 runs by default, not 20. The next build of a site without `--keep` removes the others: pass `--keep 20` to keep them.
+- **Dashboard**: `--keep-days` also removes the runs that are too old, `--keep-mb` keeps the site under a size, `--keep all` removes none, the site remembers these limits, and each build says how many runs it removed.
+
+- **Dashboard on GitHub Pages**: the example workflow keeps the previous runs on a branch, `dashboard-history`, and no longer in a cache that goes away after 7 days.
+
 ### Books
 
-- Symphony: the front page of the site, and what a release writes in this book.
+- Melody: how many runs the dashboard keeps.
+- Symphony: the front page of the site, what a release writes in this book, and how long the dashboard keeps the runs.
 
 ## 1.2.1 (2026-12-29)
 
