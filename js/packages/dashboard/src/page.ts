@@ -327,8 +327,8 @@ const similarityNote = (similar: number, total: number, identical: boolean): Htm
       <p class="sim-title">
         ${
           identical
-            ? `${String(similar)} of ${String(total)} screenshots are identical to the one before`
-            : `${String(similar)} of ${String(total)} screenshots look almost the same as the one before`
+            ? `${String(similar)} of ${String(total)} screenshots ${similar === 1 ? 'is' : 'are'} identical to the one before`
+            : `${String(similar)} of ${String(total)} screenshots ${similar === 1 ? 'looks' : 'look'} almost the same as the one before`
         }
       </p>
       <p>

@@ -4,6 +4,8 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+- **Dashboard 0.1.1**: the note on similar screenshots uses the singular when there is only one (“1 of 2 screenshots is identical”).
+
 ### Books
 
 - Symphony: the front page of the site, and what a release writes in this book.

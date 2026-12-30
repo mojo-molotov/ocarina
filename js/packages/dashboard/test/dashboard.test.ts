@@ -660,6 +660,28 @@ describe('build', () => {
     assert.match(page, /Open them to be sure/);
   });
 
+  test('speaks of one similar screenshot in the singular', async () => {
+    await writeFile(join(folder, 'a.png'), aPng());
+    await writeFile(join(folder, 'b.png'), aPng(1));
+    const cases = [
+      ['../a.png', /1 of 2 screenshots is identical to the one before/],
+      ['../b.png', /1 of 2 screenshots looks almost the same as the one before/],
+    ] as const;
+    for (const [second, expected] of cases) {
+      const screenshots = ['../a.png', second].map((path, i) => ({
+        path,
+        at: at(i),
+        attempt: 1,
+        step: 1,
+      }));
+      await buildDashboard({
+        inputs: [await save(aRun('r', [aTest('t', { screenshots })]))],
+        output,
+      });
+      assert.match(await read('index.html'), expected);
+    }
+  });
+
   test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
     await writeFile(join(folder, 'step1.png'), PNG);
     await writeFile(join(folder, 'step2.png'), Buffer.concat([PNG, Buffer.from([1])]));
