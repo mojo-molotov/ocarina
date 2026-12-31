@@ -64,6 +64,9 @@ exclude = ["**/.venv/**", "**/bin/**", "**/__init__.py", "**/__bypass_linter__",
 "tooling/**" = ["INP001", "T201", "TRY301"]
 "tests/test_check_llms.py" = ["INP001"]
 "tests/test_release.py" = ["INP001"]
+"tests/conftest.py" = ["INP001"]
+"tests/test_allure_labels.py" = ["INP001"]
+"tests/test_github_actions.py" = ["INP001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

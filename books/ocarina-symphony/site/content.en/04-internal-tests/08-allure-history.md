@@ -64,12 +64,9 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Setup Bun
-      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-
     - name: Install Allure
       shell: bash
-      run: bun add -g allure@3.9.0
+      run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
 
     - name: Restore Allure history
       shell: bash
@@ -92,8 +89,8 @@ runs:
       shell: bash
       run: |
         echo "📊 Generating report..."
-        # Output dir, historyPath and categories come from allurerc.mjs.
-        allure generate "${{ inputs.results-dir }}" \
+        # The environments, the history and the categories come from allurerc.mjs.
+        node "$GITHUB_ACTION_PATH/node_modules/allure/cli.js" generate "${{ inputs.results-dir }}" \
           --output "${{ inputs.report-dir }}"
 
     - name: Save history
@@ -101,13 +98,20 @@ runs:
       # … pushes the new history.jsonl to the allure-history branch …
 ```
 
-1. **Setup Bun** (Bun installs `allure` faster than npm).
-2. **Install Allure CLI** (`bun add -g allure@3.9.0` — the Allure 3 "Awesome" report).
-3. **Restore history**: clones the `allure-history` branch and copies its `history.jsonl` back to the repo root. If the branch doesn't exist (first run), `|| echo "⚠️ First run"` stays silent.
-4. **Generate report**: `allure generate` (output dir, `historyPath` and categories all come from `allurerc.mjs` — no more `-o`/`--clean` flags; `--clean` was removed in Allure 3).
-5. **Save history**: pushes the new `history.jsonl` onto the `allure-history` branch.
+1. **Install Allure**: `npm ci`, from the `package.json` beside the action. Dependabot follows the version there, and `make generate-allure` uses the same one on your computer.
+2. **Restore history**: clones the `allure-history` branch and copies its `history.jsonl` back to the repo root. If the branch doesn't exist (first run), `|| echo "⚠️ First run"` stays silent.
+3. **Generate report**: `allure generate` (output dir, `historyPath` and categories all come from `allurerc.mjs` — no more `-o`/`--clean` flags; `--clean` was removed in Allure 3).
+4. **Save history**: pushes the new `history.jsonl` onto the `allure-history` branch.
 
-> **Allure 2 → 3.** Before this, the pipeline pinned `allure-commandline@2.41.0` and the GitHub Pages report was stuck on the legacy Allure 2 UI. The history mechanism changed substantially across the major version: Allure 3 reads and appends to a single `history.jsonl` file (configured by `historyPath` in `allurerc.mjs`) instead of Allure 2's manually-copied `history/` folder. Allure 2 trend history is incompatible with the JSONL format, so trends restart on the first Allure 3 build and rebuild over subsequent runs.
+## One environment per machine
+
+The CI runs every test on two systems and two versions of Python. Without a label, Allure takes these four results for **retries of a single test**, and shows only one.
+
+- `tests/conftest.py` labels every result with its system (`os`) and its Python (`python`).
+- `allurerc.mjs` reads these labels and makes one environment per pair, "Linux · Python 3.14" for example. A new Python in the matrix needs no change.
+- The action ends with a check: a result without an environment fails the job.
+
+The report then has a menu to choose the environment, and a chart of the problems by environment.
 
 ## `allure-history-push`
 
@@ -141,7 +145,7 @@ The report stays available for 90 days on GitHub, so `pages.yml` can put a corre
 
 ## `allurerc.mjs`
 
-With Allure 3, the standalone `categories.json` is gone. Configuration — output dir, history path and the failure categories — lives in a single `allurerc.mjs` config file the Allure CLI loads. The categories were ported straight from the former `categories.json`: Allure 2's `matchedStatuses` / `messageRegex` map to `matchers.statuses` / `matchers.message` (which accepts a `RegExp`).
+The configuration lives in one file, `allurerc.mjs`, which the Allure CLI loads:
 
 ```javascript
 // allurerc.mjs — Allure 3 configuration.
@@ -149,6 +153,9 @@ export default {
   name: "Ocarina",
   output: "allure-report",
   historyPath: "./history.jsonl",
+  historyLimit: 20,
+  environments, // read from the labels of the results
+  // … the variables of the run, the charts and the reading of the results …
   plugins: {
     awesome: {
       options: { reportName: "Ocarina" },
@@ -174,7 +181,7 @@ export default {
 };
 ```
 
-A plain object is exported on purpose, rather than `defineConfig` from the `allure` package: with a global install (`bun add -g allure`) that import isn't guaranteed to resolve from the config file, so avoiding it keeps the config working in CI and locally alike.
+A plain object is exported on purpose, rather than `defineConfig` from the `allure` package: that import isn't guaranteed to resolve from the root of the repository.
 
 ```makefile
 .PHONY: test

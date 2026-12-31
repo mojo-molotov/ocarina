@@ -29,11 +29,13 @@ echo 'pnpm audit, the Melody:'
   if .advisories == null then error("no answer from pnpm audit") else . end
   | [.advisories[] | "  \(.severity) \(.module_name) \(.findings[0].version), fixed in \(.patched_versions)\n     \(.title)\n     brought by \(.findings[0].paths[0])"]
   | if length == 0 then "  none" else .[] end'
-echo 'npm audit, the dashboard:'
-(cd "$root/js" && npm audit --package-lock-only --json || true) | jq --raw-output '
-  if .vulnerabilities == null then error("no answer from npm audit") else . end
-  | [.vulnerabilities[] | "  \(.severity) \(.name) \(.range)"]
-  | if length == 0 then "  none" else .[] end'
+for folder in js .github/actions/allure-history; do
+  echo "npm audit, $folder:"
+  (cd "$root/$folder" && npm audit --package-lock-only --json || true) | jq --raw-output '
+    if .vulnerabilities == null then error("no answer from npm audit") else . end
+    | [.vulnerabilities[] | "  \(.severity) \(.name) \(.range)"]
+    | if length == 0 then "  none" else .[] end'
+done
 
 echo 'Overrides, which we never add:'
 git -C "$root" grep --line-number --extended-regexp '^ *"?(overrides|resolutions)"? *:' -- '*package.json' '*pnpm-workspace.yaml' | sed 's/^/  /' || echo '  none'
