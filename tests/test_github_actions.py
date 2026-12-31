@@ -69,3 +69,11 @@ def test_dependabot_follows_what_we_pin() -> None:
         '"/.github/actions/allure-history"',
     ):
         assert followed in config
+
+
+def test_a_release_only_uses_locked_tools() -> None:
+    release = (_ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    assert re.findall(r"pip install.*|npm install.*|uvx.*|npx.*", release) == [], (
+        "take the tool from uv.lock, or from a package-lock.json"
+    )
+    assert "--no-isolation" in release, "build would fetch the last hatchling"

@@ -71,6 +71,23 @@ npm can take a few minutes to serve a new version to everyone.
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
+### A bad release
+
+**Never delete a version**: it breaks the projects that ask for it, and its number can never be used again. Withdraw it, then release a fix. The tag and the GitHub release stay: write a warning at the top of the release, with the version to use instead.
+
+**Ocarina, on PyPI**: [yank it](https://docs.pypi.org/project-management/yanking/). On the page that manages the project, "Options" next to the release, then "Yank", with the reason. `pip install ocarina` then takes the version before. Whoever asks for exactly this one still gets it, with a warning: our examples do, until the next release.
+
+**The dashboard, on npm**: put `latest` back on the last good version, then [deprecate](https://docs.npmjs.com/deprecating-and-undeprecating-packages-or-package-versions) the bad one. npm asks for your second factor.
+
+```sh
+npm dist-tag add @ocarina/dashboard@0.2.1 latest
+npm deprecate @ocarina/dashboard@0.3.0 "Broken: use 0.2.1"
+```
+
+**The books**: they stay those of the last release. To correct a page before the next one, see "The site" below.
+
+**Then the fix**, as any other release. A new version of the dashboard takes `latest` again by itself.
+
 ## The `allure-history` branch
 
 The CI writes the history of the test reports there. **Never open a pull request from it or to it**: it holds no code, so there is nothing to merge, and the repository deletes the branch of a pull request once it is merged. The history would go with it. GitHub refuses such a pull request today, because the branch shares no history with `main`: do not work around that.

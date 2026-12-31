@@ -41,6 +41,16 @@ dev = [
     "build>=1.4.2",
     "prysk>=0.20.0",
 ]
+# What makes the published files, at the versions of uv.lock: see the job "pack" of release.yml.
+release = [
+    "build>=1.4.2",
+    "hatchling>=1.26",
+    "twine>=7.0.0",
+]
+
+# Never installed together: prysk, for the tests, holds back what twine needs.
+[tool.uv]
+conflicts = [[{ group = "dev" }, { group = "release" }]]
 
 [tool.ruff.lint]
 select = ["ALL"]

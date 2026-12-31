@@ -3,12 +3,14 @@
 #
 #   tooling/check-example.sh ocarina-example dist/ocarina-1.2.0-py3-none-any.whl
 #
-# The second argument is the Ocarina to check it with: a wheel, or a folder.
+# The second argument is the Ocarina to check it with: a wheel, or a folder. Without it, PyPI gives the version that
+# the example asks for.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 example="$1"
-ocarina="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+ocarina=()
+if [ $# -gt 1 ]; then ocarina=("$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"); fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -22,7 +24,7 @@ git add --all
 if [ -d .venv/Scripts ]; then bin=.venv/Scripts; else bin=.venv/bin; fi
 "$bin/python" -m pip install --quiet --upgrade pip
 # Both at once: the example can ask for a version that is not on PyPI yet.
-"$bin/python" -m pip install --quiet "$ocarina" . --group dev
+"$bin/python" -m pip install --quiet ${ocarina[@]+"${ocarina[@]}"} . --group dev
 "$bin/python" -m pip check
 export PATH="$work/$bin:$PATH" PYTHONUTF8=1
 

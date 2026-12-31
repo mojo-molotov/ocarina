@@ -4,7 +4,7 @@ name: Release
 #
 #     nothing new in pyproject.toml ── release + a version ──> version: a branch, to open as a pull request
 #     a new version is merged ──> pack ──> verify ── release ──> publish: npm (staged), PyPI, npm (approved by a person), tag, GitHub release
-#                                                                  └──> pages: the books ──> published: read back
+#                                                                  └──> pages: the books ──> published: read back ──> installed
 #
 # A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
 # PyPI and npm trust this file by its name, and the "pypi" and "npm" environments: no token is kept.
@@ -136,10 +136,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+      # Every tool at the version and the hash of uv.lock. "--no-isolation" keeps "build" from fetching the last hatchling.
       - name: Build the Python package
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/release-tools
         run: |
-          pip install build twine
-          python -m build --outdir dist/python
+          uv sync --locked --only-group release --no-build
+          export PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
+          python -m build --no-isolation --outdir dist/python
           twine check --strict dist/python/*
       - name: Only Ocarina goes into the Python package
         run: |
@@ -374,3 +383,25 @@ jobs:
       - run: python tooling/published.py "$VERSION" dist
         env:
           VERSION: ${{ needs.plan.outputs.version }}
+
+  # As a user does, from PyPI and npm: each example asks for the exact version that was just published.
+  installed:
+    name: Install from PyPI and npm
+    needs: published
+    if: ${{ !cancelled() && needs.published.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: bash tooling/check-example.sh ocarina-example
+      - run: bash tooling/check-dashboard.sh "@ocarina/dashboard@$(jq --raw-output .version js/packages/dashboard/package.json)"

@@ -2,6 +2,14 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## Unreleased
+
+- **Releases**: the tools that build the Python package are pinned, and the workflow installs what it published from PyPI and npm.
+
+### Books
+
+- Symphony: how a release is built and checked, and the dashboard on Node.js 26 everywhere.
+
 ## 1.2.4 (2026-12-31)
 
 - **Dashboard 0.3.0**: it needs Node.js 26, no longer 24. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#030)
