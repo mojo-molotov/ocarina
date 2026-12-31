@@ -3,8 +3,12 @@ MAKEFLAGS += --silent
 # Installs what uv.lock says when it is missing, then runs in .venv: nothing to activate.
 RUN := uv run --locked
 
-ALLURE_RESULTS ?= allure-results
+export ALLURE_RESULTS ?= allure-results
 ALLURE_REPORT ?= allure-report
+
+# The same Allure as the CI's, whatever is installed on this machine.
+ALLURE_DIR := .github/actions/allure-history
+ALLURE := node $(ALLURE_DIR)/node_modules/allure/cli.js
 
 .PHONY: all
 all:
@@ -41,28 +45,32 @@ test: cram-test
 	@echo "Running tests..."
 	$(RUN) pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 
+.PHONY: install-allure
+install-allure:
+	npm ci --ignore-scripts --no-audit --no-fund --prefix $(ALLURE_DIR)
+
 .PHONY: generate-allure
-generate-allure:
+generate-allure: install-allure
 	@echo "Generating Allure report..."
-	allure generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT)
+	$(ALLURE) generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT)
 	@echo "Report generated in $(ALLURE_REPORT)/"
 
 .PHONY: serve-allure
-serve-allure:
+serve-allure: install-allure
 	@echo "Opening Allure report..."
 ifeq ($(OS),Windows_NT)
 	@if exist $(ALLURE_REPORT) ( \
-		allure open $(ALLURE_REPORT) \
+		$(ALLURE) open $(ALLURE_REPORT) \
 	) else ( \
 		echo No report found, generating from results... & \
-		allure generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT) --open \
+		$(ALLURE) generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT) --open \
 	)
 else
 	@if [ -d $(ALLURE_REPORT) ]; then \
-		allure open $(ALLURE_REPORT); \
+		$(ALLURE) open $(ALLURE_REPORT); \
 	else \
 		echo "No report found, generating from results..."; \
-		allure generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT) --open; \
+		$(ALLURE) generate $(ALLURE_RESULTS) -o $(ALLURE_REPORT) --open; \
 	fi
 endif
 

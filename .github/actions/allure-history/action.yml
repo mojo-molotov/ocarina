@@ -15,12 +15,10 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Setup Bun
-      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-
+    # Its version is in the package.json beside this file, where Dependabot follows it.
     - name: Install Allure
       shell: bash
-      run: bun add -g allure@3.9.0
+      run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
 
     - name: Restore Allure history
       shell: bash
@@ -45,10 +43,12 @@ runs:
 
     - name: Generate Allure report
       shell: bash
+      env:
+        ALLURE_RESULTS: ${{ inputs.results-dir }}
       run: |
         echo "📊 Generating report..."
-        # Output dir, historyPath and categories come from allurerc.mjs.
-        allure generate "${{ inputs.results-dir }}" \
+        # The environments, the history and the categories come from allurerc.mjs.
+        node "$GITHUB_ACTION_PATH/node_modules/allure/cli.js" generate "${{ inputs.results-dir }}" \
           --output "${{ inputs.report-dir }}"
 
     - name: Save history
@@ -89,8 +89,22 @@ runs:
         echo "✅ History updated"
 
     - name: Upload report artifact
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: allure-report
         path: ${{ inputs.report-dir }}
         retention-days: 90 # the site is published again from it
+
+    # A result without its system or its Python lands in Allure's "default" environment, where the machines hide
+    # each other as retries.
+    - name: Check the environments
+      shell: bash
+      env:
+        REPORT: ${{ inputs.report-dir }}
+      run: |
+        jq -r '.[] | select(.id != "default") | "  " + .name' "$REPORT/widgets/environments.json"
+        lost="$(jq '.total' "$REPORT/widgets/default/statistic.json")"
+        if [ "$lost" != 0 ]; then
+          echo "::error::$lost results without an environment: see tests/conftest.py and allurerc.mjs"
+          exit 1
+        fi
