@@ -4,7 +4,7 @@
 
 # Ocarina
 
-Browser tests in Python, with Selenium or Playwright. [What's new in 1.2.3](https://github.com/mojo-molotov/ocarina/blob/main/CHANGELOG.md#123-2026-12-31)
+Browser tests in Python, with Selenium or Playwright. [What's new in 1.2.4](https://github.com/mojo-molotov/ocarina/blob/main/CHANGELOG.md#124-2026-12-31)
 
 ```python
 drive_page(
