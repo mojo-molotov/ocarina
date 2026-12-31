@@ -726,7 +726,7 @@ function renderLoggedStory(
       attempts.length > 0
         ? [...attempts]
         : [...distinctAttempts]
-            .sort((a, b) => a - b)
+            .toSorted((a, b) => a - b)
             .map((index) => ({
               index,
               passed: null,
@@ -1213,7 +1213,7 @@ const VIEWS = [
 ] as const;
 
 const filters = (manifest: Manifest, summary: Summary): Html => {
-  const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].sort();
+  const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].toSorted();
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
   return html`<form
     class="filters js-only"
@@ -1403,7 +1403,7 @@ function testSections(
   const failed = all.filter(({ test }) => test.status === 'failed');
   const attention = all
     .filter(({ test }) => test.status !== 'failed' && !isCleanPass(test))
-    .sort((a, b) => attentionRank(a.test) - attentionRank(b.test));
+    .toSorted((a, b) => attentionRank(a.test) - attentionRank(b.test));
   const clean = all.filter(({ test }) => isCleanPass(test));
   const hasProblems = failed.length > 0 || attention.length > 0;
 
