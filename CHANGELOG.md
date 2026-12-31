@@ -2,6 +2,17 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## 1.2.7
+
+- **Dashboard 0.3.3**: the numbers of the status filters follow the search and the tags, and a status with no test to show is disabled. The run details of a test are in aligned columns, on a phone too. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#033)
+- The code of the Python package works as in 1.2.6.
+- **Demos**: drawn again with this dashboard.
+
+### Books
+
+- Melody: nothing changes. It shows how to use Ocarina and the dashboard, and that stays the same.
+- Symphony: the version of the dashboard.
+
 ## 1.2.6 (2026-12-31)
 
 - **Dashboard 0.3.2**: the list of runs shows every difference with the previous run, and the Back and Forward buttons of the browser close the screenshot viewer. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#032)

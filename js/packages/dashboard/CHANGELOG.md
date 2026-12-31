@@ -1,5 +1,10 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.3
+
+- **The numbers of the status filters** (All, Failed, Flaky…) follow the search and the tags. They always showed those of the whole run. A status with no test to show is disabled.
+- **The run details of a test** (Campaign, Suite, Duration…) are in aligned columns: two on a phone, three where there is room. Each one took the width of its text, and nothing was aligned from one line to the next.
+
 ## 0.3.2
 
 - **In the screenshot viewer**, the Back and Forward buttons of the browser close the viewer, and go to the previous or the next view. They used to change the view behind the open viewer.
