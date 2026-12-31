@@ -41,7 +41,13 @@ from ocarina.custom_errors.test_framework.driver_died import DriverDiedError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from playwright.sync_api import Browser, BrowserContext, Page, Playwright
+    from playwright.sync_api import (
+        Browser,
+        BrowserContext,
+        BrowserType,
+        Page,
+        Playwright,
+    )
 
     from ocarina.custom_types.playwright.supported_browsers import (
         SupportedPlaywrightBrowser,
@@ -256,7 +262,7 @@ class PlaywrightDriver:
         """Start Playwright and open a persistent context. Runs on owner thread."""
         self._owner_ident = threading.get_ident()
         self._playwright = sync_playwright().start()
-        browser_type = getattr(self._playwright, browser)
+        browser_type: BrowserType = getattr(self._playwright, browser)
         # Persistent context (no standalone Browser): mirrors Selenium always
         # routing through a user-data-dir, and lets profiles survive disposal.
         self._browser = None
