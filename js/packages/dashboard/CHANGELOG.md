@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.2
+
+- **In the screenshot viewer**, the Back and Forward buttons of the browser close the viewer, and go to the previous or the next view. They used to change the view behind the open viewer.
+
 ## 0.3.1
 
 - **The Graphs view** writes every duration the same way: "1 min 5 s". One of its two charts said "1m 5s".

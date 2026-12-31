@@ -1,6 +1,6 @@
 {
   "name": "@ocarina/dashboard",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Static dashboard of Ocarina test runs: results, screenshots, flaky tests and browser crashes",
   "license": "MIT",
   "repository": {

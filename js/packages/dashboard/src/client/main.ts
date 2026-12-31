@@ -3343,13 +3343,20 @@ function zoom(
     },
     { passive: false },
   );
+  // Back and Forward change the view behind the viewer: it closes, and never adds a step of its own,
+  // which would take away the pages that Forward leads to.
+  const leave = (): void => {
+    dialog.close();
+  };
   dialog.addEventListener('close', () => {
+    removeEventListener('popstate', leave);
     dialog.remove();
     returnTo.focus();
   });
   draw();
   document.body.append(dialog);
   dialog.showModal();
+  addEventListener('popstate', leave);
   new ResizeObserver(fit).observe(stage);
   flash();
   if (why && first > 0) {
