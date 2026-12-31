@@ -15,7 +15,7 @@ Testing everything on every commit would take ages, for nothing: fixing a typo i
 
 | Workflow                                                                                                                               | When                                          | What it does                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)                                         | Push to `feature/**` and `fix/**`             | Style, tests and coverage, on Ubuntu                                                                   |
+| [`branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/branch_ci.yml)                                   | Push to `feature/**` and `fix/**`             | Style, tests and coverage, on Ubuntu                                                                   |
 | [`main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)                                       | Push and pull request to `main`               | The same tests, on Ubuntu and Windows, with two versions of Python                                     |
 | [`js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)                                           | When `js/` changes                            | Format and tests of the dashboard                                                                      |
 | [`examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)                                     | When Ocarina or an example changes            | Checks that the three examples work with this Ocarina                                                  |
@@ -95,7 +95,7 @@ pages:
 
 The report is at https://mojo-molotov.github.io/ocarina/allure-report/
 
-## `dev_ci.yml`: a quick answer
+## `branch_ci.yml`: a quick answer
 
 On a working branch, you want to know fast whether you broke something. So this workflow sticks to Ubuntu and Python 3.14, and publishes nothing.
 

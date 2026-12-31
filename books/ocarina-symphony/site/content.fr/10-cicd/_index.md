@@ -18,7 +18,7 @@ sidebar:
 | :-: | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | 01  | [`01-matrix.md`](01-matrix.md)                                   | Tableau récapitulatif de tous les workflows.                                                |
 | 02  | [`02-ocarina-workflows.md`](02-ocarina-workflows.md)             | `ocarina`&nbsp;: les huit workflows du dépôt, des tests à la publication d'une version      |
-| 03  | [`03-example-workflows.md`](03-example-workflows.md)             | `ocarina-example`&nbsp;: `main_ci.yml`, `dev_ci.yml`, `e2e.yml`                             |
+| 03  | [`03-example-workflows.md`](03-example-workflows.md)             | `ocarina-example`&nbsp;: `main_ci.yml`, `branch_ci.yml`, `e2e.yml`                          |
 | 04  | [`04-ai-workflows.md`](04-ai-workflows.md)                       | `ocarina-with-ai-example`&nbsp;: `ai_proof_ci.yml`, `ai_proof_e2e.yml`                      |
 | 05  | [`05-igoristan-workflows.md`](05-igoristan-workflows.md)         | `igoristan`&nbsp;: `ci-pr.yml`, `deploy.yml`                                                |
 | 06  | [`06-ocarina-melody-workflow.md`](06-ocarina-melody-workflow.md) | Les livres et leur site&nbsp;: `books.yml`, `pages.yml`                                     |
@@ -26,14 +26,14 @@ sidebar:
 
 ## Vue d'ensemble
 
-| Dépôt                                                     | Workflows                                                                                  | Total |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----: |
-| `ocarina`                                                 | main_ci + dev_ci + js_ci + examples + books + pages + release + unstable_python_full_build |     8 |
-| `ocarina-example` (fourni avec l'exemple)                 | main_ci + dev_ci + e2e                                                                     |     3 |
-| `ocarina-with-ai-example` (fourni avec l'exemple)         | ai_proof_ci + ai_proof_e2e                                                                 |     2 |
-| `ocarina-with-playwright-example` (fourni avec l'exemple) | main_ci + dev_ci + e2e                                                                     |     3 |
-| `igoristan`                                               | ci-pr + deploy                                                                             |     2 |
-| `tests-workers`                                           | _aucun_ (délégué à Vercel)                                                                 |     0 |
+| Dépôt                                                     | Workflows                                                                                     | Total |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----: |
+| `ocarina`                                                 | main_ci + branch_ci + js_ci + examples + books + pages + release + unstable_python_full_build |     8 |
+| `ocarina-example` (fourni avec l'exemple)                 | main_ci + branch_ci + e2e                                                                     |     3 |
+| `ocarina-with-ai-example` (fourni avec l'exemple)         | ai_proof_ci + ai_proof_e2e                                                                    |     2 |
+| `ocarina-with-playwright-example` (fourni avec l'exemple) | main_ci + branch_ci + e2e                                                                     |     3 |
+| `igoristan`                                               | ci-pr + deploy                                                                                |     2 |
+| `tests-workers`                                           | _aucun_ (délégué à Vercel)                                                                    |     0 |
 
 \+ `ocarina/.github/actions/allure-history/action.yml`.
 

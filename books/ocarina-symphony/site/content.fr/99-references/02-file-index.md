@@ -158,7 +158,7 @@ series_order: 2
 ### Workflows
 
 - [`.github/workflows/main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)
-- [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)
+- [`.github/workflows/branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/branch_ci.yml)
 - [`.github/workflows/examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)
 - [`.github/workflows/js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)
 - [`.github/workflows/pages.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/pages.yml)
@@ -185,7 +185,7 @@ series_order: 2
 ### Workflows
 
 - [`.github/workflows/main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/main_ci.yml)
-- [`.github/workflows/dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/dev_ci.yml)
+- [`.github/workflows/branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/branch_ci.yml)
 - [`.github/workflows/e2e.yml`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/.github/workflows/e2e.yml)
 
 ## `mojo-molotov/ocarina`&nbsp;—&nbsp;`examples/ocarina-with-ai-example`

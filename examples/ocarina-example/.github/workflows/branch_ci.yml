@@ -1,9 +1,10 @@
-name: Dev branch CI
+name: Working branch CI
 
 on:
   push:
     branches:
-      - dev
+      - "feature/**"
+      - "fix/**"
   workflow_dispatch:
 
 defaults:

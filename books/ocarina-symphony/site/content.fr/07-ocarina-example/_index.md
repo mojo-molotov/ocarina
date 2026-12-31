@@ -26,7 +26,7 @@ sidebar:
 | 08  | [`08-caches-locks.md`](08-caches-locks.md)                       | Cache L1 (`dogpile.cache.memory`) + clés réservées + locks Redis distribués.                                   |
 | 09  | [`09-watcher-catch-me.md`](09-watcher-catch-me.md)               | Le watcher `catch_me_if_you_can` pour le chaotic form.                                                         |
 | 10  | [`10-env-getters.md`](10-env-getters.md)                         | `EnvGetters[_CredsKeys, _ValuesKeys]` typé strictement via `Literal`.                                          |
-| 11  | [`11-ci.md`](11-ci.md)                                           | CI&nbsp;: `main_ci.yml` + `dev_ci.yml` (lint+typecheck) + `e2e.yml` (Redis&nbsp;+&nbsp;Firefox manuel).        |
+| 11  | [`11-ci.md`](11-ci.md)                                           | CI&nbsp;: `main_ci.yml` + `branch_ci.yml` (lint+typecheck) + `e2e.yml` (Redis&nbsp;+&nbsp;Firefox manuel).     |
 
 ## Objectif
 

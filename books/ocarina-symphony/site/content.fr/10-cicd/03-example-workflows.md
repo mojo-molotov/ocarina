@@ -1,6 +1,6 @@
 ---
 title: "10.03 — Workflows ocarina-example"
-description: "Les workflows de ocarina-example : main_ci et dev_ci pour le lint et le typecheck, et e2e manuel avec service Redis et Firefox."
+description: "Les workflows de ocarina-example : main_ci et branch_ci pour le lint et le typecheck, et e2e manuel avec service Redis et Firefox."
 weight: 3
 date: 2026-05-20
 series: ["ci-cd"]
@@ -15,11 +15,11 @@ Ces workflows sont livrés avec l'exemple, dans [`ocarina/examples/`](https://gi
 
 ## Vue d'ensemble
 
-| Workflow      | Trigger                        | OS                                                                             | Effet                                                                         | Note              |
-| ------------- | ------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ----------------- |
-| `main_ci.yml` | push/PR main, dispatch         | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14                            | `make check-coding-style` (mypy + ruff).                                      | Gate PR rapide    |
-| `dev_ci.yml`  | push dev, dispatch             | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                | Idem                                                                          | Pour branches dev |
-| `e2e.yml`     | `workflow_dispatch` (env `OC`) | ubuntu +&nbsp;service&nbsp;Redis +&nbsp;Firefox +&nbsp;geckodriver&nbsp;0.35.0 | Run complet de la suite + upload `.screenshots/` `.ocarina_logs/` `.reports/` | Manuel uniquement |
+| Workflow        | Trigger                        | OS                                                                             | Effet                                                                         | Note                     |
+| --------------- | ------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------ |
+| `main_ci.yml`   | push/PR main, dispatch         | ubuntu&nbsp;+&nbsp;windows&nbsp;×&nbsp;py&nbsp;3.14                            | `make check-coding-style` (mypy + ruff).                                      | Gate PR rapide           |
+| `branch_ci.yml` | push feature/fix, dispatch     | ubuntu&nbsp;×&nbsp;py&nbsp;3.14                                                | Idem                                                                          | Pour branches de travail |
+| `e2e.yml`       | `workflow_dispatch` (env `OC`) | ubuntu +&nbsp;service&nbsp;Redis +&nbsp;Firefox +&nbsp;geckodriver&nbsp;0.35.0 | Run complet de la suite + upload `.screenshots/` `.ocarina_logs/` `.reports/` | Manuel uniquement        |
 
 ## vs `ocarina/main_ci.yml`
 

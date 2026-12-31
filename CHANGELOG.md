@@ -2,6 +2,14 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## Unreleased
+
+- **Examples**: the light CI of `ocarina-example` and `ocarina-with-playwright-example` runs on `feature/**` and `fix/**` branches, no longer on `dev`. Its file is now `branch_ci.yml`.
+
+### Books
+
+- Symphony: no more `dev` branch, and the new order of a release.
+
 ## 1.2.3 (2026-12-31)
 
 - **Dashboard 0.2.1**: in the screenshot viewer, the buttons and the screenshot stay in place when the "99% similar" label comes and goes. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#021)

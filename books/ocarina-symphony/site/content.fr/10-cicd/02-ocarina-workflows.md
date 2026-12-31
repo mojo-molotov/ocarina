@@ -15,7 +15,7 @@ Tout tester à chaque commit prendrait un temps fou, pour rien&nbsp;: corriger u
 
 | Workflow                                                                                                                               | Quand                                           | Ce qu'il fait                                                                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)                                         | Push sur `feature/**` et `fix/**`               | Le style, les tests et la couverture, sur Ubuntu                                                            |
+| [`branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/branch_ci.yml)                                   | Push sur `feature/**` et `fix/**`               | Le style, les tests et la couverture, sur Ubuntu                                                            |
 | [`main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)                                       | Push et pull request vers `main`                | Les mêmes tests, sur Ubuntu et Windows, avec deux versions de Python                                        |
 | [`js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)                                           | Quand `js/` change                              | Le format et les tests du dashboard                                                                         |
 | [`examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)                                     | Quand Ocarina ou un exemple change              | Vérifie que les trois exemples marchent avec cet Ocarina                                                    |
@@ -95,7 +95,7 @@ pages:
 
 Le rapport se lit sur https://mojo-molotov.github.io/ocarina/allure-report/
 
-## `dev_ci.yml`&nbsp;: une réponse rapide
+## `branch_ci.yml`&nbsp;: une réponse rapide
 
 Sur une branche de travail, on veut savoir vite si l'on a cassé quelque chose. Ce workflow se contente donc d'Ubuntu et de Python 3.14. Il ne publie rien.
 

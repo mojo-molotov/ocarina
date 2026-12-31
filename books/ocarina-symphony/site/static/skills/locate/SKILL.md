@@ -169,7 +169,7 @@ If no match: go to **Step 3 — not found**.
 | `dogpile.cache.memory`, L1 cache, Redis locks, reserved keys | `07-ocarina-example/08-caches-locks.md` |
 | `catch_me_if_you_can`, watcher (example) | `07-ocarina-example/09-watcher-catch-me.md` |
 | `EnvGetters[_CredsKeys, _ValuesKeys]`, `Literal` env keys | `07-ocarina-example/10-env-getters.md` |
-| `main_ci.yml`, `e2e.yml`, `dev_ci.yml` (example) | `07-ocarina-example/11-ci.md` |
+| `main_ci.yml`, `e2e.yml`, `branch_ci.yml` (example) | `07-ocarina-example/11-ci.md` |
 | source tree (ocarina-example) | `07-ocarina-example/01-tree.md` |
 
 ### ocarina-with-ai-example (`08-ai-example/`)
@@ -202,7 +202,7 @@ If no match: go to **Step 3 — not found**.
 | Symbol | Article |
 | --- | --- |
 | CI matrix (all repos) | `10-cicd/01-matrix.md` |
-| `main_ci.yml`, `dev_ci.yml`, `unstable_python_full_build.yml` (ocarina) | `10-cicd/02-ocarina-workflows.md` |
+| `main_ci.yml`, `branch_ci.yml`, `unstable_python_full_build.yml` (ocarina) | `10-cicd/02-ocarina-workflows.md` |
 | `main_ci.yml`, `e2e.yml` (ocarina-example) | `10-cicd/03-example-workflows.md` |
 | `ai_proof_ci.yml`, `ai_proof_e2e.yml` | `10-cicd/04-ai-workflows.md` |
 | `ci-pr.yml`, `deploy.yml` (igoristan) | `10-cicd/05-igoristan-workflows.md` |

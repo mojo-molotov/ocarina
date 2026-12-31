@@ -5,12 +5,12 @@ Guidance for Claude Code when working in this repository.
 ## Pull requests
 
 When opening a PR, the working branch name **must** match one of the branch
-trigger patterns declared in [`.github/workflows/dev_ci.yml`](.github/workflows/dev_ci.yml)
+trigger patterns declared in [`.github/workflows/branch_ci.yml`](.github/workflows/branch_ci.yml)
 so that CI runs on push. Treat that workflow as the single source of truth and
 keep branch naming in sync with it — if those patterns change, follow the new
 ones.
 
-As currently defined in `dev_ci.yml`:
+As currently defined in `branch_ci.yml`:
 
 ```yaml
 on:
