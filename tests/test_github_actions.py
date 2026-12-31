@@ -77,3 +77,24 @@ def test_a_release_only_uses_locked_tools() -> None:
         "take the tool from uv.lock, or from a package-lock.json"
     )
     assert "--no-isolation" in release, "build would fetch the last hatchling"
+
+
+def _uploads(workflow: str) -> list[str]:
+    text = (_ROOT / ".github/workflows" / workflow).read_text(encoding="utf-8")
+    steps = re.split(r"\n(?= {6}- )", text)
+    return [step for step in steps if "actions/upload-artifact@" in step]
+
+
+def test_what_the_site_does_not_need_is_not_uploaded() -> None:
+    """Only main updates the site. A report from elsewhere would also take its place."""
+    results = _uploads("main_ci.yml")
+    assert results
+    assert all("github.ref == 'refs/heads/main'" in step for step in results)
+
+    books = _uploads("books.yml")
+    assert books
+    assert all("if: inputs.keep" in step for step in books)
+
+    unstable = ".github/workflows/unstable_python_full_build.yml"
+    assert _uploads("unstable_python_full_build.yml") == []
+    assert "allure-history" not in (_ROOT / unstable).read_text(encoding="utf-8")
