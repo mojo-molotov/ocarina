@@ -41,6 +41,7 @@ def repo(tmp_path: Path) -> Path:
     files = [
         "pyproject.toml",
         "js/package-lock.json",
+        "uv.lock",
         "README.md",
         "js/packages/dashboard/package.json",
         "js/packages/dashboard/README.md",
@@ -197,6 +198,22 @@ def test_an_example_left_behind_is_seen(repo: Path) -> None:
     _edit(node, f'"{version}"', '"0.0.1"')
     assert release.problems(repo) == [
         f"ocarina-example does not ask for @ocarina/dashboard {version}."
+    ]
+
+
+def test_the_lock_follows_the_version(repo: Path) -> None:
+    release.bump(repo, "1.1.0")
+    lock = repo / "uv.lock"
+    assert 'name = "ocarina"\nversion = "1.1.0"' in lock.read_text("utf-8")
+    assert release.problems(repo) == []
+
+    _edit(
+        lock,
+        'name = "ocarina"\nversion = "1.1.0"',
+        'name = "ocarina"\nversion = "1.0.0"',
+    )
+    assert release.problems(repo) == [
+        "uv.lock does not name ocarina 1.1.0: run uv lock."
     ]
 
 

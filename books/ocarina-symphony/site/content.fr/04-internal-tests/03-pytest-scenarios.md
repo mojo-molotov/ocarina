@@ -163,7 +163,7 @@ Cela rend le rapport Allure **navigable comme un livre**&nbsp;: chaque test est 
 ## `pytest --hypothesis-show-statistics`
 
 ```
-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 ```
 
 L'option `--hypothesis-show-statistics` ajoute à la fin du run le nombre d'exemples essayés pour chaque propriété. Une vraie sortie est montrée dans [`06-hypothesis-properties.md`](06-hypothesis-properties.md).

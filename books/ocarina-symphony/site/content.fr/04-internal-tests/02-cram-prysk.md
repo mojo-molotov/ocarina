@@ -142,7 +142,7 @@ ifeq ($(OS),Windows_NT)
 	@echo "N A P O L E O N  D I S A P P R O V E S  W I N D O W S"
 else
 	@echo "Running cram tests..."
-	PYTHON="$(CURDIR)/$(VENV_PYTHON)" "$(CURDIR)/$(VENV_BIN)/prysk" tests/cram/
+	PYTHON="$(CURDIR)/.venv/bin/python" $(RUN) prysk tests/cram/
 endif
 ```
 
@@ -168,7 +168,7 @@ La CLI est une _interface utilisateur_, pas du code Python. Cram est l'outil nat
 .PHONY: test
 test: cram-test
 	@echo "Running tests..."
-	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	$(RUN) pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 ```
 
 → `make test` enchaîne&nbsp;:

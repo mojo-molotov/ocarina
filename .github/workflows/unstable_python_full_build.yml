@@ -27,66 +27,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Set up Python 3.16-dev
-        uses: actions/setup-python@v6
+      - name: Install
+        uses: ./.github/actions/install
         with:
           python-version: 3.16-dev
-          allow-prereleases: true
-          cache: pip
-
-      - name: Set venv paths (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          echo "VENV_BIN=.venv/Scripts" >> $GITHUB_ENV
-          echo "VENV_PYTHON=.venv/Scripts/python.exe" >> $GITHUB_ENV
-          echo "VENV_PIP=.venv/Scripts/pip.exe" >> $GITHUB_ENV
-
-      - name: Set venv paths (Linux/macOS)
-        if: runner.os != 'Windows'
-        run: |
-          echo "VENV_BIN=.venv/bin" >> $GITHUB_ENV
-          echo "VENV_PYTHON=.venv/bin/python" >> $GITHUB_ENV
-          echo "VENV_PIP=.venv/bin/pip" >> $GITHUB_ENV
-
-      - name: Install dependencies (full build)
-        run: make install-on-ci
-
-      - name: Create activate venv command (Windows)
-        if: runner.os == 'Windows'
-        run: echo "VENV_ACTIVATE=.venv/Scripts/activate" >> $GITHUB_ENV
-
-      - name: Create activate venv command (Linux/macOS)
-        if: runner.os != 'Windows'
-        run: echo "VENV_ACTIVATE=.venv/bin/activate" >> $GITHUB_ENV
-
-      - name: Cache Playwright browsers
-        id: cache-playwright
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cache/ms-playwright
-            ~\AppData\Local\ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
-
-      # No --with-deps: the runner already has the system packages, and apt took some 10 s each time.
-      - name: Install Playwright browsers
-        shell: bash
-        run: |
-          . $VENV_ACTIVATE
-          playwright install chromium
 
       - name: Check coding style
-        run: |
-          . $VENV_ACTIVATE
-          make check-coding-style
+        run: make check-coding-style
 
       - name: Run tests
         shell: bash
         env:
           PYTHONUTF8: "1"
-        run: |
-          . $VENV_ACTIVATE
-          make test
+        run: make test
 
       - name: Upload Allure results
         if: always()

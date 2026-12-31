@@ -1,9 +1,7 @@
 MAKEFLAGS += --silent
 
-PY_CMD ?= python3
-VENV_BIN ?= .venv/bin
-VENV_PYTHON ?= $(VENV_BIN)/python
-VENV_PIP ?= $(VENV_BIN)/pip
+# Installs what uv.lock says when it is missing, then runs in .venv: nothing to activate.
+RUN := uv run --locked
 
 ALLURE_RESULTS ?= allure-results
 ALLURE_REPORT ?= allure-report
@@ -14,27 +12,20 @@ all:
 
 .PHONY: ruff-check
 ruff-check:
-	ruff check .
+	$(RUN) ruff check .
 
 .PHONY: ruff-format-check
 ruff-format-check:
-	ruff format --check .
+	$(RUN) ruff format --check .
 
 .PHONY: mypy-check
 mypy-check:
-	mypy src/ tests/
-
-.PHONY: install-on-ci
-install-on-ci:
-	@test -d .venv || python -m venv .venv
-	$(VENV_PYTHON) -m pip install --upgrade pip
-	$(VENV_PIP) install -r requirements-dev.txt
-	$(VENV_PIP) install -e . --no-deps
+	$(RUN) mypy src/ tests/
 
 .PHONY: update-snapshots
 update-snapshots:
 	@echo "Running tests (only to update snapshots)..."
-	-pytest --snapshot-update
+	-$(RUN) pytest --snapshot-update
 
 .PHONY: cram-test
 cram-test:
@@ -42,13 +33,13 @@ ifeq ($(OS),Windows_NT)
 	@echo "N A P O L E O N  D I S A P P R O V E S  W I N D O W S"
 else
 	@echo "Running cram tests..."
-	PYTHON="$(CURDIR)/$(VENV_PYTHON)" "$(CURDIR)/$(VENV_BIN)/prysk" tests/cram/
+	PYTHON="$(CURDIR)/.venv/bin/python" $(RUN) prysk tests/cram/
 endif
 
 .PHONY: test
 test: cram-test
 	@echo "Running tests..."
-	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	$(RUN) pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 
 .PHONY: generate-allure
 generate-allure:
@@ -78,7 +69,7 @@ endif
 .PHONY: serve-htmlcov
 serve-htmlcov:
 	@echo "Opening coverage report..."
-	-python -c "import webbrowser, pathlib; webbrowser.open(pathlib.Path('htmlcov/index.html').resolve().as_uri())"
+	-$(RUN) python -c "import webbrowser, pathlib; webbrowser.open(pathlib.Path('htmlcov/index.html').resolve().as_uri())"
 
 .PHONY: test-ui
 # The report is most useful when a test fails, so a failure does not stop it.
@@ -91,27 +82,14 @@ test-ui:
 .PHONY: check-coding-style
 check-coding-style: mypy-check ruff-check ruff-format-check
 
-.PHONY: create-venv
-create-venv:
-	$(PY_CMD) -m venv .venv
-
 .PHONY: install
 install:
-ifeq ($(OS),Windows_NT)
-	@if not exist .venv $(MAKE) create-venv
-	.venv\Scripts\python.exe -m pip install --upgrade pip
-	.venv\Scripts\pip.exe install -e . --group dev
-	.venv\Scripts\pre-commit.exe install
-else
-	@test -d .venv || $(MAKE) create-venv
-	.venv/bin/python -m pip install --upgrade pip
-	.venv/bin/pip install -e . --group dev
-	.venv/bin/pre-commit install
-endif
+	uv sync --locked
+	$(RUN) pre-commit install
 
 .PHONY: ruff-format
 ruff-format:
-	ruff format .
+	$(RUN) ruff format .
 
 .PHONY: clean-allure
 clean-allure:

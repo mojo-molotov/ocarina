@@ -67,17 +67,16 @@ With `fail-fast: false`, a job that fails doesn't stop the others. That's how yo
 ### Installing
 
 ```yaml
-- name: Install dependencies
-  if: matrix.python-version == needs.setup.outputs.python_unstable || steps.cache-venv.outputs.cache-hit != 'true'
-  run: |
-    if [ "${{ matrix.python-version }}" = "${{ needs.setup.outputs.python_unstable }}" ]; then
-      PIP_ONLY_BINARY=":all:" make install-on-ci
-    else
-      make install-on-ci
-    fi
+- name: Install
+  uses: ./.github/actions/install
+  with:
+    python-version: ${{ matrix.python-version }}
+    only-binary: ${{ matrix.python-version == needs.setup.outputs.python_unstable }}
 ```
 
-The `.venv` is cached, except for the version in the making, which moves too fast: a cache would often be stale. For that one, `PIP_ONLY_BINARY=":all:"` only accepts packages that are already compiled. Nobody is here to compile Rust in CI.
+The three workflows that run the tests share this [action](https://github.com/mojo-molotov/ocarina/blob/main/.github/actions/install/action.yml). It installs the exact versions of `uv.lock` with [uv](https://docs.astral.sh/uv/). The downloaded packages are cached, not the `.venv`: uv makes it again in a few seconds, so it can't be stale.
+
+For the version in the making, `only-binary` only accepts packages that are already compiled. Nobody is here to compile Rust in CI.
 
 Then come `make check-coding-style` and `make test`, which runs the Cram Tests and pytest. `PYTHONUTF8=1` forces the UTF-8 encoding, which avoids surprises on Windows.
 

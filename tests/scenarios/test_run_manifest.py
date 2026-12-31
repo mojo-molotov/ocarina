@@ -371,7 +371,7 @@ class _Camera:
 @allure.feature(FEATURE)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.title("A run id gives the screenshots their own folder")  # type: ignore[no-untyped-call,untyped-decorator]
-@pytest.mark.parametrize("run_id", [None, create_run_id()])
+@pytest.mark.parametrize("run_id", [None, create_run_id()], ids=["without", "with"])
 def test_run_id_scopes_the_screenshots(tmp_path: Path, run_id: str | None) -> None:
     config = ScreenshotterConfig[_Camera](output_dir=tmp_path, run_id=run_id)
 

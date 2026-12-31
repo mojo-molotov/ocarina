@@ -29,6 +29,7 @@ dev = [
     "typing-extensions>=4.14.0",
     "pytest>=9.0.0",
     "pytest-cov>=7.0.0",
+    "pytest-xdist>=3.8.0",
     "hypothesis>=6.151.0",
     "pytest-mypy-plugins>=3.1.0",
     "allure-pytest>=2.15.3",
