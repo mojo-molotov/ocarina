@@ -1,11 +1,12 @@
 """Two versions: Ocarina's, which the examples follow, and the dashboard's own.
 
-    python tooling/release.py state                 what a release would do now
+    python tooling/release.py plan rehearse         what waits to go out? is it ready?
+    python tooling/release.py plan release 1.2.0    the same, to prepare that version
     python tooling/release.py bump 1.2.0            write a new version of Ocarina
     python tooling/release.py bump-dashboard 0.1.0  write a new version of the dashboard
     python tooling/release.py check                 is this version ready to go out?
     python tooling/release.py notes                 the text of the GitHub release
-    python tooling/release.py check-dashboard       can the dashboard go out alone?
+    python tooling/release.py check-dashboard       is the dashboard ready to go out?
     python tooling/release.py notes-dashboard       the text of its own GitHub release
     python tooling/release.py pin-links FOLDER TAG  make a built book point to a tag
 
@@ -15,10 +16,13 @@ Standard library only: the release runs it before anything is installed.
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 import tomllib
+import urllib.error
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,6 +37,7 @@ PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
 # uv.lock names Ocarina too: left behind, `uv run --locked` would refuse to start.
 LOCKED = re.compile(r'(^name = "ocarina"\nversion = )"([^"]+)"', re.MULTILINE)
 DASHBOARD = "js/packages/dashboard"
+NPM_NAME = "@ocarina/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
 # One link in each README, replaced at each version: the README never grows with them.
 NEWS = re.compile(r"\[What's new in [^\]]+\]\([^)]+\)")
@@ -114,13 +119,19 @@ def forgotten_dashboard(root: Path) -> str | None:
             text=True,
         )
 
-    # Released alone, it has a tag of its own, after the last one of Ocarina.
-    last: str | None = f"dashboard-{version}"
-    if git("rev-parse", "--verify", f"refs/tags/{last}").returncode != 0:
-        last = max(tags(root), key=as_numbers, default=None)
+    # It has tags of its own. 0.3.3 is the only one written the other way.
+    own = (f"{NPM_NAME}@{version}", f"dashboard-{version}")
+    last = next(
+        (
+            tag
+            for tag in own
+            if git("rev-parse", "--verify", f"refs/tags/{tag}").returncode == 0
+        ),
+        None,
+    ) or max(tags(root), key=as_numbers, default=None)
     if last is None:
         return None
-    before = git("show", f"{last}:{DASHBOARD}/package.json")
+    before = git("show", f"refs/tags/{last}:{DASHBOARD}/package.json")
     if before.returncode != 0 or json.loads(before.stdout)["version"] != version:
         return None
     # What npm receives. The tests can change without a new version.
@@ -335,9 +346,101 @@ def problems(root: Path) -> list[str]:
     return found
 
 
-def state(root: Path) -> str:
-    """Give ``publish`` when a version waits to go out, ``version`` otherwise."""
-    return "version" if current_version(root) in tags(root) else "publish"
+def on_npm(version: str) -> bool:
+    """Say whether npm serves this version of the dashboard. A staged one is not."""
+    request = urllib.request.Request(
+        f"https://registry.npmjs.org/{NPM_NAME.replace('/', '%2f')}/{version}",
+        headers={"Cache-Control": "no-cache"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30):  # noqa: S310
+            return True
+    except urllib.error.HTTPError as error:
+        if error.code == 404:  # noqa: PLR2004
+            return False
+        msg = f"npm does not say whether it has the dashboard {version}: {error}"
+        raise ReleaseError(msg) from error
+    except OSError as error:
+        msg = f"npm does not answer: {error}"
+        raise ReleaseError(msg) from error
+
+
+def plan(root: Path, mode: str, asked: str) -> tuple[dict[str, str], list[str]]:
+    """Find what waits to go out, check it, and say what comes next.
+
+    Nobody chooses a package: Ocarina waits when its version has no tag, the dashboard
+    when npm does not have its version. Each goes out without the other.
+    """
+    version, dashboard = current_version(root), dashboard_version(root)
+    ocarina_waits = version not in tags(root)
+    dashboard_waits = not on_npm(dashboard)
+    outputs = {
+        "prepare": "false",
+        "ocarina": "false",
+        "dashboard": "false",
+        "version": version,
+        "dashboard_version": dashboard,
+    }
+    if asked:
+        if mode != "release":
+            msg = "Only a release takes a version: leave it empty to rehearse."
+            raise ReleaseError(msg)
+        if ocarina_waits:
+            msg = f"Ocarina {version} waits to be published: leave the version empty."
+            raise ReleaseError(msg)
+        outputs["prepare"] = "true"
+        said = [f"The branch of Ocarina {asked} is prepared. Nothing is published."]
+        if dashboard_waits:
+            said.append(
+                f"The dashboard {dashboard} waits too: a release without a version "
+                f"publishes it."
+            )
+        return outputs, said
+
+    if ocarina_waits:
+        found = problems(root)
+    elif dashboard_waits:
+        found = dashboard_problems(root)
+    else:
+        forgotten = forgotten_dashboard(root)
+        found = [forgotten] if forgotten else []
+    if found:
+        raise ReleaseError("\n".join(found))
+
+    waiting = [
+        *([f"Ocarina {version}"] if ocarina_waits else []),
+        *([f"the dashboard {dashboard}"] if dashboard_waits else []),
+    ]
+    if not waiting:
+        nothing = (
+            f"Nothing new: Ocarina {version} and the dashboard {dashboard} are "
+            f"already out. To prepare the next Ocarina, give its version."
+        )
+        if mode == "release":
+            raise ReleaseError(nothing)
+        return outputs, [nothing]
+    outputs["ocarina"] = str(ocarina_waits).lower()
+    outputs["dashboard"] = str(dashboard_waits).lower()
+    said = [f"What is new: {' and '.join(waiting)}. Packed and verified."]
+    if mode == "release":
+        said.append(
+            "Then this run stops and waits for you: click **Review deployments** "
+            "on this page."
+        )
+    else:
+        said.append("Nothing is published.")
+    return outputs, said
+
+
+def tell_github(outputs: dict[str, str], said: list[str]) -> None:
+    """Give the plan to the next jobs, and to the page of the run."""
+    for variable, lines in (
+        ("GITHUB_OUTPUT", [f"{name}={value}" for name, value in outputs.items()]),
+        ("GITHUB_STEP_SUMMARY", said),
+    ):
+        if path := os.environ.get(variable):
+            with Path(path).open("a", encoding="utf-8") as file:
+                file.writelines(f"{line}\n" for line in lines)
 
 
 def refresh_digests(folder: Path) -> None:
@@ -373,16 +476,26 @@ def pin_links(folder: Path, tag: str) -> int:
     return count
 
 
+def tell_error(message: str) -> None:
+    """Say what went wrong, on the page of the run too when GitHub runs this."""
+    print(message, file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print("::error::" + message.replace("%", "%25").replace("\n", "%0A"))
+
+
 def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
     """Run one command."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("state", "check", "notes", "check-dashboard", "notes-dashboard"):
+    for name in ("check", "notes", "check-dashboard", "notes-dashboard"):
         commands.add_parser(name)
     commands.add_parser("bump").add_argument("version")
     commands.add_parser("bump-dashboard").add_argument("version")
+    planned = commands.add_parser("plan")
+    planned.add_argument("mode", choices=("rehearse", "release"))
+    planned.add_argument("version", nargs="?", default="")
     pin = commands.add_parser("pin-links")
     pin.add_argument("folder", type=Path)
     pin.add_argument("tag")
@@ -390,8 +503,10 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
 
     try:
         match asked.command:
-            case "state":
-                print(state(root))
+            case "plan":
+                outputs, said = plan(root, asked.mode, asked.version)
+                tell_github(outputs, said)
+                print("\n".join(said))
             case "bump":
                 bump(root, asked.version)
                 print(f"Ocarina is at {asked.version}. Read the diff.")
@@ -420,7 +535,7 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
                 count = pin_links(asked.folder, asked.tag)
                 print(f"{count} links now point to {asked.tag}.")
     except ReleaseError as error:
-        print(error, file=sys.stderr)
+        tell_error(str(error))
         return 1
     return 0
 

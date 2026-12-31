@@ -100,12 +100,10 @@ def _edit(path: Path, old: str, new: str) -> None:
 
 
 def test_ocarina_and_its_examples_share_a_version(repo: Path) -> None:
-    assert release.state(repo) == "version"
     dashboard = release.dashboard_version(repo)
     release.bump(repo, "1.1.0")
 
     assert release.dashboard_version(repo) == dashboard
-    assert release.state(repo) == "publish"
     assert release.problems(repo) == []
     notes = release.section((repo / "CHANGELOG.md").read_text("utf-8"), "1.1.0")
     assert notes.startswith("- New.")
@@ -254,32 +252,95 @@ def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
     assert release.problems(repo) == []
 
 
-def test_the_dashboard_goes_out_alone(
-    repo: Path, capsys: pytest.CaptureFixture[str]
+@pytest.fixture
+def npm(monkeypatch: pytest.MonkeyPatch) -> set[str]:
+    """Stand for the versions of the dashboard that npm serves, without the network."""
+    served: set[str] = set()
+    monkeypatch.setattr(release, "on_npm", lambda version: version in served)
+    return served
+
+
+def _what_goes_out(repo: Path, mode: str = "release", asked: str = "") -> list[str]:
+    outputs, _ = release.plan(repo, mode, asked)
+    return [
+        name for name in ("prepare", "ocarina", "dashboard") if outputs[name] == "true"
+    ]
+
+
+@pytest.mark.parametrize("mode", ["rehearse", "release"])
+def test_what_is_new_goes_out_and_only_that(
+    repo: Path, npm: set[str], mode: str
+) -> None:
+    _bump_dashboard(repo, "7.0.0")
+    assert _what_goes_out(repo, mode) == ["dashboard"]
+    release.bump(repo, "1.1.0")
+    assert _what_goes_out(repo, mode) == ["ocarina", "dashboard"]
+    npm.add("7.0.0")
+    assert _what_goes_out(repo, mode) == ["ocarina"]
+
+
+def test_nothing_new_is_no_release(repo: Path, npm: set[str]) -> None:
+    npm.add(release.dashboard_version(repo))
+    assert _what_goes_out(repo, "rehearse") == []
+    with pytest.raises(release.ReleaseError, match="Nothing new"):
+        release.plan(repo, "release", "")
+
+
+def test_a_version_only_prepares_the_next_ocarina(repo: Path, npm: set[str]) -> None:
+    assert not npm
+    assert _what_goes_out(repo, asked="1.1.0") == ["prepare"]
+    _, said = release.plan(repo, "release", "1.1.0")
+    assert "waits too" in said[-1]
+    with pytest.raises(release.ReleaseError, match="Only a release"):
+        release.plan(repo, "rehearse", "1.1.0")
+    release.bump(repo, "1.1.0")
+    with pytest.raises(release.ReleaseError, match="leave the version empty"):
+        release.plan(repo, "release", "1.2.0")
+
+
+def test_what_is_not_ready_does_not_go_out(repo: Path, npm: set[str]) -> None:
+    assert not npm
+    release.bump_dashboard(repo, "7.0.0")
+    with pytest.raises(release.ReleaseError, match=r"says nothing about 7\.0\.0"):
+        release.plan(repo, "release", "")
+
+
+@pytest.mark.usefixtures("npm")
+def test_the_plan_reaches_the_other_jobs(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _bump_dashboard(repo, "7.0.0")
+    output, summary = tmp_path / "output", tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    assert release.main(["plan", "release", ""], repo) == 0
+    assert output.read_text("utf-8").splitlines() == [
+        "prepare=false",
+        "ocarina=false",
+        "dashboard=true",
+        "version=1.0.0",
+        "dashboard_version=7.0.0",
+    ]
+    assert "the dashboard 7.0.0" in summary.read_text("utf-8")
+
+
+@pytest.mark.parametrize("tag", ["@ocarina/dashboard@7.0.0", "dashboard-7.0.0"])
+def test_a_dashboard_already_out_needs_a_new_version(
+    repo: Path, npm: set[str], tag: str
 ) -> None:
     page = repo / "js/packages/dashboard/src/page.ts"
     page.parent.mkdir()
     page.write_text("old", "utf-8")
     _bump_dashboard(repo, "7.0.0")
-    # Ocarina is already released, and nothing asks for a new version of it.
-    assert release.state(repo) == "version"
-    assert release.main(["check-dashboard"], repo) == 0
-    assert release.main(["notes-dashboard"], repo) == 0
-    assert "- New." in capsys.readouterr().out
-
-    for command in (
-        ["add", "."],
-        ["commit", "-q", "-m", "x"],
-        ["tag", "dashboard-7.0.0"],
-    ):
+    for command in (["add", "."], ["commit", "-q", "-m", "x"], ["tag", tag]):
         subprocess.run([*GIT, *command], cwd=repo, check=True)
+    npm.add("7.0.0")
     assert release.tags(repo) == {"1.0.0"}
-    assert release.dashboard_problems(repo) == []
+    assert _what_goes_out(repo, "rehearse") == []
 
     page.write_text("new", "utf-8")
-    (problem,) = release.dashboard_problems(repo)
-    assert "changed since dashboard-7.0.0" in problem
-    assert release.main(["check-dashboard"], repo) == 1
+    with pytest.raises(release.ReleaseError, match=f"changed since {tag}"):
+        release.plan(repo, "release", "")
 
 
 def test_each_readme_has_one_link_to_what_is_new(repo: Path) -> None:
