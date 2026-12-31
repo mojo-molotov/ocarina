@@ -42,7 +42,8 @@ jobs:
       - run: bash tooling/check-example.sh "${{ matrix.example }}" .
 
   browsers:
-    name: ${{ matrix.example }} in ${{ matrix.browser }}
+    # No matrix in the name: skipped, the job would show the expression itself. GitHub adds the values.
+    name: Browser tests
     if: github.event_name == 'workflow_dispatch' && inputs.browsers
     runs-on: ubuntu-latest
     timeout-minutes: 60
