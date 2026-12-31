@@ -15,7 +15,7 @@ Testing everything on every commit would take ages, for nothing: fixing a typo i
 
 | Workflow                                                                                                                               | When                                          | What it does                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)                                         | Push to `dev`, `feature/**` and `fix/**`      | Style, tests and coverage, on Ubuntu                                                                   |
+| [`branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/branch_ci.yml)                                   | Push to `feature/**` and `fix/**`             | Style, tests and coverage, on Ubuntu                                                                   |
 | [`main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)                                       | Push and pull request to `main`               | The same tests, on Ubuntu and Windows, with two versions of Python                                     |
 | [`js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)                                           | When `js/` changes                            | Format and tests of the dashboard                                                                      |
 | [`examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)                                     | When Ocarina or an example changes            | Checks that the three examples work with this Ocarina                                                  |
@@ -95,7 +95,7 @@ pages:
 
 The report is at https://mojo-molotov.github.io/ocarina/allure-report/
 
-## `dev_ci.yml`: a quick answer
+## `branch_ci.yml`: a quick answer
 
 On a working branch, you want to know fast whether you broke something. So this workflow sticks to Ubuntu and Python 3.14, and publishes nothing.
 
@@ -127,15 +127,15 @@ The workflow handles it, but **it never starts on its own**. You run it by hand,
 2. **`release`, with a version number**, writes that number in Ocarina, in the examples and in the pages of this book that name the current version, then pushes a branch. A person opens the pull request, writes what changed and merges it.
 3. **`release`, without a number**, publishes.
 
-The dashboard only goes to npm if its version isn't there yet. If it changed and its version didn't, nothing is published.
+The dashboard only goes to npm if its version isn't there yet. Otherwise, the npm steps are skipped. If it changed and its version didn't, nothing is published.
 
-Before PyPI, then before npm, the run stops until a person **approves on GitHub**.
+npm comes first, because a version can still be rejected there. PyPI cannot be undone. Before each of them, the run stops until a person **approves on GitHub**.
 
 On npm, the workflow only **stages** the new version: nobody can install it yet. A person approves it on npm, with two-factor authentication, and the release waits for that before it sets the tag. A hijacked workflow could not publish to npm on its own.
 
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► pypi ─► npm ─► npm-approved ─► tag ─► pages
+                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages
                 └─► verify-books   ─┘
 ```
 

@@ -15,7 +15,7 @@ Tout tester à chaque commit prendrait un temps fou, pour rien&nbsp;: corriger u
 
 | Workflow                                                                                                                               | Quand                                           | Ce qu'il fait                                                                                               |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`dev_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/dev_ci.yml)                                         | Push sur `dev`, `feature/**` et `fix/**`        | Le style, les tests et la couverture, sur Ubuntu                                                            |
+| [`branch_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/branch_ci.yml)                                   | Push sur `feature/**` et `fix/**`               | Le style, les tests et la couverture, sur Ubuntu                                                            |
 | [`main_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/main_ci.yml)                                       | Push et pull request vers `main`                | Les mêmes tests, sur Ubuntu et Windows, avec deux versions de Python                                        |
 | [`js_ci.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/js_ci.yml)                                           | Quand `js/` change                              | Le format et les tests du dashboard                                                                         |
 | [`examples.yml`](https://github.com/mojo-molotov/ocarina/blob/main/.github/workflows/examples.yml)                                     | Quand Ocarina ou un exemple change              | Vérifie que les trois exemples marchent avec cet Ocarina                                                    |
@@ -95,7 +95,7 @@ pages:
 
 Le rapport se lit sur https://mojo-molotov.github.io/ocarina/allure-report/
 
-## `dev_ci.yml`&nbsp;: une réponse rapide
+## `branch_ci.yml`&nbsp;: une réponse rapide
 
 Sur une branche de travail, on veut savoir vite si l'on a cassé quelque chose. Ce workflow se contente donc d'Ubuntu et de Python 3.14. Il ne publie rien.
 
@@ -127,15 +127,15 @@ Le workflow s'en charge, mais **il ne part jamais tout seul**. On le lance à la
 2. **`release`, avec un numéro de version**, écrit ce numéro dans Ocarina, dans les exemples et dans les pages de ce livre qui citent la version actuelle, puis pousse une branche. Une personne ouvre la pull request, écrit ce qui a changé et la fusionne.
 3. **`release`, sans numéro**, publie.
 
-Le dashboard ne part sur npm que si sa version n'y est pas encore. S'il a changé sans changer de version, rien n'est publié.
+Le dashboard ne part sur npm que si sa version n'y est pas encore. Sinon, les étapes npm sont sautées. S'il a changé sans changer de version, rien n'est publié.
 
-Avant PyPI, puis avant npm, le run s'arrête jusqu'à ce qu'une personne **approuve sur GitHub**.
+npm passe en premier, car on peut encore y refuser une version. Sur PyPI, rien ne s'annule. Avant chacun des deux, le run s'arrête jusqu'à ce qu'une personne **approuve sur GitHub**.
 
 Sur npm, le workflow ne fait que **mettre en attente** la nouvelle version&nbsp;: personne ne peut encore l'installer. Une personne l'approuve sur npm, avec une double authentification, et la publication attend ce feu vert avant de poser le tag. Un workflow détourné ne pourrait donc pas publier tout seul sur npm.
 
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► pypi ─► npm ─► npm-approved ─► tag ─► pages
+                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages
                 └─► verify-books   ─┘
 ```
 

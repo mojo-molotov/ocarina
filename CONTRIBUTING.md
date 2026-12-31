@@ -52,21 +52,28 @@ To release, run the `Release` workflow by hand, on `main`:
 
 1. `rehearse` packs and checks everything, on Ubuntu and Windows, and publishes nothing.
 2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
-3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
+3. `release`, without a version, publishes: npm, PyPI, the tag, the GitHub release and the books. Then it reads everything back.
 
-During the third step, the run stops twice and waits for you on GitHub: before PyPI, then before npm. On its page, click "Review deployments", tick `pypi` or `npm`, then "Approve and deploy". What goes to PyPI is public at once, and its version can never be used again. What goes to npm is only staged.
+The third step stops and waits for you. On the page of the run, "Review deployments", then "Approve and deploy", lets it go on. When the dashboard has a new version, this is the order:
 
-When the dashboard has a new version, it also needs your approval on npm. Once you have approved `npm` on GitHub, `Wait for the approval on npm` waits up to an hour:
+1. **`npm`, on GitHub.** The dashboard is then staged: nobody can install it, and you can still reject it.
+2. **Look at npm before you go on.** On npmjs.com, open the Staged Packages tab of your account. npm validates the package, which can take a few minutes: refresh the page until "Approve" can be clicked. Check the name and the version, but do not approve yet.
+3. **`pypi`, on GitHub.** Ocarina is public at once, and its version can never be used again.
+4. **"Approve", on npm**, with your second factor. The tag and the books wait for it, up to an hour. After that, approve it, then use "Re-run failed jobs".
 
-1. On npmjs.com, open the Staged Packages tab of your account. npm first validates the package, which can take a few minutes: refresh the page until "Approve" can be clicked.
-2. Check the name and the version, then approve with your second factor. Until then, nobody can install it, and the tag and the books wait.
-3. After an hour, approve it, then use "Re-run failed jobs".
+When the dashboard has no new version, only `pypi` is asked.
+
+To give up before `pypi`, reject the deployment on GitHub and the staged version on npm: npm refuses to stage the same version twice.
 
 npm accepts the workflow through a [trusted publisher](https://docs.npmjs.com/trusted-publishers), in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. It can stay there between two releases, as long as "Allow npm publish" is unticked: the workflow can then only stage. The package keeps "Require two-factor authentication and disallow tokens". If you ever add it again, do it just before a release: a new one expires after 2 days without a publication.
 
 npm can take a few minutes to serve a new version to everyone.
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
+
+## The `allure-history` branch
+
+The CI writes the history of the test reports there. **Never open a pull request from it or to it**: it holds no code, so there is nothing to merge, and the repository deletes the branch of a pull request once it is merged. The history would go with it. GitHub refuses such a pull request today, because the branch shares no history with `main`: do not work around that.
 
 ## The site
 
