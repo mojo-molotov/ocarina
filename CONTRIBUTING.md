@@ -56,8 +56,9 @@ To release, run the `Release` workflow by hand, on `main`:
 
 When the dashboard has a new version, npm needs a [trusted publisher](https://docs.npmjs.com/trusted-publishers), which only lives for the time of a release:
 
-1. After the rehearsal, add it in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. The workflow still needs "Allow npm publish". A new one expires after 2 days without a publication.
-2. Once the whole release is green, delete it. The package keeps "Require two-factor authentication and disallow tokens".
+1. After the rehearsal, add it in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. Leave "Allow npm publish" unticked: the workflow only stages. A new one expires after 2 days without a publication: approve the version within that time.
+2. During the release, `Wait for the approval on npm` waits up to an hour. On npmjs.com, open the Staged Packages tab of your account. Check the name and the version, then approve with your second factor. Until then, nobody can install it, and the tag and the books wait. After an hour, approve it, then use "Re-run failed jobs".
+3. Once the whole release is green, delete the trusted publisher. The package keeps "Require two-factor authentication and disallow tokens".
 
 npm can take a few minutes to serve a new version to everyone.
 

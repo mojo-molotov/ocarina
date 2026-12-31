@@ -130,9 +130,11 @@ The workflow handles it, but **it never starts on its own**. You run it by hand,
 
 The dashboard only goes to npm if its version isn't there yet. If it changed and its version didn't, nothing is published.
 
+On npm, the workflow only **stages** the new version: nobody can install it yet. A person approves it on npm, with two-factor authentication, and the release waits for that before it sets the tag. A hijacked workflow could not publish to npm on its own.
+
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► pypi ─► npm ─► tag ─► pages
+                ├─► verify-npm     ─┼─► pypi ─► npm ─► npm-approved ─► tag ─► pages
                 └─► verify-books   ─┘
 ```
 
