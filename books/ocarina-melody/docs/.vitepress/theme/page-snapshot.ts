@@ -62,6 +62,11 @@ export function surroundings(element: Element): HTMLElement[] {
   return parents;
 }
 
+/* Reads the images of a page ahead of its picture. */
+export function readImages(copy: HTMLElement): void {
+  for (const { src } of copy.querySelectorAll('img')) if (src && !src.startsWith('data:')) embed(src).catch(() => undefined);
+}
+
 /* Only the fonts whose characters appear in the text. */
 async function embedFonts(faces: Face[], families: string, copy: HTMLElement): Promise<string> {
   const codes = [...new Set(copy.textContent)].map((letter) => letter.codePointAt(0) ?? 0);
