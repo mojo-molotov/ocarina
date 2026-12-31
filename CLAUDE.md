@@ -29,3 +29,7 @@ Therefore branch names must be:
 
 Do **not** use abbreviated prefixes such as `feat/` — they are not matched by
 the workflow and CI will not run.
+
+Never open a pull request from `allure-history` or to it. The CI keeps the
+history of the test reports there: it holds no code, and the repository deletes
+the branch of a pull request once it is merged.
