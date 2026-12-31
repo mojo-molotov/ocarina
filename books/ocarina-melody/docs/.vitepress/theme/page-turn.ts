@@ -41,6 +41,9 @@ const heldSelector = [
 /* A page in between that is still loading after this is left out, never shown blank. */
 const patienceMs = 2500;
 
+/* A wait shorter than this shows no spinner: it would only flash. */
+const spinnerMs = 500;
+
 /* A turn starts once this many leaves have all they show. */
 const readyLeaves = 3;
 
@@ -404,7 +407,8 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
   const curtain = layer('page-turn-curtain');
   positionStage(root, box, curtain);
   curtain.append(copyCurtain(source));
-  root.append(curtain);
+  const spinner = layer('page-turn-wait');
+  root.append(curtain, spinner);
 
   const turn: Turn = {
     impact: { velocity: 0, value: 0 },
@@ -453,6 +457,7 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
 
   let stable = 0;
   let handoff = 0;
+  let waited = 0;
   let last = performance.now();
   const frame = (now: number): void => {
     const elapsed = Math.min(50, Math.max(0, now - last));
@@ -465,6 +470,8 @@ function openTurn(source: HTMLElement, from: string, stage: Scene): Turn {
       const changed = turn.signature !== layoutSignature() || !sameBox(box, turn.box);
       if (changed) refitTurn(turn, article, box);
       const moving = advance(turn, turn.curtain ? 0 : elapsed);
+      waited = isWaiting(turn) ? waited + elapsed : 0;
+      spinner.classList.toggle('seen', waited > spinnerMs);
       const landing = alignPage(turn, elapsed);
       followPage(turn);
       const pending = turn.refreshing || turn.pictures.has(turn.target);
@@ -1298,6 +1305,12 @@ function chaptersUnder({ order, pages }: Turn, index: number): number {
 function layoutSignature(): string {
   const { classList } = document.documentElement;
   return [window.innerWidth, window.innerHeight, window.devicePixelRatio, isListClosed(classList), classList.contains('dark')].join(' ');
+}
+
+/* Whether the book lies still because the next leaf lacks something to show. */
+function isWaiting(turn: Turn): boolean {
+  const next = turn.leaves.findIndex((leaf) => leaf.turned < 1);
+  return next !== -1 && next < goalOf(turn) && turn.leaves[next]?.turned === 0 && !canLift(turn, next);
 }
 
 async function waitForRoute(router: Router, path: string): Promise<void> {

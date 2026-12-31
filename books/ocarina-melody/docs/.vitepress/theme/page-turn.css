@@ -28,6 +28,43 @@ body:has(> .page-turn-stage) :is(.VPSidebar, .VPContent, .VPDoc, .VPDoc .aside-c
   display: block;
 }
 
+/* Shown when the pages take long to come. The disc of paper keeps it readable over the text. */
+.page-turn-wait {
+  background: var(--vp-c-bg);
+  border-radius: 50%;
+  box-shadow: 0 0 0.75rem 0.5rem var(--vp-c-bg);
+  height: 3rem;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  padding: 0.5rem;
+  position: absolute;
+  transition: opacity 200ms;
+  width: 3rem;
+  z-index: 1;
+}
+
+.page-turn-wait::before {
+  animation: page-turn-wait 1s linear infinite;
+  border: 3px solid var(--vp-c-divider);
+  border-radius: 50%;
+  border-top-color: var(--vp-c-brand-1);
+  box-sizing: border-box;
+  content: '';
+  display: block;
+  height: 100%;
+}
+
+.page-turn-wait.seen {
+  opacity: 1;
+}
+
+@keyframes page-turn-wait {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 .page-turn-curtain {
   background: var(--vp-c-bg);
   position: absolute;
