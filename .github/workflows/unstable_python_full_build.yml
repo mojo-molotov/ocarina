@@ -17,7 +17,8 @@ defaults:
 jobs:
   full-unstable-build:
     if: github.ref == 'refs/heads/main'
-    name: Python 3.16-dev on ${{ matrix.os }}
+    # No matrix in the name: skipped, the job would show the expression itself. GitHub adds the values.
+    name: Python 3.16-dev
     runs-on: ${{ matrix.os }}
 
     strategy:
