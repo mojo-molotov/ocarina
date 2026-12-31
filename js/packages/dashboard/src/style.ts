@@ -676,7 +676,7 @@ thead th{font-size:.84rem;color:var(--oc-ink-soft);font-weight:600;background:va
 tbody th{font-weight:500}
 [aria-current=true] th{font-weight:700}
 .here{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--oc-accent);color:var(--oc-accent-ink)}
-.trend{font-size:.875rem;font-weight:600}
+.trend{display:block;font-size:.875rem;font-weight:600;white-space:nowrap}
 .trend.is-better{color:var(--oc-passed)}.trend.is-worse{color:var(--oc-failed)}.trend.is-same{color:var(--oc-muted)}
 .n{text-align:end;font-variant-numeric:tabular-nums}
 .num-failed{color:var(--oc-failed);font-weight:700}

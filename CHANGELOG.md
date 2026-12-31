@@ -2,6 +2,17 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## Unreleased
+
+- **Dashboard 0.3.2**: the list of runs shows every difference with the previous run, and the Back and Forward buttons of the browser close the screenshot viewer. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#032)
+- The code of the Python package works as in 1.2.5.
+- **Demos**: drawn again with this dashboard.
+
+### Books
+
+- Melody: nothing changes. It shows how to use Ocarina and the dashboard, and that stays the same.
+- Symphony: the version of the dashboard.
+
 ## 1.2.5 (2026-12-31)
 
 - **Dashboard 0.3.1**: one way to write durations in the Graphs view, and a linter for its code. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#031)
