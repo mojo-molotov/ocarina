@@ -1,7 +1,7 @@
-"""Read a release back, as a user gets it: PyPI, npm and the books.
+"""Read a release back, as a user gets it.
 
-    python tooling/published.py 1.2.0 dist
-    python tooling/published.py dashboard dist    the dashboard alone: npm
+    python tooling/published.py 1.2.0 dist        Ocarina: PyPI and the books
+    python tooling/published.py dashboard dist    the dashboard: npm
 
 The registries can take minutes to serve a new version: it tries again before it fails.
 """
@@ -68,8 +68,6 @@ def missing(version: str, dist: Path) -> list[str]:
         if digests.get(file.name) != hashlib.sha256(file.read_bytes()).hexdigest()
     )
 
-    found += missing_on_npm(dist)
-
     if json.loads(fetch(f"{SITE}/version.json"))["release"] != version:
         found.append("the books of this version")
     found.extend(
@@ -93,7 +91,7 @@ def main() -> int:
         except OSError as error:
             found = [f"{getattr(error, 'url', '') or ''} {error}".strip()]
         if not found:
-            where = "npm" if version == "dashboard" else "PyPI, npm and the books"
+            where = "npm" if version == "dashboard" else "PyPI and the books"
             print(f"{version} is online: {where}.")
             return 0
         print(f"Attempt {attempt}, not there yet: {', '.join(found)}", flush=True)

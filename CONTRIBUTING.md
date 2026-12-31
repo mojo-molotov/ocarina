@@ -31,7 +31,7 @@ When you change what a user of Ocarina writes:
 ## Two versions
 
 - **Ocarina**: the Python package and the examples. The `Release` workflow writes it with `python tooling/release.py bump 1.2.0`, and each example then asks for exactly that Ocarina. The pages of the Symphony that name the current version follow too.
-- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request, and write what changed in its own `CHANGELOG.md`. It goes out alone (see [The dashboard alone](#the-dashboard-alone)), or with the next Ocarina if npm doesn't have that version yet. **A change of the dashboard is never a reason to release Ocarina.**
+- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request, and write what changed in its own `CHANGELOG.md`. It goes out as soon as npm doesn't have that version, with or without Ocarina. **A change of the dashboard is never a reason to release Ocarina.**
 
 Each README has one link to what is new, which these commands replace. The rest goes in the changelogs: PyPI and npm show the READMEs, which must not grow with the versions. The `Release` workflow refuses a README that names a version anywhere else.
 
@@ -48,40 +48,35 @@ Each README has one link to what is new, which these commands replace. The rest 
 
 ### The release
 
-To release, run the `Release` workflow by hand, on `main`:
+Run the `Release` workflow by hand, on `main`. **You never choose what goes out: it finds what is new**. The dashboard is new when npm doesn't have its version, Ocarina when its version has no tag. Each goes out without the other.
 
-1. `rehearse` packs and checks everything, on Ubuntu and Windows, and publishes nothing.
-2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
-3. `release`, without a version, publishes: npm, PyPI, the tag, the GitHub release and the books. Then it reads everything back.
+- `rehearse` packs and checks what is new, on Ubuntu and Windows, and publishes nothing.
+- `release`, without a version, also publishes it, then reads it back. When nothing is new, it says so and stops.
+- `release`, with a version, prepares the next Ocarina: it pushes a branch. Open its pull request, write what changed in each book, and merge it. Then run `release` without a version.
 
-The third step stops and waits for you. On the page of the run, "Review deployments", then "Approve and deploy", lets it go on. When the dashboard has a new version, this is the order:
+A new dashboard needs no such branch: its version is already in the pull request that changed it.
 
-1. **`npm`, on GitHub.** The dashboard is then staged: nobody can install it, and you can still reject it.
-2. **Look at npm before you go on.** On npmjs.com, open the Staged Packages tab of your account. npm validates the package, which can take a few minutes: refresh the page until "Approve" can be clicked. Check the name and the version, but do not approve yet.
-3. **`pypi`, on GitHub.** Ocarina is public at once, and its version can never be used again.
-4. **"Approve", on npm**, with your second factor. The tag and the books wait for it, up to an hour. After that, approve it, then use "Re-run failed jobs".
+**It stops and waits for you.** On the page of the run, "Review deployments", then "Approve and deploy", lets it go on:
 
-When the dashboard has no new version, only `pypi` is asked.
+| What is new   | You approve                                              | It writes                                                      |
+| ------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| The dashboard | `npm` on GitHub, then "Approve" on npm                   | npm, the tag `@ocarina/dashboard@0.3.4` and its GitHub release |
+| Ocarina       | `pypi` on GitHub                                         | PyPI, the tag `1.2.7`, its GitHub release and the books        |
+| Both          | `npm` on GitHub, `pypi` on GitHub, then "Approve" on npm | All of it                                                      |
+
+- **`npm`, on GitHub**, stages the dashboard: nobody can install it, and you can still reject it.
+- **"Approve", on npm**: on npmjs.com, open the Staged Packages tab of your account. npm validates the package, which can take a few minutes: refresh the page until "Approve" can be clicked. Check the name and the version. When Ocarina is new too, wait for `pypi` first. Then approve, with your second factor. The run waits for it, up to an hour. After that, approve it, then use "Re-run failed jobs".
+- **`pypi`, on GitHub**: Ocarina is public at once, and its version can never be used again.
 
 To give up before `pypi`, reject the deployment on GitHub and the staged version on npm: npm refuses to stage the same version twice.
+
+The examples and the Symphony name the new dashboard in the pull request that changes it. The Symphony on the site shows it from the next Ocarina on. What changed goes in the dashboard's own changelog.
 
 npm accepts the workflow through a [trusted publisher](https://docs.npmjs.com/trusted-publishers), in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. It can stay there between two releases, as long as "Allow npm publish" is unticked: the workflow can then only stage. The package keeps "Require two-factor authentication and disallow tokens". If you ever add it again, do it just before a release: a new one expires after 2 days without a publication.
 
 npm can take a few minutes to serve a new version to everyone.
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
-
-### The dashboard alone
-
-When only the dashboard changed, Ocarina keeps its version. Merge the pull request that holds its new version, then run the `Release` workflow on `main` with `dashboard`, and leave the version empty:
-
-1. It packs the dashboard and checks it, on Ubuntu and Windows, then stops. **`npm`, on GitHub**: "Review deployments", then "Approve and deploy". The dashboard is staged.
-2. **"Approve", on npm**, with your second factor, as in a release.
-3. It writes the tag `dashboard-0.3.3` and its GitHub release, then installs the dashboard from npm.
-
-PyPI and the books do not move. The examples and the Symphony name the new dashboard in the pull request that changes it; the Symphony on the site shows it from the next Ocarina on. What changed goes in the dashboard's own changelog, and the next Ocarina says which dashboard its examples use.
-
-To give up, reject the deployment, or the staged version on npm.
 
 ### A bad release
 
