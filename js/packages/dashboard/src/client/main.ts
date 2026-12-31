@@ -2351,11 +2351,16 @@ function show(): void {
   const visibleTests: TestEntry[] = [];
   const added = new Map<string, number>();
   let already = 0;
+  // What each status would list with this search and these tags. '' is the "All" button.
+  const inView = new Map<string, number>();
   for (const test of tests) {
-    const others =
-      (state.view === '' || test.views.includes(state.view)) &&
-      words.every((word) => test.text.includes(word));
-    const chosen = others && state.tags.some((tag) => test.tags.includes(tag));
+    const found = words.every((word) => test.text.includes(word));
+    const tagged = state.tags.some((tag) => test.tags.includes(tag));
+    if (found && (tagged || state.tags.length === 0)) {
+      for (const view of ['', ...test.views]) inView.set(view, (inView.get(view) ?? 0) + 1);
+    }
+    const others = found && (state.view === '' || test.views.includes(state.view));
+    const chosen = others && tagged;
     const visible = chosen || (others && state.tags.length === 0);
     // A test that a checked tag already brings is in every number; the others are in those of their tags.
     if (chosen) already += 1;
@@ -2386,7 +2391,13 @@ function show(): void {
     if (selected && name) name.textContent = tab.textContent.trim();
   }
   for (const button of all('[data-view]')) {
-    button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
+    const view = button.getAttribute('data-view') ?? '';
+    button.setAttribute('aria-pressed', String(view === state.view));
+    const listed = inView.get(view) ?? 0;
+    // Marked, never disabled: a disabled button would lose the focus.
+    button.setAttribute('aria-disabled', String(listed === 0));
+    const count = one('.pill-n', button);
+    if (count) count.textContent = String(listed);
   }
   if (search && search.value !== state.q) search.value = state.q;
   drawTags((tag) => already + (added.get(tag) ?? 0));
@@ -2751,6 +2762,7 @@ for (const tab of all<HTMLElement>('[data-mode]')) {
 }
 for (const button of all<HTMLElement>('[data-view]')) {
   button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
     const view = button.dataset['view'] ?? '';
     resetPages();
     collapseOpenDetails();

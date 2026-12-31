@@ -1,6 +1,6 @@
 {
   "private": true,
   "devDependencies": {
-    "@ocarina/dashboard": "0.3.2"
+    "@ocarina/dashboard": "0.3.3"
   }
 }

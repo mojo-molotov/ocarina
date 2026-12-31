@@ -158,7 +158,9 @@ main>*{min-width:0}
 .tag-clear[aria-disabled=true]{opacity:.45;cursor:default}
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .views button{height:44px;padding:0 14px;font-size:.9rem;font-weight:500;background:var(--oc-surface);border-color:var(--oc-border);white-space:nowrap}
-.views .pill-n{font-variant-numeric:tabular-nums;font-weight:700}
+.views .pill-n{display:inline-grid;font-variant-numeric:tabular-nums;font-weight:700}
+/* Keeps the room of the whole run's number: a filter must not move the buttons. */
+.views .pill-n::after{content:attr(data-widest) / '';height:0;visibility:hidden}
 .views .failed .pill-n{color:var(--oc-failed)}
 .views .passed .pill-n{color:var(--oc-passed)}
 .views .flaky .pill-n{color:var(--oc-flaky)}
@@ -176,7 +178,7 @@ main>*{min-width:0}
 @media(max-width:760px){:is([data-arriving=other],[data-arriving=default]) .top-inner{visibility:hidden}:is([data-arriving=other],[data-arriving=default]) .verdict-when{display:block}}
 .filter-tip{position:fixed;z-index:40;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-shadow) calc(28%*var(--oc-shadow-strength)),transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
-.reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
+.views button[aria-disabled=true],.reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
 .shown{display:inline-grid;font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
@@ -451,10 +453,13 @@ main>*{min-width:0}
 @media(pointer:coarse){
   .logged-story>.log>summary,.logged-story:has(>.log)+.tech>summary{min-height:44px}
 }
-.tech-body{display:grid;gap:14px;padding:12px 0 2px}
+.tech-body{display:grid;gap:14px;padding:12px 0 2px;container-type:inline-size}
 
-.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 28px;font-size:.875rem}
+/* Six facts, by two or by three: never a hole. The Test ID, a seventh, has its own line. */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
+.facts>:first-child:nth-last-child(odd){grid-column:1 / -1}
+@container (min-width:560px){.facts{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}}
 .facts dt{font-size:.8125rem;color:var(--oc-muted)}
 .facts dd{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -804,8 +809,8 @@ html:has(.zoom[open]){overflow:hidden}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover,.toast-close:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
-  @media(max-width:640px){.views button:not([aria-pressed=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
+  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  @media(max-width:640px){.views button:not([aria-pressed=true],[aria-disabled=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
   .wt-seg:hover{opacity:.82}
@@ -946,7 +951,7 @@ html:has(.zoom[open]){overflow:hidden}
     <div class="filter-bar status-bar">
       <div class="views" role="group" aria-label="Filter by status">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
-                All <span class="pill-n">47</span>
+                All <span class="pill-n" data-widest="47">47</span>
               </button>
               <button
                     type="button"
@@ -955,7 +960,8 @@ html:has(.zoom[open]){overflow:hidden}
                     class="filter-btn flaky"
                     aria-describedby="tip-flaky"
                   >
-                    Flaky <span class="pill-n">2</span>
+                    Flaky
+                    <span class="pill-n" data-widest="2">2</span>
                   </button><button
                     type="button"
                     data-view="warned"
@@ -963,7 +969,8 @@ html:has(.zoom[open]){overflow:hidden}
                     class="filter-btn warned"
                     aria-describedby="tip-warned"
                   >
-                    Warnings <span class="pill-n">4</span>
+                    Warnings
+                    <span class="pill-n" data-widest="4">4</span>
                   </button>
               <span id="tip-all" hidden>Every test of this run. A test can be in several filters: a flaky test is also in Passed.</span><span id="tip-flaky" hidden>The test failed, then passed when it was tried again. The app or the test is unstable. Also counted in Passed.</span><span id="tip-warned" hidden>The test reported something unusual, such as a slow page. A warning alone never makes a test fail.</span>
             </div>
@@ -15915,10 +15922,17 @@ function show() {
     const visibleTests = [];
     const added = new Map();
     let already = 0;
+    // What each status would list with this search and these tags. '' is the "All" button.
+    const inView = new Map();
     for (const test of tests) {
-        const others = (state.view === '' || test.views.includes(state.view)) &&
-            words.every((word) => test.text.includes(word));
-        const chosen = others && state.tags.some((tag) => test.tags.includes(tag));
+        const found = words.every((word) => test.text.includes(word));
+        const tagged = state.tags.some((tag) => test.tags.includes(tag));
+        if (found && (tagged || state.tags.length === 0)) {
+            for (const view of ['', ...test.views])
+                inView.set(view, (inView.get(view) ?? 0) + 1);
+        }
+        const others = found && (state.view === '' || test.views.includes(state.view));
+        const chosen = others && tagged;
         const visible = chosen || (others && state.tags.length === 0);
         // A test that a checked tag already brings is in every number; the others are in those of their tags.
         if (chosen)
@@ -15953,7 +15967,14 @@ function show() {
             name.textContent = tab.textContent.trim();
     }
     for (const button of all('[data-view]')) {
-        button.setAttribute('aria-pressed', String(button.getAttribute('data-view') === state.view));
+        const view = button.getAttribute('data-view') ?? '';
+        button.setAttribute('aria-pressed', String(view === state.view));
+        const listed = inView.get(view) ?? 0;
+        // Marked, never disabled: a disabled button would lose the focus.
+        button.setAttribute('aria-disabled', String(listed === 0));
+        const count = one('.pill-n', button);
+        if (count)
+            count.textContent = String(listed);
     }
     if (search && search.value !== state.q)
         search.value = state.q;
@@ -16347,6 +16368,8 @@ for (const tab of all('[data-mode]')) {
 }
 for (const button of all('[data-view]')) {
     button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true')
+            return;
         const view = button.dataset['view'] ?? '';
         resetPages();
         collapseOpenDetails();

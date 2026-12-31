@@ -30,6 +30,7 @@
 - **On arrival, a default never passes for the choice of the address**: nothing is highlighted until the script knows, then the right one shows at once, without a slide.
 - **Every field has a visible label, outside it**, below the field on the last row of its block, above it on another row: a placeholder leaves with the first letter, and a label inside a menu cuts its value. Fields side by side answer to the mouse in the same way.
 - **Several tags show the tests that have one or the other**; the other filters still narrow the list. The number beside a tag is what the list would hold with that tag checked too.
+- **The number of a status is what the list would hold with that status chosen**: it follows the search and the tags, never the status already chosen. Its button keeps its width. At 0 it is disabled, and stays in its place.
 - **A test opens where it was clicked.** Every tab shows it in its own place, and keeps the tab, the filters and the sort: a row opens under itself, and what is too small for that (a block of the time axis, a card) opens it in the same card. An open row takes the whole width; only its neighbour of the same pair moves.
 - **The whole JSON of a run is kept and one click away** ("Raw JSON", beside the result). What this version does not know is kept too.
 - **The address says what is shown**: the tab, the layout, the filters, the tags, the sort, the search, and the page of each list, as `#mode=campaigns&tag=auth&tag=smoke&page=2`. Defaults are not written, and a wrong value is ignored. Another tab or page adds a step to Back; a filter does not.
@@ -37,6 +38,7 @@
 - **No tooltip without a mouse**, not even the browser's own `title`: a tap would leave it over the page. What it says is never needed to understand.
 - **A shadow is black in the dark theme**, never the color of the text: that is a glow.
 - **One space between the blocks** (`--block-gap`): from the labels to the results, before the last runs, before the flaky tests, before the footer.
+- **Facts that wrap are a grid**, never a row that wraps: equal columns, and a number of columns that leaves no hole.
 - Dates are in UTC, and say so.
 - Every button is at least 44 px high, and nothing needs a mouse over it.
 - **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.
