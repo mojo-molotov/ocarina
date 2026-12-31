@@ -66,7 +66,7 @@ def repo(tmp_path: Path) -> Path:
         'version = "1.0.0"',
     )
     (tmp_path / "CHANGELOG.md").write_text(
-        "# Changelog\n\n## Unreleased\n\n- New.\n\n### Books\n\n"
+        "# Changelog\n\n## 1.1.0\n\n- New.\n\n### Books\n\n"
         f"{BOOKS}\n\n## 1.0.0\n\nOld.\n",
         encoding="utf-8",
     )
@@ -119,23 +119,23 @@ def test_a_wrong_version_changes_nothing(repo: Path, version: str) -> None:
 
 def test_no_change_is_no_version(repo: Path) -> None:
     _edit(repo / "CHANGELOG.md", f"- New.\n\n### Books\n\n{BOOKS}\n", "")
-    with pytest.raises(release.ReleaseError, match="nothing to release"):
+    with pytest.raises(release.ReleaseError, match=r"says nothing about 1\.1\.0"):
         release.bump(repo, "1.1.0")
 
 
-def test_a_release_leaves_no_unreleased_heading(repo: Path) -> None:
+def test_a_release_dates_its_changes(repo: Path) -> None:
     release.bump(repo, "1.1.0")
-    changelog = repo / "CHANGELOG.md"
-    assert "Unreleased" not in changelog.read_text("utf-8")
-    assert release.problems(repo) == []
-
-    _edit(changelog, "# Changelog\n", "# Changelog\n\n## Unreleased\n")
-    assert release.problems(repo) == [release.EMPTY_UNRELEASED]
+    today = datetime.now(UTC).date().isoformat()
+    changelog = (repo / "CHANGELOG.md").read_text("utf-8")
+    assert changelog.count("## 1.1.0") == 1
+    assert f"## 1.1.0 ({today})\n" in changelog
 
 
-def test_the_real_changelog_has_no_empty_unreleased_heading() -> None:
+def test_the_real_changelog_has_only_versions() -> None:
     changelog = (ROOT / "CHANGELOG.md").read_text("utf-8")
-    assert release.empty_unreleased(changelog) == []
+    headings = re.findall(r"^## (.*)$", changelog, re.MULTILINE)
+    assert headings
+    assert [name for name in headings if not re.match(r"\d+\.\d+\.\d+", name)] == []
 
 
 @pytest.mark.parametrize(
@@ -250,10 +250,10 @@ def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
 
 def test_each_readme_has_one_link_to_what_is_new(repo: Path) -> None:
     before = (repo / "README.md").read_text("utf-8")
-    for version in ("1.1.0", "1.2.0"):
-        release.bump(repo, version)
-        changelog = repo / "CHANGELOG.md"
-        _edit(changelog, "# Changelog\n", "# Changelog\n\n## Unreleased\n\n- More.\n")
+    release.bump(repo, "1.1.0")
+    changelog = repo / "CHANGELOG.md"
+    _edit(changelog, "# Changelog\n", "# Changelog\n\n## 1.2.0\n\n- More.\n")
+    release.bump(repo, "1.2.0")
     after = (repo / "README.md").read_text("utf-8")
     assert len(after.splitlines()) == len(before.splitlines())
     today = datetime.now(UTC).date().isoformat()

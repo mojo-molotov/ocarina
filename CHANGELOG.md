@@ -2,7 +2,7 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
-## Unreleased
+## 1.2.6
 
 - **Dashboard 0.3.2**: the list of runs shows every difference with the previous run, and the Back and Forward buttons of the browser close the screenshot viewer. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#032)
 - The code of the Python package works as in 1.2.5.
