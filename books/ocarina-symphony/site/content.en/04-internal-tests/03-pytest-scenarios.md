@@ -163,7 +163,7 @@ The Allure report ends up **navigable like a book**&nbsp;—&nbsp;every test rea
 ## `pytest --hypothesis-show-statistics`
 
 ```
-pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 ```
 
 The `--hypothesis-show-statistics` option adds, at the end of the run, how many examples were tried for each property. A real output is shown in [`06-hypothesis-properties.md`](06-hypothesis-properties.md).

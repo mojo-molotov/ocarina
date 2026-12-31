@@ -26,12 +26,12 @@ dependencies = ["python-docx>=1.2.0"]
 `python-docx` est utilisé _exclusivement_ par `generate_docx_proof` (plugin post-exécution).  
 Le reste du framework ne l'importe nulle part.
 
-| Audit                                                        | Verdict                                                                                             |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Quelles libs sont vendor-shipped avec Ocarina&nbsp;?         | `python-docx` (+ Python stdlib)                                                                     |
-| Si l'auditeur ne fait pas confiance à `python-docx`&nbsp;?   | Désactiver le plugin DOCX&nbsp;→&nbsp;tout le reste tourne                                          |
-| Y a-t-il des deps cachées dans `requirements-dev.txt`&nbsp;? | Oui (Selenium, allure, mypy, ruff, …) **mais elles ne sont pas embedded dans les binaires release** |
-| Combien de SBOM entries pour `pip install ocarina`&nbsp;?    | ~2 (`ocarina` + `python-docx`)                                                                      |
+| Audit                                                      | Verdict                                                                                             |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Quelles libs sont vendor-shipped avec Ocarina&nbsp;?       | `python-docx` (+ Python stdlib)                                                                     |
+| Si l'auditeur ne fait pas confiance à `python-docx`&nbsp;? | Désactiver le plugin DOCX&nbsp;→&nbsp;tout le reste tourne                                          |
+| Y a-t-il des deps cachées dans `uv.lock`&nbsp;?            | Oui (Selenium, allure, mypy, ruff, …) **mais elles ne sont pas embedded dans les binaires release** |
+| Combien de SBOM entries pour `pip install ocarina`&nbsp;?  | ~2 (`ocarina` + `python-docx`)                                                                      |
 
 ## Rien de caché
 

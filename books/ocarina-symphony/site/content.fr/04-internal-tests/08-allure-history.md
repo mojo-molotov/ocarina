@@ -179,7 +179,7 @@ Le choix d'exporter un objet brut plutôt que `defineConfig` du paquet `allure` 
 ```makefile
 .PHONY: test
 test: cram-test
-	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	$(RUN) pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 ```
 
 La cible `make test` ne copie plus `categories.json` dans les résultats&nbsp;: les catégories sont embarquées dans `allurerc.mjs`. Allure s'en sert pour ranger les failures dans la catégorie correspondante du rapport HTML.

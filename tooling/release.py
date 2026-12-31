@@ -28,6 +28,8 @@ EXAMPLES = (
     "ocarina-with-playwright-example",
 )
 PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
+# uv.lock names Ocarina too: left behind, `uv run --locked` would refuse to start.
+LOCKED = re.compile(r'(^name = "ocarina"\nversion = )"([^"]+)"', re.MULTILINE)
 DASHBOARD = "js/packages/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
 # Read quickly, an empty heading seems to cover the versions below it.
@@ -186,6 +188,7 @@ def bump(root: Path, version: str) -> None:
         re.compile(r'^version = "[^"]+"', re.MULTILINE),
         f'version = "{version}"',
     )
+    replace_once(root / "uv.lock", LOCKED, rf'\g<1>"{version}"')
     today = datetime.now(UTC).date().isoformat()
     replace_once(
         changelog,
@@ -265,6 +268,14 @@ def crowded_readme(root: Path, folder: str, version: str) -> list[str]:
     return found
 
 
+def late_lock(root: Path, version: str) -> list[str]:
+    """Say when uv.lock names another version of Ocarina."""
+    locked = LOCKED.search((root / "uv.lock").read_text("utf-8"))
+    if locked and locked[2] == version:
+        return []
+    return [f"uv.lock does not name ocarina {version}: run uv lock."]
+
+
 def empty_unreleased(changelog: str) -> list[str]:
     """Say when the changelog has the heading of pending changes, and none under it."""
     return [EMPTY_UNRELEASED] if section(changelog, "Unreleased") == "" else []
@@ -292,6 +303,7 @@ def problems(root: Path) -> list[str]:
                 for ref in GARDENER.finditer(workflow.read_text("utf-8"))
                 if ref[0].split()[1] != version
             )
+    found += late_lock(root, version)
     for page in SYMPHONY_PAGES:
         named = {match[2] for match in NAMED.finditer((root / page).read_text("utf-8"))}
         if named != {version}:

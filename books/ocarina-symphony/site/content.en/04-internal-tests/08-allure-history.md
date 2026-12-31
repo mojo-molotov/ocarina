@@ -179,7 +179,7 @@ A plain object is exported on purpose, rather than `defineConfig` from the `allu
 ```makefile
 .PHONY: test
 test: cram-test
-	pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics
+	$(RUN) pytest --alluredir=$(ALLURE_RESULTS) -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile
 ```
 
 The `make test` target no longer copies `categories.json` into the results — the categories ship in `allurerc.mjs`. Allure uses them to bucket failures into matching categories in the HTML report.

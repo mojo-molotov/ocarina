@@ -30,7 +30,7 @@ The rest of the framework imports it nowhere.
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | Which libs are vendor-shipped with Ocarina?      | `python-docx` (+ Python stdlib)                                                            |
 | If the auditor doesn't trust `python-docx`?      | Disable the DOCX plugin → everything else runs                                             |
-| Are there hidden deps in `requirements-dev.txt`? | Yes (Selenium, allure, mypy, ruff, …) **but they're not embedded in the release binaries** |
+| Are there hidden deps in `uv.lock`?              | Yes (Selenium, allure, mypy, ruff, …) **but they're not embedded in the release binaries** |
 | How many SBOM entries for `pip install ocarina`? | ~2 (`ocarina` + `python-docx`)                                                             |
 
 ## Nothing hidden

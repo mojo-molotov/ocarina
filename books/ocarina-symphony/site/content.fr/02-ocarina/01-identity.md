@@ -43,6 +43,7 @@ dev = [
     "typing-extensions>=4.14.0",
     "pytest>=9.0.0",
     "pytest-cov>=7.0.0",
+    "pytest-xdist>=3.8.0",
     "hypothesis>=6.151.0",
     "pytest-mypy-plugins>=3.1.0",
     "allure-pytest>=2.15.3",
@@ -62,6 +63,7 @@ dev = [
 | `mypy` (+ extensions)                          | Type-checker. `strict = true` (cf. `mypy.ini`).                                                                                                                  |
 | `pytest`                                       | Runner des tests unitaires (le framework est lui-même testé).                                                                                                    |
 | `pytest-cov`                                   | Couverture de tests (du framework lui-même). Configurée dans `pyproject.toml#tool.coverage`.                                                                     |
+| `pytest-xdist`                                 | Répartit les tests sur plusieurs processus, ce qui les rend plus rapides.                                                                                        |
 | `hypothesis`                                   | _Property-based testing (PBT)_&nbsp;→&nbsp;`test_invariants_properties.py`.                                                                                      |
 | `pytest-mypy-plugins`                          | Tests **statiques** de typage (vérifie les erreurs _mypy_ attendues et tests d'inférence de types avec `reveal_type`).                                           |
 | `allure-pytest` /&nbsp;`allure-python-commons` | Rapport Allure (déployé sur GH Pages).                                                                                                                           |
@@ -143,22 +145,21 @@ Voir le détail ici&nbsp;: [`../04-internal-tests/07-coverage-policy.md`](../04-
 
 ## `Makefile`
 
-| Recette                                 | Effet                                                                                                           |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `make install`                          | Crée `.venv` si absent, `pip install -e . --group dev`, `pre-commit install`. Cross-OS (Windows /&nbsp;autres). |
-| `make install-on-ci`                    | Variante CI&nbsp;: `pip install -r requirements-dev.txt` puis `pip install -e . --no-deps`.                     |
-| `make test`                             | `make cram-test` puis `pytest --alluredir=allure-results -vv --hypothesis-show-statistics`.                     |
-| `make cram-test`                        | `prysk tests/cram/` (sur Windows&nbsp;: ne fait rien).                                                          |
-| `make check-coding-style`               | `mypy + ruff`                                                                                                   |
-| `make mypy-check`                       | `mypy src/ tests/`                                                                                              |
-| `make ruff-check`                       | `ruff check .`                                                                                                  |
-| `make ruff-format`                      | `ruff format .`                                                                                                 |
-| `make generate-allure`                  | `allure generate allure-results -o allure-report`                                                               |
-| `make serve-allure`                     | Ouvre le rapport Allure dans le navigateur.                                                                     |
-| `make serve-htmlcov`                    | Idem pour `htmlcov/`                                                                                            |
-| `make test-ui`                          | `make test` + `make generate-allure` + `make serve-htmlcov` + `make serve-allure`                               |
-| `make update-snapshots`                 | `pytest --snapshot-update`                                                                                      |
-| `make clean` /&nbsp;`make clean-allure` | Cleanup cross-OS.                                                                                               |
+| Recette                                 | Effet                                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make install`                          | `uv sync --locked`, puis `pre-commit install`&nbsp;: les versions exactes de `uv.lock`, les mêmes qu'en CI. Demande [uv](https://docs.astral.sh/uv/). |
+| `make test`                             | `make cram-test` puis `pytest --alluredir=allure-results -vv --hypothesis-show-statistics -n auto --maxprocesses 4 --dist loadfile`.                  |
+| `make cram-test`                        | `prysk tests/cram/` (sur Windows&nbsp;: ne fait rien).                                                                                                |
+| `make check-coding-style`               | `mypy + ruff`                                                                                                                                         |
+| `make mypy-check`                       | `mypy src/ tests/`                                                                                                                                    |
+| `make ruff-check`                       | `ruff check .`                                                                                                                                        |
+| `make ruff-format`                      | `ruff format .`                                                                                                                                       |
+| `make generate-allure`                  | `allure generate allure-results -o allure-report`                                                                                                     |
+| `make serve-allure`                     | Ouvre le rapport Allure dans le navigateur.                                                                                                           |
+| `make serve-htmlcov`                    | Idem pour `htmlcov/`                                                                                                                                  |
+| `make test-ui`                          | `make test` + `make generate-allure` + `make serve-htmlcov` + `make serve-allure`                                                                     |
+| `make update-snapshots`                 | `pytest --snapshot-update`                                                                                                                            |
+| `make clean` /&nbsp;`make clean-allure` | Cleanup cross-OS.                                                                                                                                     |
 
 ## `allurerc.mjs` (taxonomie Allure)
 
