@@ -115,7 +115,7 @@ Aucun navigateur n'est ouvert. Les vrais tests visitent des sites en ligne, et u
 
 ## `js_ci.yml`&nbsp;: le dashboard
 
-Le dashboard, rangé dans `js/`, est un paquet npm. Son format et ses tests sont vérifiés avec Node.js 24, sur Ubuntu et Windows. `npm ci --ignore-scripts` installe les dépendances sans exécuter leurs scripts d'installation, qui sont l'une des portes d'entrée préférées des _Supply Chain Attacks_.
+Le dashboard, rangé dans `js/`, est un paquet npm. Son format et ses tests sont vérifiés avec Node.js 26, sur Ubuntu et Windows. `npm ci --ignore-scripts` installe les dépendances sans exécuter leurs scripts d'installation, qui sont l'une des portes d'entrée préférées des _Supply Chain Attacks_.
 
 ## `release.yml`&nbsp;: publier sans rien oublier
 
@@ -135,11 +135,15 @@ Sur npm, le workflow ne fait que **mettre en attente** la nouvelle version&nbsp;
 
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages
+                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages ─► published ─► installed
                 └─► verify-books   ─┘
 ```
 
 Les fichiers sont fabriqués une seule fois, par `pack`. Ce sont exactement ceux-là qui sont vérifiés, puis publiés&nbsp;: les trois exemples sont installés avec, sur Ubuntu et Windows, et les livres sont reconstruits. Rien ne part avant que tout soit bon.
+
+Les outils qui les fabriquent viennent d'`uv.lock`, chacun avec sa version exacte et son empreinte&nbsp;: une nouvelle version de l'un d'eux, piratée ou simplement cassée, ne peut pas se glisser dans une release.
+
+Une fois que tout est en ligne, deux jobs vérifient de l'extérieur. `published` compare ce que PyPI et npm servent avec les fichiers vérifiés. `installed` fait ce que fait un utilisateur&nbsp;: il installe un exemple et le dashboard depuis là, et les essaie.
 
 Si une publication s'arrête à mi-chemin, on relance les jobs en échec du même run. Il reprend avec les mêmes fichiers, et saute ce que PyPI et npm ont déjà reçu.
 

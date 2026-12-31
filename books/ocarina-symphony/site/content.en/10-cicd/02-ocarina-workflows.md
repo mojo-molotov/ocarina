@@ -115,7 +115,7 @@ No browser is opened. The real tests visit live sites, and a site that is down m
 
 ## `js_ci.yml`: the dashboard
 
-The dashboard, in `js/`, is an npm package. Its format and its tests are checked with Node.js 24, on Ubuntu and Windows. `npm ci --ignore-scripts` installs the dependencies without running their install scripts, a favorite way in for Supply Chain Attacks.
+The dashboard, in `js/`, is an npm package. Its format and its tests are checked with Node.js 26, on Ubuntu and Windows. `npm ci --ignore-scripts` installs the dependencies without running their install scripts, a favorite way in for Supply Chain Attacks.
 
 ## `release.yml`: publishing without forgetting anything
 
@@ -135,11 +135,15 @@ On npm, the workflow only **stages** the new version: nobody can install it yet.
 
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages
+                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages ─► published ─► installed
                 └─► verify-books   ─┘
 ```
 
 The files are built only once, by `pack`. Those very files are checked, then published: the three examples are installed with them, on Ubuntu and Windows, and the books are built again. Nothing leaves until everything passes.
+
+The tools that build them come from `uv.lock`, each with its exact version and its hash: a new version of one of them, hijacked or just broken, can't slip into a release.
+
+Once everything is online, two jobs check it from the outside. `published` compares what PyPI and npm serve with the files that were checked. `installed` does what a user does: it installs an example and the dashboard from there, and tries them.
 
 If a release stops halfway, re-run the failed jobs of the same run. It goes on with the same files, and skips what PyPI and npm already have.
 
