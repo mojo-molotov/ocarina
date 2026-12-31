@@ -35,8 +35,8 @@
     "globals": "17.15.1",
     "pagefind": "1.6.0",
     "prettier": "3.10.3",
-    "sass-embedded": "1.109.0",
-    "typescript": "6.0.3",
+    "sass-embedded": "2.3.0",
+    "typescript": "7.1.2",
     "typescript-eslint": "8.77.0",
     "vitepress": "2.0.0-alpha.21",
     "vue": "3.5.48"

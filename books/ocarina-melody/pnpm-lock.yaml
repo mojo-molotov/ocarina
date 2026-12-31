@@ -14,7 +14,7 @@ importers:
     dependencies:
       '@sugarat/theme':
         specifier: 0.5.34
-        version: 0.5.34(@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@6.0.3)))(@types/node@26.6.12)(element-plus@2.14.0(vue@3.5.48(typescript@6.0.3)))(pagefind@1.6.0)(supports-color@8.1.1)(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
+        version: 0.5.34(@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@7.1.2)))(@types/node@26.6.12)(element-plus@2.14.0(vue@3.5.48(typescript@7.1.2)))(pagefind@1.6.0)(supports-color@8.1.1)(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
       sharp:
         specifier: ^0.35.5
         version: 0.35.6(@types/node@26.6.12)
@@ -39,13 +39,13 @@ importers:
         version: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
       eslint-plugin-import-x:
         specifier: 4.20.4
-        version: 4.20.4(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 4.20.4(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-perfectionist:
         specifier: 5.14.0
-        version: 5.14.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+        version: 5.14.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       eslint-plugin-unused-imports:
         specifier: 4.4.1
-        version: 4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))
+        version: 4.4.1(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))
       globals:
         specifier: 17.15.1
         version: 17.15.1
@@ -56,20 +56,20 @@ importers:
         specifier: 3.10.3
         version: 3.10.3
       sass-embedded:
-        specifier: 1.109.0
-        version: 1.109.0
+        specifier: 2.3.0
+        version: 2.3.0
       typescript:
-        specifier: 6.0.3
-        version: 6.0.3
+        specifier: 7.1.2
+        version: 7.1.2
       typescript-eslint:
         specifier: 8.77.0
-        version: 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+        version: 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       vitepress:
         specifier: 2.0.0-alpha.21
-        version: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
+        version: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
       vue:
         specifier: 3.5.48
-        version: 3.5.48(typescript@6.0.3)
+        version: 3.5.48(typescript@7.1.2)
 
 packages:
 
@@ -848,6 +848,132 @@ packages:
   '@typescript-eslint/visitor-keys@8.77.0':
     resolution: {integrity: sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript/typescript-aix-ppc64@7.1.2':
+    resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [aix]
+
+  '@typescript/typescript-android-arm64@7.1.2':
+    resolution: {integrity: sha512-n2PyVOnlJtU4vqVxi2U3DknIcKjuGwGgXBiOjo3UOmF2isK3a14iZGTeNBjUZSGcmaU2t8OBuEXOtq3oPv5Iqw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [android]
+
+  '@typescript/typescript-darwin-arm64@7.1.2':
+    resolution: {integrity: sha512-ROVgh8dtipoZEPF/9iT0KXjmSYYqEvJkE0lZ04hCOXuJM7aaZk/cqorkjTTxTg5flNNmgTkinIMKLso7xsqQAA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@typescript/typescript-darwin-x64@7.1.2':
+    resolution: {integrity: sha512-M6lYqP/RRk/R7qhC1/1w529Ta9j+xPmPC07VVqJffPRDcSeV6gapFu3z6kpjv8pt5D3ukjjonG7OZ+6laa4A9Q==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@typescript/typescript-freebsd-arm64@7.1.2':
+    resolution: {integrity: sha512-HwXqnoIqGZw5Tqkg6rErOfs2LSsvQDJ1+QwoPVVVlS5UI9mUIc0/h+yAO6guvSn4gg9RqfcvxP2kcIIV4CxGGw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [freebsd]
+
+  '@typescript/typescript-freebsd-x64@7.1.2':
+    resolution: {integrity: sha512-rrb0b6dPAgqvLCu6/dz7+urwmnikpWlbo7f75GjZTL1yZzM0KTiDH3o+2uKorWW0U2+EoUHnzDxMKKWOFXB/0A==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@typescript/typescript-linux-arm64@7.1.2':
+    resolution: {integrity: sha512-zq0kYEeJC23DfgGqh8muxOJEAhNxbWpsHpjz1iSex7sO7mX5tGZsLPmIGQO7IkJPQYNLxSQRX4FHpvH094uT1w==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@typescript/typescript-linux-arm@7.1.2':
+    resolution: {integrity: sha512-FyanH4+/SarhqHEKDgTEObfKxoIWAlyMCwU37gAoZY9S3Fz6IOttqXQzL4QWac2hGZglbLw8RWyNiDcU9gGO0Q==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm]
+    os: [linux]
+
+  '@typescript/typescript-linux-loong64@7.1.2':
+    resolution: {integrity: sha512-0KSGwfqibTsLMvWZ7Y7jqZNeGYLpi8ckcbW9Ucm9/nuyIrbo305TcQcpDw0Cr+Mq5+LNnCLyYBjAsqtOb9q13w==}
+    engines: {node: '>=16.20.0'}
+    cpu: [loong64]
+    os: [linux]
+
+  '@typescript/typescript-linux-mips64el@7.1.2':
+    resolution: {integrity: sha512-XOOBsphHfdsTli6N7YE7NjkEVimdEABnlM1uebgI7nkmPJfJNjWcx9+y90UnKL/vY6w84XriVtClZySTb4VUTQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [mips64el]
+    os: [linux]
+
+  '@typescript/typescript-linux-ppc64@7.1.2':
+    resolution: {integrity: sha512-39qp4v0NxL4XMmTpFks6IMSgsDmJnXKXCF7X/QQav3saRdETDIqd2CVN+z3zr/h9xywlwSt3/d+Wf7lmcn3Yow==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@typescript/typescript-linux-riscv64@7.1.2':
+    resolution: {integrity: sha512-DLoZiLLG20x0PijSJ6dNzxrrzyTNRSzxg5tJQitP1kUp7noNuaZgVR2LGBnv0/wZQzvTNJZZ1JY5Accsu5GLXQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [riscv64]
+    os: [linux]
+
+  '@typescript/typescript-linux-s390x@7.1.2':
+    resolution: {integrity: sha512-QM2qw0r6ipAknjGP+MAudLz8A6AWOy+Omy0MI7sFGRfP4XqcHOStZLS4IQa24wyfB6IilEo0jBnEcBpmIcRwyQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [s390x]
+    os: [linux]
+
+  '@typescript/typescript-linux-x64@7.1.2':
+    resolution: {integrity: sha512-LSv/JtN5OWFCbptROBUlqgGaYF1f7oF8jDCvrZiGIUQJZZEfCWI6QPVzV3L/o8at0PavPSzrjVhfUPdpJvg0cg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+
+  '@typescript/typescript-netbsd-arm64@7.1.2':
+    resolution: {integrity: sha512-SIdelBM3Ez7gnKRKX7E+G3amRZxOfFOXNBG1+ctQ2o1WwXu1xv9vFUJZMNtEphmAA+X/kn1qMICra3Ere6xnBw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [netbsd]
+
+  '@typescript/typescript-netbsd-x64@7.1.2':
+    resolution: {integrity: sha512-2ARc0RcV2C4ZMk5IGY2F7CwxQG109haDqKhW/ipjcqwcpirBA6Hsco80Fd1BEmEsEZZxRCNRsOTYDmry4hmvjg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@typescript/typescript-openbsd-arm64@7.1.2':
+    resolution: {integrity: sha512-7jGJg4ONS55EDZ1XM9NjAh8KMzs12d8Z5D9fNmXZCENUV9w9DsbTi6+tuJkZz+duv/2qwG4DN/uAjl/Hjld/mw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [openbsd]
+
+  '@typescript/typescript-openbsd-x64@7.1.2':
+    resolution: {integrity: sha512-9eVxgWWbFYKitj1QdWooGuGtkRi9/G0voRkavzDSofnCeKk66fGTRnpl77JoeQvrQURQu2NdbE6W+1giO6Mpnw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [openbsd]
+
+  '@typescript/typescript-sunos-x64@7.1.2':
+    resolution: {integrity: sha512-o38jupUDH8Q+JE1i8CKZU4Qo54LTmpwXec0zajQ9L/hxSR/C/9NRYWa1oTM5KOBIAiPKThx5zCWNs0UNEfIeLg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [sunos]
+
+  '@typescript/typescript-win32-arm64@7.1.2':
+    resolution: {integrity: sha512-rX04yghyJ/j+MHeTZ4tF+UEGxJd5ou3vN8/MhEP1HyiGwxDx+di6AWv7jfQppBW5L31d9eIraIgkI64SDwYiFA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@typescript/typescript-win32-x64@7.1.2':
+    resolution: {integrity: sha512-SNVdGaIOq1Ju3DwgbFp6ZgO3mLjR2Glav8VZkTVcfl3yrVVnU5XXKHLHzSNuuQzh/eB72A/+ekqeJ3vr8ofvgQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [win32]
 
   '@ungap/structured-clone@1.3.1':
     resolution: {integrity: sha512-mUFwbeTqrVgDQxFveS+df2yfap6iuP20NAKAsBt5jDEoOTDew+zwLAOilHCeQJOVSvmgCX4ogqIrA0mnyr08yQ==}
@@ -2044,125 +2170,130 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
-  sass-embedded-all-unknown@1.109.0:
-    resolution: {integrity: sha512-lpxxGJcMLdWBPDS2nsQnq1fM3SB//hvKfCIz+EvHh9vSOURbGc0QjF3wAlz+/PwcjFG5IaE1agh6bnzToflr3Q==}
+  sass-embedded-all-unknown@2.3.0:
+    resolution: {integrity: sha512-C2uwy00vw9uL7Lfh3rvSFhZb8fY7kNoEuuv6aGvK+0Erh2mC3NRfMJkPb6DUbsYZ6IMa4s1BtxueJRIS6tANtw==}
     cpu: ['!arm', '!arm64', '!riscv64', '!x64']
 
-  sass-embedded-android-arm64@1.109.0:
-    resolution: {integrity: sha512-HfiWMZsiBtKdrm4z5j/z0zU7Wif7FOJazTnNHDkp/epgi7SthxCnQp/35p0cr002os0y9Ogl534WtGeTJUEGGA==}
+  sass-embedded-android-arm64@2.3.0:
+    resolution: {integrity: sha512-bdG87FxWEnhAYH/USpdAhr0w9kryK7GVI/cZeeMOBfiBwXPSxDdFca36/0k3sC/LsvYtrUawZG3aTEFRaM45cA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [android]
 
-  sass-embedded-android-arm@1.109.0:
-    resolution: {integrity: sha512-JzS6TcnAAtQyeSqs55OZru1rUVdw4PaggkePV5x/cmAmS+ZwkjRLVla9jnDHyvJiIS3uXIMPo9eF0y9vqpQ/cg==}
+  sass-embedded-android-arm@2.3.0:
+    resolution: {integrity: sha512-uSB4Ot9oqwwQO28GhDPqC02cIptRF0+DpXJqSfUjQI2izTkTnZW+QkQBI4FsG7MbNamkIXi2RkWMzddHqMAIQA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [android]
 
-  sass-embedded-android-riscv64@1.109.0:
-    resolution: {integrity: sha512-znpibmiYhnJpVFUu5OWnsLVaY8UhL9apDpVa9MhtBHPYO1uSAHUj2kdySWfM9vSo/VQIfgppsB+RvI+BU+H/Vw==}
+  sass-embedded-android-riscv64@2.3.0:
+    resolution: {integrity: sha512-7dUQARRrLzNg7rse3HcemUVdPGA5STPlYZTk0vCWeZJ0qQeIJN4WlZhY2y98xCI/XIks7JbNB0YD7Z1h+IPnBQ==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [android]
 
-  sass-embedded-android-x64@1.109.0:
-    resolution: {integrity: sha512-y04myEujNiid/UtTqKlJzKYtoc3Q1gsxn5qj9zmKwyEZahn9wYxvw/buvBAmZ84NL72aT4/BoF/bTc/raEXi5g==}
+  sass-embedded-android-x64@2.3.0:
+    resolution: {integrity: sha512-5N6woErBRRRtk8oBmcNm3LEeC1ERAWuU+FyL1nO7SNaXAb69WxZ41uqIpiW2dN2WgQuf9cCmhsl4Z3UAh4axZA==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [android]
 
-  sass-embedded-darwin-arm64@1.109.0:
-    resolution: {integrity: sha512-te+VQs0TeAWDyI6kPqVL5RJK39Aglvt6FgjTvKdp3lTYCJCvkDy28dxMFf8u6NXAomeXtFb40Nc4959H9wh0Zw==}
+  sass-embedded-darwin-arm64@2.3.0:
+    resolution: {integrity: sha512-ofyK4nKQw+ZRNIUP1Z95H9c0QFC+0/L99eMlVM+vnhQCROzBwg61B8jZ+FeWdrnAwu9KxL5A4Pc+w2Xvi/weWg==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  sass-embedded-darwin-x64@1.109.0:
-    resolution: {integrity: sha512-86+qgh7nZM4hp8aqNd2QQ0ffWIq6q5mICQXxzalTlR2iIkugtu8nkURYab7sqlohNCtuSmNn7eorUVsWGGAE/A==}
+  sass-embedded-darwin-x64@2.3.0:
+    resolution: {integrity: sha512-gfkbpNkGrGPU25NNb/YE7S/KVcHoAe6fcfcwja/znVdH92qM1/TgsPy/GJ7LEeOjPyWdax/9BkenDK6kjwdgdg==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  sass-embedded-linux-arm64@1.109.0:
-    resolution: {integrity: sha512-RtYH+oLqoPwhKewE/y5pAwwpOr6kSVlZr4/UF0EJ03A/NnS6vIq/lgVjUI6BKh+ggUS4a4hTPLEkRQQ0PPHXHA==}
+  sass-embedded-linux-arm64@2.3.0:
+    resolution: {integrity: sha512-iliabSc5bGvzdQzRpAGhN9xpgt+yfpR42c1h/ll7i8zxSjSK+slmB0pR1Z58+83q5dF2btXM6p8IqdfI49Na+g==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-arm@1.109.0:
-    resolution: {integrity: sha512-2oHX0wIeJCObHaYKVlouBSIrXS56t9MPGyThQyhlX9Q6Wuh1x/D++jsJN7Mz+GQUIMX+0z3EpsY6ZShly5nVSw==}
+  sass-embedded-linux-arm@2.3.0:
+    resolution: {integrity: sha512-bip4uVJlb38uWYFxl3lRiFbnIBQUwNB5lrW+2CQjoyhqJRV1mjPzQmBzmPMXzcHyBucqFN3yrwkVNoEwC5q7xw==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-musl-arm64@1.109.0:
-    resolution: {integrity: sha512-MLYK65DJmKSdiMLgw3ynPu48ReWhC0KaTb4hPCC6RMbC69KWQU9KFVlLQ2bjDKilxzvEnurYVRYFRcYJ4qAr2w==}
+  sass-embedded-linux-musl-arm64@2.3.0:
+    resolution: {integrity: sha512-tDY8BmRJoI/TzHai2fNqtfxyncqEX19GUwbeEIHwIE05eW8B95bpNEGLk6uEDx6TPp9cEIXlPV/htJqneCJ9fg==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-arm@1.109.0:
-    resolution: {integrity: sha512-gbbhvcPXpyHC9EWpcrmCwZDM9dMz2y9RjzQqmuLVAbtxsS+KbH/ruQy4cdZOyMJZ+tZqRpv+2dY65MjV36yMnA==}
+  sass-embedded-linux-musl-arm@2.3.0:
+    resolution: {integrity: sha512-Z5L/sWji/wwTtrqRywL3Fv+dbyYmbdGDOiJiOPfU5HdMHXkoPCJYOv/ExKQimTkDcQQuXrAqg7HvkhJHVLGLNA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-riscv64@1.109.0:
-    resolution: {integrity: sha512-dHeebC4f2UQEPgTVguFkIH456P47lcmrI8F0leTQK0KCb9wdCyz+AWkbam4Jd/DxE0XeE9FS7YNlAKZTHHGWkA==}
+  sass-embedded-linux-musl-riscv64@2.3.0:
+    resolution: {integrity: sha512-S/fDzkrQq7ZVvdVKLrvxDeXx0X+Qp/lPNPZrivLjDKDwlVftD2zGwWEgBC7iEf9lKAMAJAPHwTtyi52JJlFqJA==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-musl-x64@1.109.0:
-    resolution: {integrity: sha512-7MvyZgb6cWBKOhEwKQ5TWTSIwSdJH2a8aEyJdYkvjslDa4R9rhewgH0irbzblPdVnb4RE8mq7tBVe7xFZhl4qw==}
+  sass-embedded-linux-musl-x64@2.3.0:
+    resolution: {integrity: sha512-HDdW2MGW/Gg1J6QJdmzCEzc4KwxJq3+lu2oAKN1U7yNeqizrfaLr9gW4t6Nl9Wsv06TpYcctFJcOcaGMA3mvpw==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: musl
 
-  sass-embedded-linux-riscv64@1.109.0:
-    resolution: {integrity: sha512-L7gamgvuMxti0BltOar2Dl3E/8hZkDYIgXstm2XpEXAdunkxFI1oAaW0XhKiSRpINycXfISQ3AMxTMamFA8cRg==}
+  sass-embedded-linux-riscv64@2.3.0:
+    resolution: {integrity: sha512-oWy+DklIIrNf8vJg3RQp0GKwan9ZwERM+W5F2xZbb2xG7CC0brXmVBq0n9guSZLCUKQakHie1My1J38DKit8OQ==}
     engines: {node: '>=14.0.0'}
     cpu: [riscv64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-linux-x64@1.109.0:
-    resolution: {integrity: sha512-QZxw2a5tCcsq8Is8Fs2npdEFWI1fZHh35oK1QzsJbCIJclxJsZjYMNCCtsO8/t7aFO6YProZdEVvp0kRV0N8+A==}
+  sass-embedded-linux-x64@2.3.0:
+    resolution: {integrity: sha512-mM+MxIGlwKiGPk1ggyu1lxOhMiZ1bw5AhRmq30FAu0tjMRLDy+vgIgvbkFEjftUE9OLPtprzUkKQUT1ibXCCyA==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: glibc
 
-  sass-embedded-unknown-all@1.109.0:
-    resolution: {integrity: sha512-sLtA+uPq1ojfyJz33Oel1qVMLMHsp8YUk7x8T4Zg75wYMRfTJaKaUe+LFIr1dH5+o/UhX730DSuxkZMMV7jv3Q==}
+  sass-embedded-unknown-all@2.3.0:
+    resolution: {integrity: sha512-l2pVRlmTe+mIjND98gqBcb0vQwokmiJTF6S75MU/g8eQv6+aoy3rCiAh5qHkCY9vBbfitjj3QpQLybpGoRSVOw==}
     os: ['!android', '!darwin', '!linux', '!win32']
 
-  sass-embedded-win32-arm64@1.109.0:
-    resolution: {integrity: sha512-n3Qole8+YRPWqSpix6KfMP6jQmXvP0xMgFl+UlkjFGXbxjdZqtaAyeF3HRf6uQFURiAI0WWdN2oxbZy/wX8EOg==}
+  sass-embedded-win32-arm64@2.3.0:
+    resolution: {integrity: sha512-ViXcqKD0kX6p84vOeGamjDz8DUOyESmJd53pbcHn6vlAla7CVf/EgocNUv5QHVyQ8klMzZR5ag62mApSHVBhNA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [win32]
 
-  sass-embedded-win32-x64@1.109.0:
-    resolution: {integrity: sha512-EC9Wp+qtI1GQqL6jGq+v5iwUmrpX+WWvLoJsN1oUODld7N8vhxRai7PyrEuAghlcrvQb4l+oVrokVzoWAp3T7Q==}
+  sass-embedded-win32-x64@2.3.0:
+    resolution: {integrity: sha512-4/AobqreYzTw1GL9IzFbbOkyn1bPhWW+VuP8JSLl/2BWJEi2QyoI2ZXSeNhgOHRcap5kxNOuX7jmiioDfey8XQ==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [win32]
 
-  sass-embedded@1.109.0:
-    resolution: {integrity: sha512-BLjwxYEGU+NHztChPdJbIicO1Mf8eqmX0wCiB4U6zYqPf1qnEsU0PdLYRLvm1/1aYKOh/dlFTat+NU3wIHTs4Q==}
+  sass-embedded@2.3.0:
+    resolution: {integrity: sha512-iWKKPARUtdkxBVpMH+cQyXXUK1MYTMCfelsmUvpRyR9WCBiaCw+jGzJ1KuI2mUzMJIz8rDeQ1gGDtyhujvVFmA==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
   sass@1.109.0:
     resolution: {integrity: sha512-tjCm9Z8mutJQqosjpjrupwdUNo47XyH7l4oqvURS/Gyz1WlBeEV+Jo0ZOyhlIZrmFi+2Zz196Sa/bkX8l1lPRw==}
+    engines: {node: '>=20.19.0'}
+    hasBin: true
+
+  sass@2.3.0:
+    resolution: {integrity: sha512-IGnEzj6u5vQjN/ns19Dafwesz8MuO3t4wXB4GkGKSP033LvGbO6k4ttG+0NUZnLsQCsvd6/S4+1pWL8sZguTtA==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -2277,9 +2408,9 @@ packages:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  typescript@6.0.3:
-    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
-    engines: {node: '>=14.17'}
+  typescript@7.1.2:
+    resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
+    engines: {node: '>=16.20.0'}
     hasBin: true
 
   undici-types@8.9.0:
@@ -2555,9 +2686,9 @@ snapshots:
 
   '@docsearch/sidepanel-js@4.7.1': {}
 
-  '@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@6.0.3))':
+  '@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      vue: 3.5.48(typescript@6.0.3)
+      vue: 3.5.48(typescript@7.1.2)
 
   '@emnapi/runtime@1.11.3':
     dependencies:
@@ -2609,10 +2740,10 @@ snapshots:
 
   '@floating-ui/utils@0.2.11': {}
 
-  '@giscus/vue@3.1.1(vue@3.5.48(typescript@6.0.3))':
+  '@giscus/vue@3.1.1(vue@3.5.48(typescript@7.1.2))':
     dependencies:
       giscus: 1.6.0
-      vue: 3.5.48(typescript@6.0.3)
+      vue: 3.5.48(typescript@7.1.2)
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -2977,30 +3108,30 @@ snapshots:
       cross-spawn: 7.1.2
       gray-matter: 4.0.3
 
-  '@sugarat/theme@0.5.34(@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@6.0.3)))(@types/node@26.6.12)(element-plus@2.14.0(vue@3.5.48(typescript@6.0.3)))(pagefind@1.6.0)(supports-color@8.1.1)(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
+  '@sugarat/theme@0.5.34(@element-plus/icons-vue@2.3.2(vue@3.5.48(typescript@7.1.2)))(@types/node@26.6.12)(element-plus@2.14.0(vue@3.5.48(typescript@7.1.2)))(pagefind@1.6.0)(supports-color@8.1.1)(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      '@element-plus/icons-vue': 2.3.2(vue@3.5.48(typescript@6.0.3))
-      '@giscus/vue': 3.1.1(vue@3.5.48(typescript@6.0.3))
+      '@element-plus/icons-vue': 2.3.2(vue@3.5.48(typescript@7.1.2))
+      '@giscus/vue': 3.1.1(vue@3.5.48(typescript@7.1.2))
       '@mermaid-js/mermaid-mindmap': 9.3.0
       '@sugarat/theme-shared': 0.1.0
       '@vue/shared': 3.5.34
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      element-plus: 2.14.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
+      element-plus: 2.14.0(vue@3.5.48(typescript@7.1.2))
       l2d-widget: 0.1.2
       markdown-it-task-checkbox: 1.0.6
       mermaid: 10.9.8(supports-color@8.1.1)
       vitepress-markdown-timeline: 1.2.2
-      vitepress-plugin-announcement: 0.1.11(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-artalk: 0.1.7(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-back2top: 0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-giscus: 0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-group-icons: 1.6.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))
-      vitepress-plugin-image-preview: 0.1.8(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-mermaid: 2.0.13(mermaid@10.9.8(supports-color@8.1.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))
-      vitepress-plugin-pagefind: 0.4.27(pagefind@1.6.0)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-product-card: 0.1.2(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
-      vitepress-plugin-rss: 0.4.6(@types/node@26.6.12)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))
-      vitepress-plugin-tabs: 0.9.0(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
+      vitepress-plugin-announcement: 0.1.11(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-artalk: 0.1.7(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-back2top: 0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-giscus: 0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-group-icons: 1.6.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1))
+      vitepress-plugin-image-preview: 0.1.8(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-mermaid: 2.0.13(mermaid@10.9.8(supports-color@8.1.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))
+      vitepress-plugin-pagefind: 0.4.27(pagefind@1.6.0)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-product-card: 0.1.2(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      vitepress-plugin-rss: 0.4.6(@types/node@26.6.12)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))
+      vitepress-plugin-tabs: 0.9.0(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
     transitivePeerDependencies:
       - '@types/node'
       - pagefind
@@ -3085,44 +3216,44 @@ snapshots:
 
   '@types/webxr@0.5.24': {}
 
-  '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/type-utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/type-utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       '@typescript-eslint/visitor-keys': 8.77.0
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
       ignore: 7.0.5
       natural-compare: 1.4.0
-      ts-api-utils: 2.5.0(typescript@6.0.3)
-      typescript: 6.0.3
+      ts-api-utils: 2.5.0(typescript@7.1.2)
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.77.0
       '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@7.1.2)
       '@typescript-eslint/visitor-keys': 8.77.0
       debug: 4.4.3(supports-color@8.1.1)
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/project-service@8.77.0(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.77.0(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@7.1.2)
       '@typescript-eslint/types': 8.77.0
       debug: 4.4.3(supports-color@8.1.1)
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
@@ -3131,19 +3262,19 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
 
-  '@typescript-eslint/tsconfig-utils@8.77.0(typescript@6.0.3)':
+  '@typescript-eslint/tsconfig-utils@8.77.0(typescript@7.1.2)':
     dependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
-  '@typescript-eslint/type-utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
       '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       debug: 4.4.3(supports-color@8.1.1)
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
-      ts-api-utils: 2.5.0(typescript@6.0.3)
-      typescript: 6.0.3
+      ts-api-utils: 2.5.0(typescript@7.1.2)
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -3151,29 +3282,29 @@ snapshots:
 
   '@typescript-eslint/types@8.77.0': {}
 
-  '@typescript-eslint/typescript-estree@8.77.0(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.77.0(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
-      '@typescript-eslint/project-service': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
+      '@typescript-eslint/project-service': 8.77.0(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@7.1.2)
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
       debug: 4.4.3(supports-color@8.1.1)
       minimatch: 11.0.28
       semver: 7.8.6
       tinyglobby: 0.2.17
-      ts-api-utils: 2.5.0(typescript@6.0.3)
-      typescript: 6.0.3
+      ts-api-utils: 2.5.0(typescript@7.1.2)
+      typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)':
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))
       '@typescript-eslint/scope-manager': 8.77.0
       '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@7.1.2)
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -3183,6 +3314,69 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.77.0
       eslint-visitor-keys: 5.0.1
+
+  '@typescript/typescript-aix-ppc64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-android-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-darwin-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-darwin-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-freebsd-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-freebsd-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-arm@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-loong64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-mips64el@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-ppc64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-riscv64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-s390x@7.1.2':
+    optional: true
+
+  '@typescript/typescript-linux-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-netbsd-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-netbsd-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-openbsd-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-openbsd-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-sunos-x64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-win32-arm64@7.1.2':
+    optional: true
+
+  '@typescript/typescript-win32-x64@7.1.2':
+    optional: true
 
   '@ungap/structured-clone@1.3.1': {}
 
@@ -3249,11 +3443,11 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vitejs/plugin-vue@6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.2
-      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
   '@vue/compiler-core@3.5.33':
     dependencies:
@@ -3356,25 +3550,25 @@ snapshots:
 
   '@vue/shared@3.5.48': {}
 
-  '@vueuse/core@14.3.0(vue@3.5.48(typescript@6.0.3))':
+  '@vueuse/core@14.3.0(vue@3.5.48(typescript@7.1.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.21
       '@vueuse/metadata': 14.3.0
-      '@vueuse/shared': 14.3.0(vue@3.5.48(typescript@6.0.3))
-      vue: 3.5.48(typescript@6.0.3)
+      '@vueuse/shared': 14.3.0(vue@3.5.48(typescript@7.1.2))
+      vue: 3.5.48(typescript@7.1.2)
 
-  '@vueuse/core@15.1.0(vue@3.5.48(typescript@6.0.3))':
+  '@vueuse/core@15.1.0(vue@3.5.48(typescript@7.1.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.22
       '@vueuse/metadata': 15.1.0
-      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      vue: 3.5.48(typescript@6.0.3)
+      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@7.1.2))
+      vue: 3.5.48(typescript@7.1.2)
 
-  '@vueuse/integrations@15.1.0(async-validator@4.2.5)(focus-trap@8.2.6)(vue@3.5.48(typescript@6.0.3))':
+  '@vueuse/integrations@15.1.0(async-validator@4.2.5)(focus-trap@8.2.6)(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      vue: 3.5.48(typescript@6.0.3)
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
+      '@vueuse/shared': 15.1.0(vue@3.5.48(typescript@7.1.2))
+      vue: 3.5.48(typescript@7.1.2)
     optionalDependencies:
       async-validator: 4.2.5
       focus-trap: 8.2.6
@@ -3383,13 +3577,13 @@ snapshots:
 
   '@vueuse/metadata@15.1.0': {}
 
-  '@vueuse/shared@14.3.0(vue@3.5.48(typescript@6.0.3))':
+  '@vueuse/shared@14.3.0(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      vue: 3.5.48(typescript@6.0.3)
+      vue: 3.5.48(typescript@7.1.2)
 
-  '@vueuse/shared@15.1.0(vue@3.5.48(typescript@6.0.3))':
+  '@vueuse/shared@15.1.0(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      vue: 3.5.48(typescript@6.0.3)
+      vue: 3.5.48(typescript@7.1.2)
 
   acorn-jsx@5.3.2(acorn@8.16.0):
     dependencies:
@@ -3690,15 +3884,15 @@ snapshots:
       minimatch: 11.0.31
       verkit: 0.5.0
 
-  element-plus@2.14.0(vue@3.5.48(typescript@6.0.3)):
+  element-plus@2.14.0(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@ctrl/tinycolor': 4.2.0
-      '@element-plus/icons-vue': 2.3.2(vue@3.5.48(typescript@6.0.3))
+      '@element-plus/icons-vue': 2.3.2(vue@3.5.48(typescript@7.1.2))
       '@floating-ui/dom': 1.7.6
       '@popperjs/core': '@sxzz/popperjs-es@2.11.8'
       '@types/lodash': 4.17.24
       '@types/lodash-es': 4.17.12
-      '@vueuse/core': 14.3.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 14.3.0(vue@3.5.48(typescript@7.1.2))
       async-validator: 4.2.5
       dayjs: 1.11.20
       lodash: 4.18.1
@@ -3706,7 +3900,7 @@ snapshots:
       lodash-unified: 1.0.3(@types/lodash-es@4.17.12)(lodash-es@4.18.1)(lodash@4.18.1)
       memoize-one: 6.0.0
       normalize-wheel-es: 1.2.0
-      vue: 3.5.48(typescript@6.0.3)
+      vue: 3.5.48(typescript@7.1.2)
       vue-component-type-helpers: 3.2.9
 
   elkjs@0.9.3: {}
@@ -3724,7 +3918,7 @@ snapshots:
     optionalDependencies:
       unrs-resolver: 1.13.0
 
-  eslint-plugin-import-x@4.20.4(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1):
+  eslint-plugin-import-x@4.20.4(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       cjs-module-lexer: 2.3.0
       comment-parser: 1.4.6
@@ -3738,15 +3932,14 @@ snapshots:
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-perfectionist@5.14.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3):
+  eslint-plugin-perfectionist@5.14.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2):
     dependencies:
       '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       natural-orderby: 5.0.0
     optionalDependencies:
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
@@ -3756,11 +3949,9 @@ snapshots:
       - tsrs
       - typescript
 
-  eslint-plugin-unused-imports@4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1)):
+  eslint-plugin-unused-imports@4.4.1(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1)):
     dependencies:
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
-    optionalDependencies:
-      '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
 
   eslint-scope@9.1.3:
     dependencies:
@@ -4445,94 +4636,104 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  sass-embedded-all-unknown@1.109.0:
+  sass-embedded-all-unknown@2.3.0:
     dependencies:
-      sass: 1.109.0
+      sass: 2.3.0
     optional: true
 
-  sass-embedded-android-arm64@1.109.0:
+  sass-embedded-android-arm64@2.3.0:
     optional: true
 
-  sass-embedded-android-arm@1.109.0:
+  sass-embedded-android-arm@2.3.0:
     optional: true
 
-  sass-embedded-android-riscv64@1.109.0:
+  sass-embedded-android-riscv64@2.3.0:
     optional: true
 
-  sass-embedded-android-x64@1.109.0:
+  sass-embedded-android-x64@2.3.0:
     optional: true
 
-  sass-embedded-darwin-arm64@1.109.0:
+  sass-embedded-darwin-arm64@2.3.0:
     optional: true
 
-  sass-embedded-darwin-x64@1.109.0:
+  sass-embedded-darwin-x64@2.3.0:
     optional: true
 
-  sass-embedded-linux-arm64@1.109.0:
+  sass-embedded-linux-arm64@2.3.0:
     optional: true
 
-  sass-embedded-linux-arm@1.109.0:
+  sass-embedded-linux-arm@2.3.0:
     optional: true
 
-  sass-embedded-linux-musl-arm64@1.109.0:
+  sass-embedded-linux-musl-arm64@2.3.0:
     optional: true
 
-  sass-embedded-linux-musl-arm@1.109.0:
+  sass-embedded-linux-musl-arm@2.3.0:
     optional: true
 
-  sass-embedded-linux-musl-riscv64@1.109.0:
+  sass-embedded-linux-musl-riscv64@2.3.0:
     optional: true
 
-  sass-embedded-linux-musl-x64@1.109.0:
+  sass-embedded-linux-musl-x64@2.3.0:
     optional: true
 
-  sass-embedded-linux-riscv64@1.109.0:
+  sass-embedded-linux-riscv64@2.3.0:
     optional: true
 
-  sass-embedded-linux-x64@1.109.0:
+  sass-embedded-linux-x64@2.3.0:
     optional: true
 
-  sass-embedded-unknown-all@1.109.0:
+  sass-embedded-unknown-all@2.3.0:
     dependencies:
-      sass: 1.109.0
+      sass: 2.3.0
     optional: true
 
-  sass-embedded-win32-arm64@1.109.0:
+  sass-embedded-win32-arm64@2.3.0:
     optional: true
 
-  sass-embedded-win32-x64@1.109.0:
+  sass-embedded-win32-x64@2.3.0:
     optional: true
 
-  sass-embedded@1.109.0:
+  sass-embedded@2.3.0:
     dependencies:
       '@bufbuild/protobuf': 2.12.0
       colorjs.io: 0.7.1
       immutable: 5.2.1
       rxjs: 7.8.2
+      source-map-js: 1.3.0
       supports-color: 8.1.1
       sync-child-process: 1.0.2
       varint: 6.0.0
     optionalDependencies:
-      sass-embedded-all-unknown: 1.109.0
-      sass-embedded-android-arm: 1.109.0
-      sass-embedded-android-arm64: 1.109.0
-      sass-embedded-android-riscv64: 1.109.0
-      sass-embedded-android-x64: 1.109.0
-      sass-embedded-darwin-arm64: 1.109.0
-      sass-embedded-darwin-x64: 1.109.0
-      sass-embedded-linux-arm: 1.109.0
-      sass-embedded-linux-arm64: 1.109.0
-      sass-embedded-linux-musl-arm: 1.109.0
-      sass-embedded-linux-musl-arm64: 1.109.0
-      sass-embedded-linux-musl-riscv64: 1.109.0
-      sass-embedded-linux-musl-x64: 1.109.0
-      sass-embedded-linux-riscv64: 1.109.0
-      sass-embedded-linux-x64: 1.109.0
-      sass-embedded-unknown-all: 1.109.0
-      sass-embedded-win32-arm64: 1.109.0
-      sass-embedded-win32-x64: 1.109.0
+      sass-embedded-all-unknown: 2.3.0
+      sass-embedded-android-arm: 2.3.0
+      sass-embedded-android-arm64: 2.3.0
+      sass-embedded-android-riscv64: 2.3.0
+      sass-embedded-android-x64: 2.3.0
+      sass-embedded-darwin-arm64: 2.3.0
+      sass-embedded-darwin-x64: 2.3.0
+      sass-embedded-linux-arm: 2.3.0
+      sass-embedded-linux-arm64: 2.3.0
+      sass-embedded-linux-musl-arm: 2.3.0
+      sass-embedded-linux-musl-arm64: 2.3.0
+      sass-embedded-linux-musl-riscv64: 2.3.0
+      sass-embedded-linux-musl-x64: 2.3.0
+      sass-embedded-linux-riscv64: 2.3.0
+      sass-embedded-linux-x64: 2.3.0
+      sass-embedded-unknown-all: 2.3.0
+      sass-embedded-win32-arm64: 2.3.0
+      sass-embedded-win32-x64: 2.3.0
 
   sass@1.109.0:
+    dependencies:
+      chokidar: 5.0.0
+      immutable: 5.2.1
+      source-map-js: 1.3.0
+    optionalDependencies:
+      '@parcel/watcher': 2.5.6
+    optional: true
+
+  sass@2.3.0:
     dependencies:
       chokidar: 5.0.0
       immutable: 5.2.1
@@ -4640,9 +4841,9 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  ts-api-utils@2.5.0(typescript@6.0.3):
+  ts-api-utils@2.5.0(typescript@7.1.2):
     dependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   ts-dedent@2.2.0: {}
 
@@ -4652,20 +4853,42 @@ snapshots:
     dependencies:
       prelude-ls: 1.2.1
 
-  typescript-eslint@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3):
+  typescript-eslint@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2))(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@8.1.1)(typescript@7.1.2)
+      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(jiti@2.6.1)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.1.2)
       eslint: 10.17.0(jiti@2.6.1)(supports-color@8.1.1)
-      typescript: 6.0.3
+      typescript: 7.1.2
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
       - tsrs
 
-  typescript@6.0.3: {}
+  typescript@7.1.2:
+    optionalDependencies:
+      '@typescript/typescript-aix-ppc64': 7.1.2
+      '@typescript/typescript-android-arm64': 7.1.2
+      '@typescript/typescript-darwin-arm64': 7.1.2
+      '@typescript/typescript-darwin-x64': 7.1.2
+      '@typescript/typescript-freebsd-arm64': 7.1.2
+      '@typescript/typescript-freebsd-x64': 7.1.2
+      '@typescript/typescript-linux-arm': 7.1.2
+      '@typescript/typescript-linux-arm64': 7.1.2
+      '@typescript/typescript-linux-loong64': 7.1.2
+      '@typescript/typescript-linux-mips64el': 7.1.2
+      '@typescript/typescript-linux-ppc64': 7.1.2
+      '@typescript/typescript-linux-riscv64': 7.1.2
+      '@typescript/typescript-linux-s390x': 7.1.2
+      '@typescript/typescript-linux-x64': 7.1.2
+      '@typescript/typescript-netbsd-arm64': 7.1.2
+      '@typescript/typescript-netbsd-x64': 7.1.2
+      '@typescript/typescript-openbsd-arm64': 7.1.2
+      '@typescript/typescript-openbsd-x64': 7.1.2
+      '@typescript/typescript-sunos-x64': 7.1.2
+      '@typescript/typescript-win32-arm64': 7.1.2
+      '@typescript/typescript-win32-x64': 7.1.2
 
   undici-types@8.9.0: {}
 
@@ -4749,7 +4972,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1):
+  vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -4762,98 +4985,98 @@ snapshots:
       jiti: 2.6.1
       napi-windows-process-start-time: 0.1.0
       sass: 1.109.0
-      sass-embedded: 1.109.0
+      sass-embedded: 2.3.0
       yaml: 2.9.1
 
   vitepress-markdown-timeline@1.2.2:
     dependencies:
       dayjs: 1.11.20
 
-  vitepress-plugin-announcement@0.1.11(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-announcement@0.1.11(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
       javascript-stringify: 2.1.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-artalk@0.1.7(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-artalk@0.1.7(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
       javascript-stringify: 2.1.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-back2top@0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-back2top@0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
       javascript-stringify: 2.1.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-giscus@0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-giscus@0.1.6(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
-      '@giscus/vue': 3.1.1(vue@3.5.48(typescript@6.0.3))
+      '@giscus/vue': 3.1.1(vue@3.5.48(typescript@7.1.2))
       '@sugarat/theme-shared': 0.1.0
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
       javascript-stringify: 2.1.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-group-icons@1.6.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)):
+  vitepress-plugin-group-icons@1.6.5(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1)):
     dependencies:
       '@iconify-json/logos': 1.2.11
       '@iconify-json/vscode-icons': 1.2.49
       '@iconify/utils': 3.1.3
     optionalDependencies:
-      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1)
 
-  vitepress-plugin-image-preview@0.1.8(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-image-preview@0.1.8(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
       javascript-stringify: 2.1.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-mermaid@2.0.13(mermaid@10.9.8(supports-color@8.1.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)):
+  vitepress-plugin-mermaid@2.0.13(mermaid@10.9.8(supports-color@8.1.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)):
     dependencies:
       mermaid: 10.9.8(supports-color@8.1.1)
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
     optionalDependencies:
       '@mermaid-js/mermaid-mindmap': 9.3.0
 
-  vitepress-plugin-pagefind@0.4.27(pagefind@1.6.0)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-pagefind@0.4.27(pagefind@1.6.0)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
       javascript-stringify: 2.1.0
       pagefind: 1.6.0
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-product-card@0.1.2(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-product-card@0.1.2(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress-plugin-rss@0.4.6(@types/node@26.6.12)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)):
+  vitepress-plugin-rss@0.4.6(@types/node@26.6.12)(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)):
     dependencies:
       '@sugarat/theme-shared': 0.1.0
       feed: 5.2.1
       markdown-it-container: 4.0.0
       sharp: 0.35.6(@types/node@26.6.12)
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
 
-  vitepress-plugin-tabs@0.9.0(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)):
+  vitepress-plugin-tabs@0.9.0(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2)):
     dependencies:
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
 
-  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@1.109.0)(sass@1.109.0)(typescript@6.0.3)(yaml@2.9.1):
+  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(async-validator@4.2.5)(colorjs.io@0.7.1)(jiti@2.6.1)(postcss@8.5.35)(sass-embedded@2.3.0)(sass@1.109.0)(typescript@7.1.2)(yaml@2.9.1):
     dependencies:
       '@docsearch/css': 4.7.1
       '@docsearch/js': 4.7.1
@@ -4861,17 +5084,17 @@ snapshots:
       '@iconify-json/simple-icons': 1.2.107
       '@shikijs/transformers': 4.8.2(colorjs.io@0.7.1)
       '@types/markdown-it': 14.2.0
-      '@vitejs/plugin-vue': 6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
+      '@vitejs/plugin-vue': 6.1.2(vite@8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.48
-      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@6.0.3))
-      '@vueuse/integrations': 15.1.0(async-validator@4.2.5)(focus-trap@8.2.6)(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.48(typescript@7.1.2))
+      '@vueuse/integrations': 15.1.0(async-validator@4.2.5)(focus-trap@8.2.6)(vue@3.5.48(typescript@7.1.2))
       focus-trap: 8.2.6
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 4.8.2
-      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)
-      vue: 3.5.48(typescript@6.0.3)
+      vite: 8.4.5(@types/node@26.6.12)(jiti@2.6.1)(sass-embedded@2.3.0)(sass@1.109.0)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
     optionalDependencies:
       postcss: 8.5.35
     transitivePeerDependencies:
@@ -4903,7 +5126,7 @@ snapshots:
 
   vue-component-type-helpers@3.2.9: {}
 
-  vue@3.5.48(typescript@6.0.3):
+  vue@3.5.48(typescript@7.1.2):
     dependencies:
       '@vue/compiler-dom': 3.5.48
       '@vue/compiler-sfc': 3.5.48
@@ -4911,7 +5134,7 @@ snapshots:
       '@vue/server-renderer': 3.5.48
       '@vue/shared': 3.5.48
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   web-worker@1.5.0: {}
 
