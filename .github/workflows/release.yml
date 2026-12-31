@@ -208,7 +208,8 @@ jobs:
 
   # The very files that are published.
   verify:
-    name: Verify ${{ matrix.example }} on ${{ matrix.os }}
+    # No matrix in the name: skipped, the job would show the expression itself. GitHub adds the values.
+    name: Verify the examples
     needs: pack
     if: inputs.mode != 'dashboard'
     runs-on: ${{ matrix.os }}
