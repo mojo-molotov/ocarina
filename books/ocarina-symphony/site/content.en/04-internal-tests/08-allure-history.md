@@ -15,7 +15,7 @@ series_order: 8
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ main_ci.yml (push/PR main, or dispatch)                │
+│ main_ci.yml (on main)                                  │
 └──────────────────┬─────────────────────────────────────┘
                    ▼
    ┌───────────────────────────────────┐
@@ -134,12 +134,12 @@ GitHub replaces the whole site each time it is published. So the report is publi
 pages:
   name: Site
   needs: allure-history
-  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' }}
   uses: ./.github/workflows/pages.yml
 ```
 
 - The report is published **even if tests failed**. That is precisely the day you want to read it.
-- It is published only from `main`, and never from a pull request.
+- It is published only from `main`. Elsewhere, on a pull request for example, the tests run and upload nothing: nobody would read it.
 
 The report stays available for 90 days on GitHub, so `pages.yml` can put a corrected book online without running the tests again.
 

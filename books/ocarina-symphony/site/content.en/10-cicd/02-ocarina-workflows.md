@@ -82,7 +82,7 @@ Then come `make check-coding-style` and `make test`, which runs the Cram Tests a
 
 ### The Allure report and the site
 
-Every job uploads its results, even when tests fail. The `allure-history` job gathers them and adds them to the history (see [`../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md)). It doesn't run on pull requests, for two reasons: changes that may never be merged don't belong in the history, and this job is allowed to write to the repository, a right you don't hand to a stranger's code.
+On `main`, every job uploads its results, even when tests fail. The `allure-history` job gathers them and adds them to the history (see [`../04-internal-tests/08-allure-history.md`](../04-internal-tests/08-allure-history.md)). None of this happens on pull requests, for two reasons: changes that may never be merged don't belong in the history, and this job is allowed to write to the repository, a right you don't hand to a stranger's code.
 
 Once on `main`, all that's left is to publish:
 
@@ -154,3 +154,5 @@ As for security, there is **no password to steal**. The job proves its identity 
 `unstable_python_full_build.yml` starts on the first of each month, at 3 a.m. UTC. The tests then run on Python 3.16, still in the making. Problems show up months before the release, rather than on the day.
 
 This workflow stands apart, and blocks nobody: a version in the making can break for reasons that have nothing to do with Ocarina. Once a month is enough. More often would mostly burn CI time.
+
+It publishes no report: the site shows the tests on the stable versions of Python. The result is in the log of the run.

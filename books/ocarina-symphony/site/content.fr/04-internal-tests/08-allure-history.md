@@ -15,7 +15,7 @@ series_order: 8
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ main_ci.yml (push/PR main, ou dispatch)                │
+│ main_ci.yml (sur main)                                 │
 └──────────────────┬─────────────────────────────────────┘
                    ▼
    ┌───────────────────────────────────┐
@@ -134,12 +134,12 @@ GitHub remplace tout le site à chaque publication. Le rapport est donc publié 
 pages:
   name: Site
   needs: allure-history
-  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+  if: ${{ !cancelled() && needs.allure-history.result == 'success' && github.ref == 'refs/heads/main' }}
   uses: ./.github/workflows/pages.yml
 ```
 
 - Le rapport est publié **même si des tests ont échoué**. C'est justement ce jour-là qu'on veut le lire.
-- Il ne l'est que depuis `main`, et jamais depuis une pull request.
+- Il ne l'est que depuis `main`. Ailleurs, sur une pull request par exemple, les tests tournent et n'envoient rien&nbsp;: personne ne le lirait.
 
 Le rapport reste disponible 90 jours sur GitHub. `pages.yml` peut ainsi remettre en ligne un livre corrigé sans relancer les tests.
 

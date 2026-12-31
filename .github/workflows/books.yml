@@ -14,6 +14,10 @@ on:
         description: The release whose books to build. Empty, the commit of the run.
         type: string
         default: ""
+      keep:
+        description: Keep the built books, for the site. Otherwise, they are only checked.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,14 +71,15 @@ jobs:
         run: python3 ../../tooling/release.py pin-links docs/.vitepress/dist "$TAG"
         env:
           TAG: ${{ inputs.tag }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: inputs.keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: book-melody
           path: books/ocarina-melody/docs/.vitepress/dist
           include-hidden-files: true # the skill catalogues are in .well-known
           if-no-files-found: error
           retention-days: 7
-          overwrite: true # a release builds the books twice: to check them, then to publish them
+          overwrite: true # when the job is run again
 
   symphony:
     name: The Symphony of Ocarina
@@ -121,11 +126,12 @@ jobs:
         run: python3 ../../../tooling/release.py pin-links public "$TAG"
         env:
           TAG: ${{ inputs.tag }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: inputs.keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: book-symphony
           path: books/ocarina-symphony/site/public
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
-          overwrite: true # a release builds the books twice: to check them, then to publish them
+          overwrite: true # when the job is run again

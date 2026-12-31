@@ -52,6 +52,7 @@ jobs:
     uses: ./.github/workflows/books.yml
     with:
       tag: ${{ needs.which.outputs.tag }}
+      keep: true
 
   site:
     name: Put the site together

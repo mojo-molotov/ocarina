@@ -1,5 +1,7 @@
 name: Unstable Python Full Build
 
+# Its log says it all. No report: the site shows the tests on the stable versions of Python.
+
 on:
   schedule:
     - cron: "0 3 1 * *"
@@ -40,40 +42,3 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: make test
-
-      - name: Upload Allure results
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: allure-results-${{ matrix.os }}-${{ matrix.python-version }}
-          path: allure-results/
-          retention-days: 1
-
-  allure-history:
-    name: Update Allure History
-    needs: full-unstable-build
-    if: always()
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: write
-
-    concurrency:
-      group: allure-history-push
-      cancel-in-progress: false
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Download all test results
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: allure-results-*
-          path: allure-results
-          merge-multiple: true
-
-      - name: Manage Allure
-        uses: ./.github/actions/allure-history
-        with:
-          branch-name: allure-history

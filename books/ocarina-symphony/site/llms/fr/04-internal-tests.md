@@ -7,7 +7,7 @@
 - **`pytest-mypy-plugins`** : des tests qui vérifient que mypy accepte ou refuse une annotation. C'est la seule façon de tester statiquement les bornes des génériques et l'exhaustivité des unions.
 - **Hypothesis** génère des combinaisons arbitraires d'actions et d'entrées d'invariants, pour éprouver la gestion d'erreurs du railway sur n'importe quelle séquence.
 - **Politique de couverture** : Ocarina ne court pas après les 100 %. La politique dit quels chemins sont volontairement non testés (par exemple le cycle de vie d'un driver en conditions réseau réelles).
-- **Historique Allure** : chaque CI produit un rapport, publié sur GitHub Pages avec son historique : `https://mojo-molotov.github.io/ocarina/allure-report/`. Il est fait avec Allure 3 (`allure@3.9.0`, rapport « Awesome »), configuré par `allurerc.mjs` ; l'historique tient dans un seul `history.jsonl`.
+- **Historique Allure** : chaque CI de `main` produit un rapport, publié sur GitHub Pages avec son historique : `https://mojo-molotov.github.io/ocarina/allure-report/`. Il est fait avec Allure 3 (`allure@3.34.1`, rapport « Awesome »), configuré par `allurerc.mjs` ; l'historique tient dans un seul `history.jsonl`.
 - **« De l'extérieur, comme un utilisateur »** : les tests ne regardent jamais la mécanique interne. Aucune assertion sur un attribut privé, aucun mock de l'intérieur du framework : un faux driver minimal, un pool et de petits constructeurs. Ils valident le contrat public, pas l'implémentation.
 
 ### Liens avec les autres chapitres
