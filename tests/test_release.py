@@ -19,6 +19,14 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
+# Never signed: many tests at once would all ask for the key of the person who runs them.
+GIT = [
+    "git",
+    *("-c", "user.name=t"),
+    *("-c", "user.email=t@example.com"),
+    *("-c", "commit.gpgsign=false"),
+    *("-c", "tag.gpgsign=false"),
+]
 BOOKS = "- Melody: the tags\n- Symphony: nothing, the design did not change"
 
 
@@ -70,13 +78,12 @@ def repo(tmp_path: Path) -> Path:
         f"{BOOKS}\n\n## 1.0.0\n\nOld.\n",
         encoding="utf-8",
     )
-    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
     for command in (
         ["init", "-q"],
         ["commit", "-q", "--allow-empty", "-m", "x"],
         ["tag", "1.0.0"],
     ):
-        subprocess.run([*git, *command], cwd=tmp_path, check=True)
+        subprocess.run([*GIT, *command], cwd=tmp_path, check=True)
     return tmp_path
 
 
@@ -232,12 +239,11 @@ def test_the_dashboard_has_its_own_version(repo: Path) -> None:
 
 
 def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
-    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com"]
     page = repo / "js/packages/dashboard/src/page.ts"
     page.parent.mkdir()
     page.write_text("old", "utf-8")
     for command in (["add", "."], ["commit", "-q", "-m", "x"], ["tag", "1.0.1"]):
-        subprocess.run([*git, *command], cwd=repo, check=True)
+        subprocess.run([*GIT, *command], cwd=repo, check=True)
     release.bump(repo, "1.1.0")
     assert release.problems(repo) == []
 
@@ -246,6 +252,34 @@ def test_a_changed_dashboard_needs_a_version(repo: Path) -> None:
     assert "changed since 1.0.1" in problem
     _bump_dashboard(repo, "7.0.0")
     assert release.problems(repo) == []
+
+
+def test_the_dashboard_goes_out_alone(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    page = repo / "js/packages/dashboard/src/page.ts"
+    page.parent.mkdir()
+    page.write_text("old", "utf-8")
+    _bump_dashboard(repo, "7.0.0")
+    # Ocarina is already released, and nothing asks for a new version of it.
+    assert release.state(repo) == "version"
+    assert release.main(["check-dashboard"], repo) == 0
+    assert release.main(["notes-dashboard"], repo) == 0
+    assert "- New." in capsys.readouterr().out
+
+    for command in (
+        ["add", "."],
+        ["commit", "-q", "-m", "x"],
+        ["tag", "dashboard-7.0.0"],
+    ):
+        subprocess.run([*GIT, *command], cwd=repo, check=True)
+    assert release.tags(repo) == {"1.0.0"}
+    assert release.dashboard_problems(repo) == []
+
+    page.write_text("new", "utf-8")
+    (problem,) = release.dashboard_problems(repo)
+    assert "changed since dashboard-7.0.0" in problem
+    assert release.main(["check-dashboard"], repo) == 1
 
 
 def test_each_readme_has_one_link_to_what_is_new(repo: Path) -> None:

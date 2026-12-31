@@ -6,19 +6,22 @@ name: Release
 #     a new version is merged ──> pack ──> verify ── release ──> publish: npm (staged), PyPI, npm (approved by a person), tag, GitHub release
 #                                                                  └──> pages: the books ──> published: read back ──> installed
 #
+#     the dashboard alone ── dashboard ──> pack ──> verify-npm ──> npm (staged, then approved) ──> a tag of its own ──> read back
+#
 # A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
 # PyPI and npm trust this file by its name, and the "pypi" and "npm" environments: no token is kept.
 # GitHub also asks a person to approve each of the two, on the page of the run.
 # npm comes first because a staged version can still be rejected. PyPI cannot be undone.
 # Without a new version of the dashboard, both npm jobs are skipped.
+# The dashboard goes out from this file too, never from another: npm trusts only this one.
 # How to release: CONTRIBUTING.md
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: rehearse packs and verifies only; release prepares the version, or publishes it
+        description: rehearse packs and verifies only; release prepares the version, or publishes it; dashboard publishes the dashboard alone
         type: choice
-        options: [rehearse, release]
+        options: [rehearse, release, dashboard]
         default: rehearse
       version:
         description: The version to prepare, such as 1.2.0. Leave it empty to publish.
@@ -57,11 +60,24 @@ jobs:
           MODE: ${{ inputs.mode }}
           ASKED: ${{ inputs.version }}
         run: |
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          if [ "$MODE" = dashboard ]; then
+            if [ -n "$ASKED" ]; then
+              echo "::error::The dashboard's version is the one in its package.json: leave the version empty."
+              exit 1
+            fi
+            python tooling/release.py check-dashboard
+            current="$(jq --raw-output .version js/packages/dashboard/package.json)"
+            echo "state=dashboard" >> "$GITHUB_OUTPUT"
+            echo "version=$current" >> "$GITHUB_OUTPUT"
+            say "The dashboard $current is packed, verified, then published on npm. Ocarina does not move."
+            say "This run stops and waits for you: click **Review deployments** on this page."
+            exit 0
+          fi
           state="$(python tooling/release.py state)"
           current="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)"
           echo "state=$state" >> "$GITHUB_OUTPUT"
           echo "version=$current" >> "$GITHUB_OUTPUT"
-          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
           if [ "$state" = version ]; then
             if [ "$MODE" = release ] && [ -z "$ASKED" ]; then
               echo "::error::$current is already released: give the next version."
@@ -119,7 +135,7 @@ jobs:
   pack:
     name: Pack
     needs: plan
-    if: needs.plan.outputs.state == 'publish'
+    if: needs.plan.outputs.state == 'publish' || needs.plan.outputs.state == 'dashboard'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -143,6 +159,7 @@ jobs:
           enable-cache: false
       # Every tool at the version and the hash of uv.lock. "--no-isolation" keeps "build" from fetching the last hatchling.
       - name: Build the Python package
+        if: inputs.mode != 'dashboard'
         env:
           UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/release-tools
         run: |
@@ -151,6 +168,7 @@ jobs:
           python -m build --no-isolation --outdir dist/python
           twine check --strict dist/python/*
       - name: Only Ocarina goes into the Python package
+        if: inputs.mode != 'dashboard'
         run: |
           if tar --list --file dist/python/*.tar.gz | grep -E '^[^/]+/((books|examples|js|tooling|\.github)/|uv\.lock$)'; then
             echo '::error::These files must stay out of the Python package.'
@@ -159,6 +177,8 @@ jobs:
       - name: Build the npm packages
         id: npm
         working-directory: js
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
           npm ci --ignore-scripts
           npm run format:check
@@ -167,6 +187,10 @@ jobs:
           # The dashboard has its own version. Already on npm: that very file goes through the checks.
           dashboard="@ocarina/dashboard@$(jq --raw-output .version packages/dashboard/package.json)"
           if [ -n "$(npm view "$dashboard" version 2>/dev/null)" ]; then
+            if [ "$MODE" = dashboard ]; then
+              echo "::error::$dashboard is already on npm: give it a new version with bump-dashboard."
+              exit 1
+            fi
             npm pack "$dashboard" --pack-destination ../dist/npm
             echo "$dashboard is already on npm: nothing to approve there." | tee -a "$GITHUB_STEP_SUMMARY"
             echo new_dashboard=false >> "$GITHUB_OUTPUT"
@@ -186,6 +210,7 @@ jobs:
   verify:
     name: Verify ${{ matrix.example }} on ${{ matrix.os }}
     needs: pack
+    if: inputs.mode != 'dashboard'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     permissions:
@@ -241,6 +266,7 @@ jobs:
   verify-books:
     name: Verify the books
     needs: pack
+    if: inputs.mode != 'dashboard'
     permissions:
       contents: read
     uses: ./.github/workflows/books.yml
@@ -248,7 +274,12 @@ jobs:
   npm:
     name: Stage on npm
     needs: [pack, verify, verify-npm, verify-books]
-    if: inputs.mode == 'release' && needs.pack.outputs.new_dashboard == 'true'
+    # Alone, the dashboard skips the checks of Ocarina and of the books. In a release, all must have passed.
+    if: >-
+      !cancelled() && needs.pack.outputs.new_dashboard == 'true'
+      && needs.verify-npm.result == 'success'
+      && (inputs.mode == 'dashboard'
+      || (inputs.mode == 'release' && needs.verify.result == 'success' && needs.verify-books.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -304,7 +335,9 @@ jobs:
   npm-approved:
     name: Wait for the approval on npm
     needs: [npm, pypi]
-    if: inputs.mode == 'release'
+    if: >-
+      !cancelled() && needs.npm.result == 'success'
+      && (inputs.mode == 'dashboard' || needs.pypi.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -349,6 +382,58 @@ jobs:
         run: |
           python tooling/release.py notes > notes.md
           gh release create "$VERSION" dist/python/* dist/npm/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+
+  # Never "latest" on GitHub: that is Ocarina's place. The books and PyPI do not move.
+  dashboard:
+    name: Tag and GitHub release of the dashboard
+    needs: [plan, npm-approved]
+    if: ${{ !cancelled() && inputs.mode == 'dashboard' && needs.npm-approved.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          python tooling/release.py notes-dashboard > notes.md
+          gh release create "dashboard-$VERSION" dist/npm/* --target "$GITHUB_SHA" --title "Dashboard $VERSION" --notes-file notes.md --latest=false
+
+  dashboard-published:
+    name: Read the dashboard back
+    needs: dashboard
+    if: ${{ !cancelled() && needs.dashboard.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: python tooling/published.py dashboard dist
+      - run: bash tooling/check-dashboard.sh "@ocarina/dashboard@$(jq --raw-output .version js/packages/dashboard/package.json)"
 
   pages:
     name: Books

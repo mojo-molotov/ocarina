@@ -5,6 +5,8 @@
     python tooling/release.py bump-dashboard 0.1.0  write a new version of the dashboard
     python tooling/release.py check                 is this version ready to go out?
     python tooling/release.py notes                 the text of the GitHub release
+    python tooling/release.py check-dashboard       can the dashboard go out alone?
+    python tooling/release.py notes-dashboard       the text of its own GitHub release
     python tooling/release.py pin-links FOLDER TAG  make a built book point to a tag
 
 Standard library only: the release runs it before anything is installed.
@@ -101,9 +103,7 @@ def dashboard_version(root: Path) -> str:
 
 def forgotten_dashboard(root: Path) -> str | None:
     """Say when the dashboard changed since the last release, and not its version."""
-    last = max(tags(root), key=as_numbers, default=None)
-    if last is None:
-        return None
+    version = dashboard_version(root)
 
     def git(*arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(  # noqa: S603
@@ -114,8 +114,13 @@ def forgotten_dashboard(root: Path) -> str | None:
             text=True,
         )
 
+    # Released alone, it has a tag of its own, after the last one of Ocarina.
+    last: str | None = f"dashboard-{version}"
+    if git("rev-parse", "--verify", f"refs/tags/{last}").returncode != 0:
+        last = max(tags(root), key=as_numbers, default=None)
+    if last is None:
+        return None
     before = git("show", f"{last}:{DASHBOARD}/package.json")
-    version = dashboard_version(root)
     if before.returncode != 0 or json.loads(before.stdout)["version"] != version:
         return None
     # What npm receives. The tests can change without a new version.
@@ -271,10 +276,26 @@ def late_lock(root: Path, version: str) -> list[str]:
     return [f"uv.lock does not name ocarina {version}: run uv lock."]
 
 
+def dashboard_problems(root: Path) -> list[str]:
+    """Say everything that prevents the dashboard from going out."""
+    dashboard = dashboard_version(root)
+    found: list[str] = []
+    for example in EXAMPLES:
+        manifest = root / "examples" / example / "package.json"
+        node = json.loads(manifest.read_text("utf-8"))
+        if node["devDependencies"]["@ocarina/dashboard"] != dashboard:
+            found.append(f"{example} does not ask for @ocarina/dashboard {dashboard}.")
+    if not section((root / DASHBOARD / "CHANGELOG.md").read_text("utf-8"), dashboard):
+        found.append(f"{DASHBOARD}/CHANGELOG.md says nothing about {dashboard}.")
+    found += crowded_readme(root, DASHBOARD, dashboard)
+    if forgotten := forgotten_dashboard(root):
+        found.append(forgotten)
+    return found
+
+
 def problems(root: Path) -> list[str]:
     """Say everything that prevents this version from going out."""
     version = current_version(root)
-    dashboard = dashboard_version(root)
     found: list[str] = []
     if version in tags(root):
         found.append(f"{version} is already released.")
@@ -284,9 +305,6 @@ def problems(root: Path) -> list[str]:
             "utf-8"
         ):
             found.append(f"{example} does not ask for ocarina=={version}.")
-        node = json.loads((folder / "package.json").read_text("utf-8"))
-        if node["devDependencies"]["@ocarina/dashboard"] != dashboard:
-            found.append(f"{example} does not ask for @ocarina/dashboard {dashboard}.")
         for workflow in (folder / ".github" / "workflows").glob("*.yml"):
             found.extend(
                 f"{example}/{workflow.name}: gardener not at {version}."
@@ -298,12 +316,8 @@ def problems(root: Path) -> list[str]:
         named = {match[2] for match in NAMED.finditer((root / page).read_text("utf-8"))}
         if named != {version}:
             found.append(f"{page} does not name {version} everywhere.")
-    if not section((root / DASHBOARD / "CHANGELOG.md").read_text("utf-8"), dashboard):
-        found.append(f"{DASHBOARD}/CHANGELOG.md says nothing about {dashboard}.")
     found += crowded_readme(root, "", version)
-    found += crowded_readme(root, DASHBOARD, dashboard)
-    if forgotten := forgotten_dashboard(root):
-        found.append(forgotten)
+    found += dashboard_problems(root)
 
     changelog = (root / "CHANGELOG.md").read_text("utf-8")
     notes = section(changelog, version)
@@ -365,7 +379,7 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("state", "check", "notes"):
+    for name in ("state", "check", "notes", "check-dashboard", "notes-dashboard"):
         commands.add_parser(name)
     commands.add_parser("bump").add_argument("version")
     commands.add_parser("bump-dashboard").add_argument("version")
@@ -395,6 +409,13 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
                         current_version(root),
                     )
                 )
+            case "check-dashboard":
+                if found := dashboard_problems(root):
+                    raise ReleaseError("\n".join(found))
+                print(f"The dashboard {dashboard_version(root)} is ready.")
+            case "notes-dashboard":
+                changelog = (root / DASHBOARD / "CHANGELOG.md").read_text("utf-8")
+                print(section(changelog, dashboard_version(root)))
             case "pin-links":
                 count = pin_links(asked.folder, asked.tag)
                 print(f"{count} links now point to {asked.tag}.")
