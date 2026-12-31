@@ -31,7 +31,7 @@ The example **writes its own adapters** on top of the framework:
 
 ## `ocarina` ↔ `ocarina-with-ai-example`
 
-- The example declares the version of Ocarina it needs in its `pyproject.toml`: `ocarina==1.2.5`. `pip install .` installs it with the rest.
+- The example declares the version of Ocarina it needs in its `pyproject.toml`: `ocarina==1.2.6`. `pip install .` installs it with the rest.
 - `act` adapter is **minimal** here. No `on_failure` (CURA doesn't throw deliberately random HTTP error pages). See [`../08-ai-example/`](../08-ai-example/README.md)
 - `create_drivers_pool` adapter is **overridden** to build a _clean_ Chrome (password manager off, leak detection off). See [`../08-ai-example/06-data-gaps.md`](../08-ai-example/06-data-gaps.md)
 
