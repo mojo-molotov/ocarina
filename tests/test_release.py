@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import subprocess
+import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -328,3 +329,12 @@ def test_a_skill_keeps_the_digest_of_its_own_content(tmp_path: Path) -> None:
     release.pin_links(tmp_path, "1.1.0")
     assert digest() != before
     assert json.loads(index.read_text("utf-8"))["skills"][0]["digest"] == digest()
+
+
+def test_the_source_package_only_takes_what_it_names() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    sdist = project["tool"]["hatch"]["build"]["targets"]["sdist"]
+    # A list of what to leave out lets every new file in, as it did with uv.lock.
+    assert set(sdist) == {"only-include"}
+    assert "uv.lock" not in sdist["only-include"]
+    assert [name for name in sdist["only-include"] if not (ROOT / name).exists()] == []

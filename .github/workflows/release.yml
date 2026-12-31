@@ -137,7 +137,7 @@ jobs:
           twine check --strict dist/python/*
       - name: Only Ocarina goes into the Python package
         run: |
-          if tar --list --file dist/python/*.tar.gz | grep -E '^[^/]+/(books|examples|js|tooling|\.github)/'; then
+          if tar --list --file dist/python/*.tar.gz | grep -E '^[^/]+/((books|examples|js|tooling|\.github)/|uv\.lock$)'; then
             echo '::error::These files must stay out of the Python package.'
             exit 1
           fi
