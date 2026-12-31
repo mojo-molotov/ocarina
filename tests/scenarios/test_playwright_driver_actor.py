@@ -39,9 +39,13 @@ _NO_HANG_TIMEOUT_S = 5.0
 _OWNER_THREAD_NAME = "ocarina-pw"
 
 
-def _owner_thread_count() -> int:
-    """How many live PlaywrightDriver owner threads currently exist."""
-    return sum(1 for t in threading.enumerate() if t.name == _OWNER_THREAD_NAME)
+def _owner_threads() -> set[threading.Thread]:
+    """Return the live PlaywrightDriver owner threads.
+
+    Compare them, not their number: one that an earlier test started can still be
+    ending, and a count would then miss the new one.
+    """
+    return {t for t in threading.enumerate() if t.name == _OWNER_THREAD_NAME}
 
 
 def _wait_until(predicate: Callable[[], bool]) -> bool:
@@ -220,7 +224,7 @@ def test_boot_failure_does_not_leak_owner_thread() -> None:
     the timeout branch called it), leaving the owner thread blocked forever on
     its queue — one leaked daemon thread per failed boot.
     """
-    baseline = _owner_thread_count()
+    before = _owner_threads()
     fake_pw = MagicMock()
     fake_pw.chromium.launch_persistent_context.side_effect = PlaywrightError("boom")
     fake_sync = MagicMock(return_value=MagicMock(start=MagicMock(return_value=fake_pw)))
@@ -233,20 +237,20 @@ def test_boot_failure_does_not_leak_owner_thread() -> None:
             browser="chromium", headless=True, wait_timeout=0, user_data_dir="unused"
         )
 
-    assert _wait_until(lambda: _owner_thread_count() == baseline), (
+    assert _wait_until(lambda: not _owner_threads() - before), (
         "owner thread leaked after a failed boot"
     )
 
 
 def test_normal_disposal_does_not_leak_owner_thread() -> None:
     """The happy path spawns exactly one owner thread and reaps it on quit()."""
-    baseline = _owner_thread_count()
+    before = _owner_threads()
     driver = _build_doubled()
-    assert _owner_thread_count() == baseline + 1  # alive -> one owner thread
+    assert len(_owner_threads() - before) == 1  # alive -> one owner thread
 
     driver.quit()
 
-    assert _wait_until(lambda: _owner_thread_count() == baseline), (
+    assert _wait_until(lambda: not _owner_threads() - before), (
         "owner thread leaked after quit()"
     )
 
@@ -258,7 +262,7 @@ def test_boot_timeout_owner_thread_drains_once_wedged_call_returns() -> None:
     finally returns, the worker drains the sentinel and exits — so we only leak
     for as long as the call is genuinely stuck, never beyond it.
     """
-    baseline = _owner_thread_count()
+    before = _owner_threads()
     release = threading.Event()
     fake_pw = MagicMock()
     fake_pw.chromium.launch_persistent_context.side_effect = lambda *_args, **_kwargs: (
@@ -280,7 +284,7 @@ def test_boot_timeout_owner_thread_drains_once_wedged_call_returns() -> None:
 
     release.set()  # unblock the wedged boot call
 
-    assert _wait_until(lambda: _owner_thread_count() == baseline), (
+    assert _wait_until(lambda: not _owner_threads() - before), (
         "owner thread did not drain after the wedged call returned"
     )
 
