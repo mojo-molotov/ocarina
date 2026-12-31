@@ -581,7 +581,7 @@ garder une trace de chaque exécution, et pouvoir les comparer.
 Deux plugins s'en chargent. Le premier écrit un _manifeste_&nbsp;: un fichier JSON qui décrit toute l'exécution. Le second confie les manifestes au
 dashboard, qui en fait un petit site web. [Trois démos](https://mojo-molotov.github.io/ocarina/demos/) montrent à quoi il ressemble.
 
-Le dashboard est un outil à part. Il demande Node.js 24, et s'installe dans le projet&nbsp;:
+Le dashboard est un outil à part. Il demande Node.js 26, et s'installe dans le projet&nbsp;:
 
 ```bash
 npm install --save-dev @ocarina/dashboard

@@ -572,7 +572,7 @@ every run, and be able to compare them.
 Two plugins take care of that. The first one writes a _manifest_: a JSON file that describes the whole run. The second one hands the manifests to the
 dashboard, which turns them into a small website. [Three demos](https://mojo-molotov.github.io/ocarina/demos/) show what it looks like.
 
-The dashboard is a separate tool. It needs Node.js 24, and is installed in the project:
+The dashboard is a separate tool. It needs Node.js 26, and is installed in the project:
 
 ```bash
 npm install --save-dev @ocarina/dashboard
