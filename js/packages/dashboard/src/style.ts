@@ -438,10 +438,13 @@ main>*{min-width:0}
 @media(pointer:coarse){
   .logged-story>.log>summary,.logged-story:has(>.log)+.tech>summary{min-height:44px}
 }
-.tech-body{display:grid;gap:14px;padding:12px 0 2px}
+.tech-body{display:grid;gap:14px;padding:12px 0 2px;container-type:inline-size}
 
-.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 28px;font-size:.875rem}
+/* Six facts, by two or by three: never a hole. The Test ID, a seventh, has its own line. */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
+.facts>:first-child:nth-last-child(odd){grid-column:1 / -1}
+@container (min-width:560px){.facts{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}}
 .facts dt{font-size:.8125rem;color:var(--oc-muted)}
 .facts dd{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .tags{display:flex;flex-wrap:wrap;gap:6px}

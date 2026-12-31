@@ -3,6 +3,7 @@
 ## 0.3.3
 
 - **The numbers of the status filters** (All, Failed, Flaky…) follow the search and the tags. They always showed those of the whole run. A status with no test to show is disabled.
+- **The run details of a test** (Campaign, Suite, Duration…) are in aligned columns: two on a phone, three where there is room. Each one took the width of its text, and nothing was aligned from one line to the next.
 
 ## 0.3.2
 

@@ -38,6 +38,7 @@
 - **No tooltip without a mouse**, not even the browser's own `title`: a tap would leave it over the page. What it says is never needed to understand.
 - **A shadow is black in the dark theme**, never the color of the text: that is a glow.
 - **One space between the blocks** (`--block-gap`): from the labels to the results, before the last runs, before the flaky tests, before the footer.
+- **Facts that wrap are a grid**, never a row that wraps: equal columns, and a number of columns that leaves no hole.
 - Dates are in UTC, and say so.
 - Every button is at least 44 px high, and nothing needs a mouse over it.
 - **The bar never hides a tab.** It is one line, always in sight. `main.ts` measures it and takes the widest layout that holds: everything; the date moved into the page; the tabs in a menu, behind a ☰ button. Never a fixed width: the names and the fonts change with the theme, and the reader changes the size of the text.
