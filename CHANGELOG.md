@@ -2,9 +2,10 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
-## Unreleased
+## 1.2.4 (2026-12-31)
 
 - **Dashboard 0.3.0**: it needs Node.js 26, no longer 24. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#030)
+- The code of the Python package works as in 1.2.3.
 - **Examples**: the light CI of `ocarina-example` and `ocarina-with-playwright-example` runs on `feature/**` and `fix/**` branches, no longer on `dev`. Its file is now `branch_ci.yml`.
 - **Examples**: every GitHub Action is pinned by its commit.
 
