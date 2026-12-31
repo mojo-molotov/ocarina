@@ -15,7 +15,7 @@ for file in "$1"/*.tgz; do
   # Nobody but its maintainers sees a staged version: for npm view, it does not exist.
   until [ -n "$(npm view "$package" version --prefer-online 2>/dev/null)" ]; do
     if [ "$try" -eq 1 ]; then
-      echo "::notice::$package waits for you: on npmjs.com, open the Staged Packages tab of your account, compare the version, then approve."
+      echo "::notice::$package waits for you: on npmjs.com, open the Staged Packages tab of your account, compare the version, then approve. While npm validates the package, the button stays grey: refresh the page."
     fi
     if [ "$try" -ge "$tries" ]; then
       echo "::error::$package is still not public. Approve it on npm, then use \"Re-run failed jobs\" on this run."

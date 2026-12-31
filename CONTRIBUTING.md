@@ -54,11 +54,15 @@ To release, run the `Release` workflow by hand, on `main`:
 2. `release`, with a version, pushes a branch. Open its pull request, write what changed in each book, and merge it.
 3. `release`, without a version, publishes: PyPI, npm, the tag, the GitHub release and the books. Then it reads everything back.
 
-When the dashboard has a new version, npm needs a [trusted publisher](https://docs.npmjs.com/trusted-publishers), which only lives for the time of a release:
+During the third step, the run stops twice and waits for you on GitHub: before PyPI, then before npm. On its page, click "Review deployments", tick `pypi` or `npm`, then "Approve and deploy". What goes to PyPI is public at once, and its version can never be used again. What goes to npm is only staged.
 
-1. After the rehearsal, add it in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. Leave "Allow npm publish" unticked: the workflow only stages. A new one expires after 2 days without a publication: approve the version within that time.
-2. During the release, `Wait for the approval on npm` waits up to an hour. On npmjs.com, open the Staged Packages tab of your account. Check the name and the version, then approve with your second factor. Until then, nobody can install it, and the tag and the books wait. After an hour, approve it, then use "Re-run failed jobs".
-3. Once the whole release is green, delete the trusted publisher. The package keeps "Require two-factor authentication and disallow tokens".
+When the dashboard has a new version, it also needs your approval on npm. Once you have approved `npm` on GitHub, `Wait for the approval on npm` waits up to an hour:
+
+1. On npmjs.com, open the Staged Packages tab of your account. npm first validates the package, which can take a few minutes: refresh the page until "Approve" can be clicked.
+2. Check the name and the version, then approve with your second factor. Until then, nobody can install it, and the tag and the books wait.
+3. After an hour, approve it, then use "Re-run failed jobs".
+
+npm accepts the workflow through a [trusted publisher](https://docs.npmjs.com/trusted-publishers), in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. It can stay there between two releases, as long as "Allow npm publish" is unticked: the workflow can then only stage. The package keeps "Require two-factor authentication and disallow tokens". If you ever add it again, do it just before a release: a new one expires after 2 days without a publication.
 
 npm can take a few minutes to serve a new version to everyone.
 

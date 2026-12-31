@@ -8,6 +8,7 @@ name: Release
 #
 # A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
 # PyPI and npm trust this file by its name, and the "pypi" and "npm" environments: no token is kept.
+# GitHub also asks a person to approve each of the two, on the page of the run.
 # How to release: CONTRIBUTING.md
 on:
   workflow_dispatch:
@@ -76,6 +77,9 @@ jobs:
           python tooling/release.py check
           if [ "$MODE" = release ]; then
             say "$current is packed, verified, then published."
+            say ""
+            say "This run stops twice and waits for you: click **Review deployments** on this page, for \`pypi\`, then for \`npm\`."
+            say "A new version of the dashboard then waits for a last approval, on npmjs.com."
           else
             say "$current is packed and verified. Nothing is published."
           fi
