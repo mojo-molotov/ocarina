@@ -75,6 +75,12 @@ If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: 
 
 The CI writes the history of the test reports there. **Never open a pull request from it or to it**: it holds no code, so there is nothing to merge, and the repository deletes the branch of a pull request once it is merged. The history would go with it. GitHub refuses such a pull request today, because the branch shares no history with `main`: do not work around that.
 
+## The GitHub Actions
+
+Every action is pinned by its commit, with its version beside it: `owner/name@<40 characters> # v1.2.3`. A tag can be moved to other code, a commit can't. Dependabot updates both.
+
+Only a few are allowed. To add one, allow it in the settings of the repository (Actions, General), then in `tests/test_github_actions.py`, which checks both rules.
+
 ## The site
 
 `mojo-molotov.github.io/ocarina` holds the two books and the test report. The books are those of the last release, and their links to the code lead to that release. To fix a page sooner, run the `Pages` workflow by hand and choose `main`.

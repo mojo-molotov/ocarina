@@ -1,3 +1,5 @@
+# Each update waits a week after its publication (`cooldown`): a hijacked release is usually found within days.
+# GitHub's security updates do not wait. Small updates come together, a major one comes alone.
 version: 2
 
 updates:
@@ -5,13 +7,35 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
 
+  # Pinned by commit, with the version beside it: Dependabot updates both.
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+      - "/examples/*/.github/workflows"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
 
   - package-ecosystem: "npm"
-    directories: ["/js", "/books/ocarina-melody"]
+    directories:
+      - "/js"
+      - "/books/ocarina-melody"
+      - "/.github/actions/allure-history"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
