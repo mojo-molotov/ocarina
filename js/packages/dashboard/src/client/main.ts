@@ -3343,13 +3343,24 @@ function zoom(
     },
     { passive: false },
   );
+  // The viewer is a step of the browser's Back button, at the same address: going back closes it.
+  let stepLeft = false;
+  const leaveStep = (): void => {
+    stepLeft = true;
+    dialog.close();
+  };
   dialog.addEventListener('close', () => {
+    removeEventListener('popstate', leaveStep);
     dialog.remove();
     returnTo.focus();
+    // Closed by its button or by Escape: its step goes away with it.
+    if (!stepLeft) history.back();
   });
   draw();
   document.body.append(dialog);
   dialog.showModal();
+  history.pushState(null, '');
+  addEventListener('popstate', leaveStep);
   new ResizeObserver(fit).observe(stage);
   flash();
   if (why && first > 0) {
