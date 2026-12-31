@@ -21,7 +21,7 @@ on:
         options: [rehearse, release]
         default: rehearse
       version:
-        description: To prepare the next Ocarina, its version, such as 1.2.0. Leave it empty to publish.
+        description: Leave it empty to publish, the dashboard included. Only to prepare the next Ocarina, its version, such as 1.2.0
         type: string
         default: ""
 

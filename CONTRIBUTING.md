@@ -31,11 +31,11 @@ When you change what a user of Ocarina writes:
 ## Two versions
 
 - **Ocarina**: the Python package and the examples. The `Release` workflow writes it with `python tooling/release.py bump 1.2.0`, and each example then asks for exactly that Ocarina. The pages of the Symphony that name the current version follow too.
-- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request, and write what changed in its own `CHANGELOG.md`. It goes out as soon as npm doesn't have that version, with or without Ocarina. **A change of the dashboard is never a reason to release Ocarina.**
+- **The dashboard**: `@ocarina/dashboard` has its own version, which never follows Ocarina's. When you change the dashboard, run `python tooling/release.py bump-dashboard 0.2.0` in the same pull request, and write what changed in its own `CHANGELOG.md`. The next run of `Release` publishes it, with or without a new Ocarina. **A change of the dashboard is never a reason to release Ocarina.**
 
 Each README has one link to what is new, which these commands replace. The rest goes in the changelogs: PyPI and npm show the READMEs, which must not grow with the versions. The `Release` workflow refuses a README that names a version anywhere else.
 
-`python tooling/release.py check` says what is missing, a dashboard that changed without a new version included. It also wants one line for each book in the changelog: what changed in it, or why nothing had to.
+`python tooling/release.py check` says what is missing before a new Ocarina, and `check-dashboard` before a new dashboard alone. Both see a dashboard that changed without a new version. `check` also wants one line for each book in the changelog: what changed in it, or why nothing had to.
 
 ### Before a release
 
@@ -48,7 +48,23 @@ Each README has one link to what is new, which these commands replace. The rest 
 
 ### The release
 
-Run the `Release` workflow by hand, on `main`. **You never choose what goes out: it finds what is new**. The dashboard is new when npm doesn't have its version, Ocarina when its version has no tag. Each goes out without the other.
+**Only the dashboard changed:**
+
+1. In its pull request, run `python tooling/release.py bump-dashboard 0.3.4`, write what changed in `js/packages/dashboard/CHANGELOG.md`, then merge.
+2. On GitHub: Actions, `Release`, "Run workflow", on `main`. Choose `release` and **leave the version empty**.
+3. Approve `npm` on GitHub, then the package on npmjs.com.
+
+**Ocarina changed:**
+
+1. Write what changed in `CHANGELOG.md`, under its next version, and merge.
+2. Run `Release` on `main` with `release` and **that version**, such as `1.2.7`. It pushes a branch: open its pull request, and merge it.
+3. Run `Release` again with `release`, and **leave the version empty**. Approve `pypi` on GitHub. If the dashboard is new too, it goes out in the same run.
+
+The version field is only for the next Ocarina, never for the dashboard.
+
+#### How it works
+
+Run the `Release` workflow by hand, on `main`. **You never choose what goes out: it finds what is new.** The dashboard is new when npm doesn't have its version, Ocarina when its version has no tag. Each goes out without the other.
 
 - `rehearse` packs and checks what is new, on Ubuntu and Windows, and publishes nothing.
 - `release`, without a version, also publishes it, then reads it back. When nothing is new, it says so and stops.
