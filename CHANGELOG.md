@@ -4,12 +4,14 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+- **Dashboard 0.3.0**: it needs Node.js 26, no longer 24. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#030)
 - **Examples**: the light CI of `ocarina-example` and `ocarina-with-playwright-example` runs on `feature/**` and `fix/**` branches, no longer on `dev`. Its file is now `branch_ci.yml`.
 - **Examples**: every GitHub Action is pinned by its commit.
 
 ### Books
 
-- Symphony: no more `dev` branch, and the new order of a release.
+- Melody: the dashboard needs Node.js 26.
+- Symphony: no more `dev` branch, the new order of a release, and the environments of the Allure report.
 
 ## 1.2.3 (2026-12-31)
 

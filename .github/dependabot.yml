@@ -28,8 +28,22 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: "npm"
+    directory: "/js"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: ["minor", "patch"]
+    ignore:
+      # The dashboard runs from Node 26 on (`engines`). Newer types would let the code call what Node 26 lacks. Their
+      # major follows the lowest Node supported, raised with `engines`.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "npm"
     directories:
-      - "/js"
       - "/books/ocarina-melody"
       - "/.github/actions/allure-history"
     schedule:

@@ -1,5 +1,11 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.0
+
+**Breaking**: the dashboard needs Node.js 26, no longer 24. The [example workflow](examples/pages.yml) asks for it.
+
+Its sites, its options and its code stay the same.
+
 ## 0.2.1
 
 - **In the screenshot viewer**, the buttons and the screenshot stay in place when the "99% similar" label appears or goes away. Below 900 px, the label is shorter, and leaves its room to the title.
