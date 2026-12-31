@@ -10,7 +10,7 @@ import type { SceneLeaf, Scene } from './page-scene.ts';
 import type * as PageScene from './page-scene.ts';
 
 import { printInscription, loadLettering, bindInside, bindCover, boardSize } from './book-art.ts';
-import { surroundings, takeSnapshot } from './page-snapshot.ts';
+import { surroundings, takeSnapshot, readImages } from './page-snapshot.ts';
 import { preparePaper, bookSound } from './book-sound.ts';
 import { lockScroll } from './interaction-lock.ts';
 import { isPhoneOrTablet } from './device.ts';
@@ -38,7 +38,12 @@ const heldSelector = [
   '.VPNavBarHamburger'
 ].join(', ');
 
-const patienceMs = 700;
+/* A page in between that is still loading after this is left out, never shown blank. */
+const patienceMs = 2500;
+
+/* A turn starts once this many leaves have all they show. */
+const readyLeaves = 3;
+
 const coverHoldMs = 1420;
 const coverTurnMs = 2350;
 const coverOpenMs = 2590;
@@ -56,6 +61,7 @@ const colophon = '#colophon';
 
 /* An article without a date closes the book. */
 const undated = '9999';
+const letteringPath = '/assets/fonts/great-vibes/GreatVibes-Regular.ttf';
 
 /* The text of pages that only pass by is softened: at full strength it flickers. */
 const passingFrom = 3;
@@ -218,9 +224,8 @@ export function installPageTurn({ siteData, router, app }: EnhanceAppContext): v
 /* Moves every leaf by one frame. Returns false once the target lies flat. */
 function advance(turn: Turn, passed: number): boolean {
   const { leaves, pages } = turn;
+  leaveOutLate(turn);
   const goal = goalOf(turn);
-  // Keep the first three leaves ready while the next textures are uploaded.
-  const ready = leaves.slice(0, Math.max(0, Math.min(goal, 3))).every((leaf, index) => isReady(turn, pages[index + 1]) && isReady(turn, leaf.behind));
   respond(turn.sway, turn.impact.value * 2, passed, 12, 0.28);
   respond(turn.impact, 0, passed, 17, 0.44);
   // Give the last sheet time to land before the heavier cover follows.
@@ -249,7 +254,7 @@ function advance(turn: Turn, passed: number): boolean {
     // Let the board clear the final printed sheet before it comes back.
     if (!ahead && leaf === finalSheet && next && next.turned > 0.34) continue;
     const delay = board ? 1 : peek ? 0.4 : gap * (1 + 0.1 * Math.sin(leaf.grip * 30));
-    if (ahead && leaf.turned === 0 && (!ready || (previous && previous.turned < delay))) continue;
+    if (ahead && leaf.turned === 0 && (!canLift(turn, index) || (previous && previous.turned < delay))) continue;
     if (peek) {
       // Catch the extra sheet before it crosses the spine. It decelerates
       // into the catch, hesitates, then falls back more slowly on release.
@@ -354,7 +359,7 @@ function draw(turn: Turn, elapsed: number): void {
   resting.ink = towards(resting.ink, inkFor(resting.page, turn.count >= passingFrom), true);
   const start = turn.order.indexOf(pages[0]);
   const position = turn.direction === 'back' ? turn.order.length - 1 - start : start;
-  const travelled = drawn.reduce((sum, leaf) => sum + (leaf.board ? 0 : leaf.turned), 0);
+  const travelled = drawn.reduce((sum, leaf, index) => sum + (leaf.board ? 0 : leaf.turned * chaptersUnder(turn, index)), 0);
   // Let the camera carry on through the hold instead of retracing its
   // approach when the book opens.
   engine!.drawScene(scene, {
@@ -638,7 +643,7 @@ function ask(turn: Turn, path: string): void {
     const locale = turn.target.startsWith(withBase('/fr/')) ? 'fr' : 'root';
     const title = path === titlePage ? site!.value.locales[locale].title : undefined;
     // Load while the preceding sheets turn. Paint the verso only once.
-    void loadLettering(withBase('/assets/fonts/great-vibes/GreatVibes-Regular.ttf')).then(() => {
+    void loadLettering(withBase(letteringPath)).then(() => {
       if (current !== turn) return;
       engine!.setPage(scene, path, scene.scale, (ctx) => {
         printInscription(ctx, scene.width, scene.height, scene.paper.r < 0.1, locale === 'fr', title);
@@ -798,6 +803,31 @@ function alignPage(turn: Turn, elapsed: number): boolean {
   return true;
 }
 
+/* Everything a click may need: the open page as it stands, the others, the cover. */
+function prepare(): void {
+  preparePaper();
+  const article = document.querySelector(articleSelector);
+  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
+  void loadCover(cover);
+  void loadCover(rearCover(shown));
+  void loadLettering(withBase(letteringPath));
+  const others = [...docLinks().keys()].filter((path) => path !== shown);
+  // The files come together. Only the pictures are made one after the other.
+  for (const path of others) {
+    void builtArticle(path).then((built) => {
+      if (built) readImages(built);
+    });
+  }
+  pictureOfOpen(article).then(
+    async () => {
+      const place = placeOf(article);
+      // Every front first: a jump shows them sooner than any back.
+      for (const path of [...others, ...others.map((other) => other + more)]) await pictureOf(path, place);
+    },
+    () => undefined
+  );
+}
+
 /* The same, for an article that is not on the page: it is laid out out of sight. */
 async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   const probe = layer('page-turn-probe');
@@ -817,6 +847,28 @@ async function builtShift(copy: HTMLElement, place: Place): Promise<number> {
   const shift = shiftOf(measured, window.innerHeight + offset, offset);
   probe.remove();
   return shift;
+}
+
+/* The target is waited for. The pages in between are not, past a while: those that
+   hold the next leaf back go, and so do the extra sheet and the cover. */
+function leaveOutLate(turn: Turn): void {
+  const { leaves, pages } = turn;
+  const next = leaves.findIndex((leaf) => leaf.turned === 0);
+  if (next === -1 || performance.now() - turn.since <= patienceMs) return;
+  const landing = pages.indexOf(turn.target);
+  for (let index = leavesBefore(turn, next) - 1; index >= next; index -= 1) {
+    if (showsAll(turn, index)) continue;
+    const leaf = leaves[index];
+    if (index >= landing) turn.extra = undefined;
+    else if (leaf && !isReady(turn, leaf.behind)) {
+      // The page in view stays: only its back is left bare. Any other goes with
+      // the leaf above, which is looked at next.
+      if (index === next) leaf.behind = '';
+    } else if (index + 1 < landing) {
+      pages.splice(index + 1, 1);
+      leaves.splice(index + 1, 1);
+    }
+  }
 }
 
 function startLanding(turn: Turn, shift: number): void {
@@ -907,24 +959,6 @@ function aligned(turn: Turn, article: HTMLElement): boolean {
     sameBox(turn.root.getBoundingClientRect(), turn.box) &&
     textures.has(turn.target) &&
     stateOf(article, turn) === turn.state
-  );
-}
-
-/* Everything a click may need: the open page as it stands, the others, the cover. */
-function prepare(): void {
-  preparePaper();
-  const article = document.querySelector(articleSelector);
-  if (!(article instanceof HTMLElement) || current || !stageReady()) return;
-  void loadCover(cover);
-  void loadCover(rearCover(shown));
-  pictureOfOpen(article).then(
-    async () => {
-      const place = placeOf(article);
-      // Every front first: a jump shows them sooner than any back.
-      const others = [...docLinks().keys()].filter((path) => path !== shown);
-      for (const path of [...others, ...others.map((other) => other + more)]) await pictureOf(path, place);
-    },
-    () => undefined
   );
 }
 
@@ -1196,6 +1230,15 @@ function followPage(turn: Turn): void {
   });
 }
 
+/* Whether all that a leaf shows as it turns is printed: its back, the page under it,
+   and the back of that page, which can no longer be left out once it is in view. */
+function showsAll(turn: Turn, index: number): boolean {
+  const { leaves, pages } = turn;
+  const under = pages[index + 1];
+  const goesOn = index + 1 < pages.indexOf(turn.target) || under === lining;
+  return isReady(turn, leaves[index]?.behind) && isReady(turn, under) && (!goesOn || isReady(turn, leaves[index + 1]?.behind));
+}
+
 async function pictureOf(path: string, place: Place): Promise<HTMLImageElement | undefined> {
   const key = [path, layoutSignature(), place.width, place.left].join(' ');
   const making = pictures.get(key) ?? makePicture(path, place);
@@ -1218,13 +1261,6 @@ function pictureOfOpen(article: HTMLElement): Promise<HTMLImageElement> {
     openPage = { picture: takeSnapshot(copyArticle(article), surroundings(article)), state };
   }
   return openPage.picture;
-}
-
-/* The target waits for its picture. A page in between is not worth more than a
-   short wait: past it, the leaf turns and its text joins it on the way. */
-function isReady(turn: Turn, path: undefined | string): boolean {
-  if (path === undefined || !path || path === desk || path === lining || turn.scene.textures.has(path)) return true;
-  return path !== turn.target && performance.now() - turn.since > patienceMs;
 }
 
 function normalizePath(path: string): string {
@@ -1250,6 +1286,13 @@ function turnDirection(from: string, to: string): TurnDirection {
   const start = order.indexOf(from);
   const end = order.indexOf(to);
   return start !== -1 && end !== -1 && end < start ? 'back' : 'forward';
+}
+
+/* A leaf stands for the pages left out under it too, so the pile keeps its pace. */
+function chaptersUnder({ order, pages }: Turn, index: number): number {
+  const from = order.indexOf(pages[index] ?? '');
+  const to = order.indexOf(pages[index + 1] ?? '');
+  return from === -1 || to === -1 ? 1 : Math.abs(to - from);
 }
 
 function layoutSignature(): string {
@@ -1283,6 +1326,10 @@ function canTurn(): boolean {
   return !unable && window.matchMedia(desktopQuery).matches && window.matchMedia(motionQuery).matches && canHover() && !isPhoneOrTablet();
 }
 
+function canLift(turn: Turn, index: number): boolean {
+  return turn.leaves.slice(0, leavesBefore(turn, index)).every((_, other) => showsAll(turn, other));
+}
+
 function isListClosed(classList: DOMTokenList): boolean {
   return classList.contains('sidebar-collapsed') || classList.contains('sidebar-auto-hidden');
 }
@@ -1304,6 +1351,15 @@ function layer(className: string): HTMLElement {
   const element = document.createElement('div');
   element.className = className;
   return element;
+}
+
+function isReady({ scene: { textures } }: Turn, path: undefined | string): boolean {
+  return !path || path === desk || textures.has(path);
+}
+
+/* How many leaves, from the top, must show all they have for this one to lift. */
+function leavesBefore(turn: Turn, index: number): number {
+  return Math.min(goalOf(turn), Math.max(index + 1, readyLeaves));
 }
 
 function rearCover(path: string): string {
