@@ -6,6 +6,7 @@ root.classList.add('js');
 const all = <T extends Element>(selector: string, from: ParentNode = document): T[] => [
   ...from.querySelectorAll<T>(selector),
 ];
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- as querySelector does
 const one = <T extends Element>(selector: string, from: ParentNode = document): T | null =>
   from.querySelector<T>(selector);
 
@@ -139,8 +140,8 @@ navPanel?.addEventListener('click', (event) => {
 document.addEventListener('pointerdown', (event) => {
   if (event.target instanceof Element && !event.target.closest('.top')) openMenu(false);
 });
-one('.top')?.addEventListener('focusout', (event) => {
-  const next = (event as FocusEvent).relatedTarget;
+one<HTMLElement>('.top')?.addEventListener('focusout', (event) => {
+  const next = event.relatedTarget;
   if (next instanceof Element && !next.closest('.top')) openMenu(false);
 });
 addEventListener('keydown', (event) => {
@@ -265,6 +266,7 @@ interface GalleryShot {
 }
 
 const galleryOf = (test: HTMLElement | null): GalleryShot[] =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by page.ts
   (JSON.parse(test?.dataset['gallery'] ?? '[]') as [string, string, number | null][]).map(
     ([src, label, similar]) => ({ src, label, similar }),
   );
@@ -336,6 +338,7 @@ const tests: TestEntry[] = all<HTMLElement>('.test').map((element) => {
     gallery: galleryOf(element),
     heroIndex: Math.max(0, Number(element.dataset['heroNumber'] ?? '') - 1),
     views: (element.dataset['views'] ?? '').split(' '),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- written by page.ts
     tags: JSON.parse(element.dataset['tags'] ?? '[]') as string[],
     text: [
       one('.name', element)?.textContent,
@@ -409,24 +412,23 @@ const isSortMode = (value: string | null): value is SortMode =>
   value === 'chrono';
 
 function sortEntries(list: readonly TestEntry[]): TestEntry[] {
-  const copy = [...list];
   if (state.sort === 'slowest') {
-    return copy.sort((a, b) => (b.duration ?? -1) - (a.duration ?? -1));
+    return list.toSorted((a, b) => (b.duration ?? -1) - (a.duration ?? -1));
   }
   if (state.sort === 'fastest') {
-    return copy.sort(
+    return list.toSorted(
       (a, b) => (a.duration ?? Number.MAX_SAFE_INTEGER) - (b.duration ?? Number.MAX_SAFE_INTEGER),
     );
   }
   if (state.sort === 'name') {
-    return copy.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    return list.toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
   }
   if (state.sort === 'chrono') {
-    return copy.sort(
+    return list.toSorted(
       (a, b) => (a.startedMs ?? Number.MAX_SAFE_INTEGER) - (b.startedMs ?? Number.MAX_SAFE_INTEGER),
     );
   }
-  return copy;
+  return [...list];
 }
 
 const useSplitNow = (): boolean =>
@@ -596,7 +598,7 @@ function paginateTestsView(): void {
 function storyOf(test: TestEntry): HTMLElement | null {
   const source = one<HTMLElement>('.story', test.element);
   if (!source) return null;
-  const story = source.cloneNode(true) as HTMLElement;
+  const story = document.importNode(source, true);
   story.dataset['storyOf'] = test.id;
   wireStoryInteractive(story);
   // What is opened here is also opened in the list, and is found again after a change of layout.
@@ -712,7 +714,7 @@ function openedPlace(
     back?.focus({ preventScroll: true });
     back?.scrollIntoView({ block: 'nearest' });
   };
-  const toggle = (test: TestEntry, opener: HTMLElement): void => {
+  const toggleTest = (test: TestEntry, opener: HTMLElement): void => {
     if (shown === test) {
       close();
       return;
@@ -745,7 +747,7 @@ function openedPlace(
     const bar = one('.top')?.getBoundingClientRect().bottom ?? 0;
     if (top < bar || top > window.innerHeight * 0.6) place.scrollIntoView({ block: 'start' });
   };
-  return { toggle, mark };
+  return { toggle: toggleTest, mark };
 }
 
 /** Desktop split view: paginated test list on the left, sticky test detail on the right. */
@@ -922,7 +924,7 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
     list.push(t);
     suites.set(t.suite, list);
   }
-  const orderedCampaigns = [...campaigns.entries()].sort(([, sa], [, sb]) => {
+  const orderedCampaigns = [...campaigns.entries()].toSorted(([, sa], [, sb]) => {
     const fa = [...sa.values()].flat().filter((t) => t.status === 'failed').length;
     const fb = [...sb.values()].flat().filter((t) => t.status === 'failed').length;
     return fb - fa;
@@ -947,7 +949,7 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
     campHead.append(h2, campSummary);
     campBlock.append(campHead);
 
-    const orderedSuites = [...suitesMap.entries()].sort(
+    const orderedSuites = [...suitesMap.entries()].toSorted(
       ([, a], [, b]) =>
         b.filter((t) => t.status === 'failed').length -
         a.filter((t) => t.status === 'failed').length,
@@ -1071,6 +1073,33 @@ interface FlowSnapshot {
   issues: TestEntry[];
 }
 
+const makeStage = (
+  titleText: string,
+  tone: 'queued' | 'running' | 'passed' | 'failed',
+  count: number,
+  emptyText: string,
+  content: readonly HTMLElement[],
+): HTMLElement => {
+  const box = document.createElement('section');
+  box.className = `pipe-stage is-${tone}`;
+  const h3 = document.createElement('h3');
+  const nameSpan = document.createElement('span');
+  nameSpan.textContent = titleText;
+  const countSpan = document.createElement('span');
+  countSpan.className = 'pipe-count';
+  countSpan.textContent = String(count);
+  h3.append(nameSpan, countSpan);
+  if (content.length === 0) {
+    const emptyP = document.createElement('p');
+    emptyP.className = 'pipe-empty';
+    emptyP.textContent = emptyText;
+    box.append(h3, emptyP);
+  } else {
+    box.append(h3, ...content);
+  }
+  return box;
+};
+
 /**
  * Execution flow inspired by figatellultimate's gitflow Overview:
  * a 4-stage live pipeline (Queued → Running → Passed / Failed) with a concurrency sparkline,
@@ -1086,7 +1115,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
   const cleanups: (() => void)[] = [];
   const timed = visible
     .filter((t) => t.startedMs !== null)
-    .sort((a, b) => (a.startedMs ?? 0) - (b.startedMs ?? 0));
+    .toSorted((a, b) => (a.startedMs ?? 0) - (b.startedMs ?? 0));
   const untimed = visible.filter((t) => t.startedMs === null);
 
   if (timed.length > 0) {
@@ -1414,33 +1443,6 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       return box;
     };
 
-    const makeStage = (
-      titleText: string,
-      tone: 'queued' | 'running' | 'passed' | 'failed',
-      count: number,
-      emptyText: string,
-      content: readonly HTMLElement[],
-    ): HTMLElement => {
-      const box = document.createElement('section');
-      box.className = `pipe-stage is-${tone}`;
-      const h3 = document.createElement('h3');
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = titleText;
-      const countSpan = document.createElement('span');
-      countSpan.className = 'pipe-count';
-      countSpan.textContent = String(count);
-      h3.append(nameSpan, countSpan);
-      if (content.length === 0) {
-        const emptyP = document.createElement('p');
-        emptyP.className = 'pipe-empty';
-        emptyP.textContent = emptyText;
-        box.append(h3, emptyP);
-      } else {
-        box.append(h3, ...content);
-      }
-      return box;
-    };
-
     let timer = 0;
     const stop = (): void => {
       if (timer !== 0) {
@@ -1704,7 +1706,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     sh2.textContent = 'Slowest tests';
     slowHead.append(sh2);
 
-    const sorted = [...withDuration].sort((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
+    const sorted = [...withDuration].toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
     const maxDur = Math.max(0.1, sorted[0]?.duration ?? 0.1);
     const listWrap = document.createElement('div');
     listWrap.className = 'tl-list';
@@ -1780,6 +1782,11 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     },
   };
 }
+
+const fmtSec = (s: number): string =>
+  s < 60
+    ? `${s.toFixed(s < 10 ? 1 : 0)} s`
+    : `${String(Math.floor(s / 60))} min ${String(Math.round(s % 60))} s`;
 
 /** Pure-SVG Graphs view grounded strictly in Ocarina's manifest fields. */
 function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
@@ -1902,7 +1909,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       else cur.passed += 1;
       byCamp.set(t.campaign, cur);
     }
-    const ordered = [...byCamp.entries()].sort(
+    const ordered = [...byCamp.entries()].toSorted(
       ([, a], [, b]) => b.failed - a.failed || b.total - a.total,
     );
 
@@ -1951,7 +1958,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     const durations = visible
       .map((t) => t.duration)
       .filter((d): d is number => d !== null)
-      .sort((a, b) => a - b);
+      .toSorted((a, b) => a - b);
     const card = document.createElement('section');
     card.className = 'graph-card';
     const head = document.createElement('div');
@@ -1968,10 +1975,6 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     } else {
       const median = durations[Math.floor(durations.length / 2)] ?? 0;
       const maxDur = durations.at(-1) ?? 0;
-      const fmtSec = (s: number): string =>
-        s < 60
-          ? `${s.toFixed(s < 10 ? 1 : 0)} s`
-          : `${String(Math.floor(s / 60))}m ${String(Math.round(s % 60))}s`;
       const sub = document.createElement('span');
       sub.className = 'card-sub';
       sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}`;
@@ -2037,7 +2040,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
           const s = Number(tds[4]?.textContent?.trim() ?? '0') || 0;
           return { label, f, p, s, total: f + p + s };
         })
-        .reverse()
+        .toReversed()
         .slice(-10);
       const maxTotal = Math.max(1, ...parsed.map((r) => r.total));
       const hist = document.createElement('div');
@@ -2079,12 +2082,8 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         if (t.duration === null) continue;
         byCampDur.set(t.campaign, (byCampDur.get(t.campaign) ?? 0) + t.duration);
       }
-      const ordered = [...byCampDur.entries()].sort(([, a], [, b]) => b - a);
+      const ordered = [...byCampDur.entries()].toSorted(([, a], [, b]) => b - a);
       const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
-      const fmtSec = (s: number): string =>
-        s < 60
-          ? `${s.toFixed(s < 10 ? 1 : 0)} s`
-          : `${String(Math.floor(s / 60))} min ${String(Math.round(s % 60))} s`;
       const list = document.createElement('div');
       list.className = 'hbar-list';
       for (const [name, sec] of ordered) {
@@ -2187,10 +2186,67 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     place.remove();
     const cards = all<HTMLElement>('.gal-card', card?.parentElement ?? wrap);
     cards
-      .filter((one) => one.offsetTop === card?.offsetTop)
+      .filter((other) => other.offsetTop === card?.offsetTop)
       .at(-1)
       ?.after(place);
   });
+
+  const makeCard = (t: TestEntry): HTMLElement => {
+    const card = document.createElement('article');
+    card.className = `gal-card is-${accentOf(t)}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'gal-meta';
+    const line = (className: string, text: string): void => {
+      if (!text) return;
+      const el = document.createElement('p');
+      el.className = className;
+      el.textContent = text;
+      meta.append(el);
+    };
+    line('gal-status', statusLabelOf(t));
+    const title = document.createElement('a');
+    title.className = 'gal-title';
+    title.href = `#${t.id}`;
+    title.dataset['opens'] = t.id;
+    title.append(...nameNodes(t));
+    title.addEventListener('click', (event) => {
+      event.preventDefault();
+      underCards.toggle(t, title);
+    });
+    meta.append(title);
+    if (t.status === 'failed') line('gal-why', t.why);
+    line('gal-sub', t.heroContext || t.heroLabel);
+
+    const imgBtn = document.createElement('button');
+    imgBtn.type = 'button';
+    imgBtn.className = 'gal-img-btn';
+    const count =
+      t.gallery.length > 1 ? `See all ${String(t.gallery.length)} screenshots` : 'Enlarge';
+    imgBtn.setAttribute('aria-label', `${count}: ${t.name}`);
+    const img = document.createElement('img');
+    img.src = t.hero;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    const more = document.createElement('span');
+    more.className = 'gal-more';
+    more.textContent = count;
+    imgBtn.append(img, more);
+    imgBtn.addEventListener('click', () => {
+      zoom(t.name, t.gallery, t.heroIndex, imgBtn, whyHere(t));
+    });
+
+    card.append(meta, imgBtn);
+    return card;
+  };
+
+  const makeGrid = (entries: readonly TestEntry[]): HTMLElement => {
+    const grid = document.createElement('div');
+    grid.className = 'gallery';
+    grid.append(...entries.map(makeCard));
+    return grid;
+  };
 
   const drawScreensPage = (): void => {
     wrap.replaceChildren();
@@ -2199,62 +2255,6 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     state.screensPage = page;
     const start = (page - 1) * PAGE_SIZE_SCREENS;
     const slice = ordered.slice(start, start + PAGE_SIZE_SCREENS);
-
-    const makeCard = (t: TestEntry): HTMLElement => {
-      const card = document.createElement('article');
-      card.className = `gal-card is-${accentOf(t)}`;
-
-      const meta = document.createElement('div');
-      meta.className = 'gal-meta';
-      const line = (className: string, text: string): void => {
-        if (!text) return;
-        const el = document.createElement('p');
-        el.className = className;
-        el.textContent = text;
-        meta.append(el);
-      };
-      line('gal-status', statusLabelOf(t));
-      const title = document.createElement('a');
-      title.className = 'gal-title';
-      title.href = `#${t.id}`;
-      title.dataset['opens'] = t.id;
-      title.append(...nameNodes(t));
-      title.addEventListener('click', (event) => {
-        event.preventDefault();
-        underCards.toggle(t, title);
-      });
-      meta.append(title);
-      if (t.status === 'failed') line('gal-why', t.why);
-      line('gal-sub', t.heroContext || t.heroLabel);
-
-      const imgBtn = document.createElement('button');
-      imgBtn.type = 'button';
-      imgBtn.className = 'gal-img-btn';
-      const count =
-        t.gallery.length > 1 ? `See all ${String(t.gallery.length)} screenshots` : 'Enlarge';
-      imgBtn.setAttribute('aria-label', `${count}: ${t.name}`);
-      const img = document.createElement('img');
-      img.src = t.hero;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      const more = document.createElement('span');
-      more.className = 'gal-more';
-      more.textContent = count;
-      imgBtn.append(img, more);
-      imgBtn.addEventListener('click', () => {
-        zoom(t.name, t.gallery, t.heroIndex, imgBtn, whyHere(t));
-      });
-
-      card.append(meta, imgBtn);
-      return card;
-    };
-    const makeGrid = (entries: readonly TestEntry[]): HTMLElement => {
-      const grid = document.createElement('div');
-      grid.className = 'gallery';
-      grid.append(...entries.map(makeCard));
-      return grid;
-    };
 
     if (state.sort === 'status') {
       for (const { key, title } of SCREEN_GROUPS) {
@@ -2451,16 +2451,17 @@ function show(): void {
 
   const empty = one<HTMLElement>('.empty');
   if (empty) empty.hidden = visibleTests.length > 0;
-  const form = one<HTMLElement>('.filters');
   if (form) form.dataset['count'] = placeOfCount();
 }
 
 /** On a phone, the count shares the line of the first heading. Without one, its line is kept for it. */
 function placeOfCount(): 'heading' | 'line' | 'none' {
   if (one<HTMLElement>('.empty')?.hidden === false) return 'none';
-  const panel = [testsPanel, altPanel].find((one) => one && !one.hidden);
+  const panel = [testsPanel, altPanel].find((side) => side && !side.hidden);
   const from = panel === altPanel ? panel?.firstElementChild : panel;
-  const first = [...(from?.children ?? [])].find((child) => !(child as HTMLElement).hidden);
+  const first = [...(from?.children ?? [])].find(
+    (child) => !(child instanceof HTMLElement && child.hidden),
+  );
   return first?.matches('.block,.gal-group') ? 'heading' : 'line';
 }
 
@@ -2510,15 +2511,25 @@ if (statusTabs) new ResizeObserver(balanceTabs).observe(statusTabs);
 /** The view that the address names: changing it adds a step to the browser's Back button. */
 let savedMode: Mode = 'tests';
 
+const pagesOf = (pages: ReadonlyMap<string, number>): [string, number][] =>
+  [...pages].map(([key, page]) => [`page.${key}`, page]);
+
+const withoutAccents = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+const badgeOf = (event: Event): HTMLElement | null =>
+  event.target instanceof Element ? event.target.closest<HTMLElement>('.copy-badge') : null;
+
 /** Which page of which list: `page` for the only list of a view, `page.passed` for one of several. */
 function pagesNow(): [string, number][] {
-  const several = (pages: ReadonlyMap<string, number>): [string, number][] =>
-    [...pages].map(([key, page]) => [`page.${key}`, page]);
-  if (state.mode === 'campaigns') return several(suitePages);
+  if (state.mode === 'campaigns') return pagesOf(suitePages);
   if (state.mode === 'screens') return [['page', state.screensPage]];
   if (state.mode !== 'tests') return [['page', state.slowPage]];
   if (useSplitNow()) return [['page', state.splitPage]];
-  return state.sort === 'status' ? several(groupPages) : [['page', state.sortedListPage]];
+  return state.sort === 'status' ? pagesOf(groupPages) : [['page', state.sortedListPage]];
 }
 
 /** What is shown, as an address. What a page shows anyway is never written. */
@@ -2528,7 +2539,7 @@ function addressNow(): string {
   if (state.layout === 'split') entries.push(['layout', 'split']);
   if (state.sort !== 'status') entries.push(['sort', state.sort]);
   if (state.view !== '') entries.push(['view', state.view]);
-  for (const tag of [...state.tags].sort()) entries.push(['tag', tag]);
+  for (const tag of [...state.tags].toSorted()) entries.push(['tag', tag]);
   if (state.q !== '') entries.push(['q', state.q]);
   if (useSplitNow() && state.selectedId !== '') entries.push(['test', state.selectedId]);
   for (const [name, page] of [...pagesNow(), ['runs', state.runsPage] as const]) {
@@ -2607,7 +2618,7 @@ function follow(arriving = false): void {
     syncLayoutButton();
   }
   state.sort = isSortMode(s) ? s : 'status';
-  state.view = all('[data-view]').some((one) => one.getAttribute('data-view') === view) ? view : '';
+  state.view = all('[data-view]').some((tab) => tab.getAttribute('data-view') === view) ? view : '';
   const tags = given.getAll('tag');
   state.tags = tagBoxes.map((box) => box.dataset['tag'] ?? '').filter((tag) => tags.includes(tag));
   state.q = given.get('q') ?? '';
@@ -2647,18 +2658,13 @@ search?.addEventListener('input', () => {
     // Not on a phone: its keyboard would cover the list.
     if (withMouse.matches) (tagSearch ?? tagBoxes[0])?.focus();
   };
-  const plain = (text: string): string =>
-    text
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase();
   const findTags = (): void => {
-    const wanted = plain(tagSearch?.value.trim() ?? '');
+    const wanted = withoutAccents(tagSearch?.value.trim() ?? '');
     let found = 0;
     for (const box of tagBoxes) {
       const row = box.closest<HTMLElement>('.tag-option');
       if (!row) continue;
-      row.hidden = !plain(box.dataset['tag'] ?? '').includes(wanted);
+      row.hidden = !withoutAccents(box.dataset['tag'] ?? '').includes(wanted);
       if (!row.hidden) found += 1;
     }
     const none = one<HTMLElement>('.tag-none', tagPanel ?? document);
@@ -2676,7 +2682,7 @@ search?.addEventListener('input', () => {
   tagSearch?.addEventListener('input', findTags);
   for (const box of tagBoxes) {
     box.addEventListener('change', () => {
-      choose(tagBoxes.filter((one) => one.checked).map((one) => one.dataset['tag'] ?? ''));
+      choose(tagBoxes.filter((tag) => tag.checked).map((tag) => tag.dataset['tag'] ?? ''));
     });
   }
   tagClear?.addEventListener('click', () => {
@@ -2764,7 +2770,7 @@ for (const button of all<HTMLElement>('[data-view]')) {
     window.clearTimeout(timer);
     tip.hidden = true;
   };
-  const show = (button: HTMLElement): void => {
+  const showTip = (button: HTMLElement): void => {
     if (!withMouse.matches) return;
     const text = document.getElementById(
       button.getAttribute('aria-describedby') ?? button.dataset['tip'] ?? '',
@@ -2785,24 +2791,22 @@ for (const button of all<HTMLElement>('[data-view]')) {
       if (event.pointerType !== 'mouse') return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        show(button);
+        showTip(button);
       }, 150);
     });
     button.addEventListener('pointerleave', hide);
     button.addEventListener('focus', () => {
-      if (button.matches(':focus-visible')) show(button);
+      if (button.matches(':focus-visible')) showTip(button);
     });
     button.addEventListener('blur', hide);
   }
   // The badges of the copies come and go with the views.
-  const badgeOf = (event: Event): HTMLElement | null =>
-    event.target instanceof Element ? event.target.closest<HTMLElement>('.copy-badge') : null;
   document.addEventListener('pointerover', (event) => {
     const badge = badgeOf(event);
     if (!badge || event.pointerType !== 'mouse') return;
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      show(badge);
+      showTip(badge);
     }, 150);
   });
   document.addEventListener('pointerout', (event) => {
@@ -2816,10 +2820,11 @@ for (const button of all<HTMLElement>('[data-view]')) {
 resetButton?.addEventListener('click', () => {
   if (resetButton.getAttribute('aria-disabled') !== 'true') clearFilters();
 });
+const isOpen = (test: TestEntry): boolean =>
+  one<HTMLDetailsElement>(':scope > details', test.element)?.open ?? false;
+
 /** From the list to the split view, or back: the test being read stays open, with its panels. */
 function changeLayout(): void {
-  const isOpen = (test: TestEntry): boolean =>
-    one<HTMLDetailsElement>(':scope > details', test.element)?.open ?? false;
   const inSight = tests.filter((test) => test.element.offsetParent !== null && isOpen(test));
   const wasSplit = splitPanel !== null && !splitPanel.hidden;
   const passedOpen = passedGroup?.open ?? false;
@@ -2956,6 +2961,25 @@ function spring(from: number, to: number, speed: number, stiffness: number): num
   return [...places, to];
 }
 
+const pillOf = (percent: number): HTMLElement => {
+  const to = document.createElement('span');
+  to.className = 'sim-to';
+  to.textContent = ' to the one before';
+  const pill = document.createElement('span');
+  pill.className = 'frame-sim';
+  pill.append(`${String(percent)}% similar`, to);
+  return pill;
+};
+
+const makeButton = (label: string, text: string, act: () => void): HTMLButtonElement => {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = text;
+  element.setAttribute('aria-label', label);
+  element.addEventListener('click', act);
+  return element;
+};
+
 function zoom(
   testName: string,
   group: readonly GalleryShot[],
@@ -2984,15 +3008,6 @@ function zoom(
   const score = document.createElement('p');
   score.className = 'zoom-sim';
   score.hidden = group.every((shot) => shot.similar === null);
-  const pillOf = (percent: number): HTMLElement => {
-    const to = document.createElement('span');
-    to.className = 'sim-to';
-    to.textContent = ' to the one before';
-    const pill = document.createElement('span');
-    pill.className = 'frame-sim';
-    pill.append(`${String(percent)}% similar`, to);
-    return pill;
-  };
   // The widest score, never seen: it keeps the place of the others in the bar.
   const room = pillOf(100);
   room.classList.add('sim-room');
@@ -3018,9 +3033,9 @@ function zoom(
   /** The widths of the screenshot, in pixels: as the viewer opens, the smallest and the largest. */
   const widths = (of = image): { opened: number; least: number; most: number } | null => {
     if (of.naturalWidth === 0) return null;
-    const room = getComputedStyle(stage);
-    const wide = stage.offsetWidth - parseFloat(room.paddingLeft) - parseFloat(room.paddingRight);
-    const high = stage.offsetHeight - parseFloat(room.paddingTop) - parseFloat(room.paddingBottom);
+    const css = getComputedStyle(stage);
+    const wide = stage.offsetWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const high = stage.offsetHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
     const whole = Math.min(wide, (high * of.naturalWidth) / of.naturalHeight, of.naturalWidth);
     const opened = Math.max(whole, Math.min(SMALLEST_SHOT, wide));
     return { opened, least: whole, most: Math.max(opened, of.naturalWidth) * 2 };
@@ -3036,14 +3051,6 @@ function zoom(
     stage.style.touchAction = turns() ? 'pan-y pinch-zoom' : '';
   };
   image.addEventListener('load', fit);
-  const button = (label: string, text: string, act: () => void): HTMLButtonElement => {
-    const element = document.createElement('button');
-    element.type = 'button';
-    element.textContent = text;
-    element.setAttribute('aria-label', label);
-    element.addEventListener('click', act);
-    return element;
-  };
   // Two screenshots of a burst can be the same: the number is what shows that the page changed.
   const flash = (): void => {
     if (group.length < 2) return;
@@ -3087,19 +3094,19 @@ function zoom(
   };
   /** The arrows change the screenshot, unless they are needed to move inside it. */
   const turns = (): boolean => stage.scrollWidth <= stage.clientWidth;
-  const previous = button('Previous screenshot', '←', () => {
+  const previous = makeButton('Previous screenshot', '←', () => {
     go(-1);
   });
-  const next = button('Next screenshot', '→', () => {
+  const next = makeButton('Next screenshot', '→', () => {
     go(1);
   });
-  const out = button('Zoom out', '−', () => {
+  const out = makeButton('Zoom out', '−', () => {
     scale(1 / 1.5);
   });
-  const more = button('Zoom in', '+', () => {
+  const more = makeButton('Zoom in', '+', () => {
     scale(1.5);
   });
-  const close = button('Close', '×', () => {
+  const close = makeButton('Close', '×', () => {
     dialog.close();
   });
   close.className = 'zoom-close';
@@ -3228,13 +3235,13 @@ function zoom(
         timing,
       ),
     );
-    const done = (): void => {
-      if (settle !== done) return;
+    const finish = (): void => {
+      if (settle !== finish) return;
       settle = null;
       image.style.transform = '';
       score.style.opacity = '';
       if (beside) beside.style.transform = '';
-      for (const slide of slides) slide.cancel();
+      for (const animation of slides) animation.cancel();
       const clear = (): void => {
         beside?.remove();
         if (!swipe) stage.classList.remove('is-sliding');
@@ -3253,8 +3260,8 @@ function zoom(
         clear();
       }, clear);
     };
-    settle = done;
-    slides[0]?.finished.then(done, () => undefined);
+    settle = finish;
+    slides[0]?.finished.then(finish, () => undefined);
   };
   /** `at` is when the finger went up. Null: the swipe was interrupted, and goes back. */
   const letGo = (at: number | null): void => {
@@ -3262,10 +3269,10 @@ function zoom(
     swipe = null;
     if (!moved) return;
     const recent = moved.trail.filter((place) => at !== null && at - place.at < 80);
-    const [first, last] = [recent[0], recent.at(-1)];
-    const time = first && last ? last.at - first.at : 0;
+    const [from, last] = [recent[0], recent.at(-1)];
+    const time = from && last ? last.at - from.at : 0;
     // A finger that stopped before it went up has no speed left.
-    const speed = first && last && time > 0 ? (last.x - first.x) / time : 0;
+    const speed = from && last && time > 0 ? (last.x - from.x) / time : 0;
     const by = moved.by ?? 0;
     const going = (by + speed * SWIPE_CARRIES) * Math.sign(by);
     const enough = Math.min(stage.clientWidth * SWIPE_PART, SWIPE_MOST);
@@ -3328,7 +3335,7 @@ function zoom(
   dialog.addEventListener(
     'touchmove',
     (event) => {
-      const inside = stage.contains(event.target as Node);
+      const inside = event.target instanceof Node && stage.contains(event.target);
       const scrolls =
         stage.scrollHeight > stage.clientHeight || stage.scrollWidth > stage.clientWidth;
       const zoomed = event.touches.length > 1 || (visualViewport?.scale ?? 1) > 1.01;
@@ -3361,7 +3368,7 @@ function zoom(
     const said = document.createElement('div');
     said.className = 'toast-text';
     said.setAttribute('role', 'status');
-    const dismiss = button('Dismiss', '×', () => {
+    const dismiss = makeButton('Dismiss', '×', () => {
       toast.classList.add('is-leaving');
     });
     dismiss.className = 'toast-close';
@@ -3369,9 +3376,9 @@ function zoom(
     dialog.append(toast);
     const lead = document.createElement('strong');
     lead.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}`;
-    const more = document.createElement('span');
-    more.textContent = why.text;
-    said.append(lead, ' ', more);
+    const reason = document.createElement('span');
+    reason.textContent = why.text;
+    said.append(lead, ' ', reason);
   }
   close.focus();
 }

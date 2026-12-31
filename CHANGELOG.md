@@ -4,6 +4,7 @@ The versions here are those of the `ocarina` package, which the examples follow.
 
 ## Unreleased
 
+- **Dashboard 0.3.1**: one way to write durations in the Graphs view, and a linter for its code. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#031)
 - **Releases**: the tools that build the Python package are pinned, and the workflow installs what it published from PyPI and npm.
 
 ### Books

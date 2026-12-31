@@ -115,7 +115,7 @@ No browser is opened. The real tests visit live sites, and a site that is down m
 
 ## `js_ci.yml`: the dashboard
 
-The dashboard, in `js/`, is an npm package. Its format and its tests are checked with Node.js 26, on Ubuntu and Windows. `npm ci --ignore-scripts` installs the dependencies without running their install scripts, a favorite way in for Supply Chain Attacks.
+The dashboard, in `js/`, is an npm package. Its format, its code and its tests are checked with Node.js 26, on Ubuntu and Windows. `oxlint` reads the code: it finds, for example, a check that nobody waits for, and that would pass without having run. `npm ci --ignore-scripts` installs the dependencies without running their install scripts, a favorite way in for Supply Chain Attacks.
 
 ## `release.yml`: publishing without forgetting anything
 

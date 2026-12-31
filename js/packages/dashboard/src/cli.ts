@@ -22,6 +22,10 @@ const HELP = `Usage: ocarina-dashboard [manifests...] --output <folder>
 const limit = (text: string | undefined): Limit | undefined =>
   text === undefined || text === 'all' ? text : Number(text);
 
+const warn = (message: string): void => {
+  process.stderr.write(`Warning: ${message}\n`);
+};
+
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -41,10 +45,8 @@ async function main(): Promise<void> {
     return;
   }
   if (values.output === undefined) throw new Error(HELP);
-  const warn = (message: string): void => {
-    process.stderr.write(`Warning: ${message}\n`);
-  };
   const theme =
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- resolveTheme checks it
     values.theme === undefined ? {} : (JSON.parse(await readFile(values.theme, 'utf8')) as Theme);
   for (const problem of contrastProblems(resolveTheme(theme))) {
     warn(`hard to read, below 4.5 (${problem})`);

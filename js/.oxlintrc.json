@@ -1,0 +1,29 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node", "promise"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "no-eval": "error",
+    "require-await": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    // In a suite, Node gives a promise that is already settled: the runner waits for the tests itself.
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          { "from": "package", "name": ["it", "describe"], "package": "node:test" }
+        ]
+      }
+    ],
+    // TypeScript already refuses a chain whose value is missing.
+    "promise/always-return": "off"
+  },
+  "overrides": [
+    {
+      // A test reads the files that the dashboard has just written.
+      "files": ["**/test/**"],
+      "rules": { "typescript/no-unsafe-type-assertion": "off" }
+    }
+  ],
+  "ignorePatterns": ["**/dist/**"]
+}

@@ -1,5 +1,10 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.1
+
+- **The Graphs view** writes every duration the same way: "1 min 5 s". One of its two charts said "1m 5s".
+- The code is now checked by a linter. The rest works as in 0.3.0.
+
 ## 0.3.0
 
 **Breaking**: the dashboard needs Node.js 26, no longer 24. The [example workflow](examples/pages.yml) asks for it.

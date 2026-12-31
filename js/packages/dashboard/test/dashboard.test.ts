@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, test } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { deflateSync } from 'node:zlib';
 import { buildDashboard } from '../dist/index.js';
@@ -98,8 +98,45 @@ const save = async (run: object, name = 'run'): Promise<string> => {
 };
 const read = (...path: string[]): Promise<string> => readFile(join(output, ...path), 'utf8');
 
+const logLine = (step: number, message: string, kind = 'success'): object => ({
+  kind,
+  message,
+  at: at(step),
+  attempt: 1,
+  step,
+  error_type: null,
+  error_message: null,
+});
+
+const shotAt = (step: number): object => ({ path: 'a.png', at: at(step), step, attempt: 1 });
+
+const shotOf = (path: string): object => ({ path, at: at(1), attempt: 1, step: 1 });
+
+const daysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
+
+const keptIds = ({ runs }: { runs: { run_id: string }[] }): string[] =>
+  runs.map((run) => run.run_id);
+
+const trace = (n: number): string =>
+  `[date] 🛑  No page\nTraceback (most recent call last):\nSlowPageError: try ${String(n)}\n`;
+
+const pageWithTags = async (tags: string[]): Promise<string> => {
+  await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
+  return read('index.html');
+};
+
+const cli = (...args: string[]): Promise<{ stdout: string; stderr: string }> =>
+  promisify(execFile)(process.execPath, [join(import.meta.dirname, '../dist/cli.js'), ...args]);
+
+const addRuns = async (...ages: number[]): Promise<void> => {
+  for (const age of ages) {
+    const id = `run-${String(age)}`;
+    await save(aRun(id, [aTest('t')], daysAgo(age)), id);
+  }
+};
+
 describe('manifest', () => {
-  test('says where a wrong field is', () => {
+  it('says where a wrong field is', () => {
     const wrong = aRun('r', [aTest('ok'), aTest('bad', { status: 'maybe' })]);
     assert.throws(() => parseManifest(wrong, 'x.json'), /suites\[0\]\.tests\[1\]\.status must be/);
     const badLog = aRun('r', [
@@ -123,7 +160,7 @@ describe('manifest', () => {
     );
   });
 
-  test('refuses another schema, and a run id that is a path', () => {
+  it('refuses another schema, and a run id that is a path', () => {
     assert.throws(
       () => parseManifest({ ...aRun('r', []), schema_version: 2 }),
       /this version reads 1/,
@@ -133,7 +170,7 @@ describe('manifest', () => {
     }
   });
 
-  test('counts the flaky tests and the crashes apart', () => {
+  it('counts the flaky tests and the crashes apart', () => {
     const manifest = parseManifest(
       aRun('r', [
         aTest('flaky', { flaky: true, retried: true, retries: [retry('app_or_test')] }),
@@ -155,7 +192,7 @@ describe('manifest', () => {
 });
 
 describe('page', () => {
-  test('escapes what comes from the tests', async () => {
+  it('escapes what comes from the tests', async () => {
     const name = '<img src=x onerror=alert(1)>"\'&';
     const input = await save(
       aRun('r', [
@@ -168,7 +205,7 @@ describe('page', () => {
     assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt;&quot;&#39;&amp;'));
   });
 
-  test('never turns an unknown value into 0', async () => {
+  it('never turns an unknown value into 0', async () => {
     const never = aTest('t', {
       status: 'skipped',
       step: null,
@@ -184,14 +221,14 @@ describe('page', () => {
     assert.match(page, /Last step started<\/dt>\s*<dd>Unknown</);
   });
 
-  test('shows the attempts, without the colors of the terminal', async () => {
+  it('shows the attempts, without the colors of the terminal', async () => {
     const flaky = aTest('t', { flaky: true, retried: true, retries: [retry('app_or_test')] });
     await buildDashboard({ inputs: [await save(aRun('r', [flaky]))], output });
     const page = await read('index.html');
     assert.match(page, /Attempt 1[\s\S]*SlowPageError[\s\S]*>red line<[\s\S]*Attempt 2/);
   });
 
-  test('puts the error before its copy button, and links every tab to its panel', async () => {
+  it('puts the error before its copy button, and links every tab to its panel', async () => {
     const failed = aTest('t', { status: 'failed', error_type: 'E', error_message: 'wrong clinic' });
     await buildDashboard({ inputs: [await save(aRun('r', [failed]))], output });
     const page = await read('index.html');
@@ -202,21 +239,15 @@ describe('page', () => {
     assert.match(page, /id="tests"/);
   });
 
-  test('says what the test was doing on the screenshot that stands for it', async () => {
-    const line = (step: number, message: string, kind = 'success'): object => ({
-      kind,
-      message,
-      at: at(step),
-      attempt: 1,
-      step,
-      error_type: null,
-      error_message: null,
-    });
-    const shot = (step: number): object => ({ path: 'a.png', at: at(step), step, attempt: 1 });
+  it('says what the test was doing on the screenshot that stands for it', async () => {
     await writeFile(join(folder, 'runs', 'a.png'), PNG);
     const seen = aTest('t', {
-      log: [line(1, 'Opened the page'), line(2, 'Checked the clinic'), line(2, 'boom', 'error')],
-      screenshots: [shot(1), shot(2)],
+      log: [
+        logLine(1, 'Opened the page'),
+        logLine(2, 'Checked the clinic'),
+        logLine(2, 'boom', 'error'),
+      ],
+      screenshots: [shotAt(1), shotAt(2)],
     });
     await buildDashboard({ inputs: [await save(aRun('r', [seen]))], output });
     const page = await read('index.html');
@@ -241,12 +272,12 @@ describe('page', () => {
     assert.match(page, /data-shot="2"/);
   });
 
-  test('never names a worker for a test: the manifest does not say it', async () => {
+  it('never names a worker for a test: the manifest does not say it', async () => {
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     assert.doesNotMatch(await read('index.html'), /Worker \$\{|Worker timeline/);
   });
 
-  test('formats dates and durations', () => {
+  it('formats dates and durations', () => {
     assert.equal(utc('2026-01-31T12:00:07+02:00'), '2026-01-31 10:00:07 (UTC)');
     assert.deepEqual([null, 0, 0.25, 59.7, 101, 3725].map(duration), [
       'Unknown',
@@ -264,16 +295,14 @@ describe('page', () => {
 });
 
 describe('build', () => {
-  const shot = (path: string): object => ({ path, at: at(1), attempt: 1, step: 1 });
-
-  test('copies the images only, once each, and reports what is missing', async () => {
+  it('copies the images only, once each, and reports what is missing', async () => {
     await writeFile(join(folder, 'a.png'), PNG);
     await writeFile(join(folder, 'same.png'), PNG);
     await writeFile(join(folder, 'secret.png'), 'API_KEY=1234');
     const input = await save(
       aRun('r', [
         aTest('t', {
-          screenshots: ['a', 'same', 'secret', 'gone'].map((n) => shot(`../${n}.png`)),
+          screenshots: ['a', 'same', 'secret', 'gone'].map((n) => shotOf(`../${n}.png`)),
         }),
       ]),
     );
@@ -293,17 +322,17 @@ describe('build', () => {
     );
   });
 
-  test('keeps the previous runs, removes the oldest and its images', async () => {
+  it('keeps the previous runs, removes the oldest and its images', async () => {
     for (const day of [1, 2, 3]) {
       await writeFile(join(folder, 'a.png'), Buffer.concat([PNG, Buffer.from([day])]));
       const run = aRun(
         `run-${String(day)}`,
-        [aTest('t', { screenshots: [shot('../a.png')] })],
+        [aTest('t', { screenshots: [shotOf('../a.png')] })],
         at(day),
       );
       await buildDashboard({ inputs: [await save(run)], output, keep: 2 });
     }
-    assert.deepEqual((await readdir(join(output, 'runs'))).sort(), ['run-2', 'run-3']);
+    assert.deepEqual((await readdir(join(output, 'runs'))).toSorted(), ['run-2', 'run-3']);
     assert.equal((await readdir(join(output, 'screenshots'))).length, 2);
     const list = JSON.parse(await read('reports.json')) as {
       latest: string;
@@ -319,17 +348,7 @@ describe('build', () => {
     assert.match(await read('runs', 'run-2', 'index.html'), /This is an older run/);
   });
 
-  const daysAgo = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
-  const addRuns = async (...ages: number[]): Promise<void> => {
-    for (const age of ages) {
-      const id = `run-${String(age)}`;
-      await save(aRun(id, [aTest('t')], daysAgo(age)), id);
-    }
-  };
-  const keptIds = ({ runs }: { runs: { run_id: string }[] }): string[] =>
-    runs.map((run) => run.run_id);
-
-  test('keeps 5 runs when nobody chose, and says how many it removed', async () => {
+  it('keeps 5 runs when nobody chose, and says how many it removed', async () => {
     const inputs = [join(folder, 'runs')];
     await addRuns(7, 6, 5, 4, 3);
     assert.equal((await buildDashboard({ inputs, output })).removed, 0);
@@ -341,7 +360,7 @@ describe('build', () => {
     assert.equal((await buildDashboard({ inputs, output, keep: 'all' })).runs.length, 7);
   });
 
-  test('remembers the limits, each on its own', async () => {
+  it('remembers the limits, each on its own', async () => {
     const inputs = [join(folder, 'runs')];
     await addRuns(40, 7, 6, 5, 4, 3, 2, 1);
     await buildDashboard({ inputs, output, keep: 'all' });
@@ -353,7 +372,7 @@ describe('build', () => {
     assert.deepEqual(retention, { keep: 'all', keep_days: 'all' });
   });
 
-  test('keeps the site under a size, and remembers it', async () => {
+  it('keeps the site under a size, and remembers it', async () => {
     const sizeOf = async (): Promise<number> => {
       const entries = await readdir(output, { recursive: true, withFileTypes: true });
       const files = entries.filter((entry) => entry.isFile());
@@ -364,7 +383,7 @@ describe('build', () => {
       const id = `run-${String(age)}`;
       const image = Buffer.concat([PNG, Buffer.alloc(bytes, age)]);
       await writeFile(join(folder, `${id}.png`), image);
-      const heavy = aTest('t', { screenshots: [shot(`../${id}.png`)] });
+      const heavy = aTest('t', { screenshots: [shotOf(`../${id}.png`)] });
       await save(aRun(id, [heavy], daysAgo(age)), id);
     };
     const inputs = [join(folder, 'runs')];
@@ -386,14 +405,14 @@ describe('build', () => {
     assert.match(warnings.join(), /latest run alone is over 2 MB/);
   });
 
-  test('an age limit never removes the latest run, nor a run without a date', async () => {
+  it('an age limit never removes the latest run, nor a run without a date', async () => {
     await addRuns(50, 40);
     await save(aRun('undated', [aTest('t')], null), 'undated');
     const built = await buildDashboard({ inputs: [join(folder, 'runs')], output, keepDays: 30 });
     assert.deepEqual(keptIds(built), ['run-40', 'undated']);
   });
 
-  test('a wrong limit stops the build before it removes anything', async () => {
+  it('a wrong limit stops the build before it removes anything', async () => {
     await addRuns(2, 1);
     await buildDashboard({ inputs: [join(folder, 'runs')], output });
     for (const wrong of [0, -1, 1.5, NaN]) {
@@ -406,7 +425,7 @@ describe('build', () => {
     assert.equal((await readdir(join(output, 'runs'))).length, 2);
   });
 
-  test('keeps the whole JSON of a run, even what it does not know, and links to it', async () => {
+  it('keeps the whole JSON of a run, even what it does not know, and links to it', async () => {
     const run = aRun('r', [aTest('t', { mood: 'good', nested: { list: [1, { a: null }] } })]);
     await buildDashboard({ inputs: [await save({ ...run, ci: { build: 42 } })], output });
     const first = await read('runs', 'r', 'data.json');
@@ -427,7 +446,7 @@ describe('build', () => {
     assert.equal(await read('runs', 'r', 'data.json'), first);
   });
 
-  test('building the same run twice changes nothing', async () => {
+  it('building the same run twice changes nothing', async () => {
     const input = await save(aRun('r', [aTest('t')]));
     await buildDashboard({ inputs: [input], output });
     const before = await read('index.html');
@@ -436,7 +455,7 @@ describe('build', () => {
     assert.equal(await read('index.html'), before);
   });
 
-  test("never writes into a folder that isn't its own", async () => {
+  it("never writes into a folder that isn't its own", async () => {
     await mkdir(output);
     await writeFile(join(output, 'thesis.txt'), 'mine');
     const input = await save(aRun('r', [aTest('t')]));
@@ -444,7 +463,7 @@ describe('build', () => {
     assert.deepEqual(await readdir(output), ['thesis.txt']);
   });
 
-  test('a wrong manifest leaves the site as it was', async () => {
+  it('a wrong manifest leaves the site as it was', async () => {
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     const before = await read('index.html');
     await save(aRun('new', [aTest('t')], at(50)), 'new');
@@ -457,7 +476,7 @@ describe('build', () => {
     assert.deepEqual(await readdir(join(output, 'runs')), ['r']);
   });
 
-  test('shows the warnings of a green test, and marks them in a log', async () => {
+  it('shows the warnings of a green test, and marks them in a log', async () => {
     const warned = aTest('green', {
       warnings: [{ message: 'Refused <once>\nLife: 1/9', at: at(1), attempt: 1, step: 1 }],
     });
@@ -474,7 +493,7 @@ describe('build', () => {
     assert.doesNotMatch(page, /<mark[^>]*>[^<]*(opened|sent)/);
   });
 
-  test('puts problems first, keeps passed tests discreet, and explains every status', async () => {
+  it('puts problems first, keeps passed tests discreet, and explains every status', async () => {
     const clean = aTest('Clean pass');
     const flaky = aTest('Flaky pass', {
       flaky: true,
@@ -520,7 +539,7 @@ describe('build', () => {
     }
   });
 
-  test('compares the current run against the previous run', async () => {
+  it('compares the current run against the previous run', async () => {
     const r1 = aRun('run-1', [aTest('a', { status: 'failed' }), aTest('b')], at(1));
     const r2 = aRun('run-2', [aTest('a'), aTest('b')], at(20));
     await buildDashboard({ inputs: [await save(r1, 'r1'), await save(r2, 'r2')], output });
@@ -530,7 +549,7 @@ describe('build', () => {
     const older = await read('runs', 'run-1', 'index.html');
     assert.match(older, /Oldest run in history/);
   });
-  test('warns when consecutive screenshots look nearly identical, noting burst mode', async () => {
+  it('warns when consecutive screenshots look nearly identical, noting burst mode', async () => {
     await writeFile(join(folder, 'a.png'), PNG);
     const input = await save(
       aRun('r', [
@@ -560,9 +579,7 @@ describe('build', () => {
     assert.match(page, /class="film-frame is-fail"[\s\S]{0,300}data-shot="3"/);
   });
 
-  test('shows the full log of each attempt when the run kept it', async () => {
-    const trace = (n: number): string =>
-      `[date] 🛑  No page\nTraceback (most recent call last):\nSlowPageError: try ${String(n)}\n`;
+  it('shows the full log of each attempt when the run kept it', async () => {
     const logs = [1, 2].map((attempt) => ({ attempt, text: trace(attempt) }));
     const more = { attempt_logs: logs, retries: [retry('app_or_test')], retried: true };
     const entry = { kind: 'error', message: 'No page', at: at(1), attempt: 1, step: 1 };
@@ -580,13 +597,13 @@ describe('build', () => {
     assert.doesNotMatch(page, /last lines|Rebuilt from/);
   });
 
-  test('reads a compressed PNG as the full one', () => {
+  it('reads a compressed PNG as the full one', () => {
     for (const bitDepth of [1, 2, 4, 8]) {
       assert.deepEqual(pngFingerprint(aSmallPng(9, bitDepth)), pngFingerprint(aPng(9)));
     }
   });
 
-  test('draws a site again from its own runs, with a note', async () => {
+  it('draws a site again from its own runs, with a note', async () => {
     await assert.rejects(buildDashboard({ inputs: [], output }), /No manifest/);
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     assert.doesNotMatch(await read('index.html'), /class="note"/);
@@ -596,7 +613,7 @@ describe('build', () => {
     }
   });
 
-  test('gives the bar a menu and a way past it, and the verdict to the tab', async () => {
+  it('gives the bar a menu and a way past it, and the verdict to the tab', async () => {
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     const page = await read('index.html');
     assert.match(page, /<a class="skip-link" href="#content">/);
@@ -608,7 +625,7 @@ describe('build', () => {
     assert.match(page, /<meta name="theme-color"/);
   });
 
-  test('says nothing of the other runs when there is only one', async () => {
+  it('says nothing of the other runs when there is only one', async () => {
     const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
     const others = /href="#history"|id="history"|>All runs<|previous run|Recurring flaky/;
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', flaky)]))], output });
@@ -620,7 +637,7 @@ describe('build', () => {
     }
   });
 
-  test('shows the copies of a test with a badge, unless told not to', async () => {
+  it('shows the copies of a test with a badge, unless told not to', async () => {
     const flaky = { flaky: true, retried: true, retries: [retry('app_or_test')] };
     const cases = [
       aTest('Login', { copy: null }),
@@ -634,7 +651,7 @@ describe('build', () => {
         ...(await read('index.html')).matchAll(/data-name="([^"]*)"\s+data-copy-number="(\d*)"/g),
       ].map(([, name = '', copy = '']) => `${name}|${copy}`);
     await buildDashboard({ inputs: [input], output });
-    assert.deepEqual((await names()).sort(), [
+    assert.deepEqual((await names()).toSorted(), [
       'Login|',
       'Login|1',
       'Login|2',
@@ -656,7 +673,7 @@ describe('build', () => {
     );
   });
 
-  test('reads the address before anything is drawn', async () => {
+  it('reads the address before anything is drawn', async () => {
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
     const page = await read('index.html');
     const first = page.indexOf("root.dataset.arriving = location.hash.includes('=')");
@@ -664,8 +681,8 @@ describe('build', () => {
     assert.match(page, /root\.dataset\['arriving'\] = 'done'/);
   });
 
-  test('gives every field a visible label', async () => {
-    const tags = [...'abcdefghi'];
+  it('gives every field a visible label', async () => {
+    const tags = 'abcdefghi'.split('');
     await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
     const page = await read('index.html');
     for (const label of ['Search', 'Tags', 'Find a tag', 'Sort by']) {
@@ -674,20 +691,16 @@ describe('build', () => {
     assert.doesNotMatch(page, /<(input|select)[^>]*aria-label=/);
   });
 
-  test('offers every tag as a box to check, and a search when there are many', async () => {
-    const draw = async (tags: string[]): Promise<string> => {
-      await buildDashboard({ inputs: [await save(aRun('r', [aTest('t', { tags })]))], output });
-      return read('index.html');
-    };
-    const few = await draw(['b', 'a"<']);
+  it('offers every tag as a box to check, and a search when there are many', async () => {
+    const few = await pageWithTags(['b', 'a"<']);
     assert.match(few, /type="checkbox" data-tag="a&quot;&lt;"[\s\S]*data-tag="b"/);
     assert.doesNotMatch(few, /<input\s+type="search"\s+data-tag-search/);
-    const many = await draw([...'abcdefghi']);
+    const many = await pageWithTags('abcdefghi'.split(''));
     assert.match(many, /<input\s+type="search"\s+data-tag-search/);
-    assert.doesNotMatch(await draw([]), /<button[^>]*data-tag-toggle/);
+    assert.doesNotMatch(await pageWithTags([]), /<button[^>]*data-tag-toggle/);
   });
 
-  test('names the cause of a failure only when it is a crash of the browser', async () => {
+  it('names the cause of a failure only when it is a crash of the browser', async () => {
     const failed = { status: 'failed', error_type: 'E', error_message: 'no' };
     const tests = [
       aTest('a', { ...failed, cause: 'app_or_test', retries: [retry('app_or_test')] }),
@@ -699,7 +712,7 @@ describe('build', () => {
     assert.match(page, /<span>Browser crash \(not an app bug\)<\/span>/);
   });
 
-  test('compares the screenshots as they arrived, even if they were compressed since', async () => {
+  it('compares the screenshots as they arrived, even if they were compressed since', async () => {
     await writeFile(join(folder, 'a.png'), aPng());
     await writeFile(join(folder, 'b.png'), aPng(1));
     const screenshots = ['../a.png', '../b.png'].map((path, i) => ({
@@ -726,7 +739,7 @@ describe('build', () => {
     assert.ok((await read('index.html')).includes('100% similar'));
   });
 
-  test('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
+  it('says 100% only when every pixel is the same, and asks to look when one is not', async () => {
     const a = pngFingerprint(aPng());
     const b = pngFingerprint(aPng(1));
     assert.ok(a && b);
@@ -752,7 +765,7 @@ describe('build', () => {
     assert.match(page, /Open them to be sure/);
   });
 
-  test('speaks of one similar screenshot in the singular', async () => {
+  it('speaks of one similar screenshot in the singular', async () => {
     await writeFile(join(folder, 'a.png'), aPng());
     await writeFile(join(folder, 'b.png'), aPng(1));
     const cases = [
@@ -774,7 +787,7 @@ describe('build', () => {
     }
   });
 
-  test('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
+  it('renders step-by-step log, links screenshots, avoids duplicate warnings, and writes log to data.json', async () => {
     await writeFile(join(folder, 'step1.png'), PNG);
     await writeFile(join(folder, 'step2.png'), Buffer.concat([PNG, Buffer.from([1])]));
     const entry = (
@@ -878,7 +891,7 @@ describe('build', () => {
     assert.equal(savedTests[3]?.log?.[1]?.message, 'Saw welcome banner');
   });
 
-  test('handles null log and missing log field without showing an empty list', async () => {
+  it('handles null log and missing log field without showing an empty list', async () => {
     const withNull = aTest('Null log test', { log: null });
     const withoutField = aTest('Legacy test');
     delete withoutField['log'];
@@ -896,7 +909,7 @@ describe('build', () => {
     assert.equal(data.campaigns[0]?.suites[0]?.tests[1]?.log, null);
   });
 
-  test('ranks the flaky tests over the runs where they ran', () => {
+  it('ranks the flaky tests over the runs where they ran', () => {
     const runs = [
       aRun('1', [aTest('a', { flaky: true }), aTest('b', { flaky: true }), aTest('c')]),
       aRun('2', [aTest('a'), aTest('b', { flaky: true }), aTest('c')]),
@@ -913,25 +926,25 @@ describe('build', () => {
 });
 
 describe('theme', () => {
-  test('the default one is readable in both modes', () => {
+  it('the default one is readable in both modes', () => {
     assert.deepEqual(contrastProblems(resolveTheme()), []);
   });
 
-  test('has a dark shadow in both modes, never a glow', async () => {
+  it('has a dark shadow in both modes, never a glow', async () => {
     const css = themeCss(resolveTheme());
     assert.equal(css.match(/color-scheme:dark;--oc-shadow:#000/g)?.length, 2);
     const style = await readFile(new URL('../dist/style.js', import.meta.url), 'utf8');
     assert.doesNotMatch(style, /box-shadow:0[^;}]*var\(--oc-ink\)/);
   });
 
-  test('changes what is given, and reports a text that is hard to read', () => {
+  it('changes what is given, and reports a text that is hard to read', () => {
     const theme = resolveTheme({ title: 'Shop', light: { muted: '#cccccc' }, radius: '0' });
     assert.match(themeCss(theme), /--oc-muted:#cccccc/);
     assert.equal(theme.dark.muted, resolveTheme().dark.muted);
     assert.ok(contrastProblems(theme).some((problem) => problem.startsWith('light: muted on bg')));
   });
 
-  test('refuses what could break out of the CSS, and typos', () => {
+  it('refuses what could break out of the CSS, and typos', () => {
     for (const theme of [
       { light: { ink: 'red;}</style>' } },
       { light: { inck: '#000000' } },
@@ -946,10 +959,7 @@ describe('theme', () => {
 });
 
 describe('command line', () => {
-  const cli = (...args: string[]): Promise<{ stdout: string; stderr: string }> =>
-    promisify(execFile)(process.execPath, [join(import.meta.dirname, '../dist/cli.js'), ...args]);
-
-  test('builds, and warns about the theme', async () => {
+  it('builds, and warns about the theme', async () => {
     const theme = join(folder, 'theme.json');
     await writeFile(theme, JSON.stringify({ title: 'Shop', dark: { failed: '#330000' } }));
     await save(aRun('r', [aTest('t')]));
@@ -965,7 +975,7 @@ describe('command line', () => {
     assert.match(await read('index.html'), /<title>The test passed · Shop<\/title>/);
   });
 
-  test('takes the limits, and says what it removed', async () => {
+  it('takes the limits, and says what it removed', async () => {
     for (const day of [1, 2, 3]) {
       await save(aRun(`r${String(day)}`, [aTest('t')], at(day)), `r${String(day)}`);
     }
@@ -975,7 +985,7 @@ describe('command line', () => {
     await assert.rejects(cli('--output', output, '--keep', 'many'), /keep must be/);
   });
 
-  test('fails with a message, without a stack', async () => {
+  it('fails with a message, without a stack', async () => {
     await assert.rejects(
       cli(join(folder, 'nothing'), '--output', output),
       (error: { code: number; stderr: string }) => {

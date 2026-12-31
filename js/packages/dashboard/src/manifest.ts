@@ -130,16 +130,19 @@ export class ManifestError extends Error {
 
 type Json = Record<string, unknown>;
 
+const isObject = (value: unknown): value is Json =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /** Reads the fields of one object, and says where a wrong one is. */
 class Reader {
   readonly #value: Json;
   readonly #where: string;
 
   constructor(value: unknown, where: string) {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    if (!isObject(value)) {
       throw new ManifestError(`${where} must be an object`);
     }
-    this.#value = value as Json;
+    this.#value = value;
     this.#where = where;
   }
 
@@ -171,8 +174,8 @@ class Reader {
   }
 
   oneOf<T extends string>(key: string, values: readonly T[]): T {
-    const value = this.text(key) as T;
-    return values.includes(value) ? value : this.#fail(key, values.join(', '));
+    const text = this.text(key);
+    return values.find((value) => value === text) ?? this.#fail(key, values.join(', '));
   }
 
   cause(): Cause | null {
@@ -193,18 +196,18 @@ class Reader {
 
   texts(key: string): string[] {
     const value = this.#value[key] ?? [];
-    if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
+    if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) {
       this.#fail(key, 'a list of strings');
     }
-    return value as string[];
+    return value;
   }
 
   paths(key: string): (string | null)[] {
     const value = this.#value[key];
-    if (!Array.isArray(value) || value.some((v) => v !== null && typeof v !== 'string')) {
+    if (!Array.isArray(value) || !value.every((v) => v === null || typeof v === 'string')) {
       this.#fail(key, 'a list of paths');
     }
-    return value as (string | null)[];
+    return value;
   }
 
   child(key: string): Reader {

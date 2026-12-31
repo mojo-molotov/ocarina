@@ -87,7 +87,7 @@ function tokens(base: Tokens, given: unknown, where: string): Tokens {
       throw new ThemeError(`${where}.${name} must be a color such as #1a2b3c`);
     }
   }
-  return { ...base, ...given } as Tokens;
+  return { ...base, ...given };
 }
 
 /** Completes a theme with the default one. Refuses what is not a theme: it goes into the page's CSS. */
@@ -130,7 +130,7 @@ const luminance = (hex: string): number => {
 
 /** WCAG 2 contrast ratio, from 1 to 21. */
 export function contrast(a: string, b: string): number {
-  const [low = 0, high = 0] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  const [low = 0, high = 0] = [luminance(a), luminance(b)].toSorted((x, y) => x - y);
   return (high + 0.05) / (low + 0.05);
 }
 

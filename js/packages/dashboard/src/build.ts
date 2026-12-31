@@ -71,7 +71,7 @@ async function manifestFiles(input: string): Promise<string[]> {
   if (!(await stat(input)).isDirectory()) return [input];
   return (await readdir(input))
     .filter((name) => name.endsWith('.json') && name !== 'latest.json')
-    .sort()
+    .toSorted()
     .map((name) => join(input, name));
 }
 
@@ -229,7 +229,7 @@ export function flakyTests(manifests: readonly Manifest[]): FlakyEntry[] {
   }
   return [...entries.values()]
     .filter((entry) => entry.flaky > 0)
-    .sort((a, b) => b.flaky / b.runs - a.flaky / a.runs || b.flaky - a.flaky);
+    .toSorted((a, b) => b.flaky / b.runs - a.flaky / a.runs || b.flaky - a.flaky);
 }
 
 /** For the pages only: `data.json` always says which tests are copies. */
@@ -266,7 +266,7 @@ async function fingerprintsOf(
   const known = existsSync(file) ? await readJson(file).catch(() => null) : null;
   const before = new Map(typeof known === 'object' && known !== null ? Object.entries(known) : []);
   const fingerprints = new Map<string, Uint8Array>();
-  for (const picture of [...pictures].filter((path) => path !== null).sort()) {
+  for (const picture of [...pictures].filter((path) => path !== null).toSorted()) {
     const text: unknown = before.get(picture);
     const stored = typeof text === 'string' ? Buffer.from(text, 'base64') : null;
     if (stored?.length === FINGERPRINT_BYTES) {
@@ -295,6 +295,9 @@ async function prune(output: string, kept: readonly Manifest[]): Promise<void> {
     if (!pictures.has(`screenshots/${name}`)) await rm(join(output, 'screenshots', name));
   }
 }
+
+const dataOf = ({ manifest, source }: KeptRun): string =>
+  `${JSON.stringify(whole(source, manifest), null, 2)}\n`;
 
 export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
   const { inputs, output, copyBadges = true, warn = () => undefined } = options;
@@ -332,7 +335,7 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
     byId.set(manifest.run.run_id, { manifest: brought, source });
   }
   const candidates = withinLimits(
-    [...byId.values()].sort((a, b) => latestFirst(a.manifest, b.manifest)),
+    [...byId.values()].toSorted((a, b) => latestFirst(a.manifest, b.manifest)),
     keep,
     keepDays,
   );
@@ -360,8 +363,6 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
       });
     return { runs, page };
   };
-  const dataOf = ({ manifest, source }: KeptRun): string =>
-    `${JSON.stringify(whole(source, manifest), null, 2)}\n`;
 
   let keptRuns = candidates;
   if (keepMb !== 'all') {

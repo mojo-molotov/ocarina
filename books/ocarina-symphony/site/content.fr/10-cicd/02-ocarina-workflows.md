@@ -115,7 +115,7 @@ Aucun navigateur n'est ouvert. Les vrais tests visitent des sites en ligne, et u
 
 ## `js_ci.yml`&nbsp;: le dashboard
 
-Le dashboard, rangé dans `js/`, est un paquet npm. Son format et ses tests sont vérifiés avec Node.js 26, sur Ubuntu et Windows. `npm ci --ignore-scripts` installe les dépendances sans exécuter leurs scripts d'installation, qui sont l'une des portes d'entrée préférées des _Supply Chain Attacks_.
+Le dashboard, rangé dans `js/`, est un paquet npm. Son format, son code et ses tests sont vérifiés avec Node.js 26, sur Ubuntu et Windows. `oxlint` relit le code&nbsp;: il repère par exemple une vérification que personne n'attend, et qui passerait sans avoir tourné. `npm ci --ignore-scripts` installe les dépendances sans exécuter leurs scripts d'installation, qui sont l'une des portes d'entrée préférées des _Supply Chain Attacks_.
 
 ## `release.yml`&nbsp;: publier sans rien oublier
 
