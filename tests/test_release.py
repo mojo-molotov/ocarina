@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
-# Never signed: many tests at once would all ask for the key of the person who runs them.
+# Never signed: many tests at once would all ask for the key of whoever runs them.
 GIT = [
     "git",
     *("-c", "user.name=t"),
