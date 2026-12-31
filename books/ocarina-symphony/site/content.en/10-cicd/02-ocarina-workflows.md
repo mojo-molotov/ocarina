@@ -127,15 +127,15 @@ The workflow handles it, but **it never starts on its own**. You run it by hand,
 2. **`release`, with a version number**, writes that number in Ocarina, in the examples and in the pages of this book that name the current version, then pushes a branch. A person opens the pull request, writes what changed and merges it.
 3. **`release`, without a number**, publishes.
 
-The dashboard only goes to npm if its version isn't there yet. If it changed and its version didn't, nothing is published.
+The dashboard only goes to npm if its version isn't there yet. Otherwise, the npm steps are skipped. If it changed and its version didn't, nothing is published.
 
-Before PyPI, then before npm, the run stops until a person **approves on GitHub**.
+npm comes first, because a version can still be rejected there. PyPI cannot be undone. Before each of them, the run stops until a person **approves on GitHub**.
 
 On npm, the workflow only **stages** the new version: nobody can install it yet. A person approves it on npm, with two-factor authentication, and the release waits for that before it sets the tag. A hijacked workflow could not publish to npm on its own.
 
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► pypi ─► npm ─► npm-approved ─► tag ─► pages
+                ├─► verify-npm     ─┼─► npm ─► pypi ─► npm-approved ─► tag ─► pages
                 └─► verify-books   ─┘
 ```
 

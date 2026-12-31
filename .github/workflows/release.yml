@@ -3,12 +3,14 @@ name: Release
 # Started by hand, never by a push:
 #
 #     nothing new in pyproject.toml ── release + a version ──> version: a branch, to open as a pull request
-#     a new version is merged ──> pack ──> verify ── release ──> publish: PyPI, npm (a person approves there), tag, GitHub release
+#     a new version is merged ──> pack ──> verify ── release ──> publish: npm (staged), PyPI, npm (approved by a person), tag, GitHub release
 #                                                                  └──> pages: the books ──> published: read back
 #
 # A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
 # PyPI and npm trust this file by its name, and the "pypi" and "npm" environments: no token is kept.
 # GitHub also asks a person to approve each of the two, on the page of the run.
+# npm comes first because a staged version can still be rejected. PyPI cannot be undone.
+# Without a new version of the dashboard, both npm jobs are skipped.
 # How to release: CONTRIBUTING.md
 on:
   workflow_dispatch:
@@ -77,9 +79,7 @@ jobs:
           python tooling/release.py check
           if [ "$MODE" = release ]; then
             say "$current is packed, verified, then published."
-            say ""
-            say "This run stops twice and waits for you: click **Review deployments** on this page, for \`pypi\`, then for \`npm\`."
-            say "A new version of the dashboard then waits for a last approval, on npmjs.com."
+            say "This run stops and waits for you: click **Review deployments** on this page."
           else
             say "$current is packed and verified. Nothing is published."
           fi
@@ -124,6 +124,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    outputs:
+      new_dashboard: ${{ steps.npm.outputs.new_dashboard }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -146,6 +148,7 @@ jobs:
             exit 1
           fi
       - name: Build the npm packages
+        id: npm
         working-directory: js
         run: |
           npm ci --ignore-scripts
@@ -156,8 +159,12 @@ jobs:
           dashboard="@ocarina/dashboard@$(jq --raw-output .version packages/dashboard/package.json)"
           if [ -n "$(npm view "$dashboard" version 2>/dev/null)" ]; then
             npm pack "$dashboard" --pack-destination ../dist/npm
+            echo "$dashboard is already on npm: nothing to approve there." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo new_dashboard=false >> "$GITHUB_OUTPUT"
           else
             npm pack --workspaces --pack-destination ../dist/npm
+            echo "$dashboard is new: you approve it on GitHub, then on npmjs.com." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo new_dashboard=true >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -229,29 +236,10 @@ jobs:
       contents: read
     uses: ./.github/workflows/books.yml
 
-  pypi:
-    name: Publish to PyPI
-    needs: [plan, verify, verify-npm, verify-books]
-    if: inputs.mode == 'release'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: pypi
-    permissions:
-      id-token: write # the proof of identity for PyPI, and nothing else
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: packages
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-        with:
-          packages-dir: dist/python
-          skip-existing: true # to finish a release that stopped halfway
-
   npm:
     name: Stage on npm
-    needs: [plan, pypi]
-    if: inputs.mode == 'release'
+    needs: [pack, verify, verify-npm, verify-books]
+    if: inputs.mode == 'release' && needs.pack.outputs.new_dashboard == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -277,10 +265,36 @@ jobs:
             fi
           done
 
+  pypi:
+    name: Publish to PyPI
+    needs: [pack, verify, verify-npm, verify-books, npm]
+    # "npm" is skipped when the dashboard is not new, and GitHub would skip everything after it:
+    # from here on, each job says itself what must have passed.
+    if: >-
+      !cancelled() && inputs.mode == 'release'
+      && needs.verify.result == 'success'
+      && needs.verify-npm.result == 'success'
+      && needs.verify-books.result == 'success'
+      && (needs.npm.result == 'success' || needs.pack.outputs.new_dashboard == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write # the proof of identity for PyPI, and nothing else
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/python
+          skip-existing: true # to finish a release that stopped halfway
+
   # A job of its own: "Re-run failed jobs" then waits again, and does not stage twice, which npm refuses.
   npm-approved:
     name: Wait for the approval on npm
-    needs: npm
+    needs: [npm, pypi]
     if: inputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -301,8 +315,10 @@ jobs:
 
   tag:
     name: Tag and GitHub release
-    needs: [plan, npm-approved]
-    if: inputs.mode == 'release'
+    needs: [plan, pack, pypi, npm-approved]
+    if: >-
+      !cancelled() && needs.pypi.result == 'success'
+      && (needs.npm-approved.result == 'success' || needs.pack.outputs.new_dashboard == 'false')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -328,7 +344,7 @@ jobs:
   pages:
     name: Books
     needs: tag
-    if: inputs.mode == 'release'
+    if: ${{ !cancelled() && needs.tag.result == 'success' }}
     permissions:
       actions: read
       contents: read
@@ -339,7 +355,7 @@ jobs:
   published:
     name: Read everything back
     needs: [plan, pages]
-    if: inputs.mode == 'release'
+    if: ${{ !cancelled() && needs.pages.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
