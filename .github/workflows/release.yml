@@ -3,7 +3,7 @@ name: Release
 # Started by hand, never by a push:
 #
 #     nothing new in pyproject.toml ── release + a version ──> version: a branch, to open as a pull request
-#     a new version is merged ──> pack ──> verify ── release ──> publish: PyPI, npm, tag, GitHub release
+#     a new version is merged ──> pack ──> verify ── release ──> publish: PyPI, npm (a person approves there), tag, GitHub release
 #                                                                  └──> pages: the books ──> published: read back
 #
 # A rehearsal, the default, stops before "version" and "publish": it writes nothing anywhere.
@@ -245,7 +245,7 @@ jobs:
           skip-existing: true # to finish a release that stopped halfway
 
   npm:
-    name: Publish to npm
+    name: Stage on npm
     needs: [plan, pypi]
     if: inputs.mode == 'release'
     runs-on: ubuntu-latest
@@ -262,19 +262,42 @@ jobs:
           name: packages
           path: dist
       # Each package says its own version: it is not Ocarina's.
+      # Staged, not published: nobody can install it before a person approves it on npm, with two factors.
       - run: |
           for file in dist/npm/*.tgz; do
             package="$(tar --extract --to-stdout --file "$file" package/package.json | jq --raw-output '"\(.name)@\(.version)"')"
             if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
               echo "$package is already there."
             else
-              npm publish "./$file" --access public
+              npm stage publish "./$file" --access public
             fi
           done
 
+  # A job of its own: "Re-run failed jobs" then waits again, and does not stage twice, which npm refuses.
+  npm-approved:
+    name: Wait for the approval on npm
+    needs: npm
+    if: inputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist
+      - run: bash tooling/wait-for-npm.sh dist/npm
+
   tag:
     name: Tag and GitHub release
-    needs: [plan, npm]
+    needs: [plan, npm-approved]
     if: inputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 5

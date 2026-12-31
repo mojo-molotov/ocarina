@@ -130,9 +130,11 @@ Le workflow s'en charge, mais **il ne part jamais tout seul**. On le lance à la
 
 Le dashboard ne part sur npm que si sa version n'y est pas encore. S'il a changé sans changer de version, rien n'est publié.
 
+Sur npm, le workflow ne fait que **mettre en attente** la nouvelle version&nbsp;: personne ne peut encore l'installer. Une personne l'approuve sur npm, avec une double authentification, et la publication attend ce feu vert avant de poser le tag. Un workflow détourné ne pourrait donc pas publier tout seul sur npm.
+
 ```
   plan ─► pack ─┬─► verify         ─┐
-                ├─► verify-npm     ─┼─► pypi ─► npm ─► tag ─► pages
+                ├─► verify-npm     ─┼─► pypi ─► npm ─► npm-approved ─► tag ─► pages
                 └─► verify-books   ─┘
 ```
 

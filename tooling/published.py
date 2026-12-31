@@ -58,6 +58,9 @@ def missing(version: str, dist: Path) -> list[str]:
         digest = base64.b64encode(hashlib.sha512(file.read_bytes()).digest()).decode()
         if package["dist"]["integrity"] != f"sha512-{digest}":
             found.append(f"npm: {file.name}")
+        # The proof of where the file was built: the approval on npm must not lose it.
+        if not package["dist"].get("attestations", {}).get("provenance"):
+            found.append(f"npm: the provenance of {file.name}")
 
     if json.loads(fetch(f"{SITE}/version.json"))["release"] != version:
         found.append("the books of this version")
