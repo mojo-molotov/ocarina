@@ -2,6 +2,17 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## 1.2.3 (2026-12-31)
+
+- **Dashboard 0.2.1**: in the screenshot viewer, the buttons and the screenshot stay in place when the "99% similar" label comes and goes. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#021)
+- The code of the Python package works as in 1.2.2.
+- **To work on Ocarina itself**, `make install` now needs [uv](https://docs.astral.sh/uv/), and installs the same versions as the CI.
+
+### Books
+
+- Melody: when the book turns several pages at once, none of them is blank any more. It waits for them, with a spinner when that takes long, and leaves out those that are too late.
+- Symphony: how Ocarina is installed with uv and tested on several processes, and how the Melody converts its images.
+
 ## 1.2.2 (2026-12-30)
 
 - **Dashboard 0.2.0**: it keeps 5 runs by default, not 20, with new limits by age and by size, and the screenshots swipe on a phone. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#020)
