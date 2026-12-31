@@ -22,7 +22,7 @@ const count = (kind, n, label = kind) =>
 const rows = [];
 for (const [name, description] of DEMOS) {
   const output = new URL(`${name}/`, import.meta.url);
-  await buildDashboard({ inputs: [], output: decodeURIComponent(output.pathname), note: NOTE, warn });
+  await buildDashboard({ inputs: [], output: decodeURIComponent(output.pathname), keep: 'all', note: NOTE, warn });
   const { runs } = JSON.parse(await readFile(new URL('reports.json', output), 'utf8'));
   const { started_at: date, summary: s } = runs[0];
   rows.push(`<tr>
