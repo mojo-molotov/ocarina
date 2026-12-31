@@ -1,0 +1,8 @@
+{
+  "name": "ocarina-allure-report",
+  "private": true,
+  "description": "Pins the Allure CLI that builds the report. Dependabot follows it here.",
+  "devDependencies": {
+    "allure": "3.34.1"
+  }
+}

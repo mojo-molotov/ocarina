@@ -64,12 +64,9 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Setup Bun
-      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-
     - name: Install Allure
       shell: bash
-      run: bun add -g allure@3.9.0
+      run: npm ci --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
 
     - name: Restore Allure history
       shell: bash
@@ -92,8 +89,8 @@ runs:
       shell: bash
       run: |
         echo "📊 Generating report..."
-        # Output dir, historyPath and categories come from allurerc.mjs.
-        allure generate "${{ inputs.results-dir }}" \
+        # The environments, the history and the categories come from allurerc.mjs.
+        node "$GITHUB_ACTION_PATH/node_modules/allure/cli.js" generate "${{ inputs.results-dir }}" \
           --output "${{ inputs.report-dir }}"
 
     - name: Save history
@@ -101,13 +98,20 @@ runs:
       # … pousse le nouveau history.jsonl sur la branche allure-history …
 ```
 
-1. **Setup Bun** (Bun installe `allure` plus vite que npm).
-2. **Install Allure CLI** (`bun add -g allure@3.9.0`&nbsp;—&nbsp;le rapport «&nbsp;Awesome&nbsp;» d'Allure 3).
-3. **Restore history**&nbsp;: clone la branche `allure-history` et recopie son `history.jsonl` à la racine du repo. Si la branche n'existe pas (premier run), `|| echo "⚠️ First run"` reste silencieux.
-4. **Generate report**&nbsp;: `allure generate` (le dossier de sortie, le `historyPath` et les catégories proviennent tous d'`allurerc.mjs`&nbsp;—&nbsp;plus d'options `-o`/`--clean`&nbsp;; `--clean` a disparu avec Allure 3).
-5. **Save history**&nbsp;: pousse le nouveau `history.jsonl` sur la branche `allure-history`.
+1. **Installer Allure**&nbsp;: `npm ci`, depuis le `package.json` posé à côté de l'action. Dependabot y suit la version, et `make generate-allure` utilise la même sur votre ordinateur.
+2. **Restore history**&nbsp;: clone la branche `allure-history` et recopie son `history.jsonl` à la racine du repo. Si la branche n'existe pas (premier run), `|| echo "⚠️ First run"` reste silencieux.
+3. **Generate report**&nbsp;: `allure generate` (le dossier de sortie, le `historyPath` et les catégories proviennent tous d'`allurerc.mjs`&nbsp;—&nbsp;plus d'options `-o`/`--clean`&nbsp;; `--clean` a disparu avec Allure 3).
+4. **Save history**&nbsp;: pousse le nouveau `history.jsonl` sur la branche `allure-history`.
 
-> **Allure 2 → 3.** Jusqu'ici la pipeline épinglait `allure-commandline@2.41.0` et le rapport GitHub Pages restait figé sur l'ancienne interface d'Allure 2. Le mécanisme d'historisation a profondément changé d'une version majeure à l'autre&nbsp;: Allure 3 lit et complète un unique fichier `history.jsonl` (défini par `historyPath` dans `allurerc.mjs`) au lieu du dossier `history/` recopié à la main par Allure 2. La trend d'Allure 2 est incompatible avec le format JSONL&nbsp;: les tendances repartent de zéro au premier build Allure 3, puis se reconstituent au fil des runs suivants.
+## Un environnement par machine
+
+La CI lance chaque test sur deux systèmes et deux versions de Python. Sans étiquette, Allure prend ces quatre résultats pour **des reprises d'un seul test**, et n'en montre qu'un.
+
+- `tests/conftest.py` étiquette chaque résultat avec son système (`os`) et son Python (`python`).
+- `allurerc.mjs` lit ces étiquettes et crée un environnement par paire, «&nbsp;Linux · Python 3.14&nbsp;» par exemple. Un nouveau Python dans la matrice ne demande aucun changement.
+- L'action finit par une vérification&nbsp;: un résultat sans environnement fait échouer le job.
+
+Le rapport a alors un menu pour choisir l'environnement, et un graphique des problèmes par environnement.
 
 ## `allure-history-push`
 
@@ -141,7 +145,7 @@ Le rapport reste disponible 90 jours sur GitHub. `pages.yml` peut ainsi remettre
 
 ## `allurerc.mjs`
 
-Avec Allure 3, le fichier `categories.json` dédié disparaît. La configuration&nbsp;—&nbsp;dossier de sortie, chemin de l'historique et catégories de failures&nbsp;—&nbsp;tient désormais dans un seul fichier `allurerc.mjs` que la CLI Allure charge. Les catégories sont reprises telles quelles de l'ancien `categories.json`&nbsp;: les `matchedStatuses` / `messageRegex` d'Allure 2 deviennent `matchers.statuses` / `matchers.message` (qui accepte une `RegExp`).
+La configuration tient dans un seul fichier, `allurerc.mjs`, que la CLI d'Allure charge&nbsp;:
 
 ```javascript
 // allurerc.mjs — configuration d'Allure 3.
@@ -149,6 +153,9 @@ export default {
   name: "Ocarina",
   output: "allure-report",
   historyPath: "./history.jsonl",
+  historyLimit: 20,
+  environments, // read from the labels of the results
+  // … les variables du run, les graphiques et la lecture des résultats …
   plugins: {
     awesome: {
       options: { reportName: "Ocarina" },
@@ -174,7 +181,7 @@ export default {
 };
 ```
 
-Le choix d'exporter un objet brut plutôt que `defineConfig` du paquet `allure` est délibéré&nbsp;: avec une installation globale (`bun add -g allure`), rien ne garantit que cet import se résolve depuis le fichier de config&nbsp;; s'en passer permet à la config de fonctionner aussi bien en CI qu'en local.
+Exporter un objet brut plutôt que `defineConfig` du paquet `allure` est délibéré&nbsp;: rien ne garantit que cet import se résolve depuis la racine du dépôt.
 
 ```makefile
 .PHONY: test

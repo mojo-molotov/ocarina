@@ -5,6 +5,7 @@ The versions here are those of the `ocarina` package, which the examples follow.
 ## Unreleased
 
 - **Examples**: the light CI of `ocarina-example` and `ocarina-with-playwright-example` runs on `feature/**` and `fix/**` branches, no longer on `dev`. Its file is now `branch_ci.yml`.
+- **Examples**: every GitHub Action is pinned by its commit.
 
 ### Books
 
