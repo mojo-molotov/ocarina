@@ -1227,7 +1227,7 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
           ? null
           : html`<div class="views" role="group" aria-label="Filter by status">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
-                All <span class="pill-n">${summary.total}</span>
+                All <span class="pill-n" data-widest="${summary.total}">${summary.total}</span>
               </button>
               ${activeViews.map(
                 ([view, label]) =>
@@ -1238,7 +1238,8 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
                     class="filter-btn ${view}"
                     aria-describedby="tip-${view}"
                   >
-                    ${label} <span class="pill-n">${summary[view]}</span>
+                    ${label}
+                    <span class="pill-n" data-widest="${summary[view]}">${summary[view]}</span>
                   </button>`,
               )}
               ${['all', ...activeViews.map(([view]) => view)].map(

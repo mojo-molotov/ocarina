@@ -143,7 +143,9 @@ main>*{min-width:0}
 .tag-clear[aria-disabled=true]{opacity:.45;cursor:default}
 .views{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .views button{height:44px;padding:0 14px;font-size:.9rem;font-weight:500;background:var(--oc-surface);border-color:var(--oc-border);white-space:nowrap}
-.views .pill-n{font-variant-numeric:tabular-nums;font-weight:700}
+.views .pill-n{display:inline-grid;font-variant-numeric:tabular-nums;font-weight:700}
+/* Keeps the room of the whole run's number: a filter must not move the buttons. */
+.views .pill-n::after{content:attr(data-widest) / '';height:0;visibility:hidden}
 .views .failed .pill-n{color:var(--oc-failed)}
 .views .passed .pill-n{color:var(--oc-passed)}
 .views .flaky .pill-n{color:var(--oc-flaky)}
@@ -161,7 +163,7 @@ main>*{min-width:0}
 @media(max-width:760px){:is([data-arriving=other],[data-arriving=default]) .top-inner{visibility:hidden}:is([data-arriving=other],[data-arriving=default]) .verdict-when{display:block}}
 .filter-tip{position:fixed;z-index:40;pointer-events:none;max-width:min(320px,calc(100vw - 24px));padding:10px 14px;background:var(--oc-ink);color:var(--oc-bg);border:1px solid transparent;border-radius:var(--oc-radius);font-size:.94rem;line-height:1.45;box-shadow:0 4px 16px color-mix(in srgb,var(--oc-shadow) calc(28%*var(--oc-shadow-strength)),transparent)}
 .reset-btn{width:44px;height:44px;padding:0;flex:none}
-.reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
+.views button[aria-disabled=true],.reset-btn[aria-disabled=true],.sort-field select:disabled{opacity:.45;cursor:default}
 .shown{display:inline-grid;font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Keeps the room of the longest count: a shorter one must not move the rest of the bar. */
 .shown::after{content:attr(data-widest) / '';visibility:hidden}
@@ -789,8 +791,8 @@ html:has(.zoom[open]){overflow:hidden}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover,.toast-close:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
-  @media(max-width:640px){.views button:not([aria-pressed=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
+  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  @media(max-width:640px){.views button:not([aria-pressed=true],[aria-disabled=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
   .wt-seg:hover{opacity:.82}
