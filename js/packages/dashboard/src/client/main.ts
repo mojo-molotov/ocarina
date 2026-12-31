@@ -2671,7 +2671,7 @@ search?.addEventListener('input', () => {
     save();
   };
   tagButton?.addEventListener('click', () => {
-    openTags(tagPanel?.hidden ?? false);
+    openTags(Boolean(tagPanel?.hidden));
   });
   tagSearch?.addEventListener('input', findTags);
   for (const box of tagBoxes) {
