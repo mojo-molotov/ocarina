@@ -1598,22 +1598,37 @@ function meterLine(summary: Summary): string {
   return items.join(' · ');
 }
 
+type Tone = 'better' | 'worse' | 'same';
+
 interface Comparison {
-  tone: 'better' | 'worse' | 'same';
+  tone: Tone;
   headline: string;
   detail: string;
-  short: string;
+  /** Every difference, each with its own tone: a run can fail more and skip less. */
+  changes: { tone: Tone; text: string }[];
 }
+
+/** None of what is counted here is good news when there is more of it. */
+const change = (by: number, label: string): Comparison['changes'] =>
+  by === 0
+    ? []
+    : [
+        {
+          tone: by > 0 ? 'worse' : 'better',
+          text: `${by > 0 ? '+' : '−'}${String(Math.abs(by))} ${label}`,
+        },
+      ];
+
+const said = (now: number, before: number, what: string): string[] =>
+  now === before
+    ? []
+    : [
+        `${plural(Math.abs(now - before), `${now > before ? 'more' : 'fewer'} ${what}`)} (was ${String(before)}, now ${String(now)})`,
+      ];
 
 function compareRuns(current: RunEntry, previous: RunEntry): Comparison {
   const cur = current.summary;
   const prev = previous.summary;
-  const df = cur.failed - prev.failed;
-  const dp = cur.passed - prev.passed;
-  const ds = cur.skipped - prev.skipped;
-  const dfl = cur.flaky - prev.flaky;
-  const dc = cur.crashed - prev.crashed;
-  const dw = cur.warned - prev.warned;
   const durDiff =
     current.duration_s !== null && previous.duration_s !== null
       ? current.duration_s - previous.duration_s
@@ -1625,58 +1640,44 @@ function compareRuns(current: RunEntry, previous: RunEntry): Comparison {
         ? ` (${duration(-durDiff)} faster)`
         : ` (${duration(durDiff)} slower)`;
 
-  if (df < 0) {
-    const fewer = -df;
+  const results = [
+    ...change(cur.failed - prev.failed, 'failed'),
+    ...change(cur.skipped - prev.skipped, 'skipped'),
+  ];
+  const signals = [
+    ...change(cur.flaky - prev.flaky, 'flaky'),
+    ...change(cur.crashed - prev.crashed, 'crash'),
+    ...change(cur.warned - prev.warned, 'warned'),
+  ];
+  // The failures come first: they set the tone when several things changed.
+  const [main] = results;
+  if (main) {
+    const details = [
+      ...said(cur.failed, prev.failed, 'failure'),
+      ...said(cur.skipped, prev.skipped, 'skipped test'),
+      ...signals.map(({ text }) => text),
+    ];
     return {
-      tone: 'better',
-      headline: 'Better than previous run',
-      detail: `${plural(fewer, 'fewer failure')} (was ${String(prev.failed)}, now ${String(cur.failed)})${speedNote}.`,
-      short: `−${String(fewer)} failed`,
+      tone: main.tone,
+      headline: main.tone === 'worse' ? 'Worse than previous run' : 'Better than previous run',
+      detail: `${details.join(', ')}${speedNote}.`,
+      changes: [...results, ...signals],
     };
   }
-  if (df > 0) {
-    return {
-      tone: 'worse',
-      headline: 'Worse than previous run',
-      detail: `${plural(df, 'more failure')} (was ${String(prev.failed)}, now ${String(cur.failed)})${speedNote}.`,
-      short: `+${String(df)} failed`,
-    };
-  }
-  if (dp > 0 && ds < 0) {
-    return {
-      tone: 'better',
-      headline: 'Better than previous run',
-      detail: `${plural(dp, 'more test')} passed (was ${String(prev.passed)}, now ${String(cur.passed)})${speedNote}.`,
-      short: `+${String(dp)} passed`,
-    };
-  }
-  if (dp < 0 && ds > 0) {
-    return {
-      tone: 'worse',
-      headline: 'Worse than previous run',
-      detail: `${plural(ds, 'more test')} skipped (was ${String(prev.skipped)}, now ${String(cur.skipped)})${speedNote}.`,
-      short: `+${String(ds)} skipped`,
-    };
-  }
-  const signalChanges: string[] = [];
-  if (dfl !== 0) signalChanges.push(`${dfl > 0 ? '+' : '−'}${String(Math.abs(dfl))} flaky`);
-  if (dc !== 0) signalChanges.push(`${dc > 0 ? '+' : '−'}${String(Math.abs(dc))} crash`);
-  if (dw !== 0) signalChanges.push(`${dw > 0 ? '+' : '−'}${String(Math.abs(dw))} warned`);
-
-  if (signalChanges.length > 0) {
-    const worse = dfl > 0 || dc > 0 || dw > 0;
+  if (signals.length > 0) {
+    const worse = signals.some(({ tone }) => tone === 'worse');
     return {
       tone: worse ? 'worse' : 'better',
       headline: worse ? 'Slightly worse than previous run' : 'Slightly better than previous run',
-      detail: `Same failures (${String(cur.failed)}), ${signalChanges.join(', ')}${speedNote}.`,
-      short: signalChanges[0] ?? 'Changed',
+      detail: `Same failures (${String(cur.failed)}), ${signals.map(({ text }) => text).join(', ')}${speedNote}.`,
+      changes: signals,
     };
   }
   return {
     tone: 'same',
     headline: 'Same as previous run',
     detail: `Still ${String(cur.failed)} failed, ${String(cur.passed)} passed${cur.skipped > 0 ? `, ${String(cur.skipped)} skipped` : ''}${speedNote}.`,
-    short: 'Same',
+    changes: [{ tone: 'same', text: 'Same' }],
   };
 }
 
@@ -1757,7 +1758,9 @@ const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
                     ${
                       cmp === null
                         ? html`<span class="muted">Baseline</span>`
-                        : html`<span class="trend is-${cmp.tone}">${cmp.short}</span>`
+                        : cmp.changes.map(
+                            ({ tone, text }) => html`<span class="trend is-${tone}">${text}</span>`,
+                          )
                     }
                   </td>
                   <td>${bar(run.summary)}</td>

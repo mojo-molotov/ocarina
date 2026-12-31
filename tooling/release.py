@@ -32,11 +32,6 @@ PIN = re.compile(r'"ocarina(?:==|>=)[0-9.]+"')
 LOCKED = re.compile(r'(^name = "ocarina"\nversion = )"([^"]+)"', re.MULTILINE)
 DASHBOARD = "js/packages/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
-# Read quickly, an empty heading seems to cover the versions below it.
-EMPTY_UNRELEASED = (
-    "CHANGELOG.md has nothing under Unreleased: take the heading out. "
-    "The next change to write puts it back."
-)
 # One link in each README, replaced at each version: the README never grows with them.
 NEWS = re.compile(r"\[What's new in [^\]]+\]\([^)]+\)")
 NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
@@ -172,15 +167,15 @@ def bump_symphony(root: Path, version: str) -> None:
 
 
 def bump(root: Path, version: str) -> None:
-    """Write Ocarina's version, and give its name to the pending changes."""
+    """Write Ocarina's version, and the date of its changes."""
     released = max((as_numbers(tag) for tag in tags(root)), default=(0, 0, 0))
     if as_numbers(version) <= released:
         last = ".".join(map(str, released))
         msg = f"{version} is not after {last}, the last release."
         raise ReleaseError(msg)
     changelog = root / "CHANGELOG.md"
-    if not section(changelog.read_text(encoding="utf-8"), "Unreleased"):
-        msg = "CHANGELOG.md has nothing under Unreleased: there is nothing to release."
+    if not section(changelog.read_text(encoding="utf-8"), version):
+        msg = f"CHANGELOG.md says nothing about {version}: write what changed first."
         raise ReleaseError(msg)
 
     replace_once(
@@ -192,7 +187,7 @@ def bump(root: Path, version: str) -> None:
     today = datetime.now(UTC).date().isoformat()
     replace_once(
         changelog,
-        re.compile(r"^## Unreleased\n", re.MULTILINE),
+        re.compile(rf"^## {re.escape(version)}(?: [^\n]*)?\n", re.MULTILINE),
         f"## {version} ({today})\n",
     )
     replace_once(root / "README.md", NEWS, news("CHANGELOG.md", f"{version} ({today})"))
@@ -276,11 +271,6 @@ def late_lock(root: Path, version: str) -> list[str]:
     return [f"uv.lock does not name ocarina {version}: run uv lock."]
 
 
-def empty_unreleased(changelog: str) -> list[str]:
-    """Say when the changelog has the heading of pending changes, and none under it."""
-    return [EMPTY_UNRELEASED] if section(changelog, "Unreleased") == "" else []
-
-
 def problems(root: Path) -> list[str]:
     """Say everything that prevents this version from going out."""
     version = current_version(root)
@@ -316,7 +306,6 @@ def problems(root: Path) -> list[str]:
         found.append(forgotten)
 
     changelog = (root / "CHANGELOG.md").read_text("utf-8")
-    found += empty_unreleased(changelog)
     notes = section(changelog, version)
     if notes is None:
         found.append(f"CHANGELOG.md says nothing about {version}.")

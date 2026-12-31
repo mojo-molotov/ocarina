@@ -3,6 +3,7 @@
 ## 0.3.2
 
 - **In the screenshot viewer**, the Back and Forward buttons of the browser close the viewer, and go to the previous or the next view. They used to change the view behind the open viewer.
+- **The list of runs** shows every difference with the previous run, such as "+2 failed" and "−2 skipped", one on each line, in its own color. It only showed the first one. The sentence at the top of a run names them all too.
 
 ## 0.3.1
 

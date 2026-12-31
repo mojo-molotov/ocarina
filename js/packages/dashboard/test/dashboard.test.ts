@@ -82,6 +82,13 @@ const aRun = (id: string, tests: object[], startedAt: string | null = at(0)): ob
   campaigns: [{ name: 'Campaign', suites: [{ name: 'Suite', tests }] }],
 });
 
+const withStatuses = (id: string, second: number, statuses: string[], more: object = {}): object =>
+  aRun(
+    id,
+    statuses.map((status, i) => aTest(`t${String(i)}`, { status, ...more })),
+    at(second),
+  );
+
 let folder: string;
 let output: string;
 beforeEach(async () => {
@@ -548,6 +555,19 @@ describe('build', () => {
     assert.match(latest, /1 fewer failure/);
     const older = await read('runs', 'run-1', 'index.html');
     assert.match(older, /Oldest run in history/);
+  });
+  it('shows every difference with the previous run, not only the first one', async () => {
+    const r1 = withStatuses('run-1', 1, ['skipped', 'skipped', 'passed']);
+    const r2 = withStatuses('run-2', 20, ['failed', 'failed', 'passed'], { flaky: true });
+    await buildDashboard({ inputs: [await save(r1, 'r1'), await save(r2, 'r2')], output });
+    const page = await read('index.html');
+    assert.match(page, /<span class="trend is-worse">\+2 failed<\/span>/);
+    assert.match(page, /<span class="trend is-better">−2 skipped<\/span>/);
+    assert.match(
+      page,
+      /2 more failures \(was 0, now 2\), 2 fewer skipped tests \(was 2, now 0\), \+3 flaky/,
+    );
+    assert.match(page, /<span class="trend is-worse">\+3 flaky<\/span>/);
   });
   it('warns when consecutive screenshots look nearly identical, noting burst mode', async () => {
     await writeFile(join(folder, 'a.png'), PNG);

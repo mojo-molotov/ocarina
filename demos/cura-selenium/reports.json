@@ -1,5 +1,8 @@
 {
   "schema_version": 1,
+  "retention": {
+    "keep": "all"
+  },
   "latest": "20261229T100942Z-70a8b841",
   "runs": [
     {
