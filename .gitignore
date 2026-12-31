@@ -10,6 +10,7 @@ coverage.xml
 
 allure-results/
 allure-report/
+.github/actions/*/node_modules/
 history.jsonl
 
 *.egg-info/

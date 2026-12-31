@@ -34,9 +34,9 @@ series_order: 1
 
 ## Composite action
 
-| Action           | Location                                            | Use                                                                                |
-| ---------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `allure-history` | `ocarina/.github/actions/allure-history/action.yml` | Composite: Bun + Allure 3.9.0 + restore/save `history.jsonl` on a dedicated branch |
+| Action           | Location                                            | Use                                                                          |
+| ---------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `allure-history` | `ocarina/.github/actions/allure-history/action.yml` | Composite: Allure (npm) + restore/save `history.jsonl` on a dedicated branch |
 
 ## Patterns
 

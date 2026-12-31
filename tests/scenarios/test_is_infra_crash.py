@@ -26,20 +26,26 @@ LAYER = "unit"
 @allure.label("layer", LAYER)  # type: ignore[no-untyped-call,untyped-decorator]
 @allure.title("Selenium: dead browser or not")  # type: ignore[no-untyped-call,untyped-decorator]
 @pytest.mark.parametrize(
-    ("exc", "expected"),
+    ("kind", "message", "expected"),
     [
-        (InvalidSessionIdException("invalid session id"), True),
-        (WebDriverException("unknown error: tab crashed"), True),
-        (WebDriverException("disconnected: not connected to DevTools"), True),
-        (WebDriverException("unknown error: net::ERR_NAME_NOT_RESOLVED"), False),
-        (WebDriverException(None), False),
-        (TimeoutException("the text 'tab crashed' did not show up"), False),
-        (NoSuchElementException("no such element"), False),
-        (ValueError("tab crashed"), False),
+        (InvalidSessionIdException, "invalid session id", True),
+        (WebDriverException, "unknown error: tab crashed", True),
+        (WebDriverException, "disconnected: not connected to DevTools", True),
+        (WebDriverException, "unknown error: net::ERR_NAME_NOT_RESOLVED", False),
+        (WebDriverException, None, False),
+        (TimeoutException, "the text 'tab crashed' did not show up", False),
+        (NoSuchElementException, "no such element", False),
+        (ValueError, "tab crashed", False),
     ],
 )
-def test_selenium(exc: Exception, expected: bool) -> None:  # noqa: FBT001
-    assert is_selenium_infra_crash(exc) is expected
+def test_selenium(
+    kind: type[Exception],
+    message: str | None,
+    expected: bool,  # noqa: FBT001
+) -> None:
+    # The message is its own parameter: Allure shows no message of an exception, and
+    # took two of these cases for the same one.
+    assert is_selenium_infra_crash(kind(message)) is expected
 
 
 @allure.epic(EPIC)  # type: ignore[no-untyped-call,untyped-decorator]
