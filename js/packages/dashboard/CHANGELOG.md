@@ -2,7 +2,7 @@
 
 ## 0.3.2
 
-- **In the screenshot viewer**, the Back button of the browser closes the viewer, and stays on the same view. It used to change the view behind the open viewer.
+- **In the screenshot viewer**, the Back and Forward buttons of the browser close the viewer, and go to the previous or the next view. They used to change the view behind the open viewer.
 
 ## 0.3.1
 
