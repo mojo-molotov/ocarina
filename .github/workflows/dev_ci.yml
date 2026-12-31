@@ -1,14 +1,10 @@
-name: Dev branch CI
+name: Working branch CI
 
 on:
   push:
     branches:
-      - dev
       - "feature/**"
       - "fix/**"
-  pull_request:
-    branches:
-      - dev
   workflow_dispatch:
 
 permissions:

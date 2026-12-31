@@ -3,7 +3,7 @@ name: Books
 # Checks and builds the two books. The other workflows call it too: one way to build them.
 on:
   push:
-    branches: [dev, "feature/**", "fix/**"]
+    branches: ["feature/**", "fix/**"]
     paths: ["books/**", ".github/workflows/books.yml"]
   pull_request:
     paths: ["books/**", ".github/workflows/books.yml"]

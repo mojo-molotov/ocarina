@@ -16,7 +16,6 @@ As currently defined in `dev_ci.yml`:
 on:
   push:
     branches:
-      - dev
       - 'feature/**'
       - 'fix/**'
 ```
@@ -25,7 +24,6 @@ Therefore branch names must be:
 
 - `feature/<short-kebab-description>` for features and enhancements.
 - `fix/<short-kebab-description>` for bug fixes.
-- `dev` for the integration branch.
 
 Do **not** use abbreviated prefixes such as `feat/` — they are not matched by
 the workflow and CI will not run.

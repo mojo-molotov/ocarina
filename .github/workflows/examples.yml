@@ -4,7 +4,7 @@ name: Examples
 # as somebody who starts from it would do: a folder that only works in here is not an example.
 on:
   push:
-    branches: [main, dev, "feature/**", "fix/**"]
+    branches: [main, "feature/**", "fix/**"]
     paths: &paths ["examples/**", "src/**", "pyproject.toml", "books/ocarina-melody/ai/**", ".github/workflows/examples.yml"]
   pull_request:
     paths: *paths
