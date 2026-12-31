@@ -54,6 +54,13 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # The Melody is small and rarely changes: it does not need them. typescript-eslint refuses TypeScript 7, and Vite
+    # asks for sass-embedded 1.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "sass-embedded"
+        update-types: ["version-update:semver-major"]
     groups:
       small-updates:
         update-types: ["minor", "patch"]
