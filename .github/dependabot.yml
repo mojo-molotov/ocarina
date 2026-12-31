@@ -1,5 +1,5 @@
 # Each update waits a week after its publication (`cooldown`): a hijacked release is usually found within days.
-# GitHub's security updates do not wait. Small updates come together, a major one comes alone.
+# GitHub's security updates do not wait. Small updates come together, and so do the major ones, apart.
 version: 2
 
 updates:
@@ -12,6 +12,8 @@ updates:
     groups:
       small-updates:
         update-types: ["minor", "patch"]
+      big-updates:
+        update-types: ["major"]
 
   # Pinned by commit, with the version beside it: Dependabot updates both.
   - package-ecosystem: "github-actions"
@@ -36,6 +38,8 @@ updates:
     groups:
       small-updates:
         update-types: ["minor", "patch"]
+      big-updates:
+        update-types: ["major"]
     ignore:
       # The dashboard runs from Node 26 on (`engines`). Newer types would let the code call what Node 26 lacks. Their
       # major follows the lowest Node supported, raised with `engines`.
@@ -53,3 +57,5 @@ updates:
     groups:
       small-updates:
         update-types: ["minor", "patch"]
+      big-updates:
+        update-types: ["major"]
