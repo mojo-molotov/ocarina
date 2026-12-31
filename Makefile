@@ -16,6 +16,10 @@ all:
 ruff-check:
 	ruff check .
 
+.PHONY: ruff-format-check
+ruff-format-check:
+	ruff format --check .
+
 .PHONY: mypy-check
 mypy-check:
 	mypy src/ tests/
@@ -85,7 +89,7 @@ test-ui:
 	@$(MAKE) serve-allure
 
 .PHONY: check-coding-style
-check-coding-style: mypy-check ruff-check
+check-coding-style: mypy-check ruff-check ruff-format-check
 
 .PHONY: create-venv
 create-venv:
