@@ -2,7 +2,7 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
-## 1.2.8
+## 1.2.8 (2027-01-01)
 
 - **The run manifest says what was tested**: `RunMetadata` takes `commit`, the commit of the tests, which `get_suite_commit` reads from git, and `app_version`, the version of the application. Both are in `data.json`. The examples fill them, the second from `APP_VERSION`.
 - **AI example**: a booking that gets no confirmation no longer passes as refused. It fails as inconclusive, since CURA has never shown a refusal.
