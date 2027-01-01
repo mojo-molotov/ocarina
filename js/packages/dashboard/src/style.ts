@@ -355,19 +355,13 @@ main>*{min-width:0}
 
 
 /* Flaky / multi-attempt side-by-side comparison */
-/* One under the other up to 1000px of window. Else side by side: two in sight, the others by scrolling. */
+/* The attempts are always one under the other. */
 .logged-story{container-type:inline-size}
 .attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .attempts-nav{display:flex;gap:6px}
 .attempts-nav button{width:44px;padding:0;font-size:1rem}
 .attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
-@media (min-width:1001px){
-  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
-  .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
-  .attempt-card{scroll-snap-align:start}
-  /* Side by side: all as high as the highest, and the row grows with whichever log is open. */
-}
 /* Always in sight: the Mac hides its own, and nothing would say that there is more. */
 .attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
 .attempt-compare::-webkit-scrollbar-thumb,.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
