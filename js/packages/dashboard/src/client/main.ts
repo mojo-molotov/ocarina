@@ -162,52 +162,28 @@ function showFailures(scope: ParentNode): void {
   }
 }
 
-/** The arrows of the attempts: there only when some of them are out of sight. */
-function wireAttempts(story: HTMLElement): void {
-  const strip = one<HTMLElement>('.attempt-compare', story);
-  const nav = one<HTMLElement>('[data-attempts-nav]', story);
-  const buttons = all<HTMLButtonElement>('[data-attempts-go]', story);
-  if (!strip || !nav) return;
-  const update = (): void => {
-    const rest = strip.scrollWidth - strip.clientWidth;
-    nav.hidden = rest <= 1;
-    for (const button of buttons) {
-      const done =
-        button.dataset['attemptsGo'] === '1' ? strip.scrollLeft >= rest - 1 : strip.scrollLeft <= 1;
-      button.setAttribute('aria-disabled', String(done));
-    }
-  };
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const first = strip.firstElementChild;
-      const width = first ? first.getBoundingClientRect().width + 14 : strip.clientWidth;
-      strip.scrollBy({
-        left: width * Number(button.dataset['attemptsGo']),
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      });
-    });
-  }
-  strip.addEventListener('scroll', update, { passive: true });
-  new ResizeObserver(update).observe(strip);
-}
-
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope: ParentNode): void {
-  for (const story of all<HTMLElement>('.logged-story', scope)) wireAttempts(story);
   for (const btn of all<HTMLButtonElement>('[data-copy]', scope)) {
+    const label = one<HTMLElement>('.copy-label', btn) ?? btn;
+    const setLabel = (words: string, state: string | null): void => {
+      label.textContent = words;
+      if (state === null) delete btn.dataset['state'];
+      else btn.dataset['state'] = state;
+    };
     btn.addEventListener('click', () => {
       const text = btn.dataset['copy'] ?? '';
       if (!text) return;
       navigator.clipboard
         ?.writeText(text)
         .then(() => {
-          btn.textContent = 'Copied';
+          setLabel('Copied', 'copied');
           setTimeout(() => {
-            btn.textContent = 'Copy error';
+            setLabel('Copy error', null);
           }, 1600);
         })
         .catch(() => {
-          btn.textContent = 'Copy failed';
+          setLabel('Copy failed', null);
         });
     });
   }

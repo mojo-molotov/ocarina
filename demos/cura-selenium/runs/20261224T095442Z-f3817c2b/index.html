@@ -313,6 +313,7 @@ main>*{min-width:0}
 .fail-callout>.compared{grid-column:1 / -1}
 .fail-callout>.story-extra{grid-column:1 / -1}
 .fail-callout>.copy-btn{grid-column:2;grid-row:1 / span 2;align-self:center}
+:root{--oc-icon-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/svg%3E");--oc-icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 .copy-btn{height:44px;padding:0 14px;font-size:.875rem;font-weight:600;background:var(--oc-surface)}
 .story-plain{font-size:1.06rem;font-weight:600;line-height:1.4;color:var(--oc-ink);overflow-wrap:break-word}
 .story-extra{padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);color:var(--oc-ink-soft)}
@@ -370,22 +371,12 @@ main>*{min-width:0}
 
 
 /* Flaky / multi-attempt side-by-side comparison */
-/* One under the other up to 1000px of window. Else side by side: two in sight, the others by scrolling. */
+/* The attempts are always one under the other. */
 .logged-story{container-type:inline-size}
-.attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.attempts-nav{display:flex;gap:6px}
-.attempts-nav button{width:44px;padding:0;font-size:1rem}
-.attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
-@media (min-width:1001px){
-  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
-  .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
-  .attempt-card{scroll-snap-align:start}
-  /* Side by side: all as high as the highest, and the row grows with whichever log is open. */
-}
 /* Always in sight: the Mac hides its own, and nothing would say that there is more. */
-.attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
-.attempt-compare::-webkit-scrollbar-thumb,.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
+.film-strip::-webkit-scrollbar{height:10px}
+.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
 .attempt-card{display:grid;gap:12px;align-content:start;padding:14px 16px;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
 .attempt-card.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 35%,var(--oc-border))}
 .attempt-card.is-passed{border-color:color-mix(in srgb,var(--oc-passed) 35%,var(--oc-border))}
@@ -802,7 +793,14 @@ html:has(.zoom[open]){overflow:hidden}
   .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
   .zoom-sim .frame-sim{display:block}
   .zoom-sim .sim-room{display:none}
-  .fail-callout>.copy-btn{grid-column:1;grid-row:auto;justify-self:start}
+  /* An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
+  .fail-callout{position:relative}
+  .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
+  .fail-callout>.copy-btn{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
+  .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
+  .copy-btn[data-state=copied]{color:var(--oc-accent)}
+  .copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
   .wt-card,.flow-card,.slow-card,.graph-card{padding:14px}
@@ -1174,22 +1172,15 @@ html:has(.zoom[open]){overflow:hidden}
             <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Book Appointment - Seoul - None
 Stopped at step 1
 HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             
             
           </div>
     <div class="logged-story">
-      <div class="attempts-head">
-        <h3 class="steps-title">Attempts (3)</h3>
-        <div class="attempts-nav js-only" data-attempts-nav hidden>
-          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
-          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
-        </div>
-      </div>
+      <h3 class="steps-title">Attempts (3)</h3>
       <div
         class="attempt-compare"
-        tabindex="0"
         role="region"
         aria-label="3 attempts"
       >
@@ -1481,7 +1472,7 @@ Stopped at step 7
 PastDateBookingAcceptedError: CURA confirmed a booking for yesterday
 Expected: Booking refused: the date is in the past
 Actual: Booking confirmed for 23/12/2026">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             <dl class="compared">
     <div>
@@ -1819,7 +1810,7 @@ Stopped at step 11
 DuplicateBookingAcceptedError: CURA confirmed the same facility, date and program twice
 Expected: Second booking refused: same facility, date and program
 Actual: Second booking confirmed: same facility, date and program">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             <dl class="compared">
     <div>
@@ -2255,7 +2246,7 @@ Stopped at step 11
 OverlappingBookingAcceptedError: CURA confirmed Tokyo and Seoul on the same day
 Expected: Second booking refused: another facility is already booked that day
 Actual: Tokyo and Seoul both confirmed for the same day">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             <dl class="compared">
     <div>
@@ -2693,7 +2684,7 @@ Expected: 1. 15/09/2027
 2. 08/05/2027
 Actual: 1. 08/05/2027
 2. 15/09/2027">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             <dl class="compared">
     <div>
@@ -3207,16 +3198,9 @@ Actual: 1. 08/05/2027
                 </p>
               </div>
     <div class="logged-story">
-      <div class="attempts-head">
-        <h3 class="steps-title">Attempts (2)</h3>
-        <div class="attempts-nav js-only" data-attempts-nav hidden>
-          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
-          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
-        </div>
-      </div>
+      <h3 class="steps-title">Attempts (2)</h3>
       <div
         class="attempt-compare"
-        tabindex="0"
         role="region"
         aria-label="2 attempts"
       >
@@ -12005,39 +11989,17 @@ function showFailures(scope) {
             strip.scrollLeft = found.offsetLeft - (strip.clientWidth - found.offsetWidth) / 2;
     }
 }
-/** The arrows of the attempts: there only when some of them are out of sight. */
-function wireAttempts(story) {
-    const strip = one('.attempt-compare', story);
-    const nav = one('[data-attempts-nav]', story);
-    const buttons = all('[data-attempts-go]', story);
-    if (!strip || !nav)
-        return;
-    const update = () => {
-        const rest = strip.scrollWidth - strip.clientWidth;
-        nav.hidden = rest <= 1;
-        for (const button of buttons) {
-            const done = button.dataset['attemptsGo'] === '1' ? strip.scrollLeft >= rest - 1 : strip.scrollLeft <= 1;
-            button.setAttribute('aria-disabled', String(done));
-        }
-    };
-    for (const button of buttons) {
-        button.addEventListener('click', () => {
-            const first = strip.firstElementChild;
-            const width = first ? first.getBoundingClientRect().width + 14 : strip.clientWidth;
-            strip.scrollBy({
-                left: width * Number(button.dataset['attemptsGo']),
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            });
-        });
-    }
-    strip.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(strip);
-}
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope) {
-    for (const story of all('.logged-story', scope))
-        wireAttempts(story);
     for (const btn of all('[data-copy]', scope)) {
+        const label = one('.copy-label', btn) ?? btn;
+        const setLabel = (words, state) => {
+            label.textContent = words;
+            if (state === null)
+                delete btn.dataset['state'];
+            else
+                btn.dataset['state'] = state;
+        };
         btn.addEventListener('click', () => {
             const text = btn.dataset['copy'] ?? '';
             if (!text)
@@ -12045,13 +12007,13 @@ function wireStoryInteractive(scope) {
             navigator.clipboard
                 ?.writeText(text)
                 .then(() => {
-                btn.textContent = 'Copied';
+                setLabel('Copied', 'copied');
                 setTimeout(() => {
-                    btn.textContent = 'Copy error';
+                    setLabel('Copy error', null);
                 }, 1600);
             })
                 .catch(() => {
-                btn.textContent = 'Copy failed';
+                setLabel('Copy failed', null);
             });
         });
     }

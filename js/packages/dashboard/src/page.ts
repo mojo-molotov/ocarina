@@ -847,16 +847,9 @@ function renderLoggedStory(
     const known = new Set(attemptList.map((attempt) => attempt.index));
     const otherShots = allShots.filter((s) => !known.has(s.attempt));
     return html`<div class="logged-story">
-      <div class="attempts-head">
-        <h3 class="steps-title">Attempts (${attemptList.length})</h3>
-        <div class="attempts-nav js-only" data-attempts-nav hidden>
-          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
-          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
-        </div>
-      </div>
+      <h3 class="steps-title">Attempts (${attemptList.length})</h3>
       <div
         class="attempt-compare"
-        tabindex="0"
         role="region"
         aria-label="${plural(attemptList.length, 'attempt')}"
       >
@@ -1006,7 +999,7 @@ function testStory(
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
             <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             ${compared(test.expected, test.actual)}
             ${extraLines ? html`<pre class="story-extra" tabindex="0">${extraLines}</pre>` : null}
