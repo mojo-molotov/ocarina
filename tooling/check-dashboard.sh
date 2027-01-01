@@ -17,7 +17,12 @@ fi
 cp "$root/js/packages/dashboard/test/run.json" "$work/run.json"
 cd "$work"
 npm init --yes > /dev/null
-npm install --ignore-scripts --no-audit --no-fund "$dashboard"
+if [ "$dashboard" = "$1" ]; then
+  # From npm: it can take minutes to serve the tarball of a version that was just published.
+  bash "$root/tooling/retry.sh" npm install --ignore-scripts --no-audit --no-fund --prefer-online "$dashboard"
+else
+  npm install --ignore-scripts --no-audit --no-fund "$dashboard"
+fi
 # npm signs what it serves, and keeps the proof of where it was built.
 if [ "$dashboard" = "$1" ]; then npm audit signatures; fi
 npx --no-install ocarina-dashboard run.json --output site
