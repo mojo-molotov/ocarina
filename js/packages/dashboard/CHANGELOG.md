@@ -1,5 +1,10 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.8
+
+- **"Copy error"** shows its icon again on a narrow window. The button kept the second column of the wide card, so it shrank to the padding and the icon had no room.
+- **Expected and Actual** of a failed check sit one under the other when the window is 1000px wide or narrower. They stay side by side above that.
+
 ## 0.3.7
 
 - **The attempts of a retried test** are always one under the other, at any window width. They used to sit side by side, in a strip that scrolled, from 1000px. The arrows are gone with it.

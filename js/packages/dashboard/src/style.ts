@@ -438,6 +438,7 @@ main>*{min-width:0}
 .compared>div{display:grid;align-content:start;gap:4px;padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .compared dt{font-size:.8125rem;color:var(--oc-muted)}
 .compared dd{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.875rem;color:var(--oc-ink)}
+@media(max-width:1000px){.compared{grid-template-columns:minmax(0,1fr)}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
 .facts>:first-child:nth-last-child(odd){grid-column:1 / -1}
@@ -781,7 +782,8 @@ html:has(.zoom[open]){overflow:hidden}
   /* An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
   .fail-callout{position:relative}
   .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
-  .fail-callout>.copy-btn{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
+  /* The wide layout puts the button in column 2. Left there, a narrow card would size that column from its padding, and max-width:100% would shrink the icon to nothing. */
+  .fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
   .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
   .copy-btn[data-state=copied]{color:var(--oc-accent)}
