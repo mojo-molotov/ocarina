@@ -10,6 +10,8 @@
       "Bash(hydra *)",
       "Bash(* --workers 1)",
       "Bash(* --workers 1 *)",
+      "Bash(* --workers=1)",
+      "Bash(* --workers=1 *)",
       "Read(.env)",
       "Read(.env.*)"
     ]
