@@ -357,14 +357,10 @@ main>*{min-width:0}
 /* Flaky / multi-attempt side-by-side comparison */
 /* The attempts are always one under the other. */
 .logged-story{container-type:inline-size}
-.attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.attempts-nav{display:flex;gap:6px}
-.attempts-nav button{width:44px;padding:0;font-size:1rem}
-.attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
 /* Always in sight: the Mac hides its own, and nothing would say that there is more. */
-.attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
-.attempt-compare::-webkit-scrollbar-thumb,.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
+.film-strip::-webkit-scrollbar{height:10px}
+.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
 .attempt-card{display:grid;gap:12px;align-content:start;padding:14px 16px;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
 .attempt-card.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 35%,var(--oc-border))}
 .attempt-card.is-passed{border-color:color-mix(in srgb,var(--oc-passed) 35%,var(--oc-border))}
