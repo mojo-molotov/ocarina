@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.7
+
+- **The attempts of a retried test** are always one under the other, at any window width. They used to sit side by side, in a strip that scrolled, from 1000px. The arrows are gone with it.
+
 ## 0.3.6
 
 - **Expected and Actual** of a failed test run under the "Copy error" button, across the full width of the card. They stopped short of it on a wide window.

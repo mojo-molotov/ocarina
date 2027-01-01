@@ -370,22 +370,12 @@ main>*{min-width:0}
 
 
 /* Flaky / multi-attempt side-by-side comparison */
-/* One under the other up to 1000px of window. Else side by side: two in sight, the others by scrolling. */
+/* The attempts are always one under the other. */
 .logged-story{container-type:inline-size}
-.attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.attempts-nav{display:flex;gap:6px}
-.attempts-nav button{width:44px;padding:0;font-size:1rem}
-.attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
-@media (min-width:1001px){
-  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
-  .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
-  .attempt-card{scroll-snap-align:start}
-  /* Side by side: all as high as the highest, and the row grows with whichever log is open. */
-}
 /* Always in sight: the Mac hides its own, and nothing would say that there is more. */
-.attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
-.attempt-compare::-webkit-scrollbar-thumb,.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
+.film-strip::-webkit-scrollbar{height:10px}
+.film-strip::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:var(--oc-muted) padding-box}
 .attempt-card{display:grid;gap:12px;align-content:start;padding:14px 16px;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius);min-width:0}
 .attempt-card.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 35%,var(--oc-border))}
 .attempt-card.is-passed{border-color:color-mix(in srgb,var(--oc-passed) 35%,var(--oc-border))}
@@ -2920,16 +2910,9 @@ Actual: 1. 08/05/2027
                 </p>
               </div>
     <div class="logged-story">
-      <div class="attempts-head">
-        <h3 class="steps-title">Attempts (2)</h3>
-        <div class="attempts-nav js-only" data-attempts-nav hidden>
-          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
-          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
-        </div>
-      </div>
+      <h3 class="steps-title">Attempts (2)</h3>
       <div
         class="attempt-compare"
-        tabindex="0"
         role="region"
         aria-label="2 attempts"
       >
@@ -3265,16 +3248,9 @@ Actual: 1. 08/05/2027
                   </p>
                 </div>
     <div class="logged-story">
-      <div class="attempts-head">
-        <h3 class="steps-title">Attempts (2)</h3>
-        <div class="attempts-nav js-only" data-attempts-nav hidden>
-          <button type="button" data-attempts-go="-1" aria-label="Previous attempts">←</button>
-          <button type="button" data-attempts-go="1" aria-label="Next attempts">→</button>
-        </div>
-      </div>
+      <h3 class="steps-title">Attempts (2)</h3>
       <div
         class="attempt-compare"
-        tabindex="0"
         role="region"
         aria-label="2 attempts"
       >
@@ -11766,38 +11742,8 @@ function showFailures(scope) {
             strip.scrollLeft = found.offsetLeft - (strip.clientWidth - found.offsetWidth) / 2;
     }
 }
-/** The arrows of the attempts: there only when some of them are out of sight. */
-function wireAttempts(story) {
-    const strip = one('.attempt-compare', story);
-    const nav = one('[data-attempts-nav]', story);
-    const buttons = all('[data-attempts-go]', story);
-    if (!strip || !nav)
-        return;
-    const update = () => {
-        const rest = strip.scrollWidth - strip.clientWidth;
-        nav.hidden = rest <= 1;
-        for (const button of buttons) {
-            const done = button.dataset['attemptsGo'] === '1' ? strip.scrollLeft >= rest - 1 : strip.scrollLeft <= 1;
-            button.setAttribute('aria-disabled', String(done));
-        }
-    };
-    for (const button of buttons) {
-        button.addEventListener('click', () => {
-            const first = strip.firstElementChild;
-            const width = first ? first.getBoundingClientRect().width + 14 : strip.clientWidth;
-            strip.scrollBy({
-                left: width * Number(button.dataset['attemptsGo']),
-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            });
-        });
-    }
-    strip.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(strip);
-}
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope) {
-    for (const story of all('.logged-story', scope))
-        wireAttempts(story);
     for (const btn of all('[data-copy]', scope)) {
         btn.addEventListener('click', () => {
             const text = btn.dataset['copy'] ?? '';
