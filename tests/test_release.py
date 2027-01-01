@@ -231,6 +231,13 @@ def test_the_dashboard_has_its_own_version(repo: Path) -> None:
     assert release.dashboard_version(repo) == "7.0.0"
     lock = json.loads((repo / "js/package-lock.json").read_text("utf-8"))
     assert lock["packages"]["packages/dashboard"]["version"] == "7.0.0"
+    for language in ("en", "fr"):
+        matrix = (
+            repo
+            / release.SYMPHONY
+            / f"content.{language}/00-big-picture/02-stack-matrix.md"
+        )
+        assert "npm, v**7.0.0**" in matrix.read_text("utf-8")
     assert release.problems(repo) == []
     with pytest.raises(release.ReleaseError, match=r"is not after 7\.0\.0"):
         release.bump_dashboard(repo, "7.0.0")

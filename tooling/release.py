@@ -41,6 +41,8 @@ NPM_NAME = "@ocarina/dashboard"
 DASHBOARD_PIN = re.compile(r'"@ocarina/dashboard": "[^"]+"')
 # One link in each README, replaced at each version: the README never grows with them.
 NEWS = re.compile(r"\[What's new in [^\]]+\]\([^)]+\)")
+# The line of the stack matrix that names the dashboard.
+NPM_MATRIX = re.compile(r"(npm, v\*\*)\d+\.\d+\.\d+(?=\*\*)")
 NPM_VERSION = re.compile(r'^  "version": "[^"]+"', re.MULTILINE)
 GARDENER = re.compile(r"^( +ref: )\S+( # the suite gardener)$", re.MULTILINE)
 REPOSITORY = "mojo-molotov/ocarina"
@@ -221,7 +223,7 @@ def bump(root: Path, version: str) -> None:
 
 
 def bump_dashboard(root: Path, version: str) -> None:
-    """Write the dashboard's version, and make the examples ask for it."""
+    """Write the dashboard's version (and the Symphony's), for the examples too."""
     current = dashboard_version(root)
     if as_numbers(version) <= as_numbers(current):
         msg = f"{version} is not after {current}, the dashboard's version."
@@ -239,6 +241,12 @@ def bump_dashboard(root: Path, version: str) -> None:
             root / "examples" / example / "package.json",
             DASHBOARD_PIN,
             f'"@ocarina/dashboard": "{version}"',
+        )
+    for language in ("en", "fr"):
+        replace_once(
+            root / f"{SYMPHONY}/content.{language}/00-big-picture/02-stack-matrix.md",
+            NPM_MATRIX,
+            rf"\g<1>{version}",
         )
     lock = root / "js" / "package-lock.json"
     locked = json.loads(lock.read_text(encoding="utf-8"))
