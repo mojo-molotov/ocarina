@@ -7,28 +7,30 @@ Three causes, three errors:
 - CURA has this defect, and we know it: a `KnownGapError`, never retried.
 """
 
+from ocarina.custom_errors.test_framework.comparison import ComparisonError
+
 
 class HttpErrorPageReachedError(Exception):
     """An HTTP error page is on screen instead of CURA. Retried."""
 
 
-class UnexpectedResultError(Exception):
+class UnexpectedResultError(ComparisonError):
     """The page shows a wrong result. Never retried.
 
     A wrong clinic, a missing booking, a page still open after logout: a fault that
     was seen on screen. A timeout alone proves nothing. A second
     attempt that passes would hide a defect that comes and goes. It inherits
-    directly from `Exception`, for the same reason as `KnownGapError`.
+    from `ComparisonError`, for the same reason as `KnownGapError`.
     """
 
 
-class KnownGapError(Exception):
+class KnownGapError(ComparisonError):
     """A confirmed defect, listed in `IDENTIFIED_GAPS.md`. Never retried.
 
-    It inherits directly from `Exception`, so that no parent class can bring it
-    into `transient_errors` (`src/constants/transient_errors.py`). Retrying a
-    deterministic finding burns attempts and makes the report look flaky: the red
-    cell is the result.
+    It inherits from `ComparisonError`, which is not transient: no parent class
+    can bring it into `transient_errors` (`src/constants/transient_errors.py`).
+    Retrying a deterministic finding burns attempts and makes the report look
+    flaky: the red cell is the result.
     """
 
 

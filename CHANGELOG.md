@@ -2,6 +2,17 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## 1.4.0
+
+- **What was expected and what was seen**: an error raised as `ComparisonError`, or one that inherits from it, takes `expected=` and `actual=`. `data.json` holds both, for the test and for each retried attempt.
+- **Dashboard 0.3.4**: a failed test shows what was expected and what was seen side by side. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#034)
+- **AI example**: the checks that compare two values say them.
+
+### Books
+
+- Melody: a check that compares two values raises `ComparisonError`.
+- Symphony: `expected` and `actual` in the manifest.
+
 ## 1.3.0 (2027-01-01)
 
 - **A seed replays the random choices**: `--seed` chooses it, and `RunMetadata` takes it as `seed`, so that `data.json` holds it. `get_rng`, from `ocarina.infra.run_seed`, gives each attempt of each test its own generator, whatever the order of the workers. The copies that fill the workers are drawn from the seed too. It replays the choices, not the result: timing and the tested application still vary.

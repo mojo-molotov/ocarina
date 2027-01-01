@@ -116,6 +116,8 @@ Viennent ensuite les campagnes, leurs suites et leurs tests. Pour chaque test, o
 | `screenshots`       | Les captures, avec l'étape où elles ont été prises               | `EventLogger`       |
 | `watcher_emissions` | Ce que les watchers ont vu, et leurs captures                    | `EventLogger`       |
 
+Une vérification qui compare deux valeurs peut les garder à part de son message&nbsp;: levez `ComparisonError` (`ocarina.custom_errors.test_framework.comparison`), ou une erreur qui en hérite, avec `expected=` et `actual=`. Le test, et chaque tentative rejouée, a alors `expected` et `actual`, et le dashboard les montre côte à côte. Ils valent `null` pour toute autre erreur.
+
 Deux choses à savoir avant de l'utiliser dans un script&nbsp;:
 
 - **Ce qu'on ignore vaut `null`, jamais `0`.** Sans `EventLogger`, `screenshots` vaut `null`&nbsp;: on ne sait pas. Une liste vide veut dire qu'il n'y a pas eu de capture. La nuance compte, parce qu'un graphique qui prendrait `null` pour zéro raconterait n'importe quoi.

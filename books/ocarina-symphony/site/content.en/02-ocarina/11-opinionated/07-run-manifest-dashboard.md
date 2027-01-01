@@ -116,6 +116,8 @@ Then come the campaigns, their suites and their tests. For each test you get its
 | `screenshots`       | The screenshots, with the step they were taken at                       | `EventLogger`       |
 | `watcher_emissions` | What the watchers saw, and their screenshots                            | `EventLogger`       |
 
+A check that compares two values can keep them apart from its message: raise `ComparisonError` (`ocarina.custom_errors.test_framework.comparison`), or an error that inherits from it, with `expected=` and `actual=`. The test, and each retried attempt, then has `expected` and `actual`, and the dashboard shows them side by side. They are `null` for any other error.
+
 Two things to know before using it in a script:
 
 - **What isn't known is `null`, never `0`.** Without `EventLogger`, `screenshots` is `null`: there is no way to know. An empty list means that no screenshot was taken. The difference matters, because a chart that takes `null` for zero tells a story that never happened.

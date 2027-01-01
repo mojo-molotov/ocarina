@@ -56,6 +56,8 @@ const aTest = (name: string, more: object = {}): Record<string, unknown> => ({
   duration_s: 3,
   error_type: null,
   error_message: null,
+  expected: null,
+  actual: null,
   cause: null,
   retried: false,
   flaky: false,
@@ -73,6 +75,8 @@ const retry = (cause: string): object => ({
   cause,
   error_type: 'SlowPageError',
   error_message: 'too slow',
+  expected: null,
+  actual: null,
   log_excerpt: '\u001b[31mred line\u001b[0m',
 });
 
@@ -244,6 +248,43 @@ describe('page', () => {
     assert.ok(tabs.length >= 3);
     for (const tab of tabs) assert.match(tab, /aria-controls="tests"/);
     assert.match(page, /id="tests"/);
+  });
+
+  it('shows what a retried attempt expected and saw, with and without a step log', async () => {
+    const wrong = { ...retry('app_or_test'), expected: 'Tokyo', actual: 'Seoul' };
+    const retried = { flaky: true, retried: true, retries: [wrong] };
+    for (const [id, log] of [
+      ['logged', [logLine(1, 'Opened the page')]],
+      ['bare', null],
+    ] as const) {
+      await buildDashboard({
+        inputs: [await save(aRun(id, [aTest('t', { ...retried, log })]))],
+        output,
+      });
+      const page = await read(`runs/${id}/index.html`);
+      assert.match(page, /<dd>Tokyo<\/dd>[\s\S]*<dd>Seoul<\/dd>/);
+    }
+  });
+
+  it('shows what a check expected and saw, only when it compared something', async () => {
+    const wrong = aTest('t', {
+      status: 'failed',
+      error_type: 'E',
+      error_message: 'wrong total',
+      expected: '12',
+      actual: '',
+    });
+    await buildDashboard({ inputs: [await save(aRun('r', [wrong]))], output });
+    const page = await read('index.html');
+    assert.match(
+      page,
+      /<dt>Expected<\/dt>\s*<dd>12<\/dd>[\s\S]*<dt>Actual<\/dt>\s*<dd>\(empty\)<\/dd>/,
+    );
+    assert.match(page, /Expected: 12/);
+
+    const plain = aTest('u', { status: 'failed', error_type: 'E', error_message: 'no' });
+    await buildDashboard({ inputs: [await save(aRun('s', [plain]))], output });
+    assert.doesNotMatch(await read('index.html'), /<dl class="compared">/);
   });
 
   it('says what the test was doing on the screenshot that stands for it', async () => {

@@ -51,6 +51,7 @@ src/ocarina/
 │       ├── no_matching_branch.py            # NoMatchingBranchError
 │       ├── pages.py                         # PageVerificationError
 │       ├── driver_died.py                   # DriverDiedError
+│       ├── comparison.py                    # ComparisonError (expected, actual)
 │       ├── no_test_selected.py              # NoTestSelectedError
 │       └── campaigns.py
 │

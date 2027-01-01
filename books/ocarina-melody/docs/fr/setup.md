@@ -629,6 +629,9 @@ exécutions suivantes s'ajouteront au même site, qui garde les cinq dernières 
 
 > ℹ️ Si le dashboard n'est pas installé, ou s'il échoue, les logs le signalent et l'exécution continue. Un rapport ne fait jamais échouer les tests.
 
+Quand une vérification compare deux valeurs, levez `ComparisonError` (`ocarina.custom_errors.test_framework.comparison`), ou une erreur qui en hérite,
+avec `expected=` et `actual=`&nbsp;: le dashboard les montre côte à côte sous le message.
+
 Pour y voir aussi les captures d'écran et ce qu'a dit chaque étape, il faut que le logger les enregistre au fil du test. C'est le rôle
 d'`EventLogger`, déjà en place dans
 [`ocarina-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/run.py).

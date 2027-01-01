@@ -26,6 +26,7 @@ A test:
       "step": 4,                 # acts started in the last attempt
       "started_at": "...", "finished_at": "...", "duration_s": 12.0,
       "error_type": null, "error_message": null, "cause": null,
+      "expected": null, "actual": null,  # what a ComparisonError compared
       "retried": true, "flaky": true,
       "retries": [...],          # same as in ``results_to_json``
       "log": [                   # every attempt, in order: what each step said
@@ -55,6 +56,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, final
 
+from ocarina.custom_errors.test_framework.comparison import comparison_of
 from ocarina.dsl.testing.attempts import (
     attempts_of,
     copy_of,
@@ -219,6 +221,7 @@ def _test(
         **_timeline(attempts),
         "error_type": None if error is None else type(error).__name__,
         "error_message": None if error is None else str(error),
+        **comparison_of(error),
         "cause": attempts[-1].cause if attempts else None,
         "retried": is_retried(attempts),
         "flaky": is_flaky(attempts) if attempts else False,

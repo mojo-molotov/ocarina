@@ -28,7 +28,9 @@ Timeline, for a test that Ocarina has run:
         {
           "attempt": 1, "started_at": "...", "finished_at": "...",
           "cause": "infra_crash" | "app_or_test",
-          "error_type": "...", "error_message": "...", "log_excerpt": "..." | null
+          "error_type": "...", "error_message": "...",
+          "expected": "..." | null, "actual": "..." | null,  # ComparisonError
+          "log_excerpt": "..." | null
         }
       ]
     }
@@ -46,6 +48,7 @@ import json
 import uuid
 from typing import TYPE_CHECKING, Any
 
+from ocarina.custom_errors.test_framework.comparison import comparison_of
 from ocarina.dsl.testing.attempts import attempts_of, is_flaky, is_retried
 from ocarina.railway.result import is_fail, is_ok
 
@@ -76,6 +79,7 @@ def retry_to_serializable(attempt: Attempt) -> dict[str, Any]:
         "cause": attempt.cause,
         "error_type": type(attempt.error).__name__,
         "error_message": str(attempt.error),
+        **comparison_of(attempt.error),
         "log_excerpt": attempt.log_excerpt,
     }
 

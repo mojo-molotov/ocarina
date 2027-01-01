@@ -60,7 +60,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Facility mismatch: expected '{expected}', got '{actual}'"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected=expected, actual=actual)
         return self
 
     def verify_visit_date(self, expected: str) -> ConfirmationPage:
@@ -72,7 +72,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Visit date mismatch: expected '{expected}', got '{actual}'"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected=expected, actual=actual)
         return self
 
     def verify_program(self, expected: str) -> ConfirmationPage:
@@ -84,7 +84,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Program mismatch: expected '{expected}', got '{actual}'"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected=expected, actual=actual)
         return self
 
     def verify_comment(self, expected: str) -> ConfirmationPage:
@@ -96,7 +96,7 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != expected:
             msg = f"Comment mismatch: expected '{expected}', got '{actual}'"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected=expected, actual=actual)
         return self
 
     def verify_rejected(
@@ -133,5 +133,5 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
         )
         if actual != "Yes":
             msg = f"Readmission mismatch: expected 'Yes', got '{actual}'"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected="Yes", actual=actual)
         return self

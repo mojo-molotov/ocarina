@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.4
+
+- **A failed test shows what was expected and what was seen**, side by side under its message, and so does each attempt that was retried, when the run says them (Ocarina 1.4.0). "Copy error" takes them too.
+
 ## 0.3.3
 
 - **The numbers of the status filters** (All, Failed, Flaky…) follow the search and the tags. They always showed those of the whole run. A status with no test to show is disabled.
