@@ -503,7 +503,7 @@ main>*{min-width:0}
 .suite-row.is-failed .suite-row-sub{color:var(--oc-failed)}
 
 /* Pagination bar */
-.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-top:12px;margin-top:4px;border-top:1px solid var(--oc-border)}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-top:12px;margin-top:4px}
 .pager-info{font-size:.875rem;color:var(--oc-ink-soft);font-variant-numeric:tabular-nums}
 .pager-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pager-btn{min-height:44px;min-width:44px;padding:0 12px;font-size:.875rem;font-weight:500;font-variant-numeric:tabular-nums;background:var(--oc-surface);border:1px solid var(--oc-border)}
