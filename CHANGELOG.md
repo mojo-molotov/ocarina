@@ -2,7 +2,7 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
-## 1.4.0
+## 1.4.0 (2027-01-01)
 
 - **What was expected and what was seen**: an error raised as `ComparisonError`, or one that inherits from it, takes `expected=` and `actual=`. `data.json` holds both, for the test and for each retried attempt.
 - **Dashboard 0.3.4**: a failed test shows what was expected and what was seen side by side. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#034)
