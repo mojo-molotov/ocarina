@@ -369,14 +369,14 @@ main>*{min-width:0}
 
 
 /* Flaky / multi-attempt side-by-side comparison */
-/* One under the other when the room is short. Else side by side: two in sight, the others by scrolling. */
+/* One under the other up to 1000px of window. Else side by side: two in sight, the others by scrolling. */
 .logged-story{container-type:inline-size}
 .attempts-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .attempts-nav{display:flex;gap:6px}
 .attempts-nav button{width:44px;padding:0;font-size:1rem}
 .attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
-@container (min-width:640px){
+@media (min-width:1001px){
   .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
   .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
   .attempt-card{scroll-snap-align:start}
