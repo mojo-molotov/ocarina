@@ -36,7 +36,7 @@ python -u src/main.py --browser firefox --driver-path ./geckodriver --workers 3 
 
 Each run prints its seed. `--seed` with that number, and the same other options, draws the same submit paths again.
 
-The proofs go to `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 24). Without it, the run only says that there is no dashboard.
+The proofs go to `.reports/`: a Word document per test, and the results in JSON. `.reports/runs/` describes the whole run (attempts, warnings, screenshots). [`@ocarina/dashboard`](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard) then turns it into a site, `.reports/dashboard/index.html`: install it once with `npm install` (Node.js 26). Without it, the run only says that there is no dashboard.
 
 ## What to read
 

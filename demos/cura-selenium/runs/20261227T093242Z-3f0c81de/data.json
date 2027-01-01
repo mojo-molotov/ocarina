@@ -82,7 +82,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:32:43.762782+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.822908+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.327716+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.382689+00:00] ℹ️  Screenshot: .screenshots/PASS_b5370196.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[COPY 1] Valid Login - John Doe",
@@ -151,7 +153,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:32:43.791423+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.848424+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.357401+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.443240+00:00] ℹ️  Screenshot: .screenshots/PASS_d32e979e.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[COPY 2] Valid Login - John Doe",
@@ -220,7 +224,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:32:43.864374+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:43.921483+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:44.427664+00:00] ✅  Login verified successfully\n[UTC_DATE::2026-12-27T09:32:44.514279+00:00] ℹ️  Screenshot: .screenshots/PASS_3d2ac3cb.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -313,7 +319,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:32:49.649294+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.702542+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:50.211475+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:32:50.415067+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:32:50.417055+00:00] ✅  Homepage displayed — session cleared\n[UTC_DATE::2026-12-27T09:32:50.505361+00:00] ℹ️  Screenshot: .screenshots/PASS_4e190d8e.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Session Cleared (via sidebar link)",
@@ -341,7 +349,9 @@
                   "cause": "app_or_test",
                   "error_type": "PageVerificationError",
                   "error_message": "The appointment page did not open within 15 s",
-                  "log_excerpt": "[UTC_DATE::2026-12-27T09:32:49.706399+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.750521+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] 🛑  Login not verified\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 58, in verify_logged_in\n    raise PageVerificationError(message)\nPageVerificationError: The appointment page did not open within 15 s\n\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] ⚠️  Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:32:49.706399+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.750521+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] 🛑  Login not verified\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 58, in verify_logged_in\n    raise PageVerificationError(message)\nPageVerificationError: The appointment page did not open within 15 s\n\n[UTC_DATE::2026-12-27T09:33:04.852681+00:00] ⚠️  Logout - Session Cleared (via sidebar link) -- Test died! Life: 1/3\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -452,7 +462,9 @@
                   "attempt": 2,
                   "text": "[UTC_DATE::2026-12-27T09:33:06.326127+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:06.370319+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:06.874981+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:07.137152+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:07.139066+00:00] ✅  Homepage displayed — session cleared\n[UTC_DATE::2026-12-27T09:33:07.296515+00:00] ℹ️  Screenshot: .screenshots/PASS_1733d17a.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Session Invalidated (protected pages blocked)",
@@ -550,7 +562,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:32:49.651213+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:32:49.703099+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:32:50.211506+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:32:50.415031+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:32:50.461377+00:00] ℹ️  Screenshot: .screenshots/PASS_048d202d.png\n[UTC_DATE::2026-12-27T09:32:50.676166+00:00] ✅  Navigated to history URL after logout\n[UTC_DATE::2026-12-27T09:32:50.678581+00:00] ✅  Session invalidated: history inaccessible after logout\n[UTC_DATE::2026-12-27T09:32:50.736048+00:00] ℹ️  Screenshot: .screenshots/PASS_0453247f.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Server-side session invalidation enforced on reload",
@@ -673,7 +687,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:09.946265+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:10.076621+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:10.599436+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:10.777990+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:10.784143+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:10.858899+00:00] ℹ️  Screenshot: .screenshots/PASS_6a872023.png\n[UTC_DATE::2026-12-27T09:33:11.075698+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:11.137688+00:00] ℹ️  Screenshot: .screenshots/PASS_a295e660.png\n[UTC_DATE::2026-12-27T09:33:11.340886+00:00] ✅  Navigated back via browser history\n[UTC_DATE::2026-12-27T09:33:12.187675+00:00] ✅  Forced reload after logout redirected away from history — server-side session invalidation confirmed\n[UTC_DATE::2026-12-27T09:33:12.537732+00:00] ℹ️  Screenshot: .screenshots/PASS_b5358f72.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Back-button does not restore authenticated history view",
@@ -796,7 +812,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:10.676446+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:10.819215+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:11.328626+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:11.454117+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:11.455578+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:11.511987+00:00] ℹ️  Screenshot: .screenshots/PASS_093816e6.png\n[UTC_DATE::2026-12-27T09:33:11.731929+00:00] ✅  Logged out\n[UTC_DATE::2026-12-27T09:33:11.799545+00:00] ℹ️  Screenshot: .screenshots/PASS_9966b678.png\n[UTC_DATE::2026-12-27T09:33:12.124717+00:00] ✅  Navigated back via browser history\n[UTC_DATE::2026-12-27T09:33:12.141562+00:00] ✅  Back-button did not restore the history view — browser re-requested and the server redirected\n[UTC_DATE::2026-12-27T09:33:12.350403+00:00] ℹ️  Screenshot: .screenshots/PASS_b3a28980.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Session holds under back-forward stress (3 cycles)",
@@ -1018,7 +1036,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:10.977481+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:11.100910+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:11.618092+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:11.735521+00:00] ✅  Opened history page (authenticated)\n[UTC_DATE::2026-12-27T09:33:11.737354+00:00] ✅  History section loaded — back-navigation target set\n[UTC_DATE::2026-12-27T09:33:11.866815+00:00] ℹ️  Screenshot: .screenshots/PASS_97f6e781.png\n[UTC_DATE::2026-12-27T09:33:12.168354+00:00] ✅  Logged out — session invalidated\n[UTC_DATE::2026-12-27T09:33:12.444763+00:00] ℹ️  Screenshot: .screenshots/PASS_18fd6929.png\n[UTC_DATE::2026-12-27T09:33:12.696865+00:00] ✅  Navigated back (cycle 1)\n[UTC_DATE::2026-12-27T09:33:12.699527+00:00] ✅  History view not restored (cycle 1)\n[UTC_DATE::2026-12-27T09:33:12.832041+00:00] ℹ️  Screenshot: .screenshots/PASS_f9863cd5.png\n[UTC_DATE::2026-12-27T09:33:12.957274+00:00] ✅  Navigated forward (cycle 1)\n[UTC_DATE::2026-12-27T09:33:13.091897+00:00] ✅  Navigated back (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.094178+00:00] ✅  History view not restored (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.207775+00:00] ℹ️  Screenshot: .screenshots/PASS_9b3721ed.png\n[UTC_DATE::2026-12-27T09:33:13.337865+00:00] ✅  Navigated forward (cycle 2)\n[UTC_DATE::2026-12-27T09:33:13.457131+00:00] ✅  Navigated back (cycle 3)\n[UTC_DATE::2026-12-27T09:33:13.458285+00:00] ✅  History view not restored (cycle 3)\n[UTC_DATE::2026-12-27T09:33:13.610397+00:00] ℹ️  Screenshot: .screenshots/PASS_756fd0d0.png\n[UTC_DATE::2026-12-27T09:33:13.810301+00:00] ✅  Navigated forward (cycle 3)\n[UTC_DATE::2026-12-27T09:33:14.018883+00:00] ✅  Navigated directly to history URL (final check)\n[UTC_DATE::2026-12-27T09:33:14.021591+00:00] ✅  Session held across the back-forward stress — no leak detected\n[UTC_DATE::2026-12-27T09:33:14.571092+00:00] ℹ️  Screenshot: .screenshots/PASS_e3d3c832.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Logout - Session integrity under rapid logout-relogin (3 cycles)",
@@ -1398,7 +1418,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:23.819186+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:25.856062+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:27.339345+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:27.342800+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:28.868241+00:00] ✅  Filled appointment: Tokyo CURA Healthcare Center / 12/02/2027\n[UTC_DATE::2026-12-27T09:33:29.344853+00:00] ✅  Submitted appointment\n[UTC_DATE::2026-12-27T09:33:29.763638+00:00] ℹ️  Screenshot: .screenshots/PASS_d6a6e76f.png\n[UTC_DATE::2026-12-27T09:33:29.934638+00:00] ✅  Booking confirmed\n[UTC_DATE::2026-12-27T09:33:30.168604+00:00] ℹ️  Screenshot: .screenshots/PASS_f6b7f96d.png\n[UTC_DATE::2026-12-27T09:33:30.319751+00:00] ✅  Opened history (initial session has state)\n[UTC_DATE::2026-12-27T09:33:30.322335+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:33:30.328551+00:00] ✅  Initial session shows Tokyo CURA Healthcare Center in history\n[UTC_DATE::2026-12-27T09:33:30.674440+00:00] ℹ️  Screenshot: .screenshots/PASS_3c847509.png\n[UTC_DATE::2026-12-27T09:33:30.900449+00:00] ✅  Logged out (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.058377+00:00] ℹ️  Screenshot: .screenshots/PASS_e917e189.png\n[UTC_DATE::2026-12-27T09:33:31.227022+00:00] ✅  Opened login page (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.383200+00:00] ✅  Submitted login as John Doe (cycle 1)\n[UTC_DATE::2026-12-27T09:33:31.892699+00:00] ✅  Logged back in (cycle 1)\n[UTC_DATE::2026-12-27T09:33:32.134730+00:00] ℹ️  Screenshot: .screenshots/PASS_31104287.png\n[UTC_DATE::2026-12-27T09:33:32.357451+00:00] ✅  Opened history (cycle 1)\n[UTC_DATE::2026-12-27T09:33:32.388432+00:00] ✅  History empty after cycle 1 — no session bleed\n[UTC_DATE::2026-12-27T09:33:32.596474+00:00] ℹ️  Screenshot: .screenshots/PASS_17fe4e36.png\n[UTC_DATE::2026-12-27T09:33:32.823872+00:00] ✅  Logged out (cycle 2)\n[UTC_DATE::2026-12-27T09:33:32.956018+00:00] ℹ️  Screenshot: .screenshots/PASS_56d223a1.png\n[UTC_DATE::2026-12-27T09:33:33.103688+00:00] ✅  Opened login page (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.161389+00:00] ✅  Submitted login as John Doe (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.674912+00:00] ✅  Logged back in (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.786290+00:00] ℹ️  Screenshot: .screenshots/PASS_09aea94e.png\n[UTC_DATE::2026-12-27T09:33:33.937534+00:00] ✅  Opened history (cycle 2)\n[UTC_DATE::2026-12-27T09:33:33.966771+00:00] ✅  History empty after cycle 2 — no session bleed\n[UTC_DATE::2026-12-27T09:33:34.096832+00:00] ℹ️  Screenshot: .screenshots/PASS_a3801070.png\n[UTC_DATE::2026-12-27T09:33:34.343571+00:00] ✅  Logged out (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.449420+00:00] ℹ️  Screenshot: .screenshots/PASS_38b4aab3.png\n[UTC_DATE::2026-12-27T09:33:34.645300+00:00] ✅  Opened login page (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.948910+00:00] ✅  Submitted login as John Doe (cycle 3)\n[UTC_DATE::2026-12-27T09:33:34.954049+00:00] ✅  Logged back in (cycle 3)\n[UTC_DATE::2026-12-27T09:33:35.055127+00:00] ℹ️  Screenshot: .screenshots/PASS_4e375b09.png\n[UTC_DATE::2026-12-27T09:33:35.177806+00:00] ✅  Opened history (cycle 3)\n[UTC_DATE::2026-12-27T09:33:35.253034+00:00] ✅  History empty after cycle 3 — no session bleed\n[UTC_DATE::2026-12-27T09:33:35.369779+00:00] ℹ️  Screenshot: .screenshots/PASS_a13305d1.png\n[UTC_DATE::2026-12-27T09:33:35.371742+00:00] ✅  Final history check\n[UTC_DATE::2026-12-27T09:33:35.390488+00:00] ✅  Session integrity held across 3 rapid logout/relogin cycles — history empty, no bleed\n[UTC_DATE::2026-12-27T09:33:35.478424+00:00] ℹ️  Screenshot: .screenshots/PASS_67b3a96e.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -1467,7 +1489,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:43.411423+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.670494+00:00] ✅  Submitted login: wrong-case username (lowercase)\n[UTC_DATE::2026-12-27T09:33:43.673829+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:43.835726+00:00] ℹ️  Screenshot: .screenshots/PASS_d87c4a31.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - Empty Credentials",
@@ -1531,7 +1555,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:43.392292+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.439441+00:00] ✅  Submitted login: empty credentials\n[UTC_DATE::2026-12-27T09:33:43.952770+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:44.016265+00:00] ℹ️  Screenshot: .screenshots/PASS_aa48edc3.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - Invalid Credentials",
@@ -1595,7 +1621,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:43.452671+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:43.499471+00:00] ✅  Submitted login: invalid credentials\n[UTC_DATE::2026-12-27T09:33:44.016007+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:44.082262+00:00] ℹ️  Screenshot: .screenshots/PASS_dd6338a5.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Appointment - Unauthenticated Access Blocked",
@@ -1650,7 +1678,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:47.408273+00:00] ✅  Navigated to appointment.php without session\n[UTC_DATE::2026-12-27T09:33:47.461753+00:00] ✅  Appointment form correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:47.592275+00:00] ℹ️  Screenshot: .screenshots/PASS_b3308ad3.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - Wrong-Case Username (uppercase)",
@@ -1714,7 +1744,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:46.753558+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:47.258194+00:00] ✅  Submitted login: wrong-case username (uppercase)\n[UTC_DATE::2026-12-27T09:33:47.785589+00:00] ✅  Login error message displayed\n[UTC_DATE::2026-12-27T09:33:47.867883+00:00] ℹ️  Screenshot: .screenshots/PASS_438c0b8c.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "History - Unauthenticated Access Blocked",
@@ -1769,7 +1801,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:47.966088+00:00] ✅  Navigated to history URL without session\n[UTC_DATE::2026-12-27T09:33:47.967990+00:00] ✅  History section correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:48.063932+00:00] ℹ️  Screenshot: .screenshots/PASS_748d7c33.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Profile - Unauthenticated Access Blocked",
@@ -1824,7 +1858,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:50.456661+00:00] ✅  Navigated to profile URL without session\n[UTC_DATE::2026-12-27T09:33:50.479225+00:00] ✅  Profile section correctly inaccessible\n[UTC_DATE::2026-12-27T09:33:50.653572+00:00] ℹ️  Screenshot: .screenshots/PASS_42b19689.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -1986,7 +2022,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:57.275650+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:57.553681+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:57.554924+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:57.555775+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:57.709784+00:00] ✅  Filled form: Tokyo CURA Healthcare Center / Medicaid\n[UTC_DATE::2026-12-27T09:33:57.865541+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:33:58.027634+00:00] ℹ️  Screenshot: .screenshots/PASS_3f99ac87.png\n[UTC_DATE::2026-12-27T09:33:58.034173+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:33:58.043749+00:00] ✅  Confirmed facility: Tokyo CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:33:58.053883+00:00] ✅  Readmission confirmed as Yes\n[UTC_DATE::2026-12-27T09:33:58.061078+00:00] ✅  Confirmed program: Medicaid\n[UTC_DATE::2026-12-27T09:33:58.068002+00:00] ✅  Confirmed visit date: 12/01/2027\n[UTC_DATE::2026-12-27T09:33:58.074203+00:00] ✅  All confirmation fields verified\n[UTC_DATE::2026-12-27T09:33:58.261353+00:00] ℹ️  Screenshot: .screenshots/PASS_01446436.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Book Appointment - Hongkong - Medicare",
@@ -2014,7 +2052,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 503 Service Unavailable",
-                  "log_excerpt": "[UTC_DATE::2026-12-27T09:33:58.378132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:33:58.378132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:33:58.378132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:33:58.378132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 1/3\n",
+                  "expected": null,
+                  "actual": null
                 },
                 {
                   "attempt": 2,
@@ -2023,7 +2063,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 503 Service Unavailable",
-                  "log_excerpt": "[UTC_DATE::2026-12-27T09:34:00.898132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:34:00.898132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-27T09:34:00.898132+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n[UTC_DATE::2026-12-27T09:34:00.898132+00:00] ⚠️  Book Appointment - Hongkong - Medicare -- Test died! Life: 2/3\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -2100,7 +2142,9 @@
                   "attempt": 3,
                   "text": "[UTC_DATE::2026-12-27T09:34:02.328475+00:00] 🛑  CURA answers with an error page\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/login.py\", line 31, in open\n    raise HttpErrorPageReachedError(title)\nlib.errors.HttpErrorPageReachedError: HTTP error page: 503 Service Unavailable\n\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Book Appointment - Seoul - None",
@@ -2243,7 +2287,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:33:57.256198+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:33:57.311797+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:33:57.820923+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:33:57.823188+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:33:57.962104+00:00] ✅  Filled form: Seoul CURA Healthcare Center / None\n[UTC_DATE::2026-12-27T09:33:58.120134+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:33:58.422064+00:00] ℹ️  Screenshot: .screenshots/PASS_f7f095d0.png\n[UTC_DATE::2026-12-27T09:33:58.429475+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:33:58.445410+00:00] ✅  Confirmed facility: Seoul CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:33:58.456542+00:00] ✅  Confirmed program: None\n[UTC_DATE::2026-12-27T09:33:58.465874+00:00] ✅  Confirmed visit date: 19/01/2027\n[UTC_DATE::2026-12-27T09:33:58.478417+00:00] ✅  All confirmation fields verified\n[UTC_DATE::2026-12-27T09:33:58.555627+00:00] ℹ️  Screenshot: .screenshots/PASS_036082e5.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Appointment - Missing visit date is correctly rejected",
@@ -2344,7 +2390,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:06.249197+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:07.092095+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:07.097154+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:07.098803+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:07.235499+00:00] ✅  Filled form without visit date\n[UTC_DATE::2026-12-27T09:34:07.416105+00:00] ✅  Submit clicked (expecting client-side rejection)\n[UTC_DATE::2026-12-27T09:34:07.423095+00:00] ✅  Form blocked: the visit date is required\n[UTC_DATE::2026-12-27T09:34:07.644470+00:00] ℹ️  Screenshot: .screenshots/PASS_d0b1869b.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Appointment - Past date booking accepted",
@@ -2469,7 +2517,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:07.840606+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:08.064633+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:08.580653+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:08.582648+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:08.766756+00:00] ✅  Filled form with past date: 28/12/2026\n[UTC_DATE::2026-12-27T09:34:08.782931+00:00] ✅  Submitted past-date booking (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:09.011716+00:00] ℹ️  Screenshot: .screenshots/PASS_07d74098.png\n[UTC_DATE::2026-12-27T09:34:09.015523+00:00] 🛑  Past-date booking accepted — no temporal validation\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.PastDateBookingAcceptedError: CURA confirmed a booking for yesterday\n\n[UTC_DATE::2026-12-27T09:34:09.089865+00:00] ℹ️  Screenshot: .screenshots/FAIL_d16e90cd_1.png\n[UTC_DATE::2026-12-27T09:34:09.523832+00:00] ℹ️  Screenshot: .screenshots/FAIL_81e6678e_2.png\n[UTC_DATE::2026-12-27T09:34:10.009318+00:00] ℹ️  Screenshot: .screenshots/FAIL_75c8cb42_3.png\n[UTC_DATE::2026-12-27T09:34:10.448521+00:00] ℹ️  Screenshot: .screenshots/FAIL_c71e6126_4.png\n"
                 }
-              ]
+              ],
+              "expected": "Booking refused: the date is in the past",
+              "actual": "Booking confirmed for 26/12/2026"
             },
             {
               "name": "Appointment - Enter on visit date field does not submit the form",
@@ -2569,7 +2619,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:06.955647+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:07.496968+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:08.006956+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:08.009008+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:08.144472+00:00] ✅  Filled form with valid date\n[UTC_DATE::2026-12-27T09:34:08.175072+00:00] ✅  Sent Enter to visit date field\n[UTC_DATE::2026-12-27T09:34:10.267552+00:00] ✅  Enter on visit date field did not submit the form: datepicker intercepted correctly\n[UTC_DATE::2026-12-27T09:34:10.541410+00:00] ℹ️  Screenshot: .screenshots/PASS_e6987671.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Appointments - Duplicate booking (same facility, date, program)",
@@ -2742,7 +2794,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:11.073766+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:11.235530+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:11.755285+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:11.757444+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:11.895780+00:00] ✅  Filled first appointment\n[UTC_DATE::2026-12-27T09:34:12.049041+00:00] ✅  Submitted first appointment\n[UTC_DATE::2026-12-27T09:34:12.244331+00:00] ℹ️  Screenshot: .screenshots/PASS_cab2b591.png\n[UTC_DATE::2026-12-27T09:34:12.258418+00:00] ✅  First booking confirmed\n[UTC_DATE::2026-12-27T09:34:12.340643+00:00] ℹ️  Screenshot: .screenshots/PASS_850095a4.png\n[UTC_DATE::2026-12-27T09:34:12.473126+00:00] ✅  Opened appointment form again\n[UTC_DATE::2026-12-27T09:34:12.628844+00:00] ✅  Filled duplicate appointment\n[UTC_DATE::2026-12-27T09:34:12.644890+00:00] ✅  Submitted duplicate (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:12.745826+00:00] ℹ️  Screenshot: .screenshots/PASS_7c4b57a8.png\n[UTC_DATE::2026-12-27T09:34:12.762281+00:00] 🛑  Duplicate booking accepted — no uniqueness constraint\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.DuplicateBookingAcceptedError: CURA confirmed the same facility, date and program twice\n\n[UTC_DATE::2026-12-27T09:34:12.884673+00:00] ℹ️  Screenshot: .screenshots/FAIL_80751570_1.png\n[UTC_DATE::2026-12-27T09:34:13.329793+00:00] ℹ️  Screenshot: .screenshots/FAIL_7aa2515d_2.png\n[UTC_DATE::2026-12-27T09:34:13.770353+00:00] ℹ️  Screenshot: .screenshots/FAIL_a3913816_3.png\n[UTC_DATE::2026-12-27T09:34:14.214847+00:00] ℹ️  Screenshot: .screenshots/FAIL_195e0db6_4.png\n"
                 }
-              ]
+              ],
+              "expected": "Second booking refused: same facility, date and program",
+              "actual": "Second booking confirmed: same facility, date and program"
             },
             {
               "name": "Appointments - Overlapping appointments (same date, different facilities)",
@@ -2915,7 +2969,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:13.942760+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:14.512023+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:14.531426+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:14.546640+00:00] ✅  Opened appointment form\n[UTC_DATE::2026-12-27T09:34:14.685006+00:00] ✅  Filled Tokyo appointment\n[UTC_DATE::2026-12-27T09:34:14.863126+00:00] ✅  Submitted Tokyo appointment\n[UTC_DATE::2026-12-27T09:34:15.040798+00:00] ℹ️  Screenshot: .screenshots/PASS_af4dca37.png\n[UTC_DATE::2026-12-27T09:34:15.046023+00:00] ✅  Tokyo booking confirmed\n[UTC_DATE::2026-12-27T09:34:15.110196+00:00] ℹ️  Screenshot: .screenshots/PASS_b33731dd.png\n[UTC_DATE::2026-12-27T09:34:15.226369+00:00] ✅  Opened appointment form again\n[UTC_DATE::2026-12-27T09:34:15.368616+00:00] ✅  Filled Seoul appointment (same date as Tokyo)\n[UTC_DATE::2026-12-27T09:34:15.490549+00:00] ✅  Submitted Seoul (expecting rejection)\n[UTC_DATE::2026-12-27T09:34:15.552460+00:00] ℹ️  Screenshot: .screenshots/PASS_dda271a3.png\n[UTC_DATE::2026-12-27T09:34:15.555519+00:00] 🛑  Geographic impossibility accepted — same-day remote-facility booking not rejected\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/confirmation.py\", line 23, in unwrapped\n    return p.verify_rejected(gap=gap, message=message)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"src/pages/confirmation.py\", line 116, in verify_rejected\n    raise gap(message)\nlib.errors.OverlappingBookingAcceptedError: CURA confirmed Tokyo and Seoul on the same day\n\n[UTC_DATE::2026-12-27T09:34:15.612723+00:00] ℹ️  Screenshot: .screenshots/FAIL_18b9029b_1.png\n[UTC_DATE::2026-12-27T09:34:16.046496+00:00] ℹ️  Screenshot: .screenshots/FAIL_8bf8daa5_2.png\n[UTC_DATE::2026-12-27T09:34:16.456355+00:00] ℹ️  Screenshot: .screenshots/FAIL_968b7ec9_3.png\n[UTC_DATE::2026-12-27T09:34:16.864526+00:00] ℹ️  Screenshot: .screenshots/FAIL_01cdd034_4.png\n"
                 }
-              ]
+              ],
+              "expected": "Second booking refused: another facility is already booked that day",
+              "actual": "Tokyo and Seoul both confirmed for the same day"
             },
             {
               "name": "Appointments - Saturation (5 rapid-fire bookings same facility)",
@@ -3187,7 +3243,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:14.503837+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:14.796656+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:15.322354+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:15.324024+00:00] ✅  Opened appointment form (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:15.464574+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 29/03/2027\n[UTC_DATE::2026-12-27T09:34:15.511498+00:00] ✅  Submitted booking (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.024917+00:00] ✅  Booking confirmed (29/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.143577+00:00] ✅  Opened appointment form (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.284495+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 30/03/2027\n[UTC_DATE::2026-12-27T09:34:16.292985+00:00] ✅  Submitted booking (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.799440+00:00] ✅  Booking confirmed (30/03/2027)\n[UTC_DATE::2026-12-27T09:34:16.908632+00:00] ✅  Opened appointment form (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.050246+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 31/03/2027\n[UTC_DATE::2026-12-27T09:34:17.064801+00:00] ✅  Submitted booking (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.574849+00:00] ✅  Booking confirmed (31/03/2027)\n[UTC_DATE::2026-12-27T09:34:17.691488+00:00] ✅  Opened appointment form (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:17.830849+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 01/04/2027\n[UTC_DATE::2026-12-27T09:34:17.957326+00:00] ✅  Submitted booking (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:17.962361+00:00] ✅  Booking confirmed (01/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.072239+00:00] ✅  Opened appointment form (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.213753+00:00] ✅  Filled booking: Hongkong CURA Healthcare Center / 02/04/2027\n[UTC_DATE::2026-12-27T09:34:18.227045+00:00] ✅  Submitted booking (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.739567+00:00] ✅  Booking confirmed (02/04/2027)\n[UTC_DATE::2026-12-27T09:34:18.933047+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:18.935097+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:18.955895+00:00] ✅  All 5 bookings recorded — every booked date present in history; no per-session rate limit\n[UTC_DATE::2026-12-27T09:34:19.132345+00:00] ℹ️  Screenshot: .screenshots/PASS_6ceebf65.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -3274,7 +3332,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:26.399831+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.522435+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:27.038624+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:27.192623+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:27.195249+00:00] ✅  History page accessible: section #history present\n[UTC_DATE::2026-12-27T09:34:27.265373+00:00] ℹ️  Screenshot: .screenshots/PASS_70720077.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[COPY 1] History - Empty state on fresh login (REQ-HIST-4)",
@@ -3392,7 +3452,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:26.534030+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.849261+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:26.852074+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:26.973947+00:00] ✅  Navigated to history page\n[UTC_DATE::2026-12-27T09:34:26.975472+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:26.982716+00:00] ✅  Empty state confirmed: no appointments, button present\n[UTC_DATE::2026-12-27T09:34:27.159911+00:00] ℹ️  Screenshot: .screenshots/PASS_9aea065e.png\n[UTC_DATE::2026-12-27T09:34:27.308988+00:00] ✅  Clicked 'Go to Homepage'\n[UTC_DATE::2026-12-27T09:34:27.311299+00:00] ✅  Homepage reached via empty-history button (REQ-HIST-4)\n[UTC_DATE::2026-12-27T09:34:27.419395+00:00] ℹ️  Screenshot: .screenshots/PASS_1bc4b216.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "History - Empty state on fresh login (REQ-HIST-4)",
@@ -3507,7 +3569,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:26.396322+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:26.521599+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:27.040431+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:27.183120+00:00] ✅  Navigated to history page\n[UTC_DATE::2026-12-27T09:34:27.185556+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:27.201824+00:00] ✅  Empty state confirmed: no appointments, button present\n[UTC_DATE::2026-12-27T09:34:27.335444+00:00] ℹ️  Screenshot: .screenshots/PASS_500f0be0.png\n[UTC_DATE::2026-12-27T09:34:27.477927+00:00] ✅  Clicked 'Go to Homepage'\n[UTC_DATE::2026-12-27T09:34:27.481367+00:00] ✅  Homepage reached via empty-history button (REQ-HIST-4)\n[UTC_DATE::2026-12-27T09:34:27.637071+00:00] ℹ️  Screenshot: .screenshots/PASS_5edd9d59.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -3608,7 +3672,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:34.475812+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.845306+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:34.847601+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:34.965860+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:34.968231+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:34.976324+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.171069+00:00] ℹ️  Screenshot: .screenshots/PASS_8bb3f2b8.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[COPY 1] Profile - Authenticated access",
@@ -3702,7 +3768,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:34.457694+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.543097+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:35.089200+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:35.209505+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:35.213119+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:35.215029+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.290346+00:00] ℹ️  Screenshot: .screenshots/PASS_33615803.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[COPY 2] Profile - Authenticated access",
@@ -3796,7 +3864,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:34.533626+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:34.752837+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:35.263504+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:35.397661+00:00] ✅  Navigated to profile page\n[UTC_DATE::2026-12-27T09:34:35.409781+00:00] ✅  Profile page accessible: section #profile present\n[UTC_DATE::2026-12-27T09:34:35.414509+00:00] ✅  Profile confirmed: no editable fields\n[UTC_DATE::2026-12-27T09:34:35.517174+00:00] ℹ️  Screenshot: .screenshots/PASS_274fc5f3.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -3936,7 +4006,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:42.872888+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:43.135857+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.141812+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.325002+00:00] ✅  Clicked History in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.326467+00:00] ✅  Sidebar History link → history page\n[UTC_DATE::2026-12-27T09:34:43.490860+00:00] ℹ️  Screenshot: .screenshots/PASS_db7e96d0.png\n[UTC_DATE::2026-12-27T09:34:43.674103+00:00] ✅  Clicked Profile in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.676253+00:00] ✅  Sidebar Profile link → profile page\n[UTC_DATE::2026-12-27T09:34:43.739014+00:00] ℹ️  Screenshot: .screenshots/PASS_e923da00.png\n[UTC_DATE::2026-12-27T09:34:43.919165+00:00] ✅  Clicked Home in the sidebar\n[UTC_DATE::2026-12-27T09:34:43.923429+00:00] ✅  Sidebar Home link → homepage\n[UTC_DATE::2026-12-27T09:34:44.190515+00:00] ℹ️  Screenshot: .screenshots/PASS_2df26baa.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Journey - Book Appointment and Verify in History",
@@ -4087,7 +4159,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:42.980117+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:43.030251+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.539270+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.540402+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:34:43.690251+00:00] ✅  Filled form: Hongkong CURA Healthcare Center / Medicare\n[UTC_DATE::2026-12-27T09:34:43.845044+00:00] ✅  Appointment submitted\n[UTC_DATE::2026-12-27T09:34:44.072325+00:00] ℹ️  Screenshot: .screenshots/PASS_18dc1e20.png\n[UTC_DATE::2026-12-27T09:34:44.076944+00:00] ✅  Booking confirmation displayed\n[UTC_DATE::2026-12-27T09:34:44.082847+00:00] ✅  Confirmed facility: Hongkong CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:34:44.247256+00:00] ℹ️  Screenshot: .screenshots/PASS_40eda3b0.png\n[UTC_DATE::2026-12-27T09:34:44.365892+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:44.368494+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:44.420533+00:00] ✅  All booking fields verified in history: Hongkong CURA Healthcare Center\n[UTC_DATE::2026-12-27T09:34:44.517770+00:00] ℹ️  Screenshot: .screenshots/PASS_0caf8ad9.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Journey - History ordered most-recent date first",
@@ -4294,7 +4368,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:42.875289+00:00] ✅  Opened login page\n[UTC_DATE::2026-12-27T09:34:42.930685+00:00] ✅  Submitted login as John Doe\n[UTC_DATE::2026-12-27T09:34:43.438391+00:00] ✅  Login verified\n[UTC_DATE::2026-12-27T09:34:43.439968+00:00] ✅  Opened appointment page\n[UTC_DATE::2026-12-27T09:34:43.532121+00:00] ✅  Filled form: 08/05/2027\n[UTC_DATE::2026-12-27T09:34:43.694684+00:00] ✅  First appointment submitted\n[UTC_DATE::2026-12-27T09:34:43.904117+00:00] ℹ️  Screenshot: .screenshots/PASS_72baec2a.png\n[UTC_DATE::2026-12-27T09:34:43.909466+00:00] ✅  First booking confirmed: 08/05/2027\n[UTC_DATE::2026-12-27T09:34:44.131665+00:00] ℹ️  Screenshot: .screenshots/PASS_a2071a7f.png\n[UTC_DATE::2026-12-27T09:34:44.246941+00:00] ✅  Reopened appointment page\n[UTC_DATE::2026-12-27T09:34:44.337871+00:00] ✅  Filled form: 15/09/2027\n[UTC_DATE::2026-12-27T09:34:44.349871+00:00] ✅  Second appointment submitted\n[UTC_DATE::2026-12-27T09:34:44.453109+00:00] ℹ️  Screenshot: .screenshots/PASS_8eba7760.png\n[UTC_DATE::2026-12-27T09:34:44.471285+00:00] ✅  Second booking confirmed: 15/09/2027\n[UTC_DATE::2026-12-27T09:34:44.595653+00:00] ℹ️  Screenshot: .screenshots/PASS_d3e7bd28.png\n[UTC_DATE::2026-12-27T09:34:44.711673+00:00] ✅  Opened history page\n[UTC_DATE::2026-12-27T09:34:44.713699+00:00] ✅  History section loaded\n[UTC_DATE::2026-12-27T09:34:44.727597+00:00] 🛑  History not ordered most-recent date first\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/history.py\", line 107, in unwrapped\n    return p.verify_date_order_in_history(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        first_in_list=first_in_list, second_in_list=second_in_list\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"src/pages/history.py\", line 187, in verify_date_order_in_history\n    raise HistoryNotSortedByDateError(msg)\nlib.errors.HistoryNotSortedByDateError: History ordering: expected '15/09/2027' before '08/05/2027', got indices 1 vs 0\n\n[UTC_DATE::2026-12-27T09:34:44.811610+00:00] ℹ️  Screenshot: .screenshots/FAIL_7f69d9ce_1.png\n[UTC_DATE::2026-12-27T09:34:45.301022+00:00] ℹ️  Screenshot: .screenshots/FAIL_defab558_2.png\n[UTC_DATE::2026-12-27T09:34:45.730615+00:00] ℹ️  Screenshot: .screenshots/FAIL_9909d79c_3.png\n[UTC_DATE::2026-12-27T09:34:46.173968+00:00] ℹ️  Screenshot: .screenshots/FAIL_09fe906d_4.png\n"
                 }
-              ]
+              ],
+              "expected": "1. 15/09/2027\n2. 08/05/2027",
+              "actual": "1. 08/05/2027\n2. 15/09/2027"
             },
             {
               "name": "Sidebar - Login link routes to the login page",
@@ -4373,7 +4449,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-27T09:34:47.088136+00:00] ✅  Opened the homepage (logged out)\n[UTC_DATE::2026-12-27T09:34:47.096400+00:00] ✅  Homepage loaded — logged out, sidebar ready\n[UTC_DATE::2026-12-27T09:34:47.175985+00:00] ℹ️  Screenshot: .screenshots/PASS_e1fefea4.png\n[UTC_DATE::2026-12-27T09:34:47.395527+00:00] ✅  Clicked Login in the sidebar\n[UTC_DATE::2026-12-27T09:34:47.397425+00:00] ✅  Sidebar Login link → login page\n[UTC_DATE::2026-12-27T09:34:47.463112+00:00] ℹ️  Screenshot: .screenshots/PASS_ee7dc3f3.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }

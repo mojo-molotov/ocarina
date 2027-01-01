@@ -72,7 +72,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:04.374427+00:00] ✅  Opened the homepage!\n[UTC_DATE::2026-12-16T09:18:04.386918+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:18:04.536769+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_3f60529e.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Validate homepage",
@@ -125,7 +127,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:04.385026+00:00] ✅  Opened the homepage!\n[UTC_DATE::2026-12-16T09:18:04.395539+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:18:04.583293+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f8e2c4a5.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[+1] Validate homepage",
@@ -181,7 +185,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:04.392762+00:00] ✅  Opened the homepage!\n[UTC_DATE::2026-12-16T09:18:04.405612+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:18:04.629807+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_0078578f.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -253,7 +259,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:09.028273+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:18:09.072162+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:18:09.235757+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e7e12eb5.png\n[UTC_DATE::2026-12-16T09:18:09.497517+00:00] ✅  Reached the invalid API key error message!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[+1] Fail to enter API key",
@@ -318,7 +326,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:09.245608+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:18:09.401514+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:18:09.608023+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_195b6a0a.png\n[UTC_DATE::2026-12-16T09:18:09.812085+00:00] ✅  Reached the invalid API key error message!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Enter API key",
@@ -430,7 +440,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:18:09.022412+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:18:09.072100+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:18:09.424326+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_91ff8c13.png\n[UTC_DATE::2026-12-16T09:18:26.156050+00:00] ⚠️  Failed to enter the API Key.\nLife: 1/20\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:18:26.211324+00:00] ℹ️  Screenshot: .screenshots/WARNING_a45e7848.png\n[UTC_DATE::2026-12-16T09:18:42.849081+00:00] ⚠️  Failed to enter the API Key.\nLife: 2/20\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:18:42.898632+00:00] ℹ️  Screenshot: .screenshots/WARNING_3f3f689c.png\n[UTC_DATE::2026-12-16T09:18:59.174962+00:00] ℹ️  Entered the API Key. After 3 attempts.\n[UTC_DATE::2026-12-16T09:18:59.176390+00:00] ✅  Entered the API key!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -526,7 +538,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:03.880555+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:05.151880+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:05.286019+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a2b6c298.png\n[UTC_DATE::2026-12-16T09:19:21.611952+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:19:21.612479+00:00] ✅  Connected to the dashboard!\n[UTC_DATE::2026-12-16T09:19:21.627588+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:21.645250+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ec8f537a.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Use the go back to Igoristan button",
@@ -603,7 +617,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:03.880591+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:06.234213+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:06.365038+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_727fccf6.png\n[UTC_DATE::2026-12-16T09:19:23.193584+00:00] ✅  Clicked the 'Back to Igoristan' link!\n[UTC_DATE::2026-12-16T09:19:23.203431+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:19:23.244628+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_9f76afba.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Connect to the dashboard, with OTP",
@@ -767,7 +783,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:03.880621+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:05.698319+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:05.832376+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_4db91b92.png\n[UTC_DATE::2026-12-16T09:19:25.427459+00:00] ℹ️  Reached the OTP screen.\nAfter 1 attempt.\n[UTC_DATE::2026-12-16T09:19:25.428715+00:00] ✅  Filled and confirmed the login form with OTP!\n[UTC_DATE::2026-12-16T09:19:25.439852+00:00] ✅  Verified the OTP screen!\n[UTC_DATE::2026-12-16T09:19:25.440960+00:00] ℹ️  min_utc_date: 2026-12-29 10:14:03.802776+00:00\n[UTC_DATE::2026-12-16T09:19:25.593952+00:00] ℹ️  Found OTP: ******\n[UTC_DATE::2026-12-16T09:19:25.594900+00:00] ℹ️  Username: SacredFigatellu\n[UTC_DATE::2026-12-16T09:19:41.855512+00:00] ℹ️  Escaped the OTP screen.\nAfter 1 attempt.\n[UTC_DATE::2026-12-16T09:19:41.856815+00:00] ✅  Confirmed the OTP code!\n[UTC_DATE::2026-12-16T09:19:41.885277+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:41.906991+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e0ae15e2.png\n[UTC_DATE::2026-12-16T09:19:41.966808+00:00] ✅  Clicked the go to nested page button!\n[UTC_DATE::2026-12-16T09:19:44.263315+00:00] ✅  Verified the dashboard protected page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/nested\n[UTC_DATE::2026-12-16T09:19:44.284564+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_167a29ab.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -966,7 +984,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:48.779023+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:50.051135+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:50.184902+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f8dcba04.png\n[UTC_DATE::2026-12-16T09:19:50.213208+00:00] ✅  Confirmed empty login form!\n[UTC_DATE::2026-12-16T09:19:50.235234+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:50.818290+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:50.836534+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_45cd166d.png\n[UTC_DATE::2026-12-16T09:19:50.850808+00:00] ✅  Confirmed empty login form!\n[UTC_DATE::2026-12-16T09:19:50.872756+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:53.608490+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:53.631137+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_db2980ee.png\n[UTC_DATE::2026-12-16T09:19:53.650735+00:00] ✅  Confirmed empty login form!\n[UTC_DATE::2026-12-16T09:19:53.679768+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:56.410897+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:56.427182+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_c7a1f30d.png\n[UTC_DATE::2026-12-16T09:19:56.439999+00:00] ✅  Confirmed empty login form!\n[UTC_DATE::2026-12-16T09:19:56.461285+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:57.585828+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:57.601906+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f23944ef.png\n[UTC_DATE::2026-12-16T09:19:57.616910+00:00] ✅  Confirmed empty login form!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "No page change when pushing login form without username",
@@ -1160,7 +1180,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:48.771927+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:51.655832+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:51.788953+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_04405734.png\n[UTC_DATE::2026-12-16T09:19:51.879217+00:00] ✅  Confirmed login form without login!\n[UTC_DATE::2026-12-16T09:19:51.906349+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:54.088005+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:54.103930+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_cdbabf1f.png\n[UTC_DATE::2026-12-16T09:19:54.122350+00:00] ✅  Confirmed login form without login!\n[UTC_DATE::2026-12-16T09:19:54.143423+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:55.250182+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:55.268592+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2becdf19.png\n[UTC_DATE::2026-12-16T09:19:55.289207+00:00] ✅  Confirmed login form without login!\n[UTC_DATE::2026-12-16T09:19:55.312938+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:56.984944+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:57.003871+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a9b0a12a.png\n[UTC_DATE::2026-12-16T09:19:57.022612+00:00] ✅  Confirmed login form without login!\n[UTC_DATE::2026-12-16T09:19:57.047211+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:57.615830+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:57.631539+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e0952f69.png\n[UTC_DATE::2026-12-16T09:19:57.648618+00:00] ✅  Confirmed login form without login!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "No page change when pushing login form without password",
@@ -1354,7 +1376,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:48.778992+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:50.051090+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:50.321091+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a33f9cdf.png\n[UTC_DATE::2026-12-16T09:19:50.351865+00:00] ✅  Confirmed login form without password!\n[UTC_DATE::2026-12-16T09:19:50.372038+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:52.024487+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:52.041267+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_b7260f91.png\n[UTC_DATE::2026-12-16T09:19:52.062471+00:00] ✅  Confirmed login form without password!\n[UTC_DATE::2026-12-16T09:19:52.084300+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:53.735373+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:53.752186+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_5e6e7f9b.png\n[UTC_DATE::2026-12-16T09:19:53.773932+00:00] ✅  Confirmed login form without password!\n[UTC_DATE::2026-12-16T09:19:53.805876+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:56.015078+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:56.035793+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8e770dd0.png\n[UTC_DATE::2026-12-16T09:19:56.054316+00:00] ✅  Confirmed login form without password!\n[UTC_DATE::2026-12-16T09:19:56.076847+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:19:58.258694+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:19:58.274590+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_de58857a.png\n[UTC_DATE::2026-12-16T09:19:58.294337+00:00] ✅  Confirmed login form without password!\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "An error message is displayed on login fail",
@@ -1431,7 +1455,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:59.468869+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:00.134163+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:00.281900+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ddca1ade.png\n[UTC_DATE::2026-12-16T09:20:00.350190+00:00] ✅  Connected to the dashboard!\n[UTC_DATE::2026-12-16T09:20:00.357879+00:00] ✅  Found the invalid creds error message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:00.377647+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_cd6a3678.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Can't access the protected page without OTP (using the UI)",
@@ -1637,7 +1663,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:19:59.893576+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:01.022777+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:01.228560+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_1bc4f546.png\n[UTC_DATE::2026-12-16T09:20:17.476788+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:20:17.477127+00:00] ✅  Connected to the dashboard!\n[UTC_DATE::2026-12-16T09:20:17.486939+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.500545+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_c8b68276.png\n[UTC_DATE::2026-12-16T09:20:17.558961+00:00] ✅  Clicked on the go-to-nested-page button!\n[UTC_DATE::2026-12-16T09:20:17.563299+00:00] ✅  Found the missing OTP auth message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.576479+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8fac63cf.png\n[UTC_DATE::2026-12-16T09:20:17.633903+00:00] ✅  Clicked on the go-to-nested-page button!\n[UTC_DATE::2026-12-16T09:20:17.638221+00:00] ✅  Found the missing OTP auth message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.650750+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f69bbd53.png\n[UTC_DATE::2026-12-16T09:20:17.707787+00:00] ✅  Clicked on the go-to-nested-page button!\n[UTC_DATE::2026-12-16T09:20:17.712065+00:00] ✅  Found the missing OTP auth message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.724096+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_52a1e52f.png\n[UTC_DATE::2026-12-16T09:20:17.781099+00:00] ✅  Clicked on the go-to-nested-page button!\n[UTC_DATE::2026-12-16T09:20:17.785531+00:00] ✅  Found the missing OTP auth message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.797050+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_afdb828f.png\n[UTC_DATE::2026-12-16T09:20:17.853986+00:00] ✅  Clicked on the go-to-nested-page button!\n[UTC_DATE::2026-12-16T09:20:17.858974+00:00] ✅  Found the missing OTP auth message!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.874426+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_529da9bc.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Can't access the protected page without login (using URL)",
@@ -1786,7 +1814,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:02.392951+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:04.640389+00:00] ✅  Verified the dashboard login page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:04.773606+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_92be5855.png\n[UTC_DATE::2026-12-16T09:20:04.799071+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:07.030022+00:00] ✅  Verified the dashboard login page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:07.048181+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_823c220f.png\n[UTC_DATE::2026-12-16T09:20:07.072312+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:11.485596+00:00] ✅  Verified the dashboard login page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:11.505533+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_27f0550f.png\n[UTC_DATE::2026-12-16T09:20:11.534360+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:16.471521+00:00] ✅  Verified the dashboard login page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:16.491268+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_0f8c55aa.png\n[UTC_DATE::2026-12-16T09:20:16.513484+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:21.985465+00:00] ✅  Verified the dashboard login page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:22.004940+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_80e83fc8.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Can't access the protected page without OTP (using the URL)",
@@ -1992,7 +2022,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:00.377728+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:00.957325+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:01.095802+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ab9ee9b5.png\n[UTC_DATE::2026-12-16T09:20:17.360923+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:20:17.362207+00:00] ✅  Connected to the dashboard!\n[UTC_DATE::2026-12-16T09:20:17.385204+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:17.406618+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_c3d26433.png\n[UTC_DATE::2026-12-16T09:20:17.448785+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:19.235199+00:00] ✅  Verified the dashboard welcome page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:19.251495+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_abf63346.png\n[UTC_DATE::2026-12-16T09:20:19.276094+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:22.556449+00:00] ✅  Verified the dashboard welcome page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:22.569567+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2af5d820.png\n[UTC_DATE::2026-12-16T09:20:22.594721+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:28.052572+00:00] ✅  Verified the dashboard welcome page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:28.070449+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ec000731.png\n[UTC_DATE::2026-12-16T09:20:28.096326+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:30.857828+00:00] ✅  Verified the dashboard welcome page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:30.874741+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e8d90761.png\n[UTC_DATE::2026-12-16T09:20:30.897922+00:00] ✅  Entered dashboard protected page URL directly!\n[UTC_DATE::2026-12-16T09:20:35.269850+00:00] ✅  Verified the dashboard welcome page: the user has been redirected!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard\n[UTC_DATE::2026-12-16T09:20:35.287226+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ca867859.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -2083,7 +2115,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:39.638289+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:40.228613+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:40.361220+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_dbaedd93.png\n[UTC_DATE::2026-12-16T09:20:56.670669+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:20:56.671073+00:00] ✅  Connected to the dashboard as NoSicilianAllowed!\n[UTC_DATE::2026-12-16T09:20:56.685010+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:56.701192+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2ed46de2.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - any",
@@ -2169,7 +2203,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:39.638248+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:41.860144+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:41.991722+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8b3bb0e6.png\n[UTC_DATE::2026-12-16T09:20:58.291230+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:20:58.291588+00:00] ✅  Connected to the dashboard as any!\n[UTC_DATE::2026-12-16T09:20:58.303537+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:58.318898+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_1bea1c74.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - Napoleon",
@@ -2255,7 +2291,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:39.708979+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:42.454238+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:42.585705+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_c282fce5.png\n[UTC_DATE::2026-12-16T09:20:58.894558+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:20:58.894971+00:00] ✅  Connected to the dashboard as Napoleon!\n[UTC_DATE::2026-12-16T09:20:58.907396+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:58.922677+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_70d63f30.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - anonymous",
@@ -2341,7 +2379,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:20:58.338348+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:20:59.453074+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:20:59.592934+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_6eded485.png\n[UTC_DATE::2026-12-16T09:21:15.853348+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:21:15.853669+00:00] ✅  Connected to the dashboard as anonymous!\n[UTC_DATE::2026-12-16T09:21:15.865046+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:21:15.879492+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_1716606f.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Login - TheEmpire",
@@ -2366,7 +2406,9 @@
                   "cause": "app_or_test",
                   "error_type": "TransientError",
                   "error_message": "The welcome page did not appear",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:21:00.001372+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:21:00.564011+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:21:16.955901+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:21:16.956351+00:00] ✅  Connected to the dashboard as TheEmpire!\n[UTC_DATE::2026-12-16T09:21:35.261988+00:00] 🛑  Failed to verify the dashboard welcome page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/dashboard/welcome.py\", line 36, in verify\n    raise TransientError(message)\nlib.custom_errors.transient_error.TransientError: The welcome page did not appear\n\n[UTC_DATE::2026-12-16T09:21:35.261988+00:00] ⚠️  Login - TheEmpire -- Test died! Life: 1/9\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:21:00.001372+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:21:00.564011+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:21:16.955901+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:21:16.956351+00:00] ✅  Connected to the dashboard as TheEmpire!\n[UTC_DATE::2026-12-16T09:21:35.261988+00:00] 🛑  Failed to verify the dashboard welcome page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/dashboard/welcome.py\", line 36, in verify\n    raise TransientError(message)\nlib.custom_errors.transient_error.TransientError: The welcome page did not appear\n\n[UTC_DATE::2026-12-16T09:21:35.261988+00:00] ⚠️  Login - TheEmpire -- Test died! Life: 1/9\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -2501,7 +2543,9 @@
                   "attempt": 2,
                   "text": "[UTC_DATE::2026-12-16T09:21:36.094740+00:00] ✅  Opened the dashboard login page!\n[UTC_DATE::2026-12-16T09:21:36.657333+00:00] ✅  Verified the dashboard login page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:21:36.789654+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_55492ae7.png\n[UTC_DATE::2026-12-16T09:21:53.049093+00:00] ℹ️  Connected to the dashboard, without OTP. After 1 attempt.\n[UTC_DATE::2026-12-16T09:21:53.049813+00:00] ✅  Connected to the dashboard as TheEmpire!\n[UTC_DATE::2026-12-16T09:21:53.068661+00:00] ✅  Verified the dashboard welcome page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/dashboard/\n[UTC_DATE::2026-12-16T09:21:53.085784+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_0c2ec63d.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -2606,7 +2650,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:21:58.104546+00:00] ✅  Opened the random loaders page!\n[UTC_DATE::2026-12-16T09:21:58.124544+00:00] ✅  Verified the random loaders page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-loaders/\n[UTC_DATE::2026-12-16T09:21:58.265409+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_4218fd14.png\n[UTC_DATE::2026-12-16T09:22:03.251484+00:00] ✅  All random elements loaded successfully!\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-loaders/\n[UTC_DATE::2026-12-16T09:22:03.320013+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_7a7c45cd.png\n[UTC_DATE::2026-12-16T09:22:19.599638+00:00] ✅  Clicked on the 'Back to Igoristan' button!\n[UTC_DATE::2026-12-16T09:22:19.616295+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:22:19.665534+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e0820d9e.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Random Loaders page full load + use the go back to Igoristan button",
@@ -2698,7 +2744,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:21:58.246196+00:00] ✅  Opened the random loaders page!\n[UTC_DATE::2026-12-16T09:21:58.286552+00:00] ✅  Verified the random loaders page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-loaders/\n[UTC_DATE::2026-12-16T09:21:58.446405+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8bd006ce.png\n[UTC_DATE::2026-12-16T09:22:03.808116+00:00] ✅  All random elements loaded successfully!\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-loaders/\n[UTC_DATE::2026-12-16T09:22:03.870054+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_95a99cd4.png\n[UTC_DATE::2026-12-16T09:22:20.152767+00:00] ✅  Clicked on the 'Back to Igoristan' button!\n[UTC_DATE::2026-12-16T09:22:20.158532+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:22:20.195986+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2988eeaa.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Random error page render",
@@ -2723,7 +2771,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 500 | Igoristan",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:21:57.965106+00:00] ✅  Opened the random error page!\n[UTC_DATE::2026-12-16T09:22:14.344124+00:00] 🛑  Failed to verify the random error page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-error\nTraceback (most recent call last):\n  File \"src/pages/random_error.py\", line 41, in verify\n    WebDriverWait(self._driver, timeout).until(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        ec.title_contains(expected_title_needle)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \".venv/lib/python3.14/site-packages/selenium/webdriver/support/wait.py\", line 121, in until\n    raise TimeoutException(message, screen, stacktrace)\nselenium.common.exceptions.TimeoutException: Message: \n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/actions/random_error.py\", line 16, in verify_random_error_page\n    return p.verify()\n           ~~~~~~~~^^\n  File \"src/pages/random_error.py\", line 45, in verify\n    raise PageVerificationError from exc\nocarina.custom_errors.test_framework.pages.PageVerificationError\n\nThe above exception was the direct cause of the following exception:\n\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:21:57.965106+00:00] ✅  Opened the random error page!\n[UTC_DATE::2026-12-16T09:22:14.344124+00:00] 🛑  Failed to verify the random error page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-error\nTraceback (most recent call last):\n  File \"src/pages/random_error.py\", line 41, in verify\n    WebDriverWait(self._driver, timeout).until(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        ec.title_contains(expected_title_needle)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \".venv/lib/python3.14/site-packages/selenium/webdriver/support/wait.py\", line 121, in until\n    raise TimeoutException(message, screen, stacktrace)\nselenium.common.exceptions.TimeoutException: Message: \n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/actions/random_error.py\", line 16, in verify_random_error_page\n    return p.verify()\n           ~~~~~~~~^^\n  File \"src/pages/random_error.py\", line 45, in verify\n    raise PageVerificationError from exc\nocarina.custom_errors.test_framework.pages.PageVerificationError\n\nThe above exception was the direct cause of the following exception:\n\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n",
+                  "expected": null,
+                  "actual": null
                 },
                 {
                   "attempt": 2,
@@ -2732,7 +2782,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 500 | Igoristan",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:17.438525+00:00] ✅  Opened the random error page!\n[UTC_DATE::2026-12-16T09:22:33.854682+00:00] 🛑  Failed to verify the random error page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-error\nTraceback (most recent call last):\n  File \"src/pages/random_error.py\", line 41, in verify\n    WebDriverWait(self._driver, timeout).until(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        ec.title_contains(expected_title_needle)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \".venv/lib/python3.14/site-packages/selenium/webdriver/support/wait.py\", line 121, in until\n    raise TimeoutException(message, screen, stacktrace)\nselenium.common.exceptions.TimeoutException: Message: \n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/actions/random_error.py\", line 16, in verify_random_error_page\n    return p.verify()\n           ~~~~~~~~^^\n  File \"src/pages/random_error.py\", line 45, in verify\n    raise PageVerificationError from exc\nocarina.custom_errors.test_framework.pages.PageVerificationError\n\nThe above exception was the direct cause of the following exception:\n\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:17.438525+00:00] ✅  Opened the random error page!\n[UTC_DATE::2026-12-16T09:22:33.854682+00:00] 🛑  Failed to verify the random error page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-error\nTraceback (most recent call last):\n  File \"src/pages/random_error.py\", line 41, in verify\n    WebDriverWait(self._driver, timeout).until(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        ec.title_contains(expected_title_needle)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \".venv/lib/python3.14/site-packages/selenium/webdriver/support/wait.py\", line 121, in until\n    raise TimeoutException(message, screen, stacktrace)\nselenium.common.exceptions.TimeoutException: Message: \n\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/lib/connectors/test_steps/actions/random_error.py\", line 16, in verify_random_error_page\n    return p.verify()\n           ~~~~~~~~^^\n  File \"src/pages/random_error.py\", line 45, in verify\n    raise PageVerificationError from exc\nocarina.custom_errors.test_framework.pages.PageVerificationError\n\nThe above exception was the direct cause of the following exception:\n\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -2843,7 +2895,9 @@
                   "attempt": 3,
                   "text": "[UTC_DATE::2026-12-16T09:22:37.837632+00:00] ✅  Opened the random error page!\n[UTC_DATE::2026-12-16T09:22:38.386315+00:00] ✅  Verified the random error page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/random-error\n[UTC_DATE::2026-12-16T09:22:38.403199+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_afbab00a.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -2904,7 +2958,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:22:42.839316+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:42.934036+00:00] ✅  Test OK - CORS\nCurrent URL: https://mojo-molotov.github.io/igoristan/madness/\n[UTC_DATE::2026-12-16T09:22:43.247072+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ab2f98b5.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Madness page render",
@@ -2929,7 +2985,9 @@
                   "cause": "infra_crash",
                   "error_type": "InvalidSessionIdException",
                   "error_message": "Message: Tried to run command without establishing a connection",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:42.707801+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:45.729496+00:00] 🛑  The browser stopped during the step\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/madness.py\", line 29, in verify\n    title = self._driver.title\nselenium.common.exceptions.InvalidSessionIdException: Message: Tried to run command without establishing a connection\n\n[UTC_DATE::2026-12-16T09:22:45.729496+00:00] ⚠️  Madness page render -- Test died! Life: 1/9\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:42.707801+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:45.729496+00:00] 🛑  The browser stopped during the step\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/madness.py\", line 29, in verify\n    title = self._driver.title\nselenium.common.exceptions.InvalidSessionIdException: Message: Tried to run command without establishing a connection\n\n[UTC_DATE::2026-12-16T09:22:45.729496+00:00] ⚠️  Madness page render -- Test died! Life: 1/9\n",
+                  "expected": null,
+                  "actual": null
                 },
                 {
                   "attempt": 2,
@@ -2938,7 +2996,9 @@
                   "cause": "infra_crash",
                   "error_type": "InvalidSessionIdException",
                   "error_message": "Message: Tried to run command without establishing a connection",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:46.617401+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:49.639096+00:00] 🛑  The browser stopped during the step\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/madness.py\", line 29, in verify\n    title = self._driver.title\nselenium.common.exceptions.InvalidSessionIdException: Message: Tried to run command without establishing a connection\n\n[UTC_DATE::2026-12-16T09:22:49.639096+00:00] ⚠️  Madness page render -- Test died! Life: 2/9\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:46.617401+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:49.639096+00:00] 🛑  The browser stopped during the step\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/madness.py\", line 29, in verify\n    title = self._driver.title\nselenium.common.exceptions.InvalidSessionIdException: Message: Tried to run command without establishing a connection\n\n[UTC_DATE::2026-12-16T09:22:49.639096+00:00] ⚠️  Madness page render -- Test died! Life: 2/9\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -3049,7 +3109,9 @@
                   "attempt": 3,
                   "text": "[UTC_DATE::2026-12-16T09:22:50.526501+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:22:51.094406+00:00] ✅  Test OK - CORS\nCurrent URL: https://mojo-molotov.github.io/igoristan/madness/\n[UTC_DATE::2026-12-16T09:22:51.501045+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_decc99c4.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "DSED page render",
@@ -3074,7 +3136,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 500 | Igoristan",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:42.876494+00:00] ✅  Opened the DSED page!\n[UTC_DATE::2026-12-16T09:22:59.121609+00:00] 🛑  Failed to verify the DSED page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/donkey_sausage_eater_detector.py\", line 44, in verify\n    raise HttpErrorPageReachedError(title)\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n\n[UTC_DATE::2026-12-16T09:22:59.121609+00:00] ⚠️  DSED page render -- Test died! Life: 1/9\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:22:42.876494+00:00] ✅  Opened the DSED page!\n[UTC_DATE::2026-12-16T09:22:59.121609+00:00] 🛑  Failed to verify the DSED page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/donkey_sausage_eater_detector.py\", line 44, in verify\n    raise HttpErrorPageReachedError(title)\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n\n[UTC_DATE::2026-12-16T09:22:59.121609+00:00] ⚠️  DSED page render -- Test died! Life: 1/9\n",
+                  "expected": null,
+                  "actual": null
                 },
                 {
                   "attempt": 2,
@@ -3083,7 +3147,9 @@
                   "cause": "app_or_test",
                   "error_type": "HttpErrorPageReachedError",
                   "error_message": "HTTP error page: 500 | Igoristan",
-                  "log_excerpt": "[UTC_DATE::2026-12-16T09:23:00.178094+00:00] ✅  Opened the DSED page!\n[UTC_DATE::2026-12-16T09:23:16.423209+00:00] 🛑  Failed to verify the DSED page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/donkey_sausage_eater_detector.py\", line 44, in verify\n    raise HttpErrorPageReachedError(title)\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n\n[UTC_DATE::2026-12-16T09:23:16.423209+00:00] ⚠️  DSED page render -- Test died! Life: 2/9\n"
+                  "log_excerpt": "[UTC_DATE::2026-12-16T09:23:00.178094+00:00] ✅  Opened the DSED page!\n[UTC_DATE::2026-12-16T09:23:16.423209+00:00] 🛑  Failed to verify the DSED page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/donkey_sausage_eater_detector.py\", line 44, in verify\n    raise HttpErrorPageReachedError(title)\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n\n[UTC_DATE::2026-12-16T09:23:16.423209+00:00] ⚠️  DSED page render -- Test died! Life: 2/9\n",
+                  "expected": null,
+                  "actual": null
                 }
               ],
               "warnings": [
@@ -3187,7 +3253,9 @@
                   "attempt": 3,
                   "text": "[UTC_DATE::2026-12-16T09:23:17.479694+00:00] ✅  Opened the DSED page!\n[UTC_DATE::2026-12-16T09:23:22.067676+00:00] 🛑  Failed to verify the DSED page...\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector/\nTraceback (most recent call last):\n  File \".venv/lib/python3.14/site-packages/ocarina/dsl/testing_with_railway/constructors/create_act.py\", line 104, in run_action\n    result_pom = action(pom)\n  File \"src/pages/donkey_sausage_eater_detector.py\", line 44, in verify\n    raise HttpErrorPageReachedError(title)\nlib.custom_errors.http.HttpErrorPageReachedError: HTTP error page: 500 | Igoristan\n\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -3300,7 +3368,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:23:34.505767+00:00] ✅  Opened the chaotic form page!\n[UTC_DATE::2026-12-16T09:23:34.525746+00:00] ✅  Verified the chaotic form page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:23:34.677816+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_b9702a4e.png\n[UTC_DATE::2026-12-16T09:24:07.362732+00:00] ℹ️  Sent the form. After 1 attempt.\n[UTC_DATE::2026-12-16T09:24:07.365839+00:00] ✅  Sent the chaotic form!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:24:07.393790+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_b19c1c43.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[+2] Send the chaotic form",
@@ -3390,7 +3460,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:23:34.423317+00:00] ✅  Opened the chaotic form page!\n[UTC_DATE::2026-12-16T09:23:34.442897+00:00] ✅  Verified the chaotic form page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:23:34.490260+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_23e99f7c.png\n[UTC_DATE::2026-12-16T09:24:11.799412+00:00] ℹ️  Sent the form. After 1 attempt.\n[UTC_DATE::2026-12-16T09:24:11.802033+00:00] ✅  Sent the chaotic form!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:24:11.827056+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f1ac4ec0.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Send the chaotic form",
@@ -3498,7 +3570,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:23:34.423680+00:00] ✅  Opened the chaotic form page!\n[UTC_DATE::2026-12-16T09:23:34.447133+00:00] ✅  Verified the chaotic form page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:23:34.535284+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a0f66b8d.png\n[UTC_DATE::2026-12-16T09:24:35.357829+00:00] ⚠️  Failed to send the form.\nLife: 1/10\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:24:35.398632+00:00] ℹ️  Screenshot: .screenshots/WARNING_06e766a5.png\n[UTC_DATE::2026-12-16T09:24:38.662814+00:00] ℹ️  Sent the form. After 2 attempts.\n[UTC_DATE::2026-12-16T09:24:38.666991+00:00] ✅  Sent the chaotic form!\nCurrent URL: https://mojo-molotov.github.io/igoristan/chaotic-form/\n[UTC_DATE::2026-12-16T09:24:38.701341+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_0e05220a.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -3607,7 +3681,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:24:43.738839+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:24:44.323618+00:00] ✅  Verified the CORS page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/madness/\n[UTC_DATE::2026-12-16T09:24:44.921003+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_92891107.png\n[UTC_DATE::2026-12-16T09:24:44.990040+00:00] ✅  Clicked on the 'Use API anyway' button!\n[UTC_DATE::2026-12-16T09:24:45.007346+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon\n[UTC_DATE::2026-12-16T09:24:45.047411+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2ade4835.png\n[UTC_DATE::2026-12-16T09:25:01.317290+00:00] ✅  Clicked on the 'go back to Igoristan' link...\n[UTC_DATE::2026-12-16T09:25:01.362274+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:25:01.434340+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_88b4c5be.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Traverse random pages",
@@ -3708,7 +3784,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:24:43.612675+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:24:44.200033+00:00] ✅  Verified the CORS page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/madness/\n[UTC_DATE::2026-12-16T09:24:44.618006+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_188ab692.png\n[UTC_DATE::2026-12-16T09:24:44.692045+00:00] ✅  Clicked on the 'Use API anyway' button!\n[UTC_DATE::2026-12-16T09:24:44.803487+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon\n[UTC_DATE::2026-12-16T09:24:44.956108+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_d4b3a439.png\n[UTC_DATE::2026-12-16T09:25:01.229218+00:00] ✅  Clicked on the 'go back to Igoristan' link...\n[UTC_DATE::2026-12-16T09:25:01.245438+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:25:01.290966+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_21c8efc3.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[+1] Traverse random pages",
@@ -3812,7 +3890,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:24:43.594981+00:00] ✅  Opened the madness page!\n[UTC_DATE::2026-12-16T09:24:49.124557+00:00] ✅  Verified the This is Bastia page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/madness/\n[UTC_DATE::2026-12-16T09:24:49.303323+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_7d5c9151.png\n[UTC_DATE::2026-12-16T09:24:49.374758+00:00] ✅  Clicked on the 'Invader Detector' button!\n[UTC_DATE::2026-12-16T09:25:21.795084+00:00] ✅  Verified the IDS bypassed page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/donkey-sausage-eater-detector\n[UTC_DATE::2026-12-16T09:25:21.844061+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_794f62b6.png\n[UTC_DATE::2026-12-16T09:25:38.177827+00:00] ✅  Clicked on the 'go back to Igoristan' link!\n[UTC_DATE::2026-12-16T09:25:38.195118+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:25:38.251549+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_9f7512b6.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -3935,7 +4015,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:25:45.113331+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:25:45.124928+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:25:45.775200+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_83e1e654.png\n[UTC_DATE::2026-12-16T09:25:45.802964+00:00] ✅  Added images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:25:46.479681+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_fd675841.png\n[UTC_DATE::2026-12-16T09:25:46.605938+00:00] ✅  Clicked on the upload button!\n[UTC_DATE::2026-12-16T09:25:47.026880+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_453ff6fb.png\n[UTC_DATE::2026-12-16T09:25:47.091167+00:00] ✅  Clicked on the upload confirm button!\n[UTC_DATE::2026-12-16T09:25:47.386413+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2976c1c7.png\n[UTC_DATE::2026-12-16T09:26:06.326385+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:06.464203+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_dc8c72dc.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Upload some files, also playing with the upload cancel button",
@@ -4093,7 +4175,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:25:44.880231+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:25:44.885466+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:25:45.528516+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2de55674.png\n[UTC_DATE::2026-12-16T09:25:45.555598+00:00] ✅  Added image to the sacred upload form!\n[UTC_DATE::2026-12-16T09:25:46.125832+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_c478f5e1.png\n[UTC_DATE::2026-12-16T09:25:46.199777+00:00] ✅  Clicked on the upload button!\n[UTC_DATE::2026-12-16T09:25:46.870725+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a0046199.png\n[UTC_DATE::2026-12-16T09:25:46.933298+00:00] ✅  Clicked on the upload cancel button!\n[UTC_DATE::2026-12-16T09:25:47.199248+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_4076a82d.png\n[UTC_DATE::2026-12-16T09:25:47.218280+00:00] ✅  Added image to the sacred upload form!\n[UTC_DATE::2026-12-16T09:25:47.514020+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_7ba4fef5.png\n[UTC_DATE::2026-12-16T09:25:47.580299+00:00] ✅  Clicked on the upload button!\n[UTC_DATE::2026-12-16T09:25:47.746765+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_ee98cdce.png\n[UTC_DATE::2026-12-16T09:25:47.815904+00:00] ✅  Clicked on the upload confirm button!\n[UTC_DATE::2026-12-16T09:25:47.958707+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f7fbfdb3.png\n[UTC_DATE::2026-12-16T09:26:07.448964+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:07.601040+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_cb2696fc.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Use the go back to Igoristan button",
@@ -4170,7 +4254,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:26:09.107030+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:26:09.248322+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:26:09.555474+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_59a7bf5a.png\n[UTC_DATE::2026-12-16T09:26:25.851362+00:00] ✅  Clicked the 'Back to Igoristan' link!\n[UTC_DATE::2026-12-16T09:26:25.862242+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:26:25.924700+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e3b68b60.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Upload some files, also playing with the delete image buttons",
@@ -4463,7 +4549,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:25:44.877329+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:25:44.882456+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:25:45.232865+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8d075450.png\n[UTC_DATE::2026-12-16T09:25:45.264528+00:00] ✅  Added image to the sacred upload form!\n[UTC_DATE::2026-12-16T09:25:45.997038+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_d2dde89a.png\n[UTC_DATE::2026-12-16T09:25:46.073132+00:00] ✅  Deleted the 1st image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:25:46.724641+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_f909843b.png\n[UTC_DATE::2026-12-16T09:26:02.928300+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:03.062702+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_64fdd804.png\n[UTC_DATE::2026-12-16T09:26:03.073029+00:00] ✅  Added 2 images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:03.239158+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_dafc64dc.png\n[UTC_DATE::2026-12-16T09:26:03.302267+00:00] ✅  Deleted the 2nd image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:03.455189+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_725a17a1.png\n[UTC_DATE::2026-12-16T09:26:03.514222+00:00] ✅  Deleted the 1st image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:03.631473+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_d1fd1f35.png\n[UTC_DATE::2026-12-16T09:26:19.836777+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:20.040766+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_831ced0b.png\n[UTC_DATE::2026-12-16T09:26:20.051943+00:00] ✅  Added 3 images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:20.266178+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_2cd62832.png\n[UTC_DATE::2026-12-16T09:26:20.329308+00:00] ✅  Deleted the 3rd image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:20.565927+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_3fa8e56c.png\n[UTC_DATE::2026-12-16T09:26:20.631885+00:00] ✅  Deleted the 2nd image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:20.805376+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_8877af50.png\n[UTC_DATE::2026-12-16T09:26:20.867692+00:00] ✅  Deleted the 1st image of the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:21.107274+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_bd11af1d.png\n[UTC_DATE::2026-12-16T09:26:37.318943+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:37.482561+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_da5fd323.png\n[UTC_DATE::2026-12-16T09:26:37.501615+00:00] ✅  Added 4 images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:26:37.708457+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_93918043.png\n[UTC_DATE::2026-12-16T09:26:37.772385+00:00] ✅  Clicked on the upload button!\n[UTC_DATE::2026-12-16T09:26:37.997528+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a7e2cff4.png\n[UTC_DATE::2026-12-16T09:26:38.064255+00:00] ✅  Clicked on the upload confirm button!\n[UTC_DATE::2026-12-16T09:26:38.310921+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_fd84c3ae.png\n[UTC_DATE::2026-12-16T09:26:57.259436+00:00] ✅  The dropzone is empty!\n[UTC_DATE::2026-12-16T09:26:57.393602+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_47ccb4ca.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -4493,7 +4581,9 @@
               "screenshots": [],
               "watcher_emissions": [],
               "log": [],
-              "attempt_logs": null
+              "attempt_logs": null,
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Try to put too much files in the dropzone",
@@ -4561,7 +4651,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:05.053728+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:27:05.061944+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:27:05.787673+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_bacf73a0.png\n[UTC_DATE::2026-12-16T09:27:06.084206+00:00] ✅  Added (too much) images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:27:06.406160+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_0393fdc5.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Put 1 file in the dropzone, then try to drop too much files",
@@ -4644,7 +4736,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:05.050118+00:00] ✅  Opened the sacred upload page!\n[UTC_DATE::2026-12-16T09:27:05.057248+00:00] ✅  Verified the sacred upload page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/sacred-upload/\n[UTC_DATE::2026-12-16T09:27:05.326123+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_7b907ae3.png\n[UTC_DATE::2026-12-16T09:27:05.347125+00:00] ✅  Added images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:27:06.010850+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_19a150b4.png\n[UTC_DATE::2026-12-16T09:27:06.270833+00:00] ✅  Added (too much) images to the sacred upload form!\n[UTC_DATE::2026-12-16T09:27:06.623871+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_752a3041.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
@@ -4737,7 +4831,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:13.880487+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:27:13.942092+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:14.340541+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_52e0df59.png\n[UTC_DATE::2026-12-16T09:27:30.630802+00:00] ✅  Clicked on the 'go back to Igoristan' link!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:27:30.669878+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_dcd0c13f.png\n[UTC_DATE::2026-12-16T09:27:30.675495+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:27:30.714673+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_06682487.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Enter the API key then go back to Igoristan",
@@ -4838,7 +4934,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:13.872786+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:27:13.995321+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:14.409001+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_6596e735.png\n[UTC_DATE::2026-12-16T09:27:30.748306+00:00] ℹ️  Entered the API Key. After 1 attempt.\n[UTC_DATE::2026-12-16T09:27:30.748893+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:27:47.036877+00:00] ✅  Clicked on the 'go back to Igoristan' link!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:27:47.155292+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_49a3a464.png\n[UTC_DATE::2026-12-16T09:27:47.161200+00:00] ✅  Verified the homepage!\nCurrent URL: https://mojo-molotov.github.io/igoristan/\n[UTC_DATE::2026-12-16T09:27:47.197820+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_280f875a.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Make a new draw",
@@ -4972,7 +5070,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:32.923061+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:27:32.956425+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:33.129887+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_cad2e1da.png\n[UTC_DATE::2026-12-16T09:27:49.590155+00:00] ℹ️  Entered the API Key. After 1 attempt.\n[UTC_DATE::2026-12-16T09:27:49.590722+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:27:49.619447+00:00] ✅  Verified the Corsicamon main page!\n[UTC_DATE::2026-12-16T09:27:49.700955+00:00] ✅  Entered invalid Corsicamon ID!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:49.790194+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_a5ee1216.png\n[UTC_DATE::2026-12-16T09:27:53.369194+00:00] ℹ️  Made a new draw. After 1 attempt.\n[UTC_DATE::2026-12-16T09:27:53.372720+00:00] ✅  Made a new draw!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:53.463483+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e87e6331.png\n[UTC_DATE::2026-12-16T09:27:53.467463+00:00] ✅  The 'Enter ID' field has been reset after this new draw!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:53.538163+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_01754aa0.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Add Corsicamon",
@@ -5097,7 +5197,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:27:13.859925+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:27:13.932117+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:14.148516+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_548f83e6.png\n[UTC_DATE::2026-12-16T09:27:30.514099+00:00] ℹ️  Entered the API Key. After 1 attempt.\n[UTC_DATE::2026-12-16T09:27:30.514586+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:27:30.543085+00:00] ✅  Verified the Corsicamon main page!\n[UTC_DATE::2026-12-16T09:27:47.017100+00:00] ⚠️  Failed to enter fresh Corsicamon ID.\nLife: 1/30\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:27:47.113036+00:00] ℹ️  Screenshot: .screenshots/WARNING_aabdf7e1.png\n[UTC_DATE::2026-12-16T09:28:05.558723+00:00] ℹ️  Entered the fresh Corsicamon ID. After 2 attempts.\n[UTC_DATE::2026-12-16T09:28:05.566459+00:00] ✅  Added a Corsicamon!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:05.675099+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_55aba87b.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         },
@@ -5197,7 +5299,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:28:09.891630+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:28:09.923961+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:10.226133+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_fb751dea.png\n[UTC_DATE::2026-12-16T09:28:26.497486+00:00] ℹ️  Entered the API Key. After 1 attempt.\n[UTC_DATE::2026-12-16T09:28:26.498586+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:28:26.540317+00:00] ✅  Verified the Corsicamon main page!\n[UTC_DATE::2026-12-16T09:28:26.622520+00:00] ✅  Entered already in draw Corsicamon ID!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:26.703549+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_e077be2b.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "[+1] Fail to add Corsicamon (invalid ID)",
@@ -5295,7 +5399,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:28:10.010298+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:28:10.227266+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:10.418684+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_7ebe4c30.png\n[UTC_DATE::2026-12-16T09:28:26.666044+00:00] ℹ️  Entered the API Key. After 1 attempt.\n[UTC_DATE::2026-12-16T09:28:26.666418+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:28:26.686767+00:00] ✅  Verified the Corsicamon main page!\n[UTC_DATE::2026-12-16T09:28:26.705160+00:00] ✅  Entered invalid Corsicamon ID!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:26.786525+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_021dfb2d.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             },
             {
               "name": "Fail to add Corsicamon (invalid ID)",
@@ -5411,7 +5517,9 @@
                   "attempt": 1,
                   "text": "[UTC_DATE::2026-12-16T09:28:09.874903+00:00] ✅  Opened the Corsicamon enter API key page!\n[UTC_DATE::2026-12-16T09:28:09.920786+00:00] ✅  Verified the Corsicamon enter API key page!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:10.071306+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_02fc720a.png\n[UTC_DATE::2026-12-16T09:28:26.719058+00:00] ⚠️  Failed to enter the API Key.\nLife: 1/20\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:26.822631+00:00] ℹ️  Screenshot: .screenshots/WARNING_a88b9380.png\n[UTC_DATE::2026-12-16T09:28:43.090155+00:00] ℹ️  Entered the API Key. After 2 attempts.\n[UTC_DATE::2026-12-16T09:28:43.090948+00:00] ✅  Entered the API key!\n[UTC_DATE::2026-12-16T09:28:43.157638+00:00] ✅  Verified the Corsicamon main page!\n[UTC_DATE::2026-12-16T09:28:43.277526+00:00] ✅  Entered invalid Corsicamon ID!\nCurrent URL: https://mojo-molotov.github.io/igoristan/corsicamon/\n[UTC_DATE::2026-12-16T09:28:44.163078+00:00] ℹ️  Screenshot: .screenshots/SUCCESS_4d632411.png\n"
                 }
-              ]
+              ],
+              "expected": null,
+              "actual": null
             }
           ]
         }
