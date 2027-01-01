@@ -1,5 +1,10 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.5
+
+- **Expected and Actual** of a failed test are under the "Copy error" button, not above it.
+- **The attempts of a retried test**, side by side, share one height. They stack when the window is narrower than 1000px.
+
 ## 0.3.4
 
 - **A failed test shows what was expected and what was seen**, side by side under its message, and so does each attempt that was retried, when the run says them (Ocarina 1.4.0). "Copy error" takes them too.
