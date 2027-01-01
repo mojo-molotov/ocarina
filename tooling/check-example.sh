@@ -24,7 +24,12 @@ git add --all
 if [ -d .venv/Scripts ]; then bin=.venv/Scripts; else bin=.venv/bin; fi
 "$bin/python" -m pip install --quiet --upgrade pip
 # Both at once: the example can ask for a version that is not on PyPI yet.
-"$bin/python" -m pip install --quiet ${ocarina[@]+"${ocarina[@]}"} . --group dev
+if [ ${#ocarina[@]} -eq 0 ]; then
+  # From PyPI: it can take minutes to serve a version that was just published, and pip keeps the index for 10 minutes.
+  bash "$root/tooling/retry.sh" "$bin/python" -m pip install --quiet --no-cache-dir . --group dev
+else
+  "$bin/python" -m pip install --quiet "${ocarina[@]}" . --group dev
+fi
 "$bin/python" -m pip check
 export PATH="$work/$bin:$PATH" PYTHONUTF8=1
 

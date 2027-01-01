@@ -90,7 +90,12 @@ The examples and the Symphony name the new dashboard in the pull request that ch
 
 npm accepts the workflow through a [trusted publisher](https://docs.npmjs.com/trusted-publishers), in the settings of `@ocarina/dashboard`: GitHub Actions, `mojo-molotov`, `ocarina`, `release.yml`, environment `npm`. It can stay there between two releases, as long as "Allow npm publish" is unticked: the workflow can then only stage. The package keeps "Require two-factor authentication and disallow tokens". If you ever add it again, do it just before a release: a new one expires after 2 days without a publication.
 
-npm can take a few minutes to serve a new version to everyone.
+npm and PyPI can take a few minutes to serve a new version to everyone, and the tarball after its metadata. So the checks after a publication try again before they fail:
+
+- **Install from npm and from PyPI** (`tooling/check-dashboard.sh`, `tooling/check-example.sh`, through `tooling/retry.sh`): 10 tries, 30 s apart, so 5 minutes. `RETRY_TRIES` and `RETRY_PAUSE_S` change that. The install of a local file or wheel, before a release, is never tried again. Each try reads the registry anew: `--prefer-online` for npm, `--no-cache-dir` for pip, which keeps its index for 10 minutes.
+- **Reading the release back** (`tooling/published.py`): 10 tries, 60 s apart.
+
+A job that still fails after that is a real problem, or a registry that is very late. Look at the page of the package on npmjs.com or PyPI, then use "Re-run failed jobs": it only reads again, and publishes nothing.
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
