@@ -19,7 +19,7 @@ import sys
 import uuid
 import zlib
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import allure
@@ -29,6 +29,9 @@ from docx.document import Document as DocxDocument
 
 from ocarina.opinionated.plugins.reports import docx_tests_proofs as docx_mod
 from ocarina.opinionated.plugins.reports.docx_tests_proofs import generate_docx_proof
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 EPIC = "DOCX test-proofs"
 FEATURE = "DOCX proofs"
