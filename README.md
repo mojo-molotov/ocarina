@@ -22,7 +22,7 @@ Each step says what happens when it works and when it doesn't. When one fails, t
 ## What you get
 
 - **Tests in order.** A test belongs to a suite, a suite to a campaign, a campaign to a cycle. The smoke tests go first: when they fail, the rest doesn't start.
-- **Parallel runs**, with browsers that are reused.
+- **Parallel runs**, with a fresh browser for each attempt at a test.
 - **Retries you can see.** A test that needed a second attempt says so, with the error of the first one. A browser that crashed isn't a flaky test: the report tells them apart.
 - **Proof.** A Word document per test, with its screenshots. JSON for your own tools, and an optional [dashboard](https://github.com/mojo-molotov/ocarina/tree/main/js/packages/dashboard), with [live demos](https://mojo-molotov.github.io/ocarina/demos/).
 - **Its own runner.** Ocarina isn't a pytest plugin.
