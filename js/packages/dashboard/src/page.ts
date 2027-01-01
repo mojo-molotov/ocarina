@@ -999,7 +999,7 @@ function testStory(
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
             <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             ${compared(test.expected, test.actual)}
             ${extraLines ? html`<pre class="story-extra" tabindex="0">${extraLines}</pre>` : null}

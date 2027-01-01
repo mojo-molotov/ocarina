@@ -3,6 +3,7 @@
 ## 0.3.7
 
 - **The attempts of a retried test** are always one under the other, at any window width. They used to sit side by side, in a strip that scrolled, from 1000px. The arrows are gone with it.
+- **"Copy error"** is an icon in the top right corner of the card on a narrow window, like the copy button of a code block. It turns into a check once copied.
 
 ## 0.3.6
 

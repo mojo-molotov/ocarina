@@ -313,6 +313,7 @@ main>*{min-width:0}
 .fail-callout>.compared{grid-column:1 / -1}
 .fail-callout>.story-extra{grid-column:1 / -1}
 .fail-callout>.copy-btn{grid-column:2;grid-row:1 / span 2;align-self:center}
+:root{--oc-icon-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='2' width='8' height='4' rx='1'/%3E%3Cpath d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/%3E%3C/svg%3E");--oc-icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 .copy-btn{height:44px;padding:0 14px;font-size:.875rem;font-weight:600;background:var(--oc-surface)}
 .story-plain{font-size:1.06rem;font-weight:600;line-height:1.4;color:var(--oc-ink);overflow-wrap:break-word}
 .story-extra{padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);color:var(--oc-ink-soft)}
@@ -792,7 +793,14 @@ html:has(.zoom[open]){overflow:hidden}
   .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
   .zoom-sim .frame-sim{display:block}
   .zoom-sim .sim-room{display:none}
-  .fail-callout>.copy-btn{grid-column:1;grid-row:auto;justify-self:start}
+  /* An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
+  .fail-callout{position:relative}
+  .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
+  .fail-callout>.copy-btn{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
+  .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
+  .copy-btn[data-state=copied]{color:var(--oc-accent)}
+  .copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
   .wt-card,.flow-card,.slow-card,.graph-card{padding:14px}
@@ -1094,7 +1102,7 @@ Stopped at step 7
 UnexpectedResultError: 3 Corsicamons expected after the new draw, 1 shown
 Expected: 3 Corsicamons
 Actual: 1 Corsicamons">
-              Copy error
+              <span class="copy-label">Copy error</span>
             </button>
             <dl class="compared">
     <div>
@@ -14380,6 +14388,14 @@ function showFailures(scope) {
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope) {
     for (const btn of all('[data-copy]', scope)) {
+        const label = one('.copy-label', btn) ?? btn;
+        const setLabel = (words, state) => {
+            label.textContent = words;
+            if (state === null)
+                delete btn.dataset['state'];
+            else
+                btn.dataset['state'] = state;
+        };
         btn.addEventListener('click', () => {
             const text = btn.dataset['copy'] ?? '';
             if (!text)
@@ -14387,13 +14403,13 @@ function wireStoryInteractive(scope) {
             navigator.clipboard
                 ?.writeText(text)
                 .then(() => {
-                btn.textContent = 'Copied';
+                setLabel('Copied', 'copied');
                 setTimeout(() => {
-                    btn.textContent = 'Copy error';
+                    setLabel('Copy error', null);
                 }, 1600);
             })
                 .catch(() => {
-                btn.textContent = 'Copy failed';
+                setLabel('Copy failed', null);
             });
         });
     }

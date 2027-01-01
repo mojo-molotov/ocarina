@@ -165,19 +165,25 @@ function showFailures(scope: ParentNode): void {
 /** Wire copy buttons and the screenshot viewer inside any container (main list or split pane). */
 function wireStoryInteractive(scope: ParentNode): void {
   for (const btn of all<HTMLButtonElement>('[data-copy]', scope)) {
+    const label = one<HTMLElement>('.copy-label', btn) ?? btn;
+    const setLabel = (words: string, state: string | null): void => {
+      label.textContent = words;
+      if (state === null) delete btn.dataset['state'];
+      else btn.dataset['state'] = state;
+    };
     btn.addEventListener('click', () => {
       const text = btn.dataset['copy'] ?? '';
       if (!text) return;
       navigator.clipboard
         ?.writeText(text)
         .then(() => {
-          btn.textContent = 'Copied';
+          setLabel('Copied', 'copied');
           setTimeout(() => {
-            btn.textContent = 'Copy error';
+            setLabel('Copy error', null);
           }, 1600);
         })
         .catch(() => {
-          btn.textContent = 'Copy failed';
+          setLabel('Copy failed', null);
         });
     });
   }
