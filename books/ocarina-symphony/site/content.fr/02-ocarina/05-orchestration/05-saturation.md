@@ -43,8 +43,9 @@ def _prepare_tests_for_saturated_threading(
     extra_tests: list[Test[Driver]] = []
     copy_counters: dict[str, int] = {}
 
+    rng = derive_rng(self._cycle_name, self._campaign_name, self.name, "copies")
     for _ in range(max_workers - len(base_tests)):
-        original = random.choice(base_tests)  # noqa: S311
+        original = rng.choice(base_tests)
         copy_counters.setdefault(original.name, 0)
         copy_counters[original.name] += 1
 
@@ -62,7 +63,7 @@ def _prepare_tests_for_saturated_threading(
 1. **Liste de base**&nbsp;: conversion en `list` (mutation).
 2. **Rien à cloner si la suite est vide**&nbsp;: `--only`, `--exclude` ou `--tag` ont pu écarter tous ses tests.
 3. **Boucle** `max_workers - len(base_tests)`&nbsp;:
-   - **`random.choice(base_tests)`**&nbsp;: sélection aléatoire (un même test peut être cloné plusieurs fois).
+   - **`rng.choice(base_tests)`**&nbsp;: sélection aléatoire (un même test peut être cloné plusieurs fois).
    - **`copy.copy(original)`**&nbsp;: une copie superficielle. La copie et l'original partagent la même factory de scénario, mais chacun a son `name`. On peut se le permettre grâce à l'IoC, et parce que les scénarios sont conçus pour être **idempotents**.
    - **Renommage**&nbsp;: `[COPY 1] <name>`, `[COPY 2] <name>`. Chaque test a son propre compteur.
    - **Étiquetage**&nbsp;: `cloned.copy` retient le numéro de la copie.
@@ -86,7 +87,7 @@ On le retrouve sur le résultat, avec `copy_of(result)`. La fonction retourne `N
 
 Notes&nbsp;:
 
-- **`# noqa: S311`**&nbsp;: ruff alerte sur `random.choice` (non cryptographique). C'est volontaire&nbsp;: on n'a pas besoin d'un hasard digne de la cryptographie, juste de varier un peu.
+- **`derive_rng`**&nbsp;: le générateur vient de la graine du run et du nom de la suite, donc `--seed` retire les mêmes copies. Pas besoin d'un hasard cryptographique, juste de la variation.
 - **`copy.copy(original)`** suffit. `copy.deepcopy` serait excessif&nbsp;: on veut juste un nouveau wrapper avec un autre `name`, pas dupliquer la factory de scénario. C'est très léger, et ça marche.
 
 ## `saturate_workers`

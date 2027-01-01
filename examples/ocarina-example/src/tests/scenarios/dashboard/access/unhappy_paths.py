@@ -51,7 +51,7 @@ def dashboard_login_empty_creds(driver: WebDriver, logger: ILogger):
         }
     )
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -100,7 +100,7 @@ def dashboard_login_without_username(driver: WebDriver, logger: ILogger):
         }
     )
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -149,7 +149,7 @@ def dashboard_login_without_password(driver: WebDriver, logger: ILogger):
         }
     )
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -198,7 +198,7 @@ def dashboard_login_invalid_pair(driver: WebDriver, logger: ILogger):
         }
     )
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(
@@ -331,7 +331,7 @@ def dashboard_access_to_protected_page_without_login(
 ):
     """Verify the redirection."""
     on_dashboard_protected_page = DashboardProtectedPage(driver=driver)
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(

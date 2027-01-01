@@ -15,6 +15,7 @@ from ocarina.dsl.invariants.assertions import (
     is_not_zero,
     is_positive,
 )
+from ocarina.infra.run_seed import set_run_seed
 from ocarina.opinionated.cli.builder import CliArg, CliBuilder
 from ocarina.opinionated.cli.phantoms import phantom_validate
 from ocarina.opinionated.cli.store import CliStore, field
@@ -163,6 +164,16 @@ def _create_cli(store: CliStore[PlaywrightCliStoreKeys]) -> CliBuilder:
                 help="If set, write a Playwright trace per driver into this directory",
             ),
             CliArg(
+                "--seed",
+                type=int,
+                default=None,
+                help=(
+                    "Seed of the random choices, to replay those of a run"
+                    ". "
+                    "Drawn when not given"
+                ),
+            ),
+            CliArg(
                 "--only",
                 nargs="+",
                 default=[],
@@ -193,6 +204,7 @@ def _create_cli(store: CliStore[PlaywrightCliStoreKeys]) -> CliBuilder:
             lambda: store.set("wait_timeout", ns.wait_timeout),
             lambda: store.set("video_dir", ns.video_dir),
             lambda: store.set("trace_dir", ns.trace_dir),
+            lambda: set_run_seed(ns.seed),
             lambda: store.set("only", tuple(ns.only)),
             lambda: store.set("exclude", tuple(ns.exclude)),
             lambda: store.set("tag", tuple(ns.tag)),

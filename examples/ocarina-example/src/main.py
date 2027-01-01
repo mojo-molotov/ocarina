@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ocarina.dsl.testing.oc_test_cycle import has_test_cycle_failed
+from ocarina.infra.run_seed import get_run_seed
 from ocarina.infra.selenium.create_drivers_pool import create_selenium_drivers_pool
 from ocarina.opinionated.cli.selenium.cli_store_singleton import (
     SeleniumCliStoreSingleton as CliStoreSingleton,
@@ -70,6 +71,7 @@ def _describe_run(results: TestCycleResults) -> None:
             events_file=EVENTS_FILE,
             commit=get_suite_commit(),
             app_version=os.environ.get("APP_VERSION"),
+            seed=get_run_seed(),
         ),
         events=EVENTS.events,
         output_dir=manifests,
@@ -110,6 +112,8 @@ if __name__ == "__main__":
         if has_test_cycle_failed(results):
             sys.exit(1)
 
+    # The seed that replays the random choices of this run, with --seed.
+    print(f"Seed: {get_run_seed()}")  # noqa: T201
     with timing(prefix="Tests duration:"):
         bootstrap(
             post_exec=_post_exec,

@@ -45,7 +45,7 @@ def dashboard_login_without_otp_happy_path(driver: WebDriver, logger: ILogger):
     """Verify that we can connect without OTP."""
     dashboard_creds = create_env_getters().get_credentials("dashboard")
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
     on_dashboard_welcome_page = DashboardWelcomePage(driver=driver)
 
     just_log_error = create_just_log_error(logger=logger)
@@ -112,7 +112,7 @@ def dashboard_login_with_otp_happy_path(driver: WebDriver, logger: ILogger):
     """Verify that we can connect without OTP."""
     dashboard_creds = create_env_getters().get_credentials("dashboard")
 
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
     on_dashboard_welcome_page = DashboardWelcomePage(driver=driver)
     on_dashboard_protected_page = DashboardProtectedPage(driver=driver)
 

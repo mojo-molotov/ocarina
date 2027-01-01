@@ -1,6 +1,5 @@
 """Igoristan's sacred upload page."""
 
-import random
 from pathlib import Path
 from typing import TYPE_CHECKING, final
 
@@ -8,6 +7,7 @@ from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.dsl.invariants.assertions import is_not_zero, is_positive
 from ocarina.dsl.invariants.validate import validate
 from ocarina.infra.playwright.mixins import PlaywrightTitleMixin
+from ocarina.infra.run_seed import get_rng
 from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
@@ -18,6 +18,7 @@ from lib.ext.playwright.pages.waits import wait_for_hidden, wait_for_title_conta
 
 if TYPE_CHECKING:
     from ocarina.infra.playwright.driver import PlaywrightDriver
+    from ocarina.ports.ilogger import ILogger
 
 
 # Wait until exactly ``expected`` preview images are present in the container.
@@ -43,10 +44,15 @@ class SacredUploadPage(PlaywrightTitleMixin, POMBase):
     """Igoristan's sacred upload page."""
 
     def __init__(
-        self, *, driver: PlaywrightDriver, url: str = SACRED_UPLOAD_PAGE_URL
+        self,
+        *,
+        driver: PlaywrightDriver,
+        logger: ILogger,
+        url: str = SACRED_UPLOAD_PAGE_URL,
     ) -> None:
         """Initialize sacred upload POM."""
         self._driver = driver
+        self._logger = logger
         self._URL = url
 
         self._images_input = "#images"
@@ -140,10 +146,9 @@ class SacredUploadPage(PlaywrightTitleMixin, POMBase):
             root / "napoleon.jpg",
         ]
 
-        selected = [
-            str(random.choice(img_paths))  # noqa: S311
-            for _ in range(images_amount)
-        ]
+        picked = [get_rng().choice(img_paths) for _ in range(images_amount)]
+        self._logger.info("Images picked: %s", ", ".join(p.name for p in picked))
+        selected = [str(p) for p in picked]
 
         images_input = self._images_input
         # Mirror ocarina-example's `arguments[0].value = ''` workaround: when the

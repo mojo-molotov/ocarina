@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 def just_go_back_to_igoristan(driver: PlaywrightDriver, logger: ILogger):
     """Verify that random loaders page reaches its first render."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(

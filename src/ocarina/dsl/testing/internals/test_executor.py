@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, final
 from ocarina.aggregates.tests_layers import is_test_result_fail
 from ocarina.custom_errors.test_framework.driver_died import DriverDiedError
 from ocarina.dsl.testing_with_railway.internals.action_chain import ActionChain
+from ocarina.infra.run_seed import start_rng
 from ocarina.ports.iscoped_logger import IScopedLogger, LogScope
 from ocarina.railway.result import Fail
 
@@ -133,6 +134,8 @@ class TestExecutor[Driver]:
             ExecutionOutcome describing what happened.
 
         """
+        # Before the scenario is built: it can draw too.
+        start_rng(*taxonomy, str(attempt))
         test_runner = test.spawn(driver, logger_with_taxonomy)
 
         if test_runner.skipped:

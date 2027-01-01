@@ -1,12 +1,12 @@
 """Igoristan's corsicamon main page."""
 
-import random
 from contextlib import suppress
 from typing import TYPE_CHECKING, Literal, final
 
 from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.dsl.invariants.assertions import is_positive
 from ocarina.dsl.invariants.validate import validate
+from ocarina.infra.run_seed import get_rng
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common import TimeoutException
@@ -33,10 +33,13 @@ if TYPE_CHECKING:
 class CorsicamonPage(SeleniumTitleMixin, POMBase):
     """Igoristan's corsicamon main page."""
 
-    def __init__(self, *, driver: WebDriver, url: str = CORSICAMON_PAGE_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = CORSICAMON_PAGE_URL
+    ) -> None:
         """Initialize dashboard login POM."""
         self._URL = url
         self._driver = driver
+        self._logger = logger
 
         self._back_to_igoristan_link = (By.CSS_SELECTOR, 'a[href="/igoristan/"]')
         self._new_draw_btn = (
@@ -95,9 +98,9 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
         }
 
     def _get_random_add_corsicamon_dispatchers_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._add_corsicamon_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._add_corsicamon_dispatchers.keys()))
+        self._logger.info("Submit path of the Corsicamon form: %s", chosen)
+        return chosen
 
     @staticmethod
     def _corsicamon_card_id(idx: int) -> tuple[ByType, str]:
@@ -177,15 +180,13 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
 
     def enter_already_in_draw_corsicamon_id(self) -> CorsicamonPage:
         """Enter already in draw id, then check the presence of an error message."""
+        card = get_rng().randint(1, 3)
+        self._logger.info("Corsicamon card picked: %d", card)
         timeout = get_timeout()
 
         corsicamon_id = (
             WebDriverWait(self._driver, timeout)
-            .until(
-                ec.visibility_of_element_located(
-                    self._corsicamon_card_id(random.randint(1, 3))  # noqa: S311
-                )
-            )
+            .until(ec.visibility_of_element_located(self._corsicamon_card_id(card)))
             .text.replace("#", "")
         )
 
@@ -225,9 +226,10 @@ class CorsicamonPage(SeleniumTitleMixin, POMBase):
             _get_corsicamon_ids
         )
 
-        corsicamon_id = random.choice(  # noqa: S311
+        corsicamon_id = get_rng().choice(
             [str(i) for i in range(1, 9) if str(i) not in corsicamon_ids]
         )
+        self._logger.info("Fresh Corsicamon id picked: %s", corsicamon_id)
 
         enter_id_input = WebDriverWait(self._driver, timeout).until(
             ec.visibility_of_element_located(self._enter_id_input)

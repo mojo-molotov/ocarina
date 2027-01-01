@@ -64,7 +64,9 @@ def traverse_random_pages(driver: WebDriver, logger: ILogger):
     on_madness_page = MadnessPage(driver=driver)
 
     on_cors_page = CorsPage(driver=driver)
-    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(driver=driver)
+    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(
+        driver=driver, logger=logger
+    )
 
     on_this_is_bastia_page = ThisIsBastiaPage(driver=driver)
     on_bsod_page = BSODPage(driver=driver)

@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 
 def go_back_to_igoristan_on_main_screen(driver: WebDriver, logger: ILogger):
     """Go back to Igoristan from main page."""
-    on_corsicamon_page = CorsicamonPage(driver=driver)
+    on_corsicamon_page = CorsicamonPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_success_with_current_url_and_take_screenshot = (
@@ -61,7 +61,9 @@ def go_back_to_igoristan_on_main_screen(driver: WebDriver, logger: ILogger):
 
 def go_back_to_igoristan_on_enter_api_key_screen(driver: WebDriver, logger: ILogger):
     """Immediately go back to Igoristan."""
-    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(driver=driver)
+    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(
+        driver=driver, logger=logger
+    )
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)

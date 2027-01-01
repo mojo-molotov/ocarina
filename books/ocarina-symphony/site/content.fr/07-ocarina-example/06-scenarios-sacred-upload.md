@@ -75,7 +75,7 @@ def add_images(
     self._driver.execute_script("arguments[0].value = '';", file_input)
 
     selected = "\n".join(
-        str(random.choice(img_paths))
+        str(get_rng().choice(img_paths))
         for _ in range(images_amount)
     )
 

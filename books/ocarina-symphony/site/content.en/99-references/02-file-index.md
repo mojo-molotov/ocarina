@@ -94,6 +94,7 @@ series_order: 2
 ### `src/ocarina/infra/`
 
 - [`drivers_pool.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/drivers_pool.py)
+- [`run_seed.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/run_seed.py)
 - [`driver_builder.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/driver_builder.py)
 - [`screenshotter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/screenshotter.py)
 - [`act_counter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/infra/act_counter.py)

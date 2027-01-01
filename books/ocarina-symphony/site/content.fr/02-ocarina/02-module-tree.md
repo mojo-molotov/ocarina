@@ -137,6 +137,7 @@ src/ocarina/
 │   ├── drivers_pool.py                      # class WebDriversPool[Driver] + WarmupTimeoutError
 │   ├── driver_builder.py                    # class DriverBuilder[Driver]
 │   ├── screenshotter.py                     # class Screenshotter[TDriver] + ScreenshotterConfig
+│   ├── run_seed.py                          # get_rng + set_run_seed
 │   ├── act_counter.py                       # class ActCounter (interface)
 │   ├── selenium/
 │   │   ├── __init__.py

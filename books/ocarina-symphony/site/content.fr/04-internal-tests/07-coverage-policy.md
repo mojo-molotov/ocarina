@@ -115,7 +115,7 @@ Ce sont les **exemples** qui prouvent que ces adapters marchent, pas le pourcent
 | `src/ocarina/dsl/invariants/*`                                               | DSL invariants&nbsp;—&nbsp;testé par pytest + mypy plugins + hypothesis                                |
 | `src/ocarina/dsl/testing/*` (sauf `selenium/` et `playwright/`)              | Orchestration&nbsp;—&nbsp;testé dans le dossier "scenarios" des tests unitaires                        |
 | `src/ocarina/dsl/testing_with_railway/*`                                     | DSL ROP&nbsp;—&nbsp;testé par scenarios + mypy plugins                                                 |
-| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py` | Infra agnostique&nbsp;—&nbsp;testée avec `FakeDriver`                                                  |
+| `src/ocarina/infra/drivers_pool.py`, `driver_builder.py`, `screenshotter.py`, `run_seed.py` | Infra agnostique&nbsp;—&nbsp;testée avec `FakeDriver`                                                  |
 | `src/ocarina/aggregates/*`                                                   | TypeGuard helpers                                                                                      |
 | `src/ocarina/custom_invariants/*`                                            | Invariants pré-faits&nbsp;—&nbsp;testés par "scenarios" et traversés par les classes qui les utilisent |
 | `src/ocarina/opinionated/dsl/drive_page.py`                                  | Alias trivial                                                                                          |

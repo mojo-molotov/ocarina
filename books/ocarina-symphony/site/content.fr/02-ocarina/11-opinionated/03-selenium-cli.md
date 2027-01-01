@@ -24,6 +24,7 @@ tags: ["ocarina", "selenium"]
 | `--logger`                     | `"terminal+file"`               | `str`                     | `choices=LOGGERS_CHOICES`           |
 | `--wait-timeout`               | `10`                            | `int`                     | `≤ 60`, `> 0`                       |
 | `--dont-force-delete-tmp-dirs` | `False`                         | `bool` (`store_true`)     | _phantom_                           |
+| `--seed`                       | `None` (drawn)                  | `int`                     | _phantom_                             |
 | `--only`                       | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                   |
 | `--exclude`                    | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_ + mutex                   |
 | `--tag`                        | `[]`                            | `list[str]` (`nargs="+"`) | _phantom_                           |

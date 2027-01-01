@@ -45,7 +45,7 @@ def _create_login_scenario(credentials: ImmutableCredentials) -> PlaywrightTestS
     def _scenario(driver: PlaywrightDriver, logger: ILogger):  # noqa: ANN202
         dashboard_creds = credentials
 
-        on_dashboard_login_page = DashboardLoginPage(driver=driver)
+        on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
         on_dashboard_welcome_page = DashboardWelcomePage(driver=driver)
 
         just_log_error = create_just_log_error(logger=logger)

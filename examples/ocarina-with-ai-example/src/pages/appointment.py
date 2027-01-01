@@ -1,9 +1,9 @@
 """Appointment Booking Page Object Model."""
 
-import random
 from typing import TYPE_CHECKING, final
 
 from ocarina.custom_errors.test_framework.pages import PageVerificationError
+from ocarina.infra.run_seed import get_rng
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common.exceptions import TimeoutException
@@ -196,7 +196,7 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
 
     def submit(self) -> AppointmentPage:
         """Submit the appointment form via a randomly selected interaction path."""
-        chosen = random.choice(list(self._submit_dispatchers))  # noqa: S311
+        chosen = get_rng().choice(list(self._submit_dispatchers))
         # Before the act: a submission that fails must still say which path it took.
         self._logger.info("Submit path of the appointment form: %s", chosen)
         self._submit_dispatchers[chosen]()

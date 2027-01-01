@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 def just_go_back_to_igoristan(driver: WebDriver, logger: ILogger):
     """Verify the 'go back to Igoristan' link."""
-    on_dashboard_login_page = DashboardLoginPage(driver=driver)
+    on_dashboard_login_page = DashboardLoginPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)

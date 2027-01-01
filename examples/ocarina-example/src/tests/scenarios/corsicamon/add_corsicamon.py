@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 def try_to_add_corsicamon_using_invalid_id(driver: WebDriver, logger: ILogger):
     """Fail to add Corsicamon (invalid ID)."""
-    on_corsicamon_page = CorsicamonPage(driver=driver)
+    on_corsicamon_page = CorsicamonPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -60,7 +60,7 @@ def try_to_add_corsicamon_using_invalid_id(driver: WebDriver, logger: ILogger):
 
 def try_to_add_corsicamon_using_already_in_draw_id(driver: WebDriver, logger: ILogger):
     """Fail to add Corsicamon (already in draw ID)."""
-    on_corsicamon_page = CorsicamonPage(driver=driver)
+    on_corsicamon_page = CorsicamonPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -95,7 +95,7 @@ def try_to_add_corsicamon_using_already_in_draw_id(driver: WebDriver, logger: IL
 
 def add_corsicamon(driver: WebDriver, logger: ILogger):
     """Add Corsicamon."""
-    on_corsicamon_page = CorsicamonPage(driver=driver)
+    on_corsicamon_page = CorsicamonPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)

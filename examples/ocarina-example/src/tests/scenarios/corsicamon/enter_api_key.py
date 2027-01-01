@@ -29,7 +29,9 @@ if TYPE_CHECKING:
 
 def enter_api_key(driver: WebDriver, logger: ILogger):
     """Enter the API key."""
-    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(driver=driver)
+    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(
+        driver=driver, logger=logger
+    )
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)
@@ -73,7 +75,9 @@ def enter_api_key(driver: WebDriver, logger: ILogger):
 
 def fail_to_enter_api_key(driver: WebDriver, logger: ILogger):
     """Fail to enter the API key."""
-    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(driver=driver)
+    on_corsicamon_enter_api_key_page = CorsicamonEnterApiKeyPage(
+        driver=driver, logger=logger
+    )
 
     just_log_error = create_just_log_error(logger=logger)
     just_log_success = create_just_log_success(logger=logger)

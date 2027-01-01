@@ -1,12 +1,12 @@
 """Igoristan's sacred upload page."""
 
-import random
 from pathlib import Path
 from typing import TYPE_CHECKING, final
 
 from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.dsl.invariants.assertions import is_not_zero, is_positive
 from ocarina.dsl.invariants.validate import validate
+from ocarina.infra.run_seed import get_rng
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common import TimeoutException
@@ -21,6 +21,7 @@ from lib.ext.selenium.pages.expected_result import expected_result
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.common.by import ByType
     from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -38,9 +39,12 @@ def _wait_for_previews(expected_len: int, selector: str) -> Callable[[WebDriver]
 class SacredUploadPage(SeleniumTitleMixin, POMBase):
     """Igoristan's sacred upload page."""
 
-    def __init__(self, *, driver: WebDriver, url: str = SACRED_UPLOAD_PAGE_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = SACRED_UPLOAD_PAGE_URL
+    ) -> None:
         """Initialize sacred upload POM."""
         self._driver = driver
+        self._logger = logger
         self._URL = url
 
         self._images_input = (
@@ -142,10 +146,9 @@ class SacredUploadPage(SeleniumTitleMixin, POMBase):
 
         self._driver.execute_script("arguments[0].value = '';", file_input)
 
-        selected = "\n".join(
-            str(random.choice(img_paths))  # noqa: S311
-            for _ in range(images_amount)
-        )
+        picked = [get_rng().choice(img_paths) for _ in range(images_amount)]
+        self._logger.info("Images picked: %s", ", ".join(p.name for p in picked))
+        selected = "\n".join(str(p) for p in picked)
 
         file_input.send_keys(selected)
 

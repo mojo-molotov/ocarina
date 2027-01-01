@@ -58,6 +58,7 @@ def _describe_run(results: TestCycleResults) -> None:
             workers=get_max_workers(),
             commit=get_suite_commit(),
             app_version=os.environ.get("APP_VERSION"),
+            seed=get_run_seed(),
         ),
         events=EVENTS.events,
         output_dir=manifests,
@@ -99,6 +100,8 @@ En voici le début, pour un vrai run d'`ocarina-example`&nbsp;:
   "campaigns": [ ... ]
 }
 ```
+
+`seed` rejoue les choix aléatoires du run, avec `--seed`&nbsp;: les tests copiés, et tout ce qu'un scénario ou un page object tire avec `get_rng()` (`ocarina.infra.run_seed`). Chaque tentative de chaque test a son propre générateur&nbsp;: l'ordre des workers ne change rien. Gardez le même `--workers` et la même sélection de tests. Les choix reviennent, pas forcément le résultat&nbsp;: le timing et l'application testée varient toujours.
 
 `commit` est le commit des tests, que `get_suite_commit` lit dans git, suivi de `-dirty` quand un changement n'est pas commité. `app_version` est la version de l'application testée&nbsp;: vous seul pouvez la connaître. Chacun vaut `null` quand il est inconnu.
 

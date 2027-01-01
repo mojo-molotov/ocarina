@@ -69,8 +69,8 @@ find <target> -name "*.py" -not -name "__init__.py"
 Read each method matching the patterns above. For each, classify how the method drives the action:
 
 - **Hardcoded single path** — the method body is one `WebDriverWait(...).click()` or one `send_keys(Keys.ENTER)`, no dispatcher dict, no
-  `random.choice`.
-- **Random dispatcher** — the method body calls `random.choice` over a `dict[str, Effect]` (or equivalent) declared on the class.
+  `get_rng().choice`.
+- **Random dispatcher** — the method body calls `get_rng().choice` over a `dict[str, Effect]` (or equivalent) declared on the class.
 
 ### 3. Classify each method
 
@@ -86,8 +86,8 @@ For each, propose the dispatcher concretely:
 
 - List the paths it should cover. Mirror existing naming (`click_<action>_button`, `enter_on_<field>_field`, `enter_on_focused_<action>_button`).
 - **Skip Enter-on-input** if the field has a JS widget that intercepts Enter (Bootstrap datepicker, etc.). Note this explicitly when skipping.
-- Write the dispatcher block as it would appear in the POM (matching the codebase's idiom: `dict[str, Effect]` keyed by path name; `random.choice`
-  selection in the public method; `# noqa: S311` on the `random.choice` line).
+- Write the dispatcher block as it would appear in the POM (matching the codebase's idiom: `dict[str, Effect]` keyed by path name; `get_rng().choice`
+  selection in the public method).
 
 ### 5. Report
 
@@ -120,7 +120,7 @@ You may run it without prompting if a diff you're already reviewing adds a `subm
 - It does not edit POMs.
 - It does not exhaustively enumerate every interaction path on every action — the point is **commit-style** actions specifically, where multiple paths
   are realistic and a miss is a real defect.
-- It does not enforce running every combination per test — `random.choice` + `--workers N` cloning + cycle repetition is by design how coverage adds
-  up across runs. The audit only checks that the dispatcher exists; running it is the framework's job.
+- It does not enforce running every combination per test — `get_rng().choice` + `--workers N` cloning + cycle repetition is by design how coverage
+  adds up across runs. The audit only checks that the dispatcher exists; running it is the framework's job.
 - It does not maintain the test-strategy doc §4's dispatcher table. When a dispatcher is added or removed, that table updates in the same PR as the
   POM change — but that's authoring, not auditing.
