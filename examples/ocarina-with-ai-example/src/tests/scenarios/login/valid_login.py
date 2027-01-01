@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 def _scenario_valid_login(driver: WebDriver, logger: ILogger):
     """Build the valid login test chain."""
-    on_login_page = LoginPage(driver=driver)
+    on_login_page = LoginPage(driver=driver, logger=logger)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

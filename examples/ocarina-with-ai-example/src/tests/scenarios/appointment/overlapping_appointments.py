@@ -58,7 +58,7 @@ _OVERLAPPING_DATE = in_days(60)
 
 def _scenario_overlapping_appointments(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book Tokyo then Seoul on the same date, assert the second is rejected."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
 
     log_error = create_just_log_error(logger=logger)

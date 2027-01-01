@@ -54,7 +54,8 @@ current build to document the gap; they will pass once CURA enforces the missing
 
 Implementation rule: a gap test fails with an error named after the gap, a subclass of `KnownGapError` (`src/lib/errors.py`), never with a
 `TimeoutException` or an `AssertionError`. That error is not in `transient_errors`, so the test fails once, without a retry, and the report names the
-gap. For bookings, `ConfirmationPage.verify_rejected()` raises it as soon as the confirmation page is reached. Its window is fixed (10 s,
+gap. For bookings, `ConfirmationPage.verify_rejected()` raises it as soon as the confirmation page is reached. Without a confirmation, it does not pass:
+no refusal by CURA is known, so it fails as inconclusive, until someone writes the check for what a refusal shows. Its window is fixed (10 s,
 `_REJECTION_WINDOW`) and is intentionally **independent of `--wait-timeout`**: raising the global wait for driver stability must not lengthen every
 gap test.
 
@@ -100,7 +101,7 @@ press Enter on the focused button. Exhaustively enumerating all combinations in 
 Instead, each POM method that has multiple valid interaction paths uses a **random dispatcher** — a `dict[str, Effect]` keyed by path name, from which
 `random.choice()` selects one per run. This means:
 
-- Each run exercises one randomly selected path for that action.
+- Each run exercises one randomly selected path for that action, and logs its name before taking it.
 - Across repeated runs (CI history, `--workers N` copies, local reruns), all paths are covered without a combinatorial test explosion.
 - The `--workers N` test-duplication feature amplifies this: with `--workers 3`, a test runs three times in the same cycle, each copy likely picking a
   different dispatcher path.

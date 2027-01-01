@@ -163,6 +163,7 @@ src/ocarina/
     │   ├── __init__.py
     │   ├── env.py                           # EnvGetters (typed environment variables)
     │   ├── run_id.py                        # create_run_id
+    │   ├── suite_commit.py                  # get_suite_commit
     │   └── act_counter.py                   # ThreadsBasedActCounter (thread-local counter)
     ├── cli/
     │   ├── __init__.py

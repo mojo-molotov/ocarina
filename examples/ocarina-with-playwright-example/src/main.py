@@ -1,5 +1,6 @@
 """Napoleon approves."""
 
+import os
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -14,6 +15,7 @@ from ocarina.opinionated.cli.playwright.cli_store_singleton import (
 from ocarina.opinionated.cli.playwright.create_cli_store import (
     create_playwright_auto_cli_store,
 )
+from ocarina.opinionated.infra.suite_commit import get_suite_commit
 from ocarina.opinionated.launcher.bootstrap import bootstrap, run_plugins
 from ocarina.opinionated.loggers.create_matching_logger import (
     create_matching_logger,
@@ -69,6 +71,8 @@ def _describe_run(results: TestCycleResults) -> None:
             logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
             docx_dir=Path.cwd() / ".reports" / "tests_docx_output",
             events_file=EVENTS_FILE,
+            commit=get_suite_commit(),
+            app_version=os.environ.get("APP_VERSION"),
         ),
         events=EVENTS.events,
         output_dir=manifests,

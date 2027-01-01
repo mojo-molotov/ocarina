@@ -33,7 +33,7 @@ def login_as_demo_user(
     No screenshot on the verify step — login here is setup, not the focus
     of the test, so it stays out of the per-test DOCX proof.
     """
-    on_login = LoginPage(driver=driver)
+    on_login = LoginPage(driver=driver, logger=logger)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

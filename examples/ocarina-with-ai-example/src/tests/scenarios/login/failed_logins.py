@@ -82,7 +82,7 @@ def _create_failed_login_scenario(case: FailedLoginCase) -> SeleniumTestScenario
     """Build a scenario factory bound to a specific failed-login case."""
 
     def _scenario(driver: WebDriver, logger: ILogger) -> Scenario[WebDriver]:
-        on_login = LoginPage(driver=driver)
+        on_login = LoginPage(driver=driver, logger=logger)
 
         log_error = create_just_log_error(logger=logger)
         log_success = create_just_log_success(logger=logger)

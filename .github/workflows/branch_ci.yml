@@ -47,4 +47,7 @@ jobs:
 
       - name: Add coverage to job summary
         if: always()
-        run: cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
+        run: |
+          cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
+          echo >> $GITHUB_STEP_SUMMARY
+          echo 'Not counted here: the Selenium and Playwright adapters, which need a real browser, and a few other files (pyproject.toml, tool.coverage.run).' >> $GITHUB_STEP_SUMMARY

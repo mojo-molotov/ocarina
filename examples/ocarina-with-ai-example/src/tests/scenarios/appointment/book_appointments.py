@@ -54,7 +54,7 @@ def _create_book_appointment_scenario(case: BookingCase) -> SeleniumTestScenario
     """Build a scenario factory bound to a specific booking case."""
 
     def _scenario(driver: WebDriver, logger: ILogger) -> Scenario[WebDriver]:
-        on_appointment = AppointmentPage(driver=driver)
+        on_appointment = AppointmentPage(driver=driver, logger=logger)
         on_confirmation = ConfirmationPage(driver=driver)
 
         log_error = create_just_log_error(logger=logger)

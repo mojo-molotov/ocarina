@@ -37,7 +37,9 @@ def _scenario_unauthenticated_appointment_access(
     driver: WebDriver, logger: ILogger
 ) -> TestChain:
     """Build the unauthenticated appointment access test chain."""
-    on_appointment = AppointmentPage(driver=driver, url=APPOINTMENT_PHP_URL)
+    on_appointment = AppointmentPage(
+        driver=driver, logger=logger, url=APPOINTMENT_PHP_URL
+    )
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

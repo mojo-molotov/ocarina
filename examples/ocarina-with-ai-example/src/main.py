@@ -1,5 +1,6 @@
 """CURA Healthcare Service test runner."""
 
+import os
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -11,6 +12,7 @@ from ocarina.opinionated.cli.selenium.cli_store_singleton import (
 from ocarina.opinionated.cli.selenium.create_cli_store import (
     create_selenium_auto_cli_store,
 )
+from ocarina.opinionated.infra.suite_commit import get_suite_commit
 from ocarina.opinionated.launcher.bootstrap import bootstrap
 from ocarina.opinionated.launcher.bootstrap import run_plugins as _run_plugins
 from ocarina.opinionated.loggers.create_matching_logger import (
@@ -63,6 +65,8 @@ def _describe_run(results: TestCycleResults) -> None:
             logs_dir=get_default_log_dir() / E2E_CYCLE_NAME,
             docx_dir=Path(".reports") / "docx",
             events_file=EVENTS_FILE,
+            commit=get_suite_commit(),
+            app_version=os.environ.get("APP_VERSION"),
         ),
         events=EVENTS.events,
         output_dir=manifests,
