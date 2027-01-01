@@ -1,6 +1,5 @@
 """Igoristan's corsicamon enter API key page."""
 
-import random
 from typing import TYPE_CHECKING, final
 
 from ocarina.custom_errors.test_framework.pages import PageVerificationError
@@ -9,6 +8,7 @@ from ocarina.dsl.invariants.assertions import (
 )
 from ocarina.dsl.invariants.validate import validate
 from ocarina.infra.playwright.mixins import PlaywrightTitleMixin
+from ocarina.infra.run_seed import get_rng
 from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
@@ -32,11 +32,16 @@ class CorsicamonEnterApiKeyPage(PlaywrightTitleMixin, POMBase):
     """Igoristan's corsicamon enter API key page."""
 
     def __init__(
-        self, *, driver: PlaywrightDriver, url: str = CORSICAMON_PAGE_URL
+        self,
+        *,
+        driver: PlaywrightDriver,
+        logger: ILogger,
+        url: str = CORSICAMON_PAGE_URL,
     ) -> None:
         """Initialize dashboard login POM."""
         self._URL = url
         self._driver = driver
+        self._logger = logger
 
         self._api_key_input = "#enter-api-key"
         self._back_to_igoristan_link = 'a[href="/igoristan/"]'
@@ -109,9 +114,9 @@ class CorsicamonEnterApiKeyPage(PlaywrightTitleMixin, POMBase):
         return True
 
     def _get_random_confirm_api_key_dispatchers_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._confirm_api_key_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._confirm_api_key_dispatchers.keys()))
+        self._logger.info("Submit path of the API key form: %s", chosen)
+        return chosen
 
     # --- public API -----------------------------------------------------------
 

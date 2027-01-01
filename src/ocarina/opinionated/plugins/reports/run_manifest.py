@@ -10,7 +10,7 @@ Format (every path is relative to the manifest's own directory):
         "started_at": "...", "finished_at": "...", "duration_s": 12.0,
         "adapter": "selenium", "browser": "firefox", "workers": 3,
         "headless": true, "wait_timeout": 10,
-        "commit": "...", "app_version": "...",
+        "commit": "...", "app_version": "...", "seed": 1234,
         "logs_dir": "...", "docx_dir": "...", "events_file": "..."
       },
       "summary": {"passed": 1, "failed": 0, "skipped": 0, "retried": 1, "flaky": 1},
@@ -92,6 +92,7 @@ class RunMetadata:
     events_file: Path | None = None
     commit: str | None = None  # Of the tests: ``get_suite_commit``.
     app_version: str | None = None  # Of the application that is tested.
+    seed: int | None = None  # Of the random choices: ``get_run_seed``.
 
 
 def _relative(path: str | Path | None, base: Path) -> str | None:
@@ -316,6 +317,7 @@ def generate_run_manifest(  # noqa: PLR0913
             "wait_timeout": run.wait_timeout,
             "commit": run.commit,
             "app_version": run.app_version,
+            "seed": run.seed,
             "logs_dir": _relative(run.logs_dir, output_dir),
             "docx_dir": _relative(run.docx_dir, output_dir),
             "events_file": _relative(run.events_file, output_dir),

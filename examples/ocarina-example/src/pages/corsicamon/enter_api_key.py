@@ -1,6 +1,5 @@
 """Igoristan's corsicamon enter API key page."""
 
-import random
 from contextlib import suppress
 from typing import TYPE_CHECKING, final
 
@@ -9,6 +8,7 @@ from ocarina.dsl.invariants.assertions import (
     is_positive,
 )
 from ocarina.dsl.invariants.validate import validate
+from ocarina.infra.run_seed import get_rng
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common import TimeoutException
@@ -35,10 +35,13 @@ if TYPE_CHECKING:
 class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
     """Igoristan's corsicamon enter API key page."""
 
-    def __init__(self, *, driver: WebDriver, url: str = CORSICAMON_PAGE_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = CORSICAMON_PAGE_URL
+    ) -> None:
         """Initialize dashboard login POM."""
         self._URL = url
         self._driver = driver
+        self._logger = logger
 
         self._api_key_input = (By.ID, "enter-api-key")
         self._back_to_igoristan_link = (By.CSS_SELECTOR, 'a[href="/igoristan/"]')
@@ -76,9 +79,9 @@ class CorsicamonEnterApiKeyPage(SeleniumTitleMixin, POMBase):
         }
 
     def _get_random_confirm_api_key_dispatchers_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._confirm_api_key_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._confirm_api_key_dispatchers.keys()))
+        self._logger.info("Submit path of the API key form: %s", chosen)
+        return chosen
 
     def open(self) -> CorsicamonEnterApiKeyPage:
         """Open the page."""

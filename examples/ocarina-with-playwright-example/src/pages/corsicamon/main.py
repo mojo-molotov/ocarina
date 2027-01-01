@@ -1,6 +1,5 @@
 """Igoristan's corsicamon main page."""
 
-import random
 from contextlib import suppress
 from typing import TYPE_CHECKING, final
 
@@ -8,6 +7,7 @@ from ocarina.custom_errors.test_framework.pages import PageVerificationError
 from ocarina.dsl.invariants.assertions import is_positive
 from ocarina.dsl.invariants.validate import validate
 from ocarina.infra.playwright.mixins import PlaywrightTitleMixin
+from ocarina.infra.run_seed import get_rng
 from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
@@ -31,11 +31,16 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
     """Igoristan's corsicamon main page."""
 
     def __init__(
-        self, *, driver: PlaywrightDriver, url: str = CORSICAMON_PAGE_URL
+        self,
+        *,
+        driver: PlaywrightDriver,
+        logger: ILogger,
+        url: str = CORSICAMON_PAGE_URL,
     ) -> None:
         """Initialize dashboard login POM."""
         self._URL = url
         self._driver = driver
+        self._logger = logger
 
         self._back_to_igoristan_link = 'a[href="/igoristan/"]'
         self._new_draw_btn = '[data-testid="new-draw-btn"]'
@@ -104,9 +109,9 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         )
 
     def _get_random_add_corsicamon_dispatchers_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._add_corsicamon_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._add_corsicamon_dispatchers.keys()))
+        self._logger.info("Submit path of the Corsicamon form: %s", chosen)
+        return chosen
 
     @staticmethod
     def _corsicamon_card_id(idx: int) -> str:
@@ -194,7 +199,9 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
         """Enter already in draw id, then check the presence of an error message."""
         timeout = get_timeout()
 
-        corsicamon_id = self._read_card_id(random.randint(1, 3), timeout)  # noqa: S311
+        card = get_rng().randint(1, 3)
+        self._logger.info("Corsicamon card picked: %d", card)
+        corsicamon_id = self._read_card_id(card, timeout)
 
         self._fill(self._enter_id_input, corsicamon_id, timeout)
 
@@ -213,9 +220,10 @@ class CorsicamonPage(PlaywrightTitleMixin, POMBase):
 
         corsicamon_ids = self._read_card_ids(timeout)
 
-        corsicamon_id = random.choice(  # noqa: S311
+        corsicamon_id = get_rng().choice(
             [str(i) for i in range(1, 9) if str(i) not in corsicamon_ids]
         )
+        self._logger.info("Fresh Corsicamon id picked: %s", corsicamon_id)
 
         self._fill(self._enter_id_input, corsicamon_id, timeout)
 

@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 def make_a_new_draw(driver: PlaywrightDriver, logger: ILogger):
     """Make a new draw."""
-    on_corsicamon_page = CorsicamonPage(driver=driver)
+    on_corsicamon_page = CorsicamonPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_success_with_current_url_and_take_screenshot = (

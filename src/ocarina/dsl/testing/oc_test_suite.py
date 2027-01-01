@@ -10,7 +10,6 @@ dispatching tests across threads.
 
 import copy
 import logging
-import random
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from typing import TYPE_CHECKING
@@ -29,6 +28,7 @@ from ocarina.dsl.testing.internals.test_flow import TestFlow
 from ocarina.dsl.testing.tags import as_tags
 from ocarina.dsl.testing.test_copy import TestCopy
 from ocarina.infra.drivers_pool import WarmupTimeoutError
+from ocarina.infra.run_seed import derive_rng
 from ocarina.opinionated.infra.act_counter import ActCounter as ThreadsBasedActCounter
 
 if TYPE_CHECKING:
@@ -218,8 +218,9 @@ class TestSuite[Driver]:
         extra_tests: list[Test[Driver]] = []
         copy_counters: dict[str, int] = {}
 
+        rng = derive_rng(self._cycle_name, self._campaign_name, self.name, "copies")
         for _ in range(max_workers - len(base_tests)):
-            original = random.choice(base_tests)  # noqa: S311
+            original = rng.choice(base_tests)
             copy_counters.setdefault(original.name, 0)
             copy_counters[original.name] += 1
 

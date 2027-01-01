@@ -2,6 +2,16 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## 1.3.0
+
+- **A seed replays the random choices**: `--seed` chooses it, and `RunMetadata` takes it as `seed`, so that `data.json` holds it. `get_rng`, from `ocarina.infra.run_seed`, gives each attempt of each test its own generator, whatever the order of the workers. The copies that fill the workers are drawn from the seed too. It replays the choices, not the result: timing and the tested application still vary.
+- **Examples**: every random choice comes from that generator, and the run prints its seed. The pages of all three log the submit path they took, and what they picked.
+
+### Books
+
+- Melody: a random dispatcher draws with `get_rng()`.
+- Symphony: `--seed`, and `seed` in the manifest.
+
 ## 1.2.8 (2027-01-01)
 
 - **The run manifest says what was tested**: `RunMetadata` takes `commit`, the commit of the tests, which `get_suite_commit` reads from git, and `app_version`, the version of the application. Both are in `data.json`. The examples fill them, the second from `APP_VERSION`.

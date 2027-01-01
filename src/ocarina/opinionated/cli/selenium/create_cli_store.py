@@ -17,6 +17,7 @@ from ocarina.dsl.invariants.assertions import (
     is_positive,
 )
 from ocarina.dsl.invariants.validate import validate
+from ocarina.infra.run_seed import set_run_seed
 from ocarina.opinionated.cli.builder import CliArg, CliBuilder
 from ocarina.opinionated.cli.phantoms import phantom_validate
 from ocarina.opinionated.cli.store import CliStore, field
@@ -256,6 +257,16 @@ def _create_cli(
                 help="Disable forced Selenium and Geckodriver temp files cleanup",
             ),
             CliArg(
+                "--seed",
+                type=int,
+                default=None,
+                help=(
+                    "Seed of the random choices, to replay those of a run"
+                    ". "
+                    "Drawn when not given"
+                ),
+            ),
+            CliArg(
                 "--only",
                 nargs="+",
                 default=[],
@@ -288,6 +299,7 @@ def _create_cli(
             lambda: store.set(
                 "force_delete_tmp_dirs", not ns.dont_force_delete_tmp_dirs
             ),
+            lambda: set_run_seed(ns.seed),
             lambda: store.set("only", tuple(ns.only)),
             lambda: store.set("exclude", tuple(ns.exclude)),
             lambda: store.set("tag", tuple(ns.tag)),

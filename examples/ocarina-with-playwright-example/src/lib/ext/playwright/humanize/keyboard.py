@@ -38,9 +38,10 @@ Usage:
 
 """
 
-import random
 import time
 from typing import TYPE_CHECKING, TypedDict
+
+from ocarina.infra.run_seed import get_rng
 
 if TYPE_CHECKING:
     from ocarina.infra.playwright.driver import PlaywrightDriver
@@ -125,7 +126,7 @@ def _pick_blind_length(text: str, typo_index: int, max_chars: int) -> int:
     if max_possible <= 0:
         return 0
 
-    return random.choices(  # noqa: S311
+    return get_rng().choices(
         range(1, max_possible + 1),
         weights=[1 / k for k in range(1, max_possible + 1)],
         k=1,
@@ -134,14 +135,14 @@ def _pick_blind_length(text: str, typo_index: int, max_chars: int) -> int:
 
 def _human_delay(base: float, burst_rate: float, hesitation_rate: float) -> None:
     """Sleep for a variable, human-like duration between two keystrokes."""
-    r = random.random()  # noqa: S311
+    r = get_rng().random()
 
     if r < burst_rate:
-        delay = base * random.uniform(0.2, 0.5)  # noqa: S311
+        delay = base * get_rng().uniform(0.2, 0.5)
     elif r < burst_rate + hesitation_rate:
-        delay = base * random.uniform(2.5, 5.0)  # noqa: S311
+        delay = base * get_rng().uniform(2.5, 5.0)
     else:
-        delay = random.gauss(base, base * 0.3)
+        delay = get_rng().gauss(base, base * 0.3)
         delay = max(delay, base * 0.1)
 
     time.sleep(delay)
@@ -231,13 +232,13 @@ def humanized_type(  # noqa: PLR0912, PLR0913, PLR0915, PLR0917
     while i < len(text):
         char = text[i]
 
-        if _is_typable(char) and random.random() < typo_rate:  # noqa: S311
+        if _is_typable(char) and get_rng().random() < typo_rate:
             neighbors = _AZERTY_NEIGHBORS[char.lower()]
-            typo_char = random.choice(neighbors)  # noqa: S311
+            typo_char = get_rng().choice(neighbors)
             if char.isupper():
                 typo_char = typo_char.upper()
 
-            if random.random() < late_correction_rate:  # noqa: S311
+            if get_rng().random() < late_correction_rate:
                 blind_chars = _pick_blind_length(text, i, max_chars_before_noticing)
                 actually_typed = min(blind_chars, len(text) - i - 1)
                 blind_sequence = text[i + 1 : i + 1 + actually_typed]
@@ -248,16 +249,16 @@ def humanized_type(  # noqa: PLR0912, PLR0913, PLR0915, PLR0917
                     _human_delay(base_delay, burst_rate, hesitation_rate)
                     _press(driver, selector, c)
 
-                time.sleep(random.uniform(0.3, 0.7))  # noqa: S311
+                time.sleep(get_rng().uniform(0.3, 0.7))
 
                 for _ in range(actually_typed + 1):
-                    delay = random.uniform(0.04, 0.18)  # noqa: S311
-                    if random.random() < 0.1:  # noqa: PLR2004, S311
-                        delay += random.uniform(0.1, 0.3)  # noqa: S311
+                    delay = get_rng().uniform(0.04, 0.18)
+                    if get_rng().random() < 0.1:  # noqa: PLR2004
+                        delay += get_rng().uniform(0.1, 0.3)
                     time.sleep(delay)
                     _backspace(driver, selector)
 
-                time.sleep(random.uniform(0.2, 0.5))  # noqa: S311
+                time.sleep(get_rng().uniform(0.2, 0.5))
 
                 _press(driver, selector, char)
 
@@ -272,7 +273,7 @@ def humanized_type(  # noqa: PLR0912, PLR0913, PLR0915, PLR0917
             _press(driver, selector, typo_char)
             _backspace(driver, selector)
             _press(driver, selector, char)
-            time.sleep(random.uniform(0.1, 0.4))  # noqa: S311
+            time.sleep(get_rng().uniform(0.1, 0.4))
 
         else:
             _press(driver, selector, char)

@@ -83,7 +83,7 @@ Read `references/test-types.md` before this step: it has the details.
 ### Step 5 — §4 (interaction path coverage), only if dispatchers exist
 
 Dispatchers are declared in POM `__init__` as `self._<verb>_dispatchers: dict[str, Effect] = {"<path_name>": lambda: ..., ...}` and consumed by
-`submit_<verb>()` via `random.choice(list(self._<verb>_dispatchers.values()))()`.
+`submit_<verb>()` via `get_rng().choice(list(self._<verb>_dispatchers.values()))()`.
 
 Read `references/interaction-path-coverage.md` before this step: it has the details.
 

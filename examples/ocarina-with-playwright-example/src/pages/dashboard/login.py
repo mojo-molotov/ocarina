@@ -1,6 +1,5 @@
 """Igoristan's dashboard login page."""
 
-import random
 import time
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -16,6 +15,7 @@ from ocarina.dsl.invariants.assertions import (
 from ocarina.dsl.invariants.internals.validation_chain import chain_validations
 from ocarina.dsl.invariants.validate import validate
 from ocarina.infra.playwright.mixins import PlaywrightTitleMixin
+from ocarina.infra.run_seed import get_rng
 from ocarina.pom.base import POMBase
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
@@ -61,10 +61,13 @@ def _get_lock() -> RedisLock:
 class DashboardLoginPage(PlaywrightTitleMixin, POMBase):
     """Igoristan's dashboard login page."""
 
-    def __init__(self, *, driver: PlaywrightDriver, url: str = DASHBOARD_URL) -> None:
+    def __init__(
+        self, *, driver: PlaywrightDriver, logger: ILogger, url: str = DASHBOARD_URL
+    ) -> None:
         """Initialize dashboard login POM."""
         use_otp_checkbox_id = "use-otp"
         self._driver = driver
+        self._logger = logger
         self._URL = url
         self._username_input = "#username"
         self._password_input = "#password"  # noqa: S105 — CSS selector, not a secret
@@ -183,19 +186,21 @@ class DashboardLoginPage(PlaywrightTitleMixin, POMBase):
     # --- dispatchers ----------------------------------------------------------
 
     def _get_random_login_without_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
+        chosen = get_rng().choice(
             list(self._login_without_otp_action_dispatchers.keys())
         )
+        self._logger.info("Submit path of the login without OTP: %s", chosen)
+        return chosen
 
     def _get_random_login_with_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._login_with_otp_action_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._login_with_otp_action_dispatchers.keys()))
+        self._logger.info("Submit path of the login with OTP: %s", chosen)
+        return chosen
 
     def _get_random_confirm_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._confirm_otp_action_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._confirm_otp_action_dispatchers.keys()))
+        self._logger.info("Submit path of the OTP form: %s", chosen)
+        return chosen
 
     # --- public API -----------------------------------------------------------
 

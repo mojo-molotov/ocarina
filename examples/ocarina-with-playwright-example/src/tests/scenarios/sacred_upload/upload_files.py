@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 def upload_some_files(driver: PlaywrightDriver, logger: ILogger):
     """Verify that uploading files works properly."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(
@@ -96,7 +96,7 @@ def upload_some_files_passing_by_delete_img_button(
     driver: PlaywrightDriver, logger: ILogger
 ):
     """Verify that uploading files works properly."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(
@@ -281,7 +281,7 @@ def upload_some_files_passing_by_delete_img_button(
 
 def upload_some_files_passing_by_sin_button(driver: PlaywrightDriver, logger: ILogger):
     """Verify that uploading files works properly."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(
@@ -355,7 +355,7 @@ def upload_some_files_passing_by_sin_button(driver: PlaywrightDriver, logger: IL
 
 def try_to_upload_too_much_files_immediately(driver: PlaywrightDriver, logger: ILogger):
     """Verify putting a lot of images in one-shot = 0 image registered."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(
@@ -406,7 +406,7 @@ def try_to_upload_too_much_files_after_first_insertion(
     driver: PlaywrightDriver, logger: ILogger
 ):
     """Verify putting a lot of images in two-shots = n first-shot images registered."""
-    on_sacred_upload_page = SacredUploadPage(driver=driver)
+    on_sacred_upload_page = SacredUploadPage(driver=driver, logger=logger)
 
     just_log_error = create_just_log_error(logger=logger)
     log_error_with_current_url = create_log_error_with_current_url(

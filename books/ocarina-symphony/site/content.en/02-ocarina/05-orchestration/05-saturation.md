@@ -43,8 +43,9 @@ def _prepare_tests_for_saturated_threading(
     extra_tests: list[Test[Driver]] = []
     copy_counters: dict[str, int] = {}
 
+    rng = derive_rng(self._cycle_name, self._campaign_name, self.name, "copies")
     for _ in range(max_workers - len(base_tests)):
-        original = random.choice(base_tests)  # noqa: S311
+        original = rng.choice(base_tests)
         copy_counters.setdefault(original.name, 0)
         copy_counters[original.name] += 1
 
@@ -62,7 +63,7 @@ def _prepare_tests_for_saturated_threading(
 1. **Base list**: convert to `list` (mutation).
 2. **Short-circuit on empty**: `--only`, `--exclude` or `--tag` could have emptied the suite, hence the check.
 3. **Loop** `max_workers - len(base_tests)`:
-   - **`random.choice(base_tests)`**: random pick (the same test can land twice).
+   - **`rng.choice(base_tests)`**: random pick (the same test can land twice).
    - **`copy.copy(original)`**: shallow copy. Scenario factory shared by reference, `name` mutable. Safe thanks to IoC + scenarios being **idempotent by design**.
    - **Rename**: `[COPY 1] <name>`, `[COPY 2] <name>`. Counter is per-test.
    - **Label**: `cloned.copy` remembers the number of the copy.
@@ -86,7 +87,7 @@ You get it back from the result, with `copy_of(result)`. It returns `None` for t
 
 Notes:
 
-- **`# noqa: S311`**: ruff warns on `random.choice` (non-cryptographic). Deliberate: crypto-grade randomness is overkill, we just need variation.
+- **`derive_rng`**: the generator comes from the seed of the run and the name of the suite, so `--seed` draws the same copies again. No crypto-grade randomness needed, just variation.
 - **`copy.copy(original)`** is enough. `copy.deepcopy` would be overkill&nbsp;—&nbsp;we just want a new wrapper with another `name`, not a duplicated scenario factory. Lean enough to stay lightweight.
 
 ## `saturate_workers`

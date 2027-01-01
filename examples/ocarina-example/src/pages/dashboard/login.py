@@ -1,6 +1,5 @@
 """Igoristan's dashboard login page."""
 
-import random
 import time
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -15,6 +14,7 @@ from ocarina.dsl.invariants.assertions import (
 )
 from ocarina.dsl.invariants.internals.validation_chain import chain_validations
 from ocarina.dsl.invariants.validate import validate
+from ocarina.infra.run_seed import get_rng
 from ocarina.infra.selenium.mixins import SeleniumTitleMixin
 from ocarina.pom.base import POMBase
 from selenium.common import TimeoutException
@@ -58,10 +58,13 @@ def _get_lock() -> RedisLock:
 class DashboardLoginPage(SeleniumTitleMixin, POMBase):
     """Igoristan's dashboard login page."""
 
-    def __init__(self, *, driver: WebDriver, url: str = DASHBOARD_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = DASHBOARD_URL
+    ) -> None:
         """Initialize dashboard login POM."""
         use_otp_checkbox_id = "use-otp"
         self._driver = driver
+        self._logger = logger
         self._URL = url
         self._username_input = (
             By.ID,
@@ -160,19 +163,21 @@ class DashboardLoginPage(SeleniumTitleMixin, POMBase):
         }
 
     def _get_random_login_without_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
+        chosen = get_rng().choice(
             list(self._login_without_otp_action_dispatchers.keys())
         )
+        self._logger.info("Submit path of the login without OTP: %s", chosen)
+        return chosen
 
     def _get_random_login_with_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._login_with_otp_action_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._login_with_otp_action_dispatchers.keys()))
+        self._logger.info("Submit path of the login with OTP: %s", chosen)
+        return chosen
 
     def _get_random_confirm_otp_action_key(self) -> str:
-        return random.choice(  # noqa: S311
-            list(self._confirm_otp_action_dispatchers.keys())
-        )
+        chosen = get_rng().choice(list(self._confirm_otp_action_dispatchers.keys()))
+        self._logger.info("Submit path of the OTP form: %s", chosen)
+        return chosen
 
     def open(self) -> DashboardLoginPage:
         """Open the page."""

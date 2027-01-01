@@ -99,7 +99,7 @@ A single UI action (login submit, appointment submit) can be triggered in multip
 press Enter on the focused button. Exhaustively enumerating all combinations in the test suite would produce noise without proportional value.
 
 Instead, each POM method that has multiple valid interaction paths uses a **random dispatcher** — a `dict[str, Effect]` keyed by path name, from which
-`random.choice()` selects one per run. This means:
+`get_rng().choice()` selects one per run, and `--seed` replays that selection. This means:
 
 - Each run exercises one randomly selected path for that action, and logs its name before taking it.
 - Across repeated runs (CI history, `--workers N` copies, local reruns), all paths are covered without a combinatorial test explosion.

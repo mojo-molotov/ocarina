@@ -3,7 +3,7 @@
 ### Good — canonical commit with a dispatcher (do **not** surface)
 
 `LoginPage.submit_login` and `AppointmentPage.submit` (see the worked examples at the top of this file). Each declares `_submit_dispatchers` and
-selects via `random.choice`. Multiple paths covered; missing paths are documented (Enter-on-`txt_visit_date` is intentionally absent because of the
+selects via `get_rng().choice`. Multiple paths covered; missing paths are documented (Enter-on-`txt_visit_date` is intentionally absent because of the
 datepicker intercept).
 
 ### Violation — would surface as **High**
@@ -45,7 +45,7 @@ self._submit_dispatchers: dict[str, Effect] = {
 
 def submit_search(self) -> SearchPage:
     self._submit_dispatchers[
-        random.choice(list(self._submit_dispatchers.keys()))  # noqa: S311
+        get_rng().choice(list(self._submit_dispatchers.keys()))
     ]()
     return self
 ```
