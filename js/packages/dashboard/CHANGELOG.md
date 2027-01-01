@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.3.6
+
+- **Expected and Actual** of a failed test run under the "Copy error" button, across the full width of the card. They stopped short of it on a wide window.
+
 ## 0.3.5
 
 - **Expected and Actual** of a failed test are under the "Copy error" button, not above it.
