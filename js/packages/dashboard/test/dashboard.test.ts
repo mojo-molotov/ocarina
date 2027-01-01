@@ -281,6 +281,18 @@ describe('page', () => {
       /<dt>Expected<\/dt>\s*<dd>12<\/dd>[\s\S]*<dt>Actual<\/dt>\s*<dd>\(empty\)<\/dd>/,
     );
     assert.match(page, /Expected: 12/);
+    assert.match(
+      page,
+      /\.compared\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
+    );
+    assert.match(
+      page,
+      /@media\(max-width:1000px\)\{\.compared\{grid-template-columns:minmax\(0,1fr\)\}\}/,
+    );
+    assert.match(
+      page,
+      /\.fail-callout>\.copy-btn\{grid-column:auto;grid-row:auto;position:absolute;[^}]*width:32px;height:32px;max-width:none/,
+    );
 
     const plain = aTest('u', { status: 'failed', error_type: 'E', error_message: 'no' });
     await buildDashboard({ inputs: [await save(aRun('s', [plain]))], output });
