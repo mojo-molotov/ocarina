@@ -69,10 +69,10 @@ _COMMENT = "Session rotation probe — initial booking"
 
 def _scenario_rapid_logout_relogin(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book once, then cycle logout/relogin and check history stays empty."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
     on_history = HistoryPage(driver=driver)
-    on_login = LoginPage(driver=driver)
+    on_login = LoginPage(driver=driver, logger=logger)
     on_sidebar = Sidebar(driver=driver)
 
     log_error = create_just_log_error(logger=logger)

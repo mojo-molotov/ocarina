@@ -20,6 +20,7 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
     from ocarina.custom_types.effect import Effect
+    from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
     from constants.booking import Facility, Program
@@ -46,9 +47,12 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
     _txt_comment = (By.ID, "txt_comment")
     _btn_submit = (By.ID, "btn-book-appointment")
 
-    def __init__(self, *, driver: WebDriver, url: str = APPOINTMENT_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = APPOINTMENT_URL
+    ) -> None:
         """Initialize appointment page."""
         self._driver = driver
+        self._logger = logger
         self._url = url
         # The form's only text input (txt_visit_date) has a Bootstrap datepicker
         # that intercepts Enter, so there is no Enter-on-text-input path — only
@@ -141,8 +145,9 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
         """Assert the browser refused to send the form: the visit date is missing.
 
         Read-only: `validity.valueMissing` is the browser's own verdict on the
-        `required` field, and it sends nothing while it is true. No need to wait
-        for a confirmation that must not come.
+        `required` field, and it sends nothing while it is true. It is also true
+        when nobody tried to send the form, so the refusal itself must show: the
+        browser then moves the focus to the field that is missing.
         """
         el = WebDriverWait(self._driver, get_timeout()).until(
             ec.presence_of_element_located(self._txt_visit_date)
@@ -152,6 +157,16 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
         ):
             msg = "The browser does not report the empty visit date as missing"
             raise UnexpectedResultError(msg)
+        try:
+            WebDriverWait(self._driver, get_timeout()).until(
+                lambda d: d.switch_to.active_element == el
+            )
+        except TimeoutException as exc:
+            msg = (
+                "Inconclusive: the browser did not point at the missing date. "
+                "Check that the form was sent."
+            )
+            raise PageVerificationError(msg) from exc
         return self
 
     def verify_enter_opened_the_calendar(self) -> AppointmentPage:
@@ -181,9 +196,10 @@ class AppointmentPage(SeleniumTitleMixin, POMBase):
 
     def submit(self) -> AppointmentPage:
         """Submit the appointment form via a randomly selected interaction path."""
-        self._submit_dispatchers[
-            random.choice(list(self._submit_dispatchers.keys()))  # noqa: S311
-        ]()
+        chosen = random.choice(list(self._submit_dispatchers))  # noqa: S311
+        # Before the act: a submission that fails must still say which path it took.
+        self._logger.info("Submit path of the appointment form: %s", chosen)
+        self._submit_dispatchers[chosen]()
         return self
 
     def _shows(self, locator: tuple[str, str]) -> bool:

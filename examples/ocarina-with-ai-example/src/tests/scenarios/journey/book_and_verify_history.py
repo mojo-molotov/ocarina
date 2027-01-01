@@ -62,7 +62,7 @@ _COMMENT = "Journey test - book and verify in history"
 
 def _scenario_book_and_verify_history(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book an appointment then verify it persisted in history."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
     on_history = HistoryPage(driver=driver)
 

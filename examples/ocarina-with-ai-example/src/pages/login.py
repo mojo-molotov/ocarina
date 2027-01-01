@@ -18,6 +18,7 @@ from lib.ext.ocarina.adapters.selenium.cli_getters import get_timeout
 
 if TYPE_CHECKING:
     from ocarina.custom_types.effect import Effect
+    from ocarina.ports.ilogger import ILogger
     from selenium.webdriver.remote.webdriver import WebDriver
 
 
@@ -31,9 +32,12 @@ class LoginPage(SeleniumTitleMixin, POMBase):
     _link_history = (By.XPATH, "//a[contains(text(), 'History')]")
     _alert_danger = (By.CSS_SELECTOR, "p.lead.text-danger")
 
-    def __init__(self, *, driver: WebDriver, url: str = LOGIN_URL) -> None:
+    def __init__(
+        self, *, driver: WebDriver, logger: ILogger, url: str = LOGIN_URL
+    ) -> None:
         """Initialize login page."""
         self._driver = driver
+        self._logger = logger
         self._url = url
         self._submit_dispatchers: dict[str, Effect] = {
             "click_login_button": lambda: (
@@ -79,9 +83,10 @@ class LoginPage(SeleniumTitleMixin, POMBase):
 
     def submit_login(self) -> LoginPage:
         """Submit the login form via a randomly selected interaction path."""
-        self._submit_dispatchers[
-            random.choice(list(self._submit_dispatchers.keys()))  # noqa: S311
-        ]()
+        chosen = random.choice(list(self._submit_dispatchers))  # noqa: S311
+        # Before the act: a submission that fails must still say which path it took.
+        self._logger.info("Submit path of the login form: %s", chosen)
+        self._submit_dispatchers[chosen]()
         return self
 
     def verify(self, *, timeout: float | None = None) -> LoginPage:

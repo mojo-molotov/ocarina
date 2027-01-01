@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 def _scenario_missing_visit_date(driver: WebDriver, logger: ILogger) -> TestChain:
     """Submit appointment form without a visit date and assert the form is blocked."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

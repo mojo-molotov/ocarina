@@ -120,7 +120,7 @@ The **examples** prove that these adapters work, not the coverage percentage.
 | `src/ocarina/custom_invariants/*`                                            | Pre-built invariants&nbsp;—&nbsp;tested by "scenarios" and traversed by the classes that use them |
 | `src/ocarina/opinionated/dsl/drive_page.py`                                  | Trivial alias                                                                                     |
 | `src/ocarina/opinionated/infra/act_counter.py`                               | The step counter, one per thread                                                                  |
-| `src/ocarina/opinionated/infra/env.py`, `run_id.py`                          | Reading the environment variables, and the run's identifier                                       |
+| `src/ocarina/opinionated/infra/env.py`, `run_id.py`, `suite_commit.py`              | Reading the environment variables, and the run's identifier                                       |
 | `src/ocarina/opinionated/launcher/bootstrap.py`                              | Bootstrap&nbsp;—&nbsp;tested by `test_test_cycle_and_bootstrap.py`                                |
 | `src/ocarina/opinionated/plugins/reports/*`                                  | The reports, the manifest and the call to the dashboard, each with its tests                      |
 

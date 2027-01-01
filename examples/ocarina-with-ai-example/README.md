@@ -44,6 +44,12 @@ The proofs go to `.reports/`: a Word document per test, and the results in JSON.
 - [LAYOUT.md](LAYOUT.md): where everything is.
 - [CLAUDE.md](CLAUDE.md): the rules the AI follows. They come from [The Melody of Ocarina](https://mojo-molotov.github.io/ocarina/melody/using-ocarina-with-ai.html).
 
+## What the agent is kept from
+
+Most of the rules in [CLAUDE.md](CLAUDE.md) are instructions: nothing makes an agent follow them. Claude Code also enforces a few, from [.claude/settings.json](.claude/settings.json): it refuses to run well-known attack tools or a single worker, and to read `.env` files.
+
+These rules match the text of a command, so a script or a full path gets past them. They are a guardrail, not a wall: for a wall, [sandbox](https://code.claude.com/docs/en/sandboxing) the agent.
+
 ## License
 
 MIT, Igor Casanova.

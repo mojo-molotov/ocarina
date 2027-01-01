@@ -120,7 +120,7 @@ Ce sont les **exemples** qui prouvent que ces adapters marchent, pas le pourcent
 | `src/ocarina/custom_invariants/*`                                            | Invariants pré-faits&nbsp;—&nbsp;testés par "scenarios" et traversés par les classes qui les utilisent |
 | `src/ocarina/opinionated/dsl/drive_page.py`                                  | Alias trivial                                                                                          |
 | `src/ocarina/opinionated/infra/act_counter.py`                               | Le compteur d'étapes, un par thread                                                                    |
-| `src/ocarina/opinionated/infra/env.py`, `run_id.py`                          | La lecture des variables d'environnement, et l'identifiant du run                                      |
+| `src/ocarina/opinionated/infra/env.py`, `run_id.py`, `suite_commit.py`              | La lecture des variables d'environnement, et l'identifiant du run                                      |
 | `src/ocarina/opinionated/launcher/bootstrap.py`                              | Bootstrap&nbsp;—&nbsp;testé par `test_test_cycle_and_bootstrap.py`                                     |
 | `src/ocarina/opinionated/plugins/reports/*`                                  | Les rapports, le manifeste et l'appel au dashboard, chacun avec ses tests                              |
 

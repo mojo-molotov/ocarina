@@ -60,7 +60,7 @@ _VISIT_DATES = [in_days(_FIRST_VISIT_OFFSET_DAYS + n) for n in range(_SATURATION
 
 def _saturate_bookings(driver: WebDriver, logger: ILogger) -> TestChain:
     """Pre-fragment: book one appointment per distinct date in `_VISIT_DATES`."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
 
     log_error = create_just_log_error(logger=logger)

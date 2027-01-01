@@ -2,6 +2,20 @@
 
 The versions here are those of the `ocarina` package, which the examples follow. `@ocarina/dashboard` has its own, and [its own changelog](js/packages/dashboard/CHANGELOG.md).
 
+## 1.2.8
+
+- **The run manifest says what was tested**: `RunMetadata` takes `commit`, the commit of the tests, which `get_suite_commit` reads from git, and `app_version`, the version of the application. Both are in `data.json`. The examples fill them, the second from `APP_VERSION`.
+- **AI example**: a booking that gets no confirmation no longer passes as refused. It fails as inconclusive, since CURA has never shown a refusal.
+- **AI example**: the check of a missing visit date also passed when the form was never sent. It now waits for the browser to point at the field.
+- **AI example**: the login and appointment forms log which submit path they took.
+- **AI example**: permissions for Claude Code deny some of what its rules forbid.
+- **Coverage**: the summary of the CI says that the Selenium and Playwright adapters are not counted.
+
+### Books
+
+- Melody: the manifest takes the commit of the tests, and a random submit path is logged.
+- Symphony: `commit` and `app_version` in the manifest.
+
 ## 1.2.7 (2027-01-01)
 
 - **Dashboard 0.3.3**: the numbers of the status filters follow the search and the tags, and a status with no test to show is disabled. The run details of a test are in aligned columns, on a phone too. [What changed](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#033)

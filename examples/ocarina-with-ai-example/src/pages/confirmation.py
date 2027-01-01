@@ -106,13 +106,22 @@ class ConfirmationPage(SeleniumTitleMixin, POMBase):
 
         Only for bookings that CURA should refuse. While the gap exists, the
         confirmation arrives at once: `gap` is raised with `message`, and not retried.
+
+        This method never passes yet. CURA has never refused a booking, so there is
+        no refusal to look for, and no confirmation proves nothing: the click may have
+        done nothing, or the server may be slow. The day CURA refuses, wait here for
+        what it shows, and return on that.
         """
         try:
             WebDriverWait(self._driver, _REJECTION_WINDOW).until(
                 ec.url_contains(APPOINTMENT_PHP_URL)
             )
-        except TimeoutException:
-            return self
+        except TimeoutException as exc:
+            msg = (
+                "Inconclusive: no confirmation, and no known sign of a refusal. "
+                "Check that the booking was sent."
+            )
+            raise PageVerificationError(msg) from exc
         raise gap(message)
 
     def verify_readmission_confirmed(self) -> ConfirmationPage:

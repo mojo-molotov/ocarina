@@ -766,9 +766,10 @@ confirm `E501` is resolved.
 ### Form submission paths — and verifying _why_ one "doesn't work"
 
 Three interactions submit a form, all legitimate browser behaviour and all valid dispatcher paths: clicking the submit control; Enter on a focused
-text input (HTML implicit submission); Enter on a focused submit button. A POM exposes them as a random-choice dispatcher dict (see
-`review-submit-dispatchers`); which forms expose which dispatchers is per POM and belongs in the test-strategy doc. The concrete primitives are
-adapter-specific (`element.click()` / `send_keys(Keys.ENTER)` vs `locator.click()` / `locator.press("Enter")`) → see the adapter appendix.
+text input (HTML implicit submission); Enter on a focused submit button. A POM exposes them as a random-choice dispatcher dict, and logs the path it
+chose before taking it, so that a failure can be replayed (see `review-submit-dispatchers`); which forms expose which dispatchers is per POM and
+belongs in the test-strategy doc. The concrete primitives are adapter-specific (`element.click()` / `send_keys(Keys.ENTER)` vs `locator.click()` /
+`locator.press("Enter")`) → see the adapter appendix.
 
 The one real caveat is a JS widget bound to an input that intercepts Enter — CURA's Bootstrap datepicker on `txt_visit_date` toggles its calendar on
 Enter instead of submitting, so Enter-on-that-input is not a submission path (Enter-on-the-submit-button still is). See "Widget-decorated inputs".

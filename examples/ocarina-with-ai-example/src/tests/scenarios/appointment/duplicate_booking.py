@@ -66,7 +66,7 @@ _PROGRAM = MEDICARE
 
 def _scenario_duplicate_booking(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book the same appointment twice and assert the second is rejected."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
     on_history = HistoryPage(driver=driver)
 

@@ -126,6 +126,7 @@ series_order: 2
 
 - [`infra/act_counter.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/act_counter.py)
 - [`infra/run_id.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/run_id.py)
+- [`infra/suite_commit.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/infra/suite_commit.py)
 - [`cli/builder.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/builder.py)
 - [`cli/store.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/store.py)
 - [`cli/phantoms.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/opinionated/cli/phantoms.py)

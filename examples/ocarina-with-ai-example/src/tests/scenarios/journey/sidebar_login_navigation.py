@@ -42,7 +42,7 @@ def _scenario_sidebar_login_navigation(driver: WebDriver, logger: ILogger) -> Te
     """Drive the logged-out sidebar Login link and verify it lands on login."""
     on_home = HomePage(driver=driver)
     on_sidebar = Sidebar(driver=driver)
-    on_login = LoginPage(driver=driver)
+    on_login = LoginPage(driver=driver, logger=logger)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

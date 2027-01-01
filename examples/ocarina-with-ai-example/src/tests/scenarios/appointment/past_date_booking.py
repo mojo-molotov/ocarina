@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 
 def _scenario_past_date_booking(driver: WebDriver, logger: ILogger) -> TestChain:
     """Submit an appointment with yesterday's date and assert rejection."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
 
     log_error = create_just_log_error(logger=logger)

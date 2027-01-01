@@ -587,7 +587,11 @@ def _describe_run(results: TestCycleResults) -> None:
 
     generate_run_manifest(
         results=results,
-        run=RunMetadata(run_id=create_run_id(), browser=get_browser()),
+        run=RunMetadata(
+            run_id=create_run_id(),
+            browser=get_browser(),
+            commit=get_suite_commit(),
+        ),
         output_dir=manifests,
         logger=create_matching_logger("terminal").set_domain_taxonomy(
             ("Generate run manifest plugin",)

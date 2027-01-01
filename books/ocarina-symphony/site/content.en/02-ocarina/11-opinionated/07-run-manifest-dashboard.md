@@ -56,6 +56,8 @@ def _describe_run(results: TestCycleResults) -> None:
             adapter="selenium",
             browser=get_browser(),
             workers=get_max_workers(),
+            commit=get_suite_commit(),
+            app_version=os.environ.get("APP_VERSION"),
         ),
         events=EVENTS.events,
         output_dir=manifests,
@@ -97,6 +99,8 @@ Here is how it starts, for a real run of `ocarina-example`:
   "campaigns": [ ... ]
 }
 ```
+
+`commit` is the commit of the tests, which `get_suite_commit` reads from git, with `-dirty` after it when a change is not committed. `app_version` is the version of the application that is tested: only you can know it. Each is `null` when unknown.
 
 Then come the campaigns, their suites and their tests. For each test you get its result and its tags, but also everything it takes to understand a failure:
 

@@ -47,7 +47,7 @@ def _scenario_enter_on_visit_date_no_submit(
     driver: WebDriver, logger: ILogger
 ) -> TestChain:
     """Press Enter on the visit date field and verify the form is not submitted."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
 
     log_error = create_just_log_error(logger=logger)
     log_success = create_just_log_success(logger=logger)

@@ -61,7 +61,7 @@ _COMMENT_B = "Ordering test - later date"
 
 def _scenario_history_ordering(driver: WebDriver, logger: ILogger) -> TestChain:
     """Book two appointments on different dates; verify most-recent date first."""
-    on_appointment = AppointmentPage(driver=driver)
+    on_appointment = AppointmentPage(driver=driver, logger=logger)
     on_confirmation = ConfirmationPage(driver=driver)
     on_history = HistoryPage(driver=driver)
 
