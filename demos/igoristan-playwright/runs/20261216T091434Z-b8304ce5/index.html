@@ -456,6 +456,10 @@ main>*{min-width:0}
 .tech-body{display:grid;gap:14px;padding:12px 0 2px;container-type:inline-size}
 
 /* Six facts, by two or by three: never a hole. The Test ID, a seventh, has its own line. */
+.compared{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:10px}
+.compared>div{display:grid;align-content:start;gap:4px;padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
+.compared dt{font-size:.8125rem;color:var(--oc-muted)}
+.compared dd{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.875rem;color:var(--oc-ink)}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
 .facts>:first-child:nth-last-child(odd){grid-column:1 / -1}
@@ -1111,6 +1115,7 @@ html:has(.zoom[open]){overflow:hidden}
               </span>
             </div>
             <p class="story-plain">HTTP error page: 500 | Igoristan</p>
+            
             <button type="button" class="copy-btn js-only" data-copy="Random pages › Level 2 › DSED page render
 Stopped at step 2
 HttpErrorPageReachedError: HTTP error page: 500 | Igoristan">
@@ -1146,6 +1151,7 @@ HttpErrorPageReachedError: HTTP error page: 500 | Igoristan">
             17 s
           </p>
         </header>
+        
         
         <ol class="step-story">
     <li class="step-row is-quiet">
@@ -1236,6 +1242,7 @@ HttpErrorPageReachedError: HTTP error page: 500 | Igoristan">
           </p>
         </header>
         
+        
         <ol class="step-story">
     <li class="step-row is-quiet">
         <div class="step-head">
@@ -1324,6 +1331,7 @@ HttpErrorPageReachedError: HTTP error page: 500 | Igoristan">
             
           </p>
         </header>
+        
         
         <ol class="step-story">
     <li class="step-row is-quiet">
@@ -1505,6 +1513,7 @@ HttpErrorPageReachedError: HTTP error page: 500 | Igoristan">
           </p>
         </header>
         
+        
         <ol class="step-story">
     <li class="step-row is-quiet">
         <div class="step-head">
@@ -1647,6 +1656,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             
           </p>
         </header>
+        
         <section class="film">
     <h3 class="steps-title">Screenshots (2)</h3>
     
@@ -1897,6 +1907,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
           </p>
         </header>
         
+        
         <ol class="step-story">
     <li class="step-row is-quiet">
         <div class="step-head">
@@ -1985,6 +1996,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
           </p>
         </header>
         
+        
         <ol class="step-story">
     <li class="step-row is-quiet">
         <div class="step-head">
@@ -2072,6 +2084,7 @@ Current URL: https://mojo-molotov.github.io/igoristan/dashboard/
             
           </p>
         </header>
+        
         <section class="film">
     <h3 class="steps-title">Screenshots (1)</h3>
     
