@@ -1005,10 +1005,10 @@ function testStory(
               </span>
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
-            ${compared(test.expected, test.actual)}
             <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
               Copy error
             </button>
+            ${compared(test.expected, test.actual)}
             ${extraLines ? html`<pre class="story-extra" tabindex="0">${extraLines}</pre>` : null}
           </div>`
         : test.status === 'skipped'

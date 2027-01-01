@@ -377,9 +377,10 @@ main>*{min-width:0}
 .attempts-nav [aria-disabled=true]{opacity:.45;cursor:default}
 .attempt-compare{display:grid;gap:14px;min-width:0}
 @container (min-width:640px){
-  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:start}
+  .attempt-compare{grid-auto-flow:column;grid-auto-columns:calc((100% - 14px) / 2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
   .attempt-compare:has(>:nth-child(3)){padding-bottom:10px}
   .attempt-card{scroll-snap-align:start}
+  /* Side by side: all as high as the highest, and the row grows with whichever log is open. */
 }
 /* Always in sight: the Mac hides its own, and nothing would say that there is more. */
 .attempt-compare::-webkit-scrollbar,.film-strip::-webkit-scrollbar{height:10px}
@@ -1185,6 +1186,13 @@ html:has(.zoom[open]){overflow:hidden}
               </span>
             </div>
             <p class="story-plain">CURA confirmed a booking for yesterday</p>
+            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointment - Past date booking accepted
+Stopped at step 7
+PastDateBookingAcceptedError: CURA confirmed a booking for yesterday
+Expected: Booking refused: the date is in the past
+Actual: Booking confirmed for 28/12/2026">
+              Copy error
+            </button>
             <dl class="compared">
     <div>
       <dt>Expected</dt>
@@ -1195,13 +1203,6 @@ html:has(.zoom[open]){overflow:hidden}
       <dd>Booking confirmed for 28/12/2026</dd>
     </div>
   </dl>
-            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointment - Past date booking accepted
-Stopped at step 7
-PastDateBookingAcceptedError: CURA confirmed a booking for yesterday
-Expected: Booking refused: the date is in the past
-Actual: Booking confirmed for 28/12/2026">
-              Copy error
-            </button>
             
           </div>
     <div class="logged-story">
@@ -1523,6 +1524,13 @@ Actual: Booking confirmed for 28/12/2026">
               </span>
             </div>
             <p class="story-plain">CURA confirmed the same facility, date and program twice</p>
+            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointments - Duplicate booking (same facility, date, program)
+Stopped at step 11
+DuplicateBookingAcceptedError: CURA confirmed the same facility, date and program twice
+Expected: Second booking refused: same facility, date and program
+Actual: Second booking confirmed: same facility, date and program">
+              Copy error
+            </button>
             <dl class="compared">
     <div>
       <dt>Expected</dt>
@@ -1533,13 +1541,6 @@ Actual: Booking confirmed for 28/12/2026">
       <dd>Second booking confirmed: same facility, date and program</dd>
     </div>
   </dl>
-            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointments - Duplicate booking (same facility, date, program)
-Stopped at step 11
-DuplicateBookingAcceptedError: CURA confirmed the same facility, date and program twice
-Expected: Second booking refused: same facility, date and program
-Actual: Second booking confirmed: same facility, date and program">
-              Copy error
-            </button>
             
           </div>
     <div class="logged-story">
@@ -1959,6 +1960,13 @@ Actual: Second booking confirmed: same facility, date and program">
               </span>
             </div>
             <p class="story-plain">CURA confirmed Tokyo and Seoul on the same day</p>
+            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointments - Overlapping appointments (same date, different facilities)
+Stopped at step 11
+OverlappingBookingAcceptedError: CURA confirmed Tokyo and Seoul on the same day
+Expected: Second booking refused: another facility is already booked that day
+Actual: Tokyo and Seoul both confirmed for the same day">
+              Copy error
+            </button>
             <dl class="compared">
     <div>
       <dt>Expected</dt>
@@ -1969,13 +1977,6 @@ Actual: Second booking confirmed: same facility, date and program">
       <dd>Tokyo and Seoul both confirmed for the same day</dd>
     </div>
   </dl>
-            <button type="button" class="copy-btn js-only" data-copy="Appointments › Booking › Appointments - Overlapping appointments (same date, different facilities)
-Stopped at step 11
-OverlappingBookingAcceptedError: CURA confirmed Tokyo and Seoul on the same day
-Expected: Second booking refused: another facility is already booked that day
-Actual: Tokyo and Seoul both confirmed for the same day">
-              Copy error
-            </button>
             
           </div>
     <div class="logged-story">
@@ -2395,6 +2396,15 @@ Actual: Tokyo and Seoul both confirmed for the same day">
               </span>
             </div>
             <p class="story-plain">History ordering: expected &#39;15/09/2027&#39; before &#39;08/05/2027&#39;, got indices 1 vs 0</p>
+            <button type="button" class="copy-btn js-only" data-copy="User journeys › Cross-feature flows › Journey - History ordered most-recent date first
+Stopped at step 14
+HistoryNotSortedByDateError: History ordering: expected &#39;15/09/2027&#39; before &#39;08/05/2027&#39;, got indices 1 vs 0
+Expected: 1. 15/09/2027
+2. 08/05/2027
+Actual: 1. 08/05/2027
+2. 15/09/2027">
+              Copy error
+            </button>
             <dl class="compared">
     <div>
       <dt>Expected</dt>
@@ -2407,15 +2417,6 @@ Actual: Tokyo and Seoul both confirmed for the same day">
 2. 15/09/2027</dd>
     </div>
   </dl>
-            <button type="button" class="copy-btn js-only" data-copy="User journeys › Cross-feature flows › Journey - History ordered most-recent date first
-Stopped at step 14
-HistoryNotSortedByDateError: History ordering: expected &#39;15/09/2027&#39; before &#39;08/05/2027&#39;, got indices 1 vs 0
-Expected: 1. 15/09/2027
-2. 08/05/2027
-Actual: 1. 08/05/2027
-2. 15/09/2027">
-              Copy error
-            </button>
             
           </div>
     <div class="logged-story">
