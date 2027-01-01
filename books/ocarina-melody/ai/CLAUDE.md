@@ -564,7 +564,7 @@ class BackForwardCacheExposureError(KnownGapError):
 ```
 
 - **Why**: a retried gap fails several times with full timeouts before the red that everyone expects, and the report shows retries, as for a flake.
-- `KnownGapError` inherits directly from `Exception`, so that no parent class can bring it into `transient_errors`.
+- `KnownGapError` inherits from `Exception`, directly or through `ComparisonError`, so that no parent class can bring it into `transient_errors`.
 - In the page object, catch the driver's timeout and raise the gap error with a message that says what the SUT did.
 - **No bare `AssertionError`** in `src/pages/`: see the next rule for the other failures.
 
@@ -589,7 +589,7 @@ class UnexpectedResultError(Exception):
 ```
 
 - **Why**: a defect that shows a wrong value one time in three passes at the second attempt. The run is green, and nobody sees the defect.
-- `UnexpectedResultError` inherits directly from `Exception` and is never in `transient_errors`.
+- `UnexpectedResultError` inherits from `Exception`, directly or through `ComparisonError`, and is never in `transient_errors`.
 - **A timeout is not a proof.** The page can be slow, or another random error came first. When it runs out, look at what is on screen: the history is
   displayed without a login → `UnexpectedResultError`; nothing decides → it stays retried. A real defect is still red after the last attempt.
 - **A green that needed several attempts is a warning to read**, not a clean green: `Test died! Life: 1/9` in the terminal.

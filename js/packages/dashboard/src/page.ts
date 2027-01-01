@@ -216,8 +216,28 @@ interface AttemptView {
   cause: Cause | null;
   error: string | null;
   message: string | null;
+  expected: string | null;
+  actual: string | null;
   took: number | null;
   log: string | null;
+}
+
+const comparedValue = (text: string | null): string =>
+  text === null ? 'Not recorded' : text === '' ? '(empty)' : withoutAnsi(text);
+
+/** What a check expected and what it saw, side by side. */
+function compared(expected: string | null, actual: string | null): Html | null {
+  if (expected === null && actual === null) return null;
+  return html`<dl class="compared">
+    <div>
+      <dt>Expected</dt>
+      <dd>${comparedValue(expected)}</dd>
+    </div>
+    <div>
+      <dt>Actual</dt>
+      <dd>${comparedValue(actual)}</dd>
+    </div>
+  </dl>`;
 }
 
 /** The attempts followed by another one, then the last. */
@@ -228,6 +248,8 @@ function attemptsOf(test: TestCase): AttemptView[] {
     cause: retry.cause,
     error: retry.error_type,
     message: retry.error_message,
+    expected: retry.expected,
+    actual: retry.actual,
     took: seconds(retry.started_at, retry.finished_at),
     log: retry.log_excerpt,
   }));
@@ -240,6 +262,8 @@ function attemptsOf(test: TestCase): AttemptView[] {
       cause: test.cause,
       error: test.error_type,
       message: test.error_message,
+      expected: test.expected,
+      actual: test.actual,
       // The manifest gives the times of the whole test: known for one attempt only.
       took: test.retries.length === 0 ? test.duration_s : null,
       log: null,
@@ -446,6 +470,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
             tabindex="0"
           ><b>${attempt.error}</b>${'\n'}${attempt.message}</pre>`
     }
+    ${compared(attempt.expected, attempt.actual)}
     ${
       warnings.length === 0
         ? null
@@ -733,6 +758,8 @@ function renderLoggedStory(
               cause: null,
               error: null,
               message: null,
+              expected: null,
+              actual: null,
               took: null,
               log: null,
             }));
@@ -774,6 +801,7 @@ function renderLoggedStory(
               .join(' · ')}
           </p>
         </header>
+        ${compared(attempt.expected, attempt.actual)}
         ${filmstrip(shots, failure, test, root, fingerprints)}
         ${
           groups.length > 0
@@ -958,6 +986,8 @@ function testStory(
         `${campaign} › ${suite} › ${test.name}`,
         test.step === null ? 'Failed' : `Stopped at step ${String(test.step)}`,
         `${test.error_type ?? 'Error'}: ${test.error_message ?? ''}`.trim(),
+        ...(test.expected === null ? [] : [`Expected: ${test.expected}`]),
+        ...(test.actual === null ? [] : [`Actual: ${test.actual}`]),
       ].join('\n')
     : '';
 
@@ -975,6 +1005,7 @@ function testStory(
               </span>
             </div>
             <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
+            ${compared(test.expected, test.actual)}
             <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
               Copy error
             </button>

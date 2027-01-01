@@ -73,5 +73,5 @@ class ProfilePage(SeleniumTitleMixin, POMBase):
         )
         if count != 0:
             msg = f"Profile section has {count} editable field(s); expected none"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(msg, expected=0, actual=count)
         return self

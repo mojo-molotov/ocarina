@@ -43,6 +43,7 @@ series_order: 2
 - [`no_matching_branch.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/no_matching_branch.py)
 - [`no_test_selected.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/no_test_selected.py)
 - [`driver_died.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/driver_died.py)
+- [`comparison.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/comparison.py)
 - [`pages.py`](https://github.com/mojo-molotov/ocarina/blob/main/src/ocarina/custom_errors/test_framework/pages.py)
 
 ### `src/ocarina/custom_invariants/testing/`

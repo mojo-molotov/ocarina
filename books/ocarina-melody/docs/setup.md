@@ -619,6 +619,9 @@ keeps the last five by default.
 
 > ℹ️ If the dashboard isn't installed, or if it fails, the logs say so and the run goes on. A report never makes the tests fail.
 
+When a check compares two values, raise `ComparisonError` (`ocarina.custom_errors.test_framework.comparison`), or an error that inherits from it, with
+`expected=` and `actual=`: the dashboard shows them side by side under the message.
+
 To see the screenshots and what each step said as well, the logger has to record them along the way. That is the job of `EventLogger`, which is
 already in place in
 [`ocarina-example`](https://github.com/mojo-molotov/ocarina/blob/main/examples/ocarina-example/src/lib/ext/ocarina/adapters/agnostic/run.py).

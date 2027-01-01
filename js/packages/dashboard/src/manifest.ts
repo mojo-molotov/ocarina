@@ -55,6 +55,9 @@ export interface Retry {
   cause: Cause | null;
   error_type: string;
   error_message: string;
+  /** What a check compared. null when it compared nothing. */
+  expected: string | null;
+  actual: string | null;
   log_excerpt: string | null;
 }
 
@@ -83,6 +86,9 @@ export interface TestCase {
   duration_s: number | null;
   error_type: string | null;
   error_message: string | null;
+  /** What a check compared. null when it compared nothing. */
+  expected: string | null;
+  actual: string | null;
   cause: Cause | null;
   retried: boolean;
   flaky: boolean;
@@ -245,6 +251,8 @@ const readTest = (test: Reader): TestCase => ({
   duration_s: test.maybe('duration_s', 'number'),
   error_type: test.maybe('error_type', 'string'),
   error_message: test.maybe('error_message', 'string'),
+  expected: test.maybe('expected', 'string'),
+  actual: test.maybe('actual', 'string'),
   cause: test.cause(),
   retried: test.maybe('retried', 'boolean') ?? false,
   flaky: test.maybe('flaky', 'boolean') ?? false,
@@ -255,6 +263,8 @@ const readTest = (test: Reader): TestCase => ({
     cause: retry.cause(),
     error_type: retry.text('error_type'),
     error_message: retry.text('error_message'),
+    expected: retry.maybe('expected', 'string'),
+    actual: retry.maybe('actual', 'string'),
     log_excerpt: retry.maybe('log_excerpt', 'string'),
   })),
   warnings: test.maybeList('warnings', (warning) => ({

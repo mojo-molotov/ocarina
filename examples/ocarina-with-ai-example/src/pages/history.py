@@ -135,7 +135,7 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
                     f"History card '{field_id}' mismatch:"
                     f" expected '{value}', got '{actual}'"
                 )
-                raise UnexpectedResultError(msg)
+                raise UnexpectedResultError(msg, expected=value, actual=actual)
         return self
 
     def verify_facility_in_history(self, expected: str) -> HistoryPage:
@@ -161,7 +161,11 @@ class HistoryPage(SeleniumBackAndForwardNavigationMixin, SeleniumTitleMixin, POM
         missing = [d for d in expected_dates if d not in headings]
         if missing:
             msg = f"History missing cards for visit dates: {missing}"
-            raise UnexpectedResultError(msg)
+            raise UnexpectedResultError(
+                msg,
+                expected=", ".join(expected_dates),
+                actual=", ".join(sorted(headings)),
+            )
         return self
 
     def verify_date_order_in_history(
