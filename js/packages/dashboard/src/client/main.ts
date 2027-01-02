@@ -231,6 +231,7 @@ const search = one<HTMLInputElement>('[name=q]');
 const tagField = one<HTMLElement>('[data-tag-field]');
 const tagButton = one<HTMLButtonElement>('[data-tag-toggle]');
 const tagPanel = one<HTMLElement>('#tag-panel');
+const tagHint = one<HTMLElement>('[data-tag-hint]');
 const tagSearch = one<HTMLInputElement>('[data-tag-search]');
 const tagBoxes = all<HTMLInputElement>('[data-tag]');
 const tagClear = one<HTMLButtonElement>('[data-tag-clear]');
@@ -2618,20 +2619,29 @@ function drawTags(own: ReadonlyMap<string, number>, added: ReadonlyMap<string, n
   tagButton.textContent = hasTags ? state.tags.join(', ') : msg('filters.tagsAny');
   tagButton.classList.toggle('is-on', hasTags);
   tagClear?.setAttribute('aria-disabled', String(!hasTags));
+  if (tagHint) tagHint.hidden = !hasTags;
   for (const box of tagBoxes) {
     const tag = box.dataset['tag'] ?? '';
     const checked = state.tags.includes(tag);
     box.checked = checked;
     const count = box.closest('.tag-option')?.querySelector('.tag-n');
     if (!count) continue;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
     if (!hasTags || checked) {
-      count.textContent = fmt.number(own.get(tag) ?? 0);
+      const n = own.get(tag) ?? 0;
+      visual.textContent = fmt.number(n);
+      sr.textContent = ` ${msg('filters.tagsCountOwn', { count: n })}`;
       count.classList.remove('is-zero');
     } else {
       const delta = added.get(tag) ?? 0;
-      count.textContent = `+${fmt.number(delta)}`;
+      visual.textContent = `+${fmt.number(delta)}`;
+      sr.textContent = ` ${msg('filters.tagsCountAdded', { count: delta })}`;
       count.classList.toggle('is-zero', delta === 0);
     }
+    count.replaceChildren(visual, sr);
   }
 }
 
