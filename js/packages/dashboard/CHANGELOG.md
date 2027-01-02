@@ -1,5 +1,9 @@
 # Changelog of @ocarina/dashboard
 
+## 0.4.1
+
+- **Tag filter count clarity & accessibility**: when at least one tag is checked, a contextual hint (`+N = tests added` / `+N = tests ajoutés`) appears at the top of the tag panel, tag names stay readable when the marginal delta is `+0` (only `+0` is muted), and each count includes a localized `.sr-only` ICU plural label for screen readers.
+
 ## 0.4.0
 
 - **Translations (`--locale`)**: English (`en`) stays the default, French (`fr`) ships with the package, and any other language can be supplied as a flat JSON file (`it.json`, `pt-BR.json`, `ar.json`…) using a zero-dependency ICU MessageFormat subset (`{var}`, `plural`, `select`). Numbers, percentages, durations, lists, and sorting follow the chosen locale through native `Intl`.
