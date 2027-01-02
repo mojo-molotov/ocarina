@@ -453,6 +453,7 @@ main>*{min-width:0}
 .compared>div{display:grid;align-content:start;gap:4px;padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .compared dt{font-size:.8125rem;color:var(--oc-muted)}
 .compared dd{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.875rem;color:var(--oc-ink)}
+.split-view .compared{grid-template-columns:minmax(0,1fr)}
 @media(max-width:1000px){.compared{grid-template-columns:minmax(0,1fr)}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
@@ -612,10 +613,27 @@ main>*{min-width:0}
 .pipe-running-item span{font-size:.8125rem;color:var(--oc-muted)}
 .pipe-tip{position:fixed;z-index:40;pointer-events:none;max-width:300px;padding:7px 11px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-size:.84rem;line-height:1.35;box-shadow:0 4px 12px color-mix(in srgb,var(--oc-shadow) calc(25%*var(--oc-shadow-strength)),transparent)}
 
-.slow-head{display:grid;gap:2px}
+/* Active filter summary on Graphs & Timeline */
+.filter-scope{background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);overflow:hidden}
+.filter-scope-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:12px 16px;min-height:48px;font-size:.9rem;color:var(--oc-ink-soft)}
+.filter-scope-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.filter-scope-text strong{color:var(--oc-ink);font-weight:600}
+.filter-scope-criteria{font-size:.875rem;color:var(--oc-muted);overflow-wrap:anywhere}
+details.filter-scope>summary{cursor:pointer;list-style:none}
+details.filter-scope>summary::-webkit-details-marker{display:none}
+details.filter-scope[open]>summary{border-bottom:1px solid var(--oc-border);background:var(--oc-surface-alt)}
+details.filter-scope:not([open])>summary .when-open,details.filter-scope[open]>summary .when-closed{display:none}
+details.filter-scope[open]>summary .chev{transform:rotate(90deg)}
+.filter-scope-action{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:var(--oc-ink-soft);white-space:nowrap}
+.filter-scope-body{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;background:var(--oc-bg)}
+
+.slow-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.slow-head-text{display:grid;gap:2px;min-width:0}
+.slow-toggle{min-height:44px;padding:0 14px;font-size:.875rem;font-weight:600;background:var(--oc-surface);justify-self:start}
 .tl-list{display:grid;gap:10px}
 .tl-row{min-width:0;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .tl-row>summary{display:grid;grid-template-rows:auto 1fr auto;gap:7px;padding:12px 16px;cursor:pointer;list-style:none}
+.tl-row.is-untimed>summary{grid-template-rows:auto auto;align-content:start}
 .tl-row>summary::-webkit-details-marker{display:none}
 .tl-row[open]{background:var(--oc-surface)}
 .tl-row[open]>summary{border-bottom:1px solid var(--oc-border)}
@@ -624,6 +642,7 @@ main>*{min-width:0}
 .tl-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .tl-name{font-weight:600;font-size:.95rem;overflow-wrap:break-word}
 .tl-dur{font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-dur.is-muted{color:var(--oc-muted);font-weight:600}
 .tl-meta{font-size:.84rem;color:var(--oc-ink-soft)}
 .tl-track{position:relative;height:7px;border-radius:99px;background:var(--oc-surface-alt);overflow:hidden}
 .tl-bar{position:absolute;top:0;bottom:0;min-width:6px;border-radius:99px;background:var(--oc-ink)}
@@ -685,6 +704,7 @@ main>*{min-width:0}
 /* History */
 /* About the other runs, not this one: well apart from the rest of the page. */
 .history{display:grid;gap:14px;margin-top:calc(var(--block-gap) - clamp(1.125rem,0.9783rem + 0.652vw,1.5rem))}
+.history>.pager{padding-top:0;margin-top:-4px}
 .history>.subhead{margin-top:calc(var(--block-gap) - 14px)}
 .scroll{overflow-x:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 table{width:100%;border-collapse:collapse}
@@ -767,6 +787,15 @@ html:has(.zoom[open]){overflow:hidden}
   /* An open test and its neighbour go one above the other. No other pair changes. */
   :is(.suite-rows,.tl-list)>:is([open],:nth-child(odd):has(+[open]),[open]:nth-child(odd)+*){flex-basis:100%}
 }
+@media(max-width:1200px){
+  :where(.split-view) .fail-callout{position:relative;grid-template-columns:minmax(0,1fr)}
+:where(.split-view) .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
+:where(.split-view) .fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
+:where(.split-view) .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+:where(.split-view) .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
+:where(.split-view) .copy-btn[data-state=copied]{color:var(--oc-accent)}
+:where(.split-view) .copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
+}
 @media(max-width:900px){
   /* Said, not shown: the title needs the room. */
   .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -784,8 +813,7 @@ html:has(.zoom[open]){overflow:hidden}
   .test>details>summary{padding:13px 14px}
   .story{padding:14px}
   .suite-mini{display:none}
-  .suite-body{padding:8px}
-  .fail-callout{grid-template-columns:minmax(0,1fr)}
+  .suite-body,.filter-scope-body{padding:8px}
   /* The buttons first, with the cross at the end of their line, whatever the title below. */
   .zoom-head{flex-wrap:wrap}
   .zoom-head h2{order:2;flex-basis:100%}
@@ -794,15 +822,13 @@ html:has(.zoom[open]){overflow:hidden}
   .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
   .zoom-sim .frame-sim{display:block}
   .zoom-sim .sim-room{display:none}
-  /* An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
-  .fail-callout{position:relative}
-  .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
-  /* The wide layout puts the button in column 2. Left there, a narrow card would size that column from its padding, and max-width:100% would shrink the icon to nothing. */
-  .fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
-  .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-  .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
-  .copy-btn[data-state=copied]{color:var(--oc-accent)}
-  .copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
+  .fail-callout{position:relative;grid-template-columns:minmax(0,1fr)}
+.fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
+.fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
+.copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
+.copy-btn[data-state=copied]{color:var(--oc-accent)}
+.copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
   .wt-card,.flow-card,.slow-card,.graph-card{padding:14px}
@@ -815,7 +841,7 @@ html:has(.zoom[open]){overflow:hidden}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover,.toast-close:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.slow-toggle:hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   @media(max-width:640px){.views button:not([aria-pressed=true],[aria-disabled=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}
@@ -15001,7 +15027,8 @@ const PAGE_SIZE_TESTS = 10;
 const PAGE_SIZE_SPLIT = 12;
 const PAGE_SIZE_SUITE = 10;
 const PAGE_SIZE_SCREENS = 12;
-const PAGE_SIZE_SLOW = 8;
+const TOP_SLOW = 5;
+const PAGE_SIZE_SLOW = 10;
 const PAGE_SIZE_HISTORY = 10;
 /** Long enough to read the name of a test and see where it goes. Never the pace of the run itself. */
 const PLAY_INTERVAL_MS = 2500;
@@ -15094,6 +15121,8 @@ const state = {
     screensPage: 1,
     runsPage: 1,
     slowPage: 1,
+    slowAll: false,
+    graphsMatchPage: 1,
 };
 const groupPages = new Map();
 const suitePages = new Map();
@@ -15105,6 +15134,8 @@ const resetPages = () => {
     state.sortedListPage = 1;
     state.screensPage = 1;
     state.slowPage = 1;
+    state.slowAll = false;
+    state.graphsMatchPage = 1;
 };
 /** Collapse all open test panels whenever the user switches tabs or filters. */
 const collapseOpenDetails = () => {
@@ -15168,6 +15199,105 @@ const statusLabelOf = (t) => {
         return 'Passed · Warning';
     return 'Passed';
 };
+const VIEW_LABELS = {
+    failed: 'Failed',
+    flaky: 'Flaky',
+    crashed: 'Browser crash',
+    warned: 'Warnings',
+    skipped: 'Skipped',
+    passed: 'Passed',
+};
+function activeFilterCriteria() {
+    const parts = [];
+    if (state.view !== '')
+        parts.push(`status: ${VIEW_LABELS[state.view] ?? state.view}`);
+    if (state.tags.length === 1)
+        parts.push(`tag: ${state.tags[0] ?? ''}`);
+    else if (state.tags.length > 1)
+        parts.push(`tags: ${state.tags.join(', ')}`);
+    const q = state.q.trim();
+    if (q !== '')
+        parts.push(`search: “${q}”`);
+    return parts.join(' · ');
+}
+function untimedNote(list, context) {
+    const n = list.length;
+    if (n === 0)
+        return '';
+    const allSkipped = list.every((t) => t.status === 'skipped');
+    if (context === 'duration') {
+        return allSkipped ? `${String(n)} skipped (no duration)` : `${String(n)} without duration`;
+    }
+    return allSkipped
+        ? `${String(n)} skipped ${n === 1 ? 'test' : 'tests'} never started and ${n === 1 ? 'is' : 'are'} not on the axis.`
+        : `${String(n)} ${n === 1 ? 'test has' : 'tests have'} no start time and ${n === 1 ? 'is' : 'are'} not on the axis.`;
+}
+/** Compact summary shown above Graphs and Timeline whenever a filter is active. */
+function renderFilterScope(visible, expandable) {
+    const criteria = activeFilterCriteria();
+    if (criteria === '')
+        return null;
+    const text = document.createElement('div');
+    text.className = 'filter-scope-text';
+    const strong = document.createElement('strong');
+    strong.textContent = `Filtered to ${String(visible.length)} of ${String(tests.length)} ${tests.length === 1 ? 'test' : 'tests'}`;
+    const detail = document.createElement('span');
+    detail.className = 'filter-scope-criteria';
+    detail.textContent = ` · ${criteria}`;
+    text.append(strong, detail);
+    if (!expandable) {
+        const bar = document.createElement('div');
+        bar.className = 'filter-scope';
+        const head = document.createElement('div');
+        head.className = 'filter-scope-head';
+        head.append(text);
+        bar.append(head);
+        return bar;
+    }
+    const box = document.createElement('details');
+    box.className = 'filter-scope';
+    if (state.graphsMatchPage > 1)
+        box.open = true;
+    const head = document.createElement('summary');
+    head.className = 'filter-scope-head';
+    const action = document.createElement('span');
+    action.className = 'filter-scope-action';
+    const closed = document.createElement('span');
+    closed.className = 'when-closed';
+    closed.textContent = 'Show matching tests';
+    const open = document.createElement('span');
+    open.className = 'when-open';
+    open.textContent = 'Hide matching tests';
+    action.append(closed, open, chevron());
+    head.append(text, action);
+    const body = document.createElement('div');
+    body.className = 'filter-scope-body';
+    const drawMatchPage = () => {
+        body.replaceChildren();
+        const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE_TESTS));
+        const page = Math.min(totalPages, Math.max(1, state.graphsMatchPage));
+        state.graphsMatchPage = page;
+        const start = (page - 1) * PAGE_SIZE_TESTS;
+        const slice = visible.slice(start, start + PAGE_SIZE_TESTS);
+        const rowsWrap = document.createElement('div');
+        rowsWrap.className = 'suite-rows';
+        for (const t of slice) {
+            const why = t.why ? ` — ${t.why}` : '';
+            rowsWrap.append(testRow(t, `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${why}`));
+        }
+        body.append(rowsWrap);
+        const pager = createPager(visible.length, PAGE_SIZE_TESTS, page, (nextPage) => {
+            state.graphsMatchPage = nextPage;
+            drawMatchPage();
+            scrollIntoViewIfAbove(box);
+        }, 'tests');
+        if (pager)
+            body.append(pager);
+    };
+    drawMatchPage();
+    box.append(head, body);
+    return box;
+}
 /** Build a compact page list such as [1, '…', 4, 5, 6, '…', 12]. */
 function pageWindow(current, totalPages) {
     if (totalPages <= 7) {
@@ -15731,6 +15861,9 @@ const makeStage = (titleText, tone, count, emptyText, content) => {
 function renderTimelineView(visible) {
     const wrap = document.createElement('div');
     wrap.className = 'alt-view';
+    const scope = renderFilterScope(visible, false);
+    if (scope)
+        wrap.append(scope);
     const cleanups = [];
     const timed = visible
         .filter((t) => t.startedMs !== null)
@@ -15797,8 +15930,9 @@ function renderTimelineView(visible) {
         wth2.textContent = 'Tests over time';
         const wtSub = document.createElement('span');
         wtSub.className = 'card-sub';
+        const axisBase = 'Blocks above each other ran at the same time. Select one to open its test.';
         wtSub.textContent =
-            'Blocks above each other ran at the same time. Select one to open its test.';
+            untimed.length > 0 ? `${axisBase} ${untimedNote(untimed, 'axis')}` : axisBase;
         wtHead.append(wth2, wtSub);
         const lanesEl = document.createElement('div');
         lanesEl.className = 'wt-lanes';
@@ -16247,31 +16381,82 @@ function renderTimelineView(visible) {
         draw(last);
         wrap.append(card);
     }
-    // Second compact card: Slowest tests (paginated, grounded strictly in duration_s).
-    const withDuration = visible.filter((t) => t.duration !== null);
-    if (withDuration.length > 0) {
+    // Slowest tests: top N by default, expandable to all matching tests (including untimed/skipped).
+    if (visible.length > 0) {
+        const withDuration = visible
+            .filter((t) => t.duration !== null)
+            .toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
+        const withoutDuration = visible
+            .filter((t) => t.duration === null)
+            .toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
+        const ordered = [...withDuration, ...withoutDuration];
+        const maxDur = Math.max(0.1, withDuration[0]?.duration ?? 0.1);
+        const previewCount = withDuration.length > 0
+            ? Math.min(TOP_SLOW, withDuration.length)
+            : Math.min(TOP_SLOW, ordered.length);
+        const canExpand = ordered.length > TOP_SLOW;
         const slowCard = document.createElement('section');
         slowCard.className = 'slow-card';
         const slowHead = document.createElement('div');
         slowHead.className = 'slow-head';
+        const slowHeadText = document.createElement('div');
+        slowHeadText.className = 'slow-head-text';
         const sh2 = document.createElement('h2');
         sh2.textContent = 'Slowest tests';
-        slowHead.append(sh2);
-        const sorted = [...withDuration].toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
-        const maxDur = Math.max(0.1, sorted[0]?.duration ?? 0.1);
+        const slowSub = document.createElement('p');
+        slowSub.className = 'card-sub';
+        slowHeadText.append(sh2, slowSub);
+        slowHead.append(slowHeadText);
         const listWrap = document.createElement('div');
         listWrap.className = 'tl-list';
-        const drawSlowPage = () => {
+        const drawSlow = () => {
             listWrap.replaceChildren();
             one('[data-pager]', slowCard)?.remove();
-            const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE_SLOW));
-            const page = Math.min(totalPages, Math.max(1, state.slowPage));
-            state.slowPage = page;
-            const start = (page - 1) * PAGE_SIZE_SLOW;
-            const slice = sorted.slice(start, start + PAGE_SIZE_SLOW);
+            for (const old of all('[data-slow-toggle]', slowCard))
+                old.remove();
+            const untimedSuffix = withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
+            if (withDuration.length === 0) {
+                slowSub.textContent = `No duration recorded for ${ordered.length === 1 ? 'this test' : `these ${String(ordered.length)} tests`}`;
+            }
+            else if (!canExpand) {
+                slowSub.textContent = `${String(ordered.length)} ${ordered.length === 1 ? 'test' : 'tests'}, longest first${untimedSuffix}`;
+            }
+            else if (!state.slowAll) {
+                slowSub.textContent = `Top ${String(previewCount)} of ${String(ordered.length)} tests${untimedSuffix}`;
+            }
+            else {
+                slowSub.textContent = `All ${String(ordered.length)} tests, longest first${untimedSuffix}`;
+            }
+            if (canExpand && state.slowAll) {
+                const collapseBtn = document.createElement('button');
+                collapseBtn.type = 'button';
+                collapseBtn.className = 'slow-toggle';
+                collapseBtn.dataset['slowToggle'] = '';
+                collapseBtn.textContent = `Show top ${String(previewCount)}`;
+                collapseBtn.addEventListener('click', () => {
+                    state.slowAll = false;
+                    state.slowPage = 1;
+                    drawSlow();
+                    writeAddress(false);
+                });
+                slowHead.append(collapseBtn);
+            }
+            let slice;
+            let page = 1;
+            if (canExpand && !state.slowAll) {
+                slice = ordered.slice(0, previewCount);
+            }
+            else {
+                const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE_SLOW));
+                page = Math.min(totalPages, Math.max(1, state.slowPage));
+                state.slowPage = page;
+                const start = (page - 1) * PAGE_SIZE_SLOW;
+                slice = ordered.slice(start, start + PAGE_SIZE_SLOW);
+            }
             for (const t of slice) {
+                const untimedRow = t.duration === null;
                 const row = document.createElement('details');
-                row.className = `tl-row is-${accentOf(t)}`;
+                row.className = `tl-row is-${accentOf(t)}${untimedRow ? ' is-untimed' : ''}`;
                 const head = document.createElement('summary');
                 const top = document.createElement('div');
                 top.className = 'tl-top';
@@ -16279,38 +16464,64 @@ function renderTimelineView(visible) {
                 name.className = 'tl-name';
                 name.append(...nameNodes(t));
                 const dur = document.createElement('span');
-                dur.className = 'tl-dur';
-                dur.textContent = t.tookText || 'Unknown';
+                dur.className = untimedRow ? 'tl-dur is-muted' : 'tl-dur';
+                dur.textContent = untimedRow
+                    ? t.status === 'skipped'
+                        ? 'Skipped'
+                        : 'No duration'
+                    : t.tookText || 'Unknown';
                 const right = document.createElement('div');
                 right.className = 'row-right';
                 right.append(dur, chevron());
                 top.append(name, right);
                 const meta = document.createElement('span');
                 meta.className = 'tl-meta';
-                meta.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
-                const track = document.createElement('div');
-                track.className = 'tl-track';
-                const barEl = document.createElement('div');
-                barEl.className = 'tl-bar';
-                const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
-                barEl.style.left = '0';
-                barEl.style.width = `${String(pct)}%`;
-                track.append(barEl);
-                head.append(top, meta, track);
+                meta.textContent =
+                    untimedRow && t.status === 'skipped'
+                        ? `Did not run · ${t.campaign} › ${t.suite}`
+                        : `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
+                head.append(top, meta);
+                if (!untimedRow) {
+                    const track = document.createElement('div');
+                    track.className = 'tl-track';
+                    const barEl = document.createElement('div');
+                    barEl.className = 'tl-bar';
+                    const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
+                    barEl.style.left = '0';
+                    barEl.style.width = `${String(pct)}%`;
+                    track.append(barEl);
+                    head.append(track);
+                }
                 row.append(head);
                 opensInPlace(row, t);
                 listWrap.append(row);
             }
-            const pager = createPager(sorted.length, PAGE_SIZE_SLOW, page, (nextPage) => {
-                state.slowPage = nextPage;
-                drawSlowPage();
-                scrollIntoViewIfAbove(slowCard);
-            }, 'tests');
-            if (pager)
-                slowCard.append(pager);
+            if (canExpand && !state.slowAll) {
+                const expandBtn = document.createElement('button');
+                expandBtn.type = 'button';
+                expandBtn.className = 'slow-toggle';
+                expandBtn.dataset['slowToggle'] = '';
+                expandBtn.textContent = `Show all ${String(ordered.length)} tests`;
+                expandBtn.addEventListener('click', () => {
+                    state.slowAll = true;
+                    state.slowPage = 1;
+                    drawSlow();
+                    writeAddress(false);
+                });
+                slowCard.append(expandBtn);
+            }
+            else {
+                const pager = createPager(ordered.length, PAGE_SIZE_SLOW, page, (nextPage) => {
+                    state.slowPage = nextPage;
+                    drawSlow();
+                    scrollIntoViewIfAbove(slowCard);
+                }, 'tests');
+                if (pager)
+                    slowCard.append(pager);
+            }
         };
         slowCard.append(slowHead, listWrap);
-        drawSlowPage();
+        drawSlow();
         wrap.append(slowCard);
     }
     return {
@@ -16326,8 +16537,14 @@ const fmtSec = (s) => s < 60
     : `${String(Math.floor(s / 60))} min ${String(Math.round(s % 60))} s`;
 /** Pure-SVG Graphs view grounded strictly in Ocarina's manifest fields. */
 function renderGraphsView(visible) {
+    const outer = document.createElement('div');
+    outer.className = 'alt-view';
+    const scope = renderFilterScope(visible, true);
+    if (scope)
+        outer.append(scope);
     const grid = document.createElement('div');
     grid.className = 'graphs-grid';
+    const withoutDuration = visible.filter((t) => t.duration === null);
     const total = visible.length;
     const passed = visible.filter((t) => t.status === 'passed').length;
     const failed = visible.filter((t) => t.status === 'failed').length;
@@ -16384,7 +16601,7 @@ function renderGraphsView(visible) {
             y: '95',
             'text-anchor': 'middle',
         });
-        subText.textContent = `of ${String(total)} tests`;
+        subText.textContent = `of ${String(total)} ${total === 1 ? 'test' : 'tests'}`;
         svg.append(pctText, subText);
         const legend = document.createElement('div');
         legend.className = 'graph-legend';
@@ -16491,7 +16708,10 @@ function renderGraphsView(visible) {
         if (durations.length === 0) {
             const p = document.createElement('p');
             p.className = 'muted';
-            p.textContent = 'No duration recorded.';
+            p.textContent =
+                withoutDuration.length > 0 && withoutDuration.every((t) => t.status === 'skipped')
+                    ? 'No duration recorded (skipped without running).'
+                    : 'No duration recorded.';
             card.append(head, p);
         }
         else {
@@ -16499,7 +16719,8 @@ function renderGraphsView(visible) {
             const maxDur = durations.at(-1) ?? 0;
             const sub = document.createElement('span');
             sub.className = 'card-sub';
-            sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}`;
+            const extra = withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
+            sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}${extra}`;
             head.append(sub);
             const buckets = [
                 { label: '< 2 s', min: 0, max: 2, count: 0 },
@@ -16548,7 +16769,10 @@ function renderGraphsView(visible) {
         const historyRows = all('#history tbody tr');
         const card = document.createElement('section');
         card.className = 'graph-card';
+        const head = document.createElement('div');
+        head.className = 'card-title-row';
         const h2 = document.createElement('h2');
+        head.append(h2);
         if (historyRows.length >= 2) {
             h2.textContent = 'Run history trend';
             const parsed = historyRows
@@ -16562,6 +16786,13 @@ function renderGraphsView(visible) {
             })
                 .toReversed()
                 .slice(-10);
+            const sub = document.createElement('span');
+            sub.className = 'card-sub';
+            sub.textContent =
+                activeFilterCriteria() !== ''
+                    ? `All tests across last ${String(parsed.length)} runs · not filtered`
+                    : `All tests across last ${String(parsed.length)} runs`;
+            head.append(sub);
             const maxTotal = Math.max(1, ...parsed.map((r) => r.total));
             const hist = document.createElement('div');
             hist.className = 'hist-grid';
@@ -16595,10 +16826,16 @@ function renderGraphsView(visible) {
                 col.append(cnt, barWrap, lab);
                 hist.append(col);
             }
-            card.append(h2, hist);
+            card.append(head, hist);
         }
         else {
             h2.textContent = 'Time by campaign';
+            if (withoutDuration.length > 0) {
+                const sub = document.createElement('span');
+                sub.className = 'card-sub';
+                sub.textContent = untimedNote(withoutDuration, 'duration');
+                head.append(sub);
+            }
             const byCampDur = new Map();
             for (const t of visible) {
                 if (t.duration === null)
@@ -16606,35 +16843,44 @@ function renderGraphsView(visible) {
                 byCampDur.set(t.campaign, (byCampDur.get(t.campaign) ?? 0) + t.duration);
             }
             const ordered = [...byCampDur.entries()].toSorted(([, a], [, b]) => b - a);
-            const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
-            const list = document.createElement('div');
-            list.className = 'hbar-list';
-            for (const [name, sec] of ordered) {
-                const item = document.createElement('div');
-                item.className = 'hbar-item';
-                const top = document.createElement('div');
-                top.className = 'hbar-top';
-                const nm = document.createElement('span');
-                nm.className = 'hbar-name';
-                nm.textContent = name;
-                const val = document.createElement('span');
-                val.className = 'hbar-val';
-                val.textContent = fmtSec(sec);
-                top.append(nm, val);
-                const track = document.createElement('div');
-                track.className = 'hbar-track';
-                const seg = document.createElement('span');
-                seg.className = 'hbar-seg is-accent';
-                seg.style.width = `${String(Math.max(4, Math.round((sec / maxDur) * 100)))}%`;
-                track.append(seg);
-                item.append(top, track);
-                list.append(item);
+            if (ordered.length === 0) {
+                const p = document.createElement('p');
+                p.className = 'muted';
+                p.textContent = 'No duration recorded.';
+                card.append(head, p);
             }
-            card.append(h2, list);
+            else {
+                const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
+                const list = document.createElement('div');
+                list.className = 'hbar-list';
+                for (const [name, sec] of ordered) {
+                    const item = document.createElement('div');
+                    item.className = 'hbar-item';
+                    const top = document.createElement('div');
+                    top.className = 'hbar-top';
+                    const nm = document.createElement('span');
+                    nm.className = 'hbar-name';
+                    nm.textContent = name;
+                    const val = document.createElement('span');
+                    val.className = 'hbar-val';
+                    val.textContent = fmtSec(sec);
+                    top.append(nm, val);
+                    const track = document.createElement('div');
+                    track.className = 'hbar-track';
+                    const seg = document.createElement('span');
+                    seg.className = 'hbar-seg is-accent';
+                    seg.style.width = `${String(Math.max(4, Math.round((sec / maxDur) * 100)))}%`;
+                    track.append(seg);
+                    item.append(top, track);
+                    list.append(item);
+                }
+                card.append(head, list);
+            }
         }
         grid.append(card);
     }
-    return grid;
+    outer.append(grid);
+    return outer;
 }
 /** Flat sorted & paginated list when user chooses a custom sort (Slowest / Fastest / Name / Execution order) in Tests list view. */
 function renderSortedTestsView(visible) {
@@ -16896,8 +17142,16 @@ function show() {
         if (count)
             count.textContent = String(listed);
     }
-    if (search && search.value !== state.q)
-        search.value = state.q;
+    if (search) {
+        if (search.value !== state.q)
+            search.value = state.q;
+        search.placeholder =
+            state.mode === 'graphs'
+                ? 'Filter charts by test, campaign, suite, or error…'
+                : state.mode === 'timeline'
+                    ? 'Filter timeline by test, campaign, suite, or error…'
+                    : 'Tests, campaigns, suites, or errors…';
+    }
     drawTags((tag) => already + (added.get(tag) ?? 0));
     if (sortSelect)
         sortSelect.value = state.sort;
@@ -17044,6 +17298,8 @@ function pagesNow() {
         return pagesOf(suitePages);
     if (state.mode === 'screens')
         return [['page', state.screensPage]];
+    if (state.mode === 'graphs')
+        return [['page', state.graphsMatchPage]];
     if (state.mode !== 'tests')
         return [['page', state.slowPage]];
     if (useSplitNow())
@@ -17150,7 +17406,8 @@ function follow(arriving = false) {
     state.selectedId = given.get('test') ?? '';
     const page = pageOf('page');
     state.splitPage = given.has('page') ? page : 0;
-    state.sortedListPage = state.screensPage = state.slowPage = page;
+    state.sortedListPage = state.screensPage = state.slowPage = state.graphsMatchPage = page;
+    state.slowAll = state.mode === 'timeline' && page > 1;
     for (const name of given.keys()) {
         if (!name.startsWith('page.'))
             continue;
