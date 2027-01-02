@@ -1,5 +1,15 @@
 # Changelog of @ocarina/dashboard
 
+## 0.4.0
+
+- **Translations (`--locale`)**: English (`en`) stays the default, French (`fr`) ships with the package, and any other language can be supplied as a flat JSON file (`it.json`, `pt-BR.json`, `ar.json`…) using a zero-dependency ICU MessageFormat subset (`{var}`, `plural`, `select`). Numbers, percentages, durations, lists, and sorting follow the chosen locale through native `Intl`.
+- **Right-to-left (RTL) support (`--rtl`)**: text direction (`<html lang dir>`) is detected automatically from the locale tag and can be forced with `--rtl true` or `--rtl false`. Logical CSS layout, mirrored chevrons/dropdowns/keyboard tab navigation, and LTR-locked timeline axes keep RTL pages readable.
+- **Strict catalog validation (`--check-locale`) & `--help`**: `--check-locale <name>` validates a translation file without building. All errors are aggregated by category (structure, missing keys, ICU syntax, variables, select branches, CLDR plural categories), partial translations stop the build with no silent fallback to English, and unknown keys emit warnings with typo suggestions. Added `-h` / `--help`.
+- **Graphs & Timeline filter clarity**: an active filter banner explains what is filtered above Graphs (with an expandable matching tests list) and Timeline, the run history trend chart notes when it is not filtered, Slowest tests shows the top 5 by default with a "Show all N tests" toggle, and untimed skipped tests appear as "Skipped" without duration.
+- **Split layout & History spacing**: Expected and Actual always stack in split view, "Copy error" switches to its compact corner icon at 1200px and below in split view, and the History pagination sits closer to its table.
+
+In code: `buildDashboard` takes `locale` and `rtl`. The package also exports `checkLocale`, `formatLocaleReport`, `directionOf`, `resolveLocale`, `LocaleError`, and `BUILTIN_LOCALES`.
+
 ## 0.3.8
 
 - **"Copy error"** shows its icon again on a narrow window. The button kept the second column of the wide card, so it shrank to the padding and the icon had no room.
