@@ -1,5 +1,10 @@
 # Changelog of @ocarina/dashboard
 
+## 0.4.2
+
+- **Tag filters** now list selected tags first. Each remaining tag shows how many tests it would add to the results.
+- **Custom translations** need two new headings, `filters.tagsSelected` and `filters.tagsAdd`. Remove the old `filters.tagsDeltaHint` entry.
+
 ## 0.4.1
 
 - **Tag filter count clarity & accessibility**: when at least one tag is checked, a contextual hint (`+N = tests added` / `+N = tests ajoutés`) appears at the top of the tag panel, tag names stay readable when the marginal delta is `+0` (only `+0` is muted), and each count includes a localized `.sr-only` ICU plural label for screen readers.

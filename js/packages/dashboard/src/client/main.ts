@@ -2619,7 +2619,8 @@ let drawRuns: (() => void) | null = null;
 function syncTagGroupVisibility(): void {
   const hasTags = state.tags.length > 0;
   if (tagSelectedGroup) {
-    tagSelectedGroup.hidden = !hasTags || !one('.tag-option:not([hidden])', tagSelectedList ?? tagSelectedGroup);
+    tagSelectedGroup.hidden =
+      !hasTags || !one('.tag-option:not([hidden])', tagSelectedList ?? tagSelectedGroup);
   }
   if (tagAddTitle) {
     tagAddTitle.hidden = !hasTags || !one('.tag-option:not([hidden])', tagRestList ?? document);
