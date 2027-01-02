@@ -329,10 +329,21 @@ jobs:
         run: |
           python tooling/release.py notes > notes.md
           if ! gh release create "$VERSION" dist/python/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md; then
+            local_sha="$(git hash-object .github/workflows/release.yml)"
+            main_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/release.yml?ref=main" --jq .sha 2>/dev/null || true)"
+            drifted="false"
+            if [ -n "$main_sha" ] && [ "$local_sha" != "$main_sha" ]; then
+              drifted="true"
+              echo "::error::.github/workflows/release.yml changed on main while this run was in progress."
+            fi
             {
               echo "### Manual release recovery"
               echo
-              echo "If this failed with HTTP 403 after a mid-run change to \`.github/workflows/release.yml\`, finish the release manually from this run's \`packages\` artifact:"
+              if [ "$drifted" = "true" ]; then
+                echo "**.github/workflows/release.yml changed on \`main\` while this run was in progress.** Finish the release manually from this run's \`packages\` artifact:"
+              else
+                echo "Finish the release manually from this run's \`packages\` artifact:"
+              fi
               echo
               echo '```sh'
               echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
@@ -369,10 +380,21 @@ jobs:
         run: |
           python tooling/release.py notes-dashboard > notes.md
           if ! gh release create "@ocarina/dashboard@$VERSION" dist/npm/* --target "$GITHUB_SHA" --title "@ocarina/dashboard@$VERSION" --notes-file notes.md --latest=false; then
+            local_sha="$(git hash-object .github/workflows/release.yml)"
+            main_sha="$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/release.yml?ref=main" --jq .sha 2>/dev/null || true)"
+            drifted="false"
+            if [ -n "$main_sha" ] && [ "$local_sha" != "$main_sha" ]; then
+              drifted="true"
+              echo "::error::.github/workflows/release.yml changed on main while this run was in progress."
+            fi
             {
               echo "### Manual release recovery"
               echo
-              echo "If this failed with HTTP 403 after a mid-run change to \`.github/workflows/release.yml\`, finish the release manually from this run's \`packages\` artifact:"
+              if [ "$drifted" = "true" ]; then
+                echo "**.github/workflows/release.yml changed on \`main\` while this run was in progress.** Finish the release manually from this run's \`packages\` artifact:"
+              else
+                echo "Finish the release manually from this run's \`packages\` artifact:"
+              fi
               echo
               echo '```sh'
               echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
