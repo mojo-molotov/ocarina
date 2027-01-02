@@ -1,0 +1,53 @@
+name: Release guard
+
+# Merging any change under .github/workflows/ while a Release run is active
+# makes GitHub refuse `gh release create --target "$GITHUB_SHA"` with HTTP 403
+# (GITHUB_TOKEN cannot hold `workflows: write` to tag a commit whose workflows
+# differ from main). No `paths:` filter here, so this job can safely be added
+# as a required status check on `main` without stalling unrelated PRs.
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  pull-requests: read
+
+jobs:
+  no-active-release:
+    name: No active release run
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check for in-progress Release runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            changed="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
+              --jq '.[] | select(.filename | startswith(".github/workflows/")) | .filename')"
+            if [ -z "$changed" ]; then
+              echo "No files under .github/workflows/ changed."
+              exit 0
+            fi
+          fi
+          active="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?per_page=20" \
+            --jq '.workflow_runs[] | select(.status != "completed" and (.display_title | test("^Release \\(rehearse") | not)) | "\(.id) (\(.status)) \(.display_title) \(.html_url)"')"
+          if [ -n "$active" ]; then
+            {
+              echo "### Active Release run detected"
+              echo
+              echo "Do not merge changes under \`.github/workflows/\` while a \`Release\` run is still active:"
+              echo
+              while IFS= read -r line; do
+                echo "- $line"
+              done <<< "$active"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::An active Release run is still in progress. Wait for it to finish before merging changes under .github/workflows/."
+            echo "$active"
+            exit 1
+          fi
+          echo "No active Release run found."

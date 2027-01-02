@@ -99,6 +99,20 @@ A job that still fails after that is a real problem, or a registry that is very 
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
+**Do not merge changes under `.github/workflows/` while a `Release` run is in progress** (for example, while waiting on npm approval). GitHub refuses to create a release targeting a commit whose workflow files differ from `main` unless the token holds `workflows: write`, which `GITHUB_TOKEN` cannot (`HTTP 403: Resource not accessible by integration`), even on re-run. Other commits to `main` are safe. The `Release guard` workflow warns on pull requests that touch `.github/workflows/**` (at PR check time, not at merge time). If a release still fails after npm or PyPI is already published, finish it from the run's commit and `packages` artifact (the failed job summary prints the exact commands):
+
+```sh
+git switch --detach <run-sha>
+gh run download <run-id> -n packages -D dist
+python tooling/published.py dashboard dist              # or <version> for Ocarina
+python tooling/release.py notes-dashboard > notes.md    # or `notes` for Ocarina
+gh release create "@ocarina/dashboard@<version>" dist/npm/* \
+  --target <run-sha> --title "@ocarina/dashboard@<version>" \
+  --notes-file notes.md --latest=false
+bash tooling/check-dashboard.sh "@ocarina/dashboard@<version>"
+# For Ocarina, also run: gh workflow run pages.yml && bash tooling/check-example.sh ocarina-example
+```
+
 ### A bad release
 
 **Never delete a version**: it breaks the projects that ask for it, and its number can never be used again. Withdraw it, then release a fix. The tag and the GitHub release stay: write a warning at the top of the release, with the version to use instead.
