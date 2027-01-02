@@ -99,7 +99,7 @@ A job that still fails after that is a real problem, or a registry that is very 
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
-**Do not merge changes to `.github/workflows/release.yml` while a `Release` run is in progress** (for example, while waiting on npm approval). Later jobs in that run can lose write access to GitHub releases (`HTTP 403: Resource not accessible by integration`), even on re-run. If that happens after npm or PyPI is already published, finish the tag and release from the run's `packages` artifact targeting the run's commit:
+**Do not merge changes to `.github/workflows/release.yml` while a `Release` run is in progress** (for example, while waiting on npm approval). Later jobs in that run can lose write access to GitHub releases (`HTTP 403: Resource not accessible by integration`), even on re-run. The `Release guard` workflow checks for active runs on pull requests that touch `.github/workflows/release.yml`. If that happens anyway after npm or PyPI is already published, finish the tag and release from the run's `packages` artifact targeting the run's commit (the failed job summary prints the exact commands):
 
 ```sh
 gh run download <run-id> -n packages -D dist

@@ -328,7 +328,20 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
           python tooling/release.py notes > notes.md
-          gh release create "$VERSION" dist/python/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          if ! gh release create "$VERSION" dist/python/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md; then
+            {
+              echo "### Manual release recovery"
+              echo
+              echo "If this failed with HTTP 403 after a mid-run change to \`.github/workflows/release.yml\`, finish the release manually from this run's \`packages\` artifact:"
+              echo
+              echo '```sh'
+              echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
+              echo "python tooling/release.py notes > notes.md"
+              echo "gh release create \"$VERSION\" dist/python/* --target \"$GITHUB_SHA\" --title \"$VERSION\" --notes-file notes.md"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   # Never "latest" on GitHub: that is Ocarina's place.
   dashboard:
@@ -355,7 +368,22 @@ jobs:
           VERSION: ${{ needs.plan.outputs.dashboard_version }}
         run: |
           python tooling/release.py notes-dashboard > notes.md
-          gh release create "@ocarina/dashboard@$VERSION" dist/npm/* --target "$GITHUB_SHA" --title "@ocarina/dashboard@$VERSION" --notes-file notes.md --latest=false
+          if ! gh release create "@ocarina/dashboard@$VERSION" dist/npm/* --target "$GITHUB_SHA" --title "@ocarina/dashboard@$VERSION" --notes-file notes.md --latest=false; then
+            {
+              echo "### Manual release recovery"
+              echo
+              echo "If this failed with HTTP 403 after a mid-run change to \`.github/workflows/release.yml\`, finish the release manually from this run's \`packages\` artifact:"
+              echo
+              echo '```sh'
+              echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
+              echo "python tooling/published.py dashboard dist"
+              echo "python tooling/release.py notes-dashboard > notes.md"
+              echo "gh release create \"@ocarina/dashboard@$VERSION\" dist/npm/* --target \"$GITHUB_SHA\" --title \"@ocarina/dashboard@$VERSION\" --notes-file notes.md --latest=false"
+              echo "bash tooling/check-dashboard.sh \"@ocarina/dashboard@$VERSION\""
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   dashboard-published:
     name: Read the dashboard back

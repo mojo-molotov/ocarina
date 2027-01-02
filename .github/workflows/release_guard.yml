@@ -1,0 +1,43 @@
+name: Release guard
+
+# Merging a change to release.yml while a Release run is active can break later
+# jobs in that run (HTTP 403 when creating the GitHub release). Fail the check
+# so reviewers wait until the active release finishes.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+jobs:
+  no-active-release:
+    name: No active release run
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check for in-progress Release runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          active="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?per_page=20" \
+            --jq '.workflow_runs[] | select(.status != "completed") | "\(.id) (\(.status)) \(.html_url)"')"
+          if [ -n "$active" ]; then
+            {
+              echo "### Active Release run detected"
+              echo
+              echo "Do not merge changes to \`.github/workflows/release.yml\` while a \`Release\` run is still active:"
+              echo
+              while IFS= read -r line; do
+                echo "- $line"
+              done <<< "$active"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::An active Release run is still in progress. Wait for it to finish before merging changes to .github/workflows/release.yml."
+            echo "$active"
+            exit 1
+          fi
+          echo "No active Release run found."
