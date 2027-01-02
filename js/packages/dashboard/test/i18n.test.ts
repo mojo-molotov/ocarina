@@ -121,9 +121,7 @@ function makeLocaleCatalog(locale: string): Record<string, string> {
     const info = inspectIcu(pattern);
     if (info.plurals.length === 0) continue;
     let rewritten = pattern;
-    const variables = new Set<string>(
-      info.plurals.map((p: { variable: string }) => p.variable),
-    );
+    const variables = new Set<string>(info.plurals.map((p: { variable: string }) => p.variable));
     for (const variable of variables) {
       const marker = `{${variable}, plural, `;
       const addition = extraCats.map((cat) => `${cat} {#}`).join(' ');

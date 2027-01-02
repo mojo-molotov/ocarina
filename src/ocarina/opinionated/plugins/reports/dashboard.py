@@ -50,7 +50,7 @@ def generate_dashboard(  # noqa: PLR0913
                        default: see ``--keep``.
         logger:        Logger for progress and error reporting.
         options:       ``--keep``, ``--keep-days``, ``--keep-mb``, ``--theme``,
-                       ``--note`` or ``--no-copy-badges``.
+                       ``--locale``, ``--rtl``, ``--note`` or ``--no-copy-badges``.
         command:       Another way to call the dashboard. Default: the version in
                        the project's ``node_modules``.
         timeout:       Seconds before giving up. Default: 300.
