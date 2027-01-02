@@ -2,7 +2,8 @@
 
 const root = document.documentElement;
 root.classList.add('js');
-const msg = ocarinaI18n.t;
+const { t: msg, format: fmt, dir: pageDir } = ocarinaI18n;
+const isRtl = pageDir === 'rtl';
 
 const all = <T extends Element>(selector: string, from: ParentNode = document): T[] => [
   ...from.querySelectorAll<T>(selector),
@@ -112,11 +113,22 @@ function fitBar(): void {
   const before = root.dataset['nav'];
   for (const layout of ['full', 'short', 'menu']) {
     root.dataset['nav'] = layout;
-    const edge =
-      topInner.getBoundingClientRect().right -
-      parseFloat(getComputedStyle(topInner).paddingRight) -
-      parseFloat(getComputedStyle(topTools).marginRight);
-    if (layout === 'menu' || topTools.getBoundingClientRect().right <= edge + 0.5) break;
+    const innerRect = topInner.getBoundingClientRect();
+    const innerStyle = getComputedStyle(topInner);
+    const toolsStyle = getComputedStyle(topTools);
+    const toolsRect = topTools.getBoundingClientRect();
+    const fits = isRtl
+      ? toolsRect.left >=
+        innerRect.left +
+          parseFloat(innerStyle.paddingLeft) +
+          parseFloat(toolsStyle.marginLeft) -
+          0.5
+      : toolsRect.right <=
+        innerRect.right -
+          parseFloat(innerStyle.paddingRight) -
+          parseFloat(toolsStyle.marginRight) +
+          0.5;
+    if (layout === 'menu' || fits) break;
   }
   if (root.dataset['nav'] === before) return;
   openMenu(false);
@@ -405,7 +417,7 @@ function sortEntries(list: readonly TestEntry[]): TestEntry[] {
     );
   }
   if (state.sort === 'name') {
-    return list.toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
+    return list.toSorted((a, b) => fmt.compare(a.name, b.name));
   }
   if (state.sort === 'chrono') {
     return list.toSorted(
@@ -636,7 +648,7 @@ function createPager(
       gap.textContent = '…';
       nav.append(gap);
     } else {
-      nav.append(mkBtn(String(item), item, false, item === page));
+      nav.append(mkBtn(fmt.number(item), item, false, item === page));
     }
   }
   nav.append(mkBtn(msg('pager.next'), page + 1, page >= totalPages));
@@ -895,7 +907,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     nav.className = 'split-nav';
     const pos = document.createElement('span');
     pos.className = 'split-nav-pos';
-    pos.textContent = `${String(selectedIdx + 1)} / ${String(visible.length)}`;
+    pos.textContent = `${fmt.number(selectedIdx + 1)} / ${fmt.number(visible.length)}`;
 
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
@@ -1191,7 +1203,7 @@ const makeStage = (
   nameSpan.textContent = titleText;
   const countSpan = document.createElement('span');
   countSpan.className = 'pipe-count';
-  countSpan.textContent = String(count);
+  countSpan.textContent = fmt.number(count);
   h3.append(nameSpan, countSpan);
   if (content.length === 0) {
     const emptyP = document.createElement('p');
@@ -1297,6 +1309,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
     const lanesEl = document.createElement('div');
     lanesEl.className = 'wt-lanes';
+    lanesEl.dir = 'ltr';
     for (const laneTests of lanes) {
       const laneRow = document.createElement('div');
       laneRow.className = 'wt-lane';
@@ -1342,6 +1355,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
     const axis = document.createElement('div');
     axis.className = 'wt-axis';
+    axis.dir = 'ltr';
     for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
       const tick = document.createElement('span');
       const ms = firstMs + spanMs * frac;
@@ -1390,7 +1404,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       (a, b) =>
         a.ms - b.ms ||
         (a.kind === b.kind ? 0 : a.kind === 'finish' ? -1 : 1) ||
-        a.test.name.localeCompare(b.test.name),
+        fmt.compare(a.test.name, b.test.name),
     );
     const last = events.length - 1;
 
@@ -1798,6 +1812,8 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       hasWorkers: runWorkers !== null ? 'yes' : 'no',
       workers: runWorkers ?? 0,
     });
+    const scrubBox = document.createElement('div');
+    scrubBox.dir = 'ltr';
     const bounds = document.createElement('div');
     bounds.className = 'pipe-bounds';
     const firstEv = events[0];
@@ -1811,7 +1827,8 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     rangeLabel.htmlFor = range.id;
     rangeLabel.textContent = msg('timeline.flow.runMoment');
     bounds.append(startBound, rangeLabel, endBound);
-    timeBox.append(cap, area, range, bounds);
+    scrubBox.append(area, range, bounds);
+    timeBox.append(cap, scrubBox);
 
     const frame = document.createElement('div');
     frame.className = 'pipe-frame';
@@ -1853,7 +1870,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       .toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
     const withoutDuration = visible
       .filter((t) => t.duration === null)
-      .toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
+      .toSorted((a, b) => fmt.compare(a.name, b.name));
     const ordered = [...withDuration, ...withoutDuration];
     const maxDur = Math.max(0.1, withDuration[0]?.duration ?? 0.1);
     const previewCount =
@@ -1959,7 +1976,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
           const barEl = document.createElement('div');
           barEl.className = 'tl-bar';
           const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
-          barEl.style.left = '0';
+          barEl.style.insetInlineStart = '0';
           barEl.style.width = `${String(pct)}%`;
           track.append(barEl);
           head.append(track);
@@ -2011,10 +2028,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
   };
 }
 
-const fmtSec = (s: number): string =>
-  s < 60
-    ? `${s.toFixed(s < 10 ? 1 : 0)} s`
-    : `${String(Math.floor(s / 60))} min ${String(Math.round(s % 60))} s`;
+const fmtSec = (s: number): string => fmt.duration(s, msg('common.unknown'));
 
 /** Pure-SVG Graphs view grounded strictly in Ocarina's manifest fields. */
 function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
@@ -2080,8 +2094,10 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       'text-anchor': 'middle',
       'dominant-baseline': 'central',
     });
-    pctText.textContent =
-      pct === 100 || pct === 0 ? `${String(Math.round(pct))}%` : `${pct.toFixed(1)}%`;
+    pctText.textContent = fmt.percent(
+      total === 0 ? 0 : passed / total,
+      pct === 100 || pct === 0 ? 0 : 1,
+    );
     const subText = svgEl('text', {
       class: 'donut-sub',
       x: '74',
@@ -2111,7 +2127,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       key.append(dot, label);
       const val = document.createElement('span');
       val.className = 'graph-legend-val';
-      val.textContent = String(count);
+      val.textContent = fmt.number(count);
       row.append(key, val);
       legend.append(row);
     }
@@ -2220,11 +2236,11 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       head.append(sub);
 
       const buckets: { label: string; min: number; max: number; count: number }[] = [
-        { label: '< 2 s', min: 0, max: 2, count: 0 },
-        { label: '2–5 s', min: 2, max: 5, count: 0 },
-        { label: '5–15 s', min: 5, max: 15, count: 0 },
-        { label: '15–30 s', min: 15, max: 30, count: 0 },
-        { label: '> 30 s', min: 30, max: Infinity, count: 0 },
+        { label: `< ${fmt.seconds(2)}`, min: 0, max: 2, count: 0 },
+        { label: `${fmt.number(2)}–${fmt.seconds(5)}`, min: 2, max: 5, count: 0 },
+        { label: `${fmt.number(5)}–${fmt.seconds(15)}`, min: 5, max: 15, count: 0 },
+        { label: `${fmt.number(15)}–${fmt.seconds(30)}`, min: 15, max: 30, count: 0 },
+        { label: `> ${fmt.seconds(30)}`, min: 30, max: Infinity, count: 0 },
       ];
       for (const d of durations) {
         const b = buckets.find((x) => d >= x.min && d < x.max) ?? buckets.at(-1);
@@ -2241,7 +2257,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         col.className = 'hist-col';
         const cnt = document.createElement('span');
         cnt.className = 'hist-count';
-        cnt.textContent = String(b.count);
+        cnt.textContent = fmt.number(b.count);
         const barWrap = document.createElement('div');
         barWrap.className = 'hist-bar-wrap';
         if (b.count > 0) {
@@ -2276,10 +2292,10 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       const parsed = historyRows
         .map((tr) => {
           const label = one('th a', tr)?.textContent?.trim().slice(5, 16) ?? '';
-          const tds = all('td', tr);
-          const f = Number(tds[2]?.textContent?.trim() ?? '0') || 0;
-          const p = Number(tds[3]?.textContent?.trim() ?? '0') || 0;
-          const s = Number(tds[4]?.textContent?.trim() ?? '0') || 0;
+          const tds = all<HTMLElement>('td', tr);
+          const f = Number(tds[2]?.dataset['n'] ?? tds[2]?.textContent?.trim() ?? '0') || 0;
+          const p = Number(tds[3]?.dataset['n'] ?? tds[3]?.textContent?.trim() ?? '0') || 0;
+          const s = Number(tds[4]?.dataset['n'] ?? tds[4]?.textContent?.trim() ?? '0') || 0;
           return { label, f, p, s, total: f + p + s };
         })
         .toReversed()
@@ -2299,7 +2315,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         col.className = 'hist-col';
         const cnt = document.createElement('span');
         cnt.className = 'hist-count';
-        cnt.textContent = r.f > 0 ? `${String(r.f)}✕` : `${String(r.p)}✓`;
+        cnt.textContent = r.f > 0 ? `${fmt.number(r.f)}✕` : `${fmt.number(r.p)}✓`;
         const barWrap = document.createElement('div');
         barWrap.className = 'hist-bar-wrap';
         const stack = document.createElement('div');
@@ -2530,7 +2546,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
         const head = document.createElement('div');
         head.className = `gal-head is-${key}`;
         const h2 = document.createElement('h2');
-        h2.textContent = `${msg(titleKey)} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
+        h2.textContent = `${msg(titleKey)} ${fmt.number(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
         head.append(h2);
         group.append(head, makeGrid(here));
         wrap.append(group);
@@ -2601,7 +2617,7 @@ function drawTags(countOf: (tag: string) => number): void {
     const tag = box.dataset['tag'] ?? '';
     box.checked = state.tags.includes(tag);
     const count = box.closest('.tag-option')?.querySelector('.tag-n');
-    if (count) count.textContent = String(countOf(tag));
+    if (count) count.textContent = fmt.number(countOf(tag));
   }
 }
 
@@ -2644,7 +2660,7 @@ function show(): void {
       passedCount.textContent = msg('tests.group.passedTitle', { count: visibleInGroup });
     } else {
       const count = one('[data-group-count]', group);
-      if (count) count.textContent = String(visibleInGroup);
+      if (count) count.textContent = fmt.number(visibleInGroup);
     }
   }
   if (passedGroup) {
@@ -2667,7 +2683,7 @@ function show(): void {
     // Marked, never disabled: a disabled button would lose the focus.
     button.setAttribute('aria-disabled', String(listed === 0));
     const count = one('.pill-n', button);
-    if (count) count.textContent = String(listed);
+    if (count) count.textContent = fmt.number(listed);
   }
   if (search) {
     if (search.value !== state.q) search.value = state.q;
@@ -3019,9 +3035,11 @@ for (const tab of all<HTMLElement>('[data-mode]')) {
   tab.addEventListener('keydown', (event) => {
     const tabs = all<HTMLElement>('[data-mode]');
     const at = tabs.indexOf(tab);
+    const nextKey = inMenu() ? 'ArrowDown' : isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = inMenu() ? 'ArrowUp' : isRtl ? 'ArrowRight' : 'ArrowLeft';
     const target = {
-      [inMenu() ? 'ArrowDown' : 'ArrowRight']: (at + 1) % tabs.length,
-      [inMenu() ? 'ArrowUp' : 'ArrowLeft']: (at - 1 + tabs.length) % tabs.length,
+      [nextKey]: (at + 1) % tabs.length,
+      [prevKey]: (at - 1 + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     }[event.key];
@@ -3260,7 +3278,7 @@ const pillOf = (percent: number): HTMLElement => {
   to.textContent = msg('story.shots.simToBefore');
   const pill = document.createElement('span');
   pill.className = 'frame-sim';
-  pill.append(msg('story.shots.simBadge', { percent }), to);
+  pill.append(msg('story.shots.simBadge', { percent: fmt.percent(percent / 100) }), to);
   return pill;
 };
 
@@ -3354,8 +3372,8 @@ function zoom(
     number.className = 'zoom-number';
     number.setAttribute('aria-hidden', 'true');
     const total = document.createElement('span');
-    total.textContent = ` / ${String(group.length)}`;
-    number.append(String(index + 1), total);
+    total.textContent = ` / ${fmt.number(group.length)}`;
+    number.append(fmt.number(index + 1), total);
     number.addEventListener('animationend', () => {
       number.remove();
     });
