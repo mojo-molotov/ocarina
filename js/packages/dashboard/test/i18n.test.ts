@@ -14,6 +14,7 @@ import { renderPage } from '../dist/page.js';
 import { resolveTheme } from '../dist/theme.js';
 
 const at = (s: number): string => new Date(Date.UTC(2026, 0, 31, 10, 0, s)).toISOString();
+const lex = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 describe('icu', () => {
   it('interpolates variables and preserves natural apostrophes', () => {
@@ -59,10 +60,14 @@ describe('icu', () => {
     const info = inspectIcu(
       '{failed, plural, =0 {none} one {# test failed out of {total}} other {# tests failed out of {total}}}',
     );
-    assert.deepEqual([...info.variables].toSorted(), ['failed', 'total']);
+    assert.deepEqual([...info.variables].toSorted(lex), ['failed', 'total']);
     assert.equal(info.plurals.length, 1);
     assert.equal(info.plurals[0]?.variable, 'failed');
-    assert.deepEqual([...(info.plurals[0]?.categories ?? [])].toSorted(), ['=0', 'one', 'other']);
+    assert.deepEqual([...(info.plurals[0]?.categories ?? [])].toSorted(lex), [
+      '=0',
+      'one',
+      'other',
+    ]);
   });
 
   it('rejects malformed or unsupported ICU patterns', () => {
