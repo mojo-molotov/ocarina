@@ -10,6 +10,7 @@ const HELP = `Usage: ocarina-dashboard [manifests...] --output <folder>
                      None: draw the site again from the runs it holds
   --output <folder>  Where the site goes. Its previous runs are kept
   --theme <file>     JSON file: title, light, dark, fonts, radius
+  --locale <name>    Built-in locale (en, fr) or path to a JSON translation file
   --keep <n>         Number of runs to keep, or all (default: ${String(DEFAULT_KEEP)})
   --keep-days <n>    Also remove the runs older than n days, or all to stop
   --keep-mb <n>      Also remove the oldest runs until the site is at most n MB, or all to stop
@@ -32,6 +33,7 @@ async function main(): Promise<void> {
     options: {
       output: { type: 'string' },
       theme: { type: 'string' },
+      locale: { type: 'string' },
       keep: { type: 'string' },
       'keep-days': { type: 'string' },
       'keep-mb': { type: 'string' },
@@ -55,6 +57,7 @@ async function main(): Promise<void> {
     inputs: positionals,
     output: values.output,
     theme,
+    ...(values.locale === undefined ? {} : { locale: values.locale }),
     keep: limit(values.keep),
     keepDays: limit(values['keep-days']),
     keepMb: limit(values['keep-mb']),

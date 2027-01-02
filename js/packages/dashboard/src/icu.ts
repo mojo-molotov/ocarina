@@ -222,11 +222,13 @@ export function formatIcu(
 export interface IcuInspection {
   variables: Set<string>;
   plurals: { variable: string; categories: Set<string> }[];
+  selects: { variable: string; keys: Set<string> }[];
 }
 
 export function inspectIcu(pattern: string): IcuInspection {
   const variables = new Set<string>();
   const plurals: { variable: string; categories: Set<string> }[] = [];
+  const selects: { variable: string; keys: Set<string> }[] = [];
   const walk = (nodes: readonly IcuNode[]): void => {
     for (const node of nodes) {
       if (node.kind === 'var') {
@@ -237,10 +239,77 @@ export function inspectIcu(pattern: string): IcuInspection {
         for (const branch of Object.values(node.options)) walk(branch);
       } else if (node.kind === 'select') {
         variables.add(node.name);
+        selects.push({ variable: node.name, keys: new Set(Object.keys(node.options)) });
         for (const branch of Object.values(node.options)) walk(branch);
       }
     }
   };
   walk(parseIcu(pattern));
-  return { variables, plurals };
+  return { variables, plurals, selects };
+}
+
+export interface LocaleFormatters {
+  readonly number: (n: number) => string;
+  readonly percent: (ratio: number, decimals?: number) => string;
+  readonly duration: (seconds: number | null, unknown: string) => string;
+  readonly seconds: (n: number) => string;
+  readonly compare: (a: string, b: string) => number;
+  readonly list: (items: readonly string[]) => string;
+}
+
+export function createFormatters(locale: string): LocaleFormatters {
+  const numFmt = new Intl.NumberFormat(locale);
+  const sec1Fmt = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'short',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const sec0Fmt = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'second',
+    unitDisplay: 'short',
+    maximumFractionDigits: 0,
+  });
+  const minFmt = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'short',
+    maximumFractionDigits: 0,
+  });
+  const hrFmt = new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'hour',
+    unitDisplay: 'short',
+    maximumFractionDigits: 0,
+  });
+  const pct0Fmt = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
+  const pct1Fmt = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const collator = new Intl.Collator(locale);
+  const listFmt = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
+
+  return {
+    number: (n: number): string => numFmt.format(n),
+    percent: (ratio: number, decimals = 0): string =>
+      decimals > 0 ? pct1Fmt.format(ratio) : pct0Fmt.format(ratio),
+    duration: (seconds: number | null, unknown: string): string => {
+      if (seconds === null) return unknown;
+      if (seconds < 10) return sec1Fmt.format(seconds);
+      const total = Math.round(seconds);
+      const [h, m, s] = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
+      if (h > 0) return `${hrFmt.format(h)} ${minFmt.format(m)}`;
+      return m > 0 ? `${minFmt.format(m)} ${sec0Fmt.format(s)}` : sec0Fmt.format(s);
+    },
+    seconds: (n: number): string => sec0Fmt.format(n),
+    compare: (a: string, b: string): number => collator.compare(a, b),
+    list: (items: readonly string[]): string => listFmt.format(items),
+  };
 }

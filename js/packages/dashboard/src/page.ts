@@ -1,7 +1,7 @@
 /** One run as a page. It reads without JavaScript; `client/main.ts` adds the views, filters, theme and zoom. */
 
 import { createHash } from 'node:crypto';
-import { duration, html, type Html, raw, seconds, utc } from './html.ts';
+import { html, type Html, raw, seconds, utc } from './html.ts';
 import { defaultI18n, type I18n, type MessageKey } from './i18n.ts';
 import {
   type Cause,
@@ -57,8 +57,8 @@ type Translate = I18n['t'];
 
 const fmtUtc = (iso: string | null, t: Translate): string =>
   iso === null ? t('common.unknown') : utc(iso);
-const fmtDuration = (value: number | null, t: Translate): string =>
-  value === null ? t('common.unknown') : duration(value);
+const fmtDuration = (value: number | null, i18n: I18n): string =>
+  i18n.format.duration(value, i18n.t('common.unknown'));
 
 interface IndexedTest {
   campaign: string;
@@ -378,8 +378,10 @@ const similarityNote = (similar: number, total: number, identical: boolean, t: T
     </div>
   </div>`;
 
-const similarityTag = (percent: number, t: Translate): Html =>
-  html`<span class="frame-sim">${t('story.shots.simBadge', { percent })}</span>`;
+const similarityTag = (percent: number, i18n: I18n): Html =>
+  html`<span class="frame-sim"
+    >${i18n.t('story.shots.simBadge', { percent: i18n.format.percent(percent / 100) })}</span
+  >`;
 
 /** The score that a strip shows beside a screenshot: the viewer shows the same one. */
 const shownSimilarity = new WeakMap<Screenshot, number>();
@@ -415,9 +417,10 @@ function filmstrip(
   test: TestCase,
   root: string,
   fingerprints: ReadonlyMap<string, Uint8Array> | undefined,
-  t: Translate,
-  title = t('story.shots.title'),
+  i18n: I18n,
+  title = i18n.t('story.shots.title'),
 ): Html | null {
+  const { t } = i18n;
   if (shots.length === 0) return null;
   const similar = consecutiveSimilarities(shots, fingerprints).map((percent) =>
     percent !== null && percent >= SIMILARITY_THRESHOLD ? percent : null,
@@ -454,7 +457,7 @@ function filmstrip(
                 : t('story.shots.captionStep', { step: shot.step, time: time(shot.at) }),
             number: numberOf(shot),
             failed,
-            note: percent === null ? null : similarityTag(percent, t),
+            note: percent === null ? null : similarityTag(percent, i18n),
           },
           plainName(test, t),
           root,
@@ -470,8 +473,9 @@ function attemptBlock(
   attempt: AttemptView,
   last: boolean,
   root: string,
-  t: Translate,
+  i18n: I18n,
 ): Html {
+  const { t } = i18n;
   const mine = (item: { attempt: number | null }): boolean => item.attempt === attempt.index;
   const warnings = (test.warnings ?? []).filter(mine);
   const emissions = (test.watcher_emissions ?? []).filter(mine);
@@ -489,7 +493,7 @@ function attemptBlock(
       <span>${t('story.attempts.heading', { index: attempt.index ?? '' })}</span>
       <span class="state is-${outcomeClass}">${outcomeText}</span>
       ${cause === null ? null : html`<span class="muted">${cause}</span>`}
-      ${attempt.took === null ? null : html`<span class="muted">${fmtDuration(attempt.took, t)}</span>`}
+      ${attempt.took === null ? null : html`<span class="muted">${fmtDuration(attempt.took, i18n)}</span>`}
       ${last ? null : html`<span class="muted">${t('story.attempts.retried')}</span>`}
     </h4>
     ${
@@ -793,9 +797,10 @@ function renderLoggedStory(
   test: TestCase,
   attempts: readonly AttemptView[],
   root: string,
-  t: Translate,
+  i18n: I18n,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
+  const { t } = i18n;
   const entries = test.log ?? [];
   const allShots = test.screenshots ?? [];
   const logHasWarnings = entries.some((e) => e.kind === 'warning');
@@ -863,14 +868,14 @@ function renderLoggedStory(
           <p class="attempt-sub muted">
             ${[
               causeLabel(attempt.cause, t),
-              attempt.took !== null ? fmtDuration(attempt.took, t) : null,
+              attempt.took !== null ? fmtDuration(attempt.took, i18n) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
           </p>
         </header>
         ${compared(attempt.expected, attempt.actual, t)}
-        ${filmstrip(shots, failure, test, root, fingerprints, t)}
+        ${filmstrip(shots, failure, test, root, fingerprints, i18n)}
         ${
           groups.length > 0
             ? renderStepStory(
@@ -929,7 +934,7 @@ function renderLoggedStory(
       >
         ${cards}
       </div>
-      ${filmstrip(otherShots, null, test, root, fingerprints, t, t('story.shots.otherTitle'))}
+      ${filmstrip(otherShots, null, test, root, fingerprints, i18n, t('story.shots.otherTitle'))}
     </div>`;
   }
 
@@ -956,7 +961,7 @@ function renderLoggedStory(
     test,
     root,
     fingerprints,
-    t,
+    i18n,
   );
 
   const extraBlocks = html`${
@@ -1038,9 +1043,10 @@ function testStory(
   test: TestCase,
   attempts: readonly AttemptView[],
   root: string,
-  t: Translate,
+  i18n: I18n,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
+  const { t } = i18n;
   const { lead, rest: extraLines } = splitMessage(test.error_message);
   const isFailure = test.status === 'failed';
   const hasLog = test.log !== null && test.log.length > 0;
@@ -1057,7 +1063,7 @@ function testStory(
     [t('story.tech.campaign'), campaign],
     [t('story.tech.suite'), suite],
     [t('story.tech.lastStep'), test.step ?? unknown],
-    [t('story.tech.duration'), fmtDuration(test.duration_s, t)],
+    [t('story.tech.duration'), fmtDuration(test.duration_s, i18n)],
     [t('story.tech.started'), fmtUtc(test.started_at, t)],
     [t('story.tech.finished'), fmtUtc(test.finished_at, t)],
   ];
@@ -1143,14 +1149,14 @@ function testStory(
     }
     ${
       hasLog
-        ? renderLoggedStory(test, attempts, root, t, fingerprints)
+        ? renderLoggedStory(test, attempts, root, i18n, fingerprints)
         : html`${filmstrip(
             test.screenshots ?? [],
             isFailure ? splitKeyScreenshot(test, attempts).key : null,
             test,
             root,
             fingerprints,
-            t,
+            i18n,
           )}${
             topWarnings.length === 0
               ? null
@@ -1191,7 +1197,7 @@ function testStory(
                   </h3>
                   <ol class="attempts">
                     ${attempts.map((attempt, i) =>
-                      attemptBlock(test, attempt, i === attempts.length - 1, root, t),
+                      attemptBlock(test, attempt, i === attempts.length - 1, root, i18n),
                     )}
                   </ol>
                 </div>`
@@ -1216,7 +1222,7 @@ function testStory(
                   test.tags.length > 0
                     ? t('story.tech.tagsPrefix', { count: test.tags.length })
                     : ''
-                }${fmtDuration(test.duration_s, t)}
+                }${fmtDuration(test.duration_s, i18n)}
               </span>
             </summary>
             <div class="tech-body">
@@ -1268,15 +1274,16 @@ function shotContext(test: TestCase, shot: Screenshot | null, t: Translate): str
 function testItem(
   { campaign, suite, test }: IndexedTest,
   root: string,
-  t: Translate,
+  i18n: I18n,
   compact = false,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
+  const { t } = i18n;
   const attempts = attemptsOf(test);
   const note = compact ? null : rowNote(test, attempts, t);
   const { key } = splitKeyScreenshot(test, attempts);
   // Before the gallery: its strips say which screenshots are similar.
-  const story = testStory(campaign, suite, test, attempts, root, t, fingerprints);
+  const story = testStory(campaign, suite, test, attempts, root, i18n, fingerprints);
   const gallery = numberShots(test).map((shot) => [
     `${root}${String(shot.path)}`,
     shotLabel(shot, test.status === 'failed' && shot === key, t),
@@ -1322,7 +1329,7 @@ function testItem(
         </div>
         <div class="row-right">
           <span class="took"
-            >${test.duration_s === null ? '' : fmtDuration(test.duration_s, t)}</span
+            >${test.duration_s === null ? '' : fmtDuration(test.duration_s, i18n)}</span
           >
           <span class="chev" aria-hidden="true">›</span>
         </div>
@@ -1353,8 +1360,11 @@ const VIEWS = [
   ['passed', 'common.passed'],
 ] as const;
 
-const filters = (manifest: Manifest, summary: Summary, t: Translate): Html => {
-  const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].toSorted();
+const filters = (manifest: Manifest, summary: Summary, i18n: I18n): Html => {
+  const { t } = i18n;
+  const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].toSorted(
+    i18n.format.compare,
+  );
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
   const shownAll = t('filters.shown', { shown: summary.total, total: summary.total });
   return html`<form
@@ -1537,9 +1547,10 @@ function testSections(
   manifest: Manifest,
   summary: Summary,
   root: string,
-  t: Translate,
+  i18n: I18n,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
+  const { t } = i18n;
   const all: IndexedTest[] = manifest.campaigns.flatMap((campaign) =>
     campaign.suites.flatMap((suite) =>
       suite.tests.map((test) => ({ campaign: campaign.name, suite: suite.name, test })),
@@ -1589,7 +1600,7 @@ function testSections(
     data-run-duration="${manifest.run.duration_s === null ? '' : String(manifest.run.duration_s)}"
     data-run-workers="${manifest.run.workers === null ? '' : String(manifest.run.workers)}"
   >
-    <div class="controls">${filters(manifest, summary, t)}</div>
+    <div class="controls">${filters(manifest, summary, i18n)}</div>
     <div class="tests-view" data-panel="tests">
       ${
         failed.length === 0
@@ -1602,7 +1613,7 @@ function testSections(
                 </h2>
               </div>
               <ul class="test-list">
-                ${failed.map((item) => testItem(item, root, t, false, fingerprints))}
+                ${failed.map((item) => testItem(item, root, i18n, false, fingerprints))}
               </ul>
             </div>`
       }
@@ -1616,7 +1627,7 @@ function testSections(
                 </h2>
               </div>
               <ul class="test-list">
-                ${attention.map((item) => testItem(item, root, t, false, fingerprints))}
+                ${attention.map((item) => testItem(item, root, i18n, false, fingerprints))}
               </ul>
             </div>`
       }
@@ -1651,7 +1662,7 @@ function testSections(
                         <span class="muted">(${camp.items.length})</span>
                       </h3>
                       <ul class="test-list">
-                        ${camp.items.map((item) => testItem(item, root, t, true, fingerprints))}
+                        ${camp.items.map((item) => testItem(item, root, i18n, true, fingerprints))}
                       </ul>
                     </div>`,
                 )}
@@ -1716,10 +1727,7 @@ function verdictSummarySentence(manifest: Manifest, summary: Summary, i18n: I18n
       parts.push(t('verdict.summary.failedOneCampaign', { campaign: failedCampaigns[0].name }));
     } else if (failedCampaigns.length > 1) {
       const names = failedCampaigns.map((c) => `${c.name} (${String(c.count)})`);
-      const campaigns = new Intl.ListFormat(i18n.locale, {
-        style: 'long',
-        type: 'conjunction',
-      }).format(names);
+      const campaigns = i18n.format.list(names);
       parts.push(t('verdict.summary.failedManyCampaigns', { campaigns }));
     }
     if (summary.passed > 0) {
@@ -1815,7 +1823,8 @@ const said = (
         }),
       ];
 
-function compareRuns(current: RunEntry, previous: RunEntry, t: Translate): Comparison {
+function compareRuns(current: RunEntry, previous: RunEntry, i18n: I18n): Comparison {
+  const { t } = i18n;
   const cur = current.summary;
   const prev = previous.summary;
   const durDiff =
@@ -1826,8 +1835,8 @@ function compareRuns(current: RunEntry, previous: RunEntry, t: Translate): Compa
     durDiff === null || Math.abs(durDiff) < 0.5
       ? ''
       : durDiff < 0
-        ? t('delta.speed.faster', { duration: fmtDuration(-durDiff, t) })
-        : t('delta.speed.slower', { duration: fmtDuration(durDiff, t) });
+        ? t('delta.speed.faster', { duration: fmtDuration(-durDiff, i18n) })
+        : t('delta.speed.slower', { duration: fmtDuration(durDiff, i18n) });
 
   const results = [
     ...change(cur.failed - prev.failed, 'delta.change.failed', t),
@@ -1884,8 +1893,9 @@ function comparisonLine(
   manifest: Manifest,
   summary: Summary,
   runs: readonly RunEntry[],
-  t: Translate,
+  i18n: I18n,
 ): Html | null {
+  const { t } = i18n;
   if (runs.length < 2) return null;
   const index = runs.findIndex((entry) => entry.run_id === manifest.run.run_id);
   const current: RunEntry = runs[index] ?? {
@@ -1901,7 +1911,7 @@ function comparisonLine(
       <a href="#history">${t('delta.seeAllRuns', { count: runs.length })}</a>
     </p>`;
   }
-  const cmp = compareRuns(current, previous, t);
+  const cmp = compareRuns(current, previous, i18n);
   const arrow = cmp.tone === 'better' ? '▲' : cmp.tone === 'worse' ? '▼' : '●';
   return html`<p class="delta is-${cmp.tone}">
     <span class="ic" aria-hidden="true">${arrow}</span
@@ -1920,7 +1930,8 @@ function environmentLine(manifest: Manifest, t: Translate): string {
   return parts.length === 0 ? '' : t('footer.ranIn', { env: parts.join(', ') });
 }
 
-const history = ({ runs, flaky, manifest, root }: PageOptions, t: Translate): Html | null => {
+const history = ({ runs, flaky, manifest, root }: PageOptions, i18n: I18n): Html | null => {
+  const { t } = i18n;
   if (runs.length < 2) return null;
   return html`<section id="history" class="history">
     <div class="block-head">
@@ -1945,7 +1956,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions, t: Translate): Ht
         <tbody>
           ${runs.map((run, i) => {
             const prev = runs[i + 1];
-            const cmp = prev ? compareRuns(run, prev, t) : null;
+            const cmp = prev ? compareRuns(run, prev, i18n) : null;
             const isCurrent = run.run_id === manifest.run.run_id;
             return html`<tr ${isCurrent ? raw('aria-current="true"') : null}>
               <th scope="row">
@@ -1969,7 +1980,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions, t: Translate): Ht
               <td class="n">${run.summary.flaky}</td>
               <td class="n">${run.summary.crashed}</td>
               <td class="n">${run.summary.warned}</td>
-              <td class="n">${fmtDuration(run.duration_s, t)}</td>
+              <td class="n">${fmtDuration(run.duration_s, i18n)}</td>
             </tr>`;
           })}
         </tbody>
@@ -2035,12 +2046,12 @@ export function renderPage(options: PageOptions): string {
   const meta = verdictMeta(summary, t);
   const subSentence = verdictSummarySentence(manifest, summary, i18n);
   const env = environmentLine(manifest, t);
-  const when = `${fmtUtc(run.started_at, t)} · ${fmtDuration(run.duration_s, t)}`;
+  const when = `${fmtUtc(run.started_at, t)} · ${fmtDuration(run.duration_s, i18n)}`;
   const rawJsonHref = `${root}runs/${run.run_id}/data.json`;
   const rawJsonLabel = t('verdict.rawJson');
 
   return html`<!doctype html>
-    <html lang="${i18n.locale}">
+    <html lang="${i18n.locale}" dir="${i18n.dir}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -2110,7 +2121,7 @@ export function renderPage(options: PageOptions): string {
               </p>
               <h1 id="run-verdict">${verdict(summary, t)}</h1>
               ${subSentence ? html`<p class="verdict-sub">${subSentence}</p>` : null}
-              ${comparisonLine(manifest, summary, runs, t)}
+              ${comparisonLine(manifest, summary, runs, i18n)}
             </div>
             <div class="verdict-stats">
               ${
@@ -2122,7 +2133,7 @@ export function renderPage(options: PageOptions): string {
               <a class="raw-json" href="${rawJsonHref}">${rawJsonLabel}</a>
             </div>
           </section>
-          ${testSections(manifest, summary, root, t, fingerprints)} ${history(options, t)}
+          ${testSections(manifest, summary, root, i18n, fingerprints)} ${history(options, i18n)}
         </main>
         <footer>
           <div class="foot-meta">

@@ -41,7 +41,7 @@ a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--oc-accent);outline-offset:2px}
 button,input,select{font:inherit;color:inherit;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);padding:0 14px;min-height:44px;max-width:100%}
 button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;transition:background-color .14s ease,border-color .14s ease,color .14s ease}
-select{appearance:none;padding-right:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
+select{appearance:none;padding-inline-end:34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
 pre,code{font-family:var(--oc-mono)}
 pre{margin:0;font:.875rem/1.55 var(--oc-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto}
 .muted,.caption{color:var(--oc-muted)}
@@ -85,12 +85,13 @@ html:not(.js) .run-when{white-space:normal}
 [data-nav=menu] .nav-tabs{flex-direction:column;margin:0}
 [data-nav=menu] :is(.nav-tabs button,.top-link){display:flex;justify-content:flex-start;width:100%;min-height:48px;padding-inline:${fluid(16, 40)};font-size:1rem}
 [data-nav=menu] .nav-tabs button[aria-selected=true]{font-weight:700;box-shadow:inset 3px 0 var(--oc-accent)}
+[dir=rtl][data-nav=menu] .nav-tabs button[aria-selected=true]{box-shadow:inset -3px 0 var(--oc-accent)}
 [data-nav=menu] :is(.nav-tabs button,.top-link){transition:background-color .1s ease,color .1s ease}
 [data-nav=menu] :is(.nav-tabs button,.top-link):focus-visible{outline-offset:-3px}
 [data-nav=menu] :is(.nav-tabs button,.top-link):active{background:color-mix(in srgb,var(--oc-ink) 16%,var(--oc-surface))!important}
 [data-nav=menu] .top-meta:has(.top-link){display:block;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--oc-border)}
 
-.skip-link{position:absolute;left:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
+.skip-link{position:absolute;inset-inline-start:12px;top:-60px;z-index:40;padding:10px 16px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-weight:600}
 .skip-link:focus{top:12px}
 main:focus,.tag-panel:focus{outline:none}
 
@@ -139,9 +140,9 @@ main>*{min-width:0}
 /* A field on the last row of its block has its label below; on another row, above. */
 .filter-bar>.field>.field-label{order:1}
 .filter-bar>.tag-field>.tag-panel{top:50px}
-.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding:0 34px 2px 14px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
+.tag-btn{display:block;overflow:hidden;text-align:start;text-overflow:ellipsis;white-space:nowrap;padding-block:0 2px;padding-inline:14px 34px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 17px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) right 12px center/6px 6px no-repeat,var(--oc-surface)}
 .tag-btn.is-on{border-color:var(--oc-ink);font-weight:600}
-.tag-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-shadow) calc(18%*var(--oc-shadow-strength)),transparent)}
+.tag-panel{position:absolute;top:calc(100% + 6px);inset-inline-start:0;z-index:25;width:min(280px,calc(100vw - 32px));margin:0;padding:6px;border:1px solid var(--oc-border);border-radius:var(--oc-radius);background:var(--oc-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--oc-shadow) calc(18%*var(--oc-shadow-strength)),transparent)}
 .tag-find{padding:4px 4px 8px}
 .tag-find input{width:100%;font-size:.9rem}
 /* It has the focus as soon as the list opens: a thin line is enough, inside the field. */
@@ -203,7 +204,7 @@ main>*{min-width:0}
   :is([data-arriving=other],[data-arriving=default]) .views button{visibility:hidden}
   /* One line for the count, always at the same place, and the list always starts under it. A heading shares this
      line; without one, or when large text would make the two touch, the room is kept. */
-  .shown{position:absolute;top:calc(100% + 18px);right:0;font-size:.875rem;line-height:1.355rem;text-align:end}
+  .shown{position:absolute;top:calc(100% + 18px);inset-inline-end:0;font-size:.875rem;line-height:1.355rem;text-align:end}
   .filters:not([data-count=none]){margin-bottom:calc(1.355rem + 12px)}
   @media(min-width:18.6em){.filters[data-count=heading]{margin-bottom:0}}
   [data-count=none] .shown{clip-path:inset(50%)}
@@ -275,7 +276,7 @@ main>*{min-width:0}
 .split-view{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:18px;align-items:start}
 .split-left{display:grid;gap:10px;min-width:0}
 .split-list{display:grid;gap:8px}
-.split-item{width:100%;display:grid;gap:4px;text-align:left;padding:12px 14px;min-height:54px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);justify-items:stretch;justify-content:stretch;align-items:start}
+.split-item{width:100%;display:grid;gap:4px;text-align:start;padding:12px 14px;min-height:54px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);justify-items:stretch;justify-content:stretch;align-items:start}
 .split-item.is-failed{border-color:color-mix(in srgb,var(--oc-failed) 34%,var(--oc-border))}
 .split-item[aria-current=true]{background:var(--oc-surface-alt);border-color:var(--oc-accent);box-shadow:0 0 0 1px var(--oc-accent)}
 .split-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-size:.84rem}
@@ -490,7 +491,7 @@ main>*{min-width:0}
 .suite-name{flex:999 1 auto;font-weight:600;font-size:1rem;color:var(--oc-ink)}
 /* Alone on its line, on a phone, it fills it: the arrow stays at the right edge. */
 .suite-right{flex:1 1 auto;display:flex;align-items:center;gap:12px}
-.suite-right .chev{margin-left:auto}
+.suite-right .chev{margin-inline-start:auto}
 .suite-counts{font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--oc-ink-soft)}
 .suite-counts .bad{color:var(--oc-failed);font-weight:700}
 .suite-counts .good{color:var(--oc-passed);font-weight:600}
@@ -739,7 +740,7 @@ html:has(.zoom[open]){overflow:hidden}
 .zoom-head{display:flex;gap:8px;align-items:flex-start;padding:8px 16px;border-bottom:1px solid var(--oc-border)}
 .zoom-head h2{flex:1 1 200px;align-self:center;margin:0;font:600 1rem/1.4 var(--oc-text);text-transform:none;letter-spacing:0;color:var(--oc-ink);overflow-wrap:anywhere;min-width:0}
 .zoom-head [aria-disabled=true]{opacity:.5}
-.zoom-sim{flex:none;position:relative;display:grid;align-items:center;min-height:44px;margin:0 8px 0 0}
+.zoom-sim{flex:none;position:relative;display:grid;align-items:center;min-height:44px;margin-block:0;margin-inline:0 8px}
 .zoom-sim.is-none,.sim-room{visibility:hidden}
 .zoom-sim>.frame-sim{grid-area:1 / 1;justify-self:end}
 .zoom-sim .frame-sim{display:inline-block;padding:3px 10px;font-size:.875rem}
@@ -749,7 +750,9 @@ html:has(.zoom[open]){overflow:hidden}
 .zoom-beside{pointer-events:none;position:absolute;left:0;display:grid;overflow:hidden;padding:16px;background:var(--oc-bg)}
 .zoom-number{grid-area:2 / 1;place-self:center;z-index:1;pointer-events:none;padding:.12em .3em;border-radius:.16em;background:color-mix(in srgb,var(--oc-ink) 82%,transparent);color:var(--oc-bg);font:700 clamp(5rem,24vmin,13rem)/1 var(--oc-text);font-variant-numeric:tabular-nums;white-space:nowrap;animation:zoom-number 1.3s ease-in forwards}
 .zoom-number span{font-size:.4em;font-weight:600}
-.zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:min(400px,calc(100vw - 32px));margin:20px 16px 0;padding:14px 10px 14px 16px;border:1px solid var(--oc-border);border-radius:calc(var(--oc-radius) + 4px);background:var(--oc-surface);color:var(--oc-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--oc-shadow) calc(10%*var(--oc-shadow-strength)),transparent),0 12px 32px color-mix(in srgb,var(--oc-shadow) calc(22%*var(--oc-shadow-strength)),transparent);animation:toast-in .5s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .4s ease-in 7s forwards}
+:root{--toast-x:calc(100% + 48px)}
+[dir=rtl]{--toast-x:calc(-100% - 48px)}
+.zoom-toast{grid-area:2 / 1;place-self:start end;z-index:2;display:flex;align-items:flex-start;gap:12px;width:max-content;max-width:min(400px,calc(100vw - 32px));margin:20px 16px 0;padding-block:14px;padding-inline:16px 10px;border:1px solid var(--oc-border);border-radius:calc(var(--oc-radius) + 4px);background:var(--oc-surface);color:var(--oc-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--oc-shadow) calc(10%*var(--oc-shadow-strength)),transparent),0 12px 32px color-mix(in srgb,var(--oc-shadow) calc(22%*var(--oc-shadow-strength)),transparent);animation:toast-in .5s cubic-bezier(.2,.9,.3,1) .35s backwards,toast-out .4s ease-in 7s forwards}
 /* Being read: it waits. */
 .zoom-toast:is(:hover,:focus-within):not(.is-leaving){animation-play-state:paused}
 .toast-mark{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-top:4px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);color:var(--oc-ink-soft);font-size:.8rem;font-weight:700;line-height:1}
@@ -759,9 +762,9 @@ html:has(.zoom[open]){overflow:hidden}
 .toast-close{flex:none;width:36px;height:36px;min-height:0;padding:0;margin-block:-2px;border:0;background:none;color:var(--oc-muted);font-size:1.25rem;line-height:1}
 /* Its own name: a browser would go on with the toast-out that is already counting. */
 .zoom-toast.is-leaving{animation:toast-leave .45s ease-in forwards}
-@keyframes toast-in{from{transform:translateX(calc(100% + 48px))}}
-@keyframes toast-out{to{transform:translateX(calc(100% + 48px))}}
-@keyframes toast-leave{to{transform:translateX(calc(100% + 48px))}}
+@keyframes toast-in{from{transform:translateX(var(--toast-x))}}
+@keyframes toast-out{to{transform:translateX(var(--toast-x))}}
+@keyframes toast-leave{to{transform:translateX(var(--toast-x))}}
 @media(prefers-reduced-motion:reduce){
   @keyframes toast-in{from{opacity:0}}
   @keyframes toast-out{to{opacity:0}}
@@ -812,8 +815,9 @@ html:has(.zoom[open]){overflow:hidden}
   .zoom-head{flex-wrap:wrap}
   .zoom-head h2{order:2;flex-basis:100%}
   .zoom-close{order:1;margin-inline-start:auto}
-  /* In the bottom right corner, over the screenshot: the bar keeps its room, and a finger goes through. */
-  .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
+  /* In the bottom inline-end corner, over the screenshot: the bar keeps its room, and a finger goes through. */
+  .zoom-sim{position:absolute;inset-inline-end:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
+  [dir=rtl] .zoom-sim{inset-inline-end:calc(12px + env(safe-area-inset-left))}
   .zoom-sim .frame-sim{display:block}
   .zoom-sim .sim-room{display:none}
   ${compactCopyCallout()}
@@ -841,6 +845,10 @@ html:has(.zoom[open]){overflow:hidden}
   [data-nav=menu] :is(.nav-tabs button,.top-link):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface));color:var(--oc-ink);text-decoration:none}
   [data-nav=menu] .nav-tabs button:not([aria-selected=true]):hover{box-shadow:none}
 }
+/* RTL adjustments for directional glyphs, dropdown arrows, and chevrons. */
+[dir=rtl] select,[dir=rtl] .tag-btn{background:linear-gradient(45deg,transparent 50%,currentColor 50%) left 12px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,currentColor 50%) left 17px center/6px 6px no-repeat,var(--oc-surface)}
+[dir=rtl] :is(.steps-fold:not([open])>summary>span:first-child,.log:not([open]) summary>span:first-child,.tech:not([open])>summary>span:first-child,.pipe-group:not([open]) .pipe-label)::before{content:'◂ '}
+[dir=rtl] :is(.test>details[open]>summary,.passed-group[open]>.passed-summary,.suite-card[open]>.suite-head,.suite-row[open]>summary,details.filter-scope[open]>summary,.tl-row[open]>summary) .chev{transform:rotate(-90deg)}
 /* The guarantee: whatever the script does, no tooltip without a mouse. */
 @media not all and (hover:hover) and (pointer:fine){.filter-tip,.pipe-tip{display:none!important}}
 @media(forced-colors:active){

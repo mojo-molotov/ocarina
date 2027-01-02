@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { clientScriptWithI18n, defaultI18n } from './i18n.ts';
+import { clientScriptWithI18n, type LocaleInput, resolveLocale } from './i18n.ts';
 import { type Manifest, ManifestError, parseManifest, summarize } from './manifest.ts';
 import { type FlakyEntry, renderPage, type RunEntry } from './page.ts';
 import { FINGERPRINT_BYTES, pngFingerprint } from './similarity.ts';
@@ -31,6 +31,8 @@ export interface BuildOptions {
   inputs: readonly string[];
   output: string;
   theme?: Theme;
+  /** Built-in locale code ("en", "fr"), path to a JSON catalog file, or { locale, messages }. */
+  locale?: LocaleInput | undefined;
   /** How many runs to keep. Default: what the site was last built with, or 5. */
   keep?: Limit | undefined;
   /**
@@ -303,6 +305,7 @@ const dataOf = ({ manifest, source }: KeptRun): string =>
 export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
   const { inputs, output, copyBadges = true, warn = () => undefined } = options;
   const theme = resolveTheme(options.theme);
+  const i18n = await resolveLocale(options.locale, warn);
 
   // Read everything first: a wrong file must not leave half a site.
   const files = (await Promise.all(inputs.map(manifestFiles))).flat();
@@ -324,7 +327,6 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   if (read.length + byId.size === 0)
     throw new Error(`No manifest in: ${[...inputs, output].join(', ')}`);
 
-  const i18n = defaultI18n;
   const [icuScript, clientScript] = await Promise.all([
     readFile(new URL('./icu.js', import.meta.url), 'utf8'),
     readFile(new URL('./client/main.js', import.meta.url), 'utf8'),
