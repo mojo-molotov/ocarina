@@ -206,7 +206,8 @@ const PAGE_SIZE_TESTS = 10;
 const PAGE_SIZE_SPLIT = 12;
 const PAGE_SIZE_SUITE = 10;
 const PAGE_SIZE_SCREENS = 12;
-const PAGE_SIZE_SLOW = 8;
+const TOP_SLOW = 5;
+const PAGE_SIZE_SLOW = 10;
 const PAGE_SIZE_HISTORY = 10;
 /** Long enough to read the name of a test and see where it goes. Never the pace of the run itself. */
 const PLAY_INTERVAL_MS = 2500;
@@ -344,6 +345,8 @@ const state: {
   screensPage: number;
   runsPage: number;
   slowPage: number;
+  slowAll: boolean;
+  graphsMatchPage: number;
 } = {
   mode: 'tests',
   sort: 'status',
@@ -358,6 +361,8 @@ const state: {
   screensPage: 1,
   runsPage: 1,
   slowPage: 1,
+  slowAll: false,
+  graphsMatchPage: 1,
 };
 
 const groupPages = new Map<string, number>();
@@ -371,6 +376,8 @@ const resetPages = (): void => {
   state.sortedListPage = 1;
   state.screensPage = 1;
   state.slowPage = 1;
+  state.slowAll = false;
+  state.graphsMatchPage = 1;
 };
 
 /** Collapse all open test panels whenever the user switches tabs or filters. */
@@ -437,6 +444,113 @@ const statusLabelOf = (t: TestEntry): string => {
   if (t.views.includes('warned')) return 'Passed · Warning';
   return 'Passed';
 };
+
+const VIEW_LABELS: Record<string, string> = {
+  failed: 'Failed',
+  flaky: 'Flaky',
+  crashed: 'Browser crash',
+  warned: 'Warnings',
+  skipped: 'Skipped',
+  passed: 'Passed',
+};
+
+function activeFilterCriteria(): string {
+  const parts: string[] = [];
+  if (state.view !== '') parts.push(`status: ${VIEW_LABELS[state.view] ?? state.view}`);
+  if (state.tags.length === 1) parts.push(`tag: ${state.tags[0] ?? ''}`);
+  else if (state.tags.length > 1) parts.push(`tags: ${state.tags.join(', ')}`);
+  const q = state.q.trim();
+  if (q !== '') parts.push(`search: “${q}”`);
+  return parts.join(' · ');
+}
+
+function untimedNote(list: readonly TestEntry[], context: 'duration' | 'axis'): string {
+  const n = list.length;
+  if (n === 0) return '';
+  const allSkipped = list.every((t) => t.status === 'skipped');
+  if (context === 'duration') {
+    return allSkipped ? `${String(n)} skipped (no duration)` : `${String(n)} without duration`;
+  }
+  return allSkipped
+    ? `${String(n)} skipped ${n === 1 ? 'test' : 'tests'} never started and ${n === 1 ? 'is' : 'are'} not on the axis.`
+    : `${String(n)} ${n === 1 ? 'test has' : 'tests have'} no start time and ${n === 1 ? 'is' : 'are'} not on the axis.`;
+}
+
+/** Compact summary shown above Graphs and Timeline whenever a filter is active. */
+function renderFilterScope(visible: readonly TestEntry[], expandable: boolean): HTMLElement | null {
+  const criteria = activeFilterCriteria();
+  if (criteria === '') return null;
+
+  const text = document.createElement('div');
+  text.className = 'filter-scope-text';
+  const strong = document.createElement('strong');
+  strong.textContent = `Filtered to ${String(visible.length)} of ${String(tests.length)} ${tests.length === 1 ? 'test' : 'tests'}`;
+  const detail = document.createElement('span');
+  detail.className = 'filter-scope-criteria';
+  detail.textContent = ` · ${criteria}`;
+  text.append(strong, detail);
+
+  if (!expandable) {
+    const bar = document.createElement('div');
+    bar.className = 'filter-scope';
+    const head = document.createElement('div');
+    head.className = 'filter-scope-head';
+    head.append(text);
+    bar.append(head);
+    return bar;
+  }
+
+  const box = document.createElement('details');
+  box.className = 'filter-scope';
+  if (state.graphsMatchPage > 1) box.open = true;
+  const head = document.createElement('summary');
+  head.className = 'filter-scope-head';
+  const action = document.createElement('span');
+  action.className = 'filter-scope-action';
+  const closed = document.createElement('span');
+  closed.className = 'when-closed';
+  closed.textContent = 'Show matching tests';
+  const open = document.createElement('span');
+  open.className = 'when-open';
+  open.textContent = 'Hide matching tests';
+  action.append(closed, open, chevron());
+  head.append(text, action);
+
+  const body = document.createElement('div');
+  body.className = 'filter-scope-body';
+
+  const drawMatchPage = (): void => {
+    body.replaceChildren();
+    const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE_TESTS));
+    const page = Math.min(totalPages, Math.max(1, state.graphsMatchPage));
+    state.graphsMatchPage = page;
+    const start = (page - 1) * PAGE_SIZE_TESTS;
+    const slice = visible.slice(start, start + PAGE_SIZE_TESTS);
+    const rowsWrap = document.createElement('div');
+    rowsWrap.className = 'suite-rows';
+    for (const t of slice) {
+      const why = t.why ? ` — ${t.why}` : '';
+      rowsWrap.append(testRow(t, `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}${why}`));
+    }
+    body.append(rowsWrap);
+    const pager = createPager(
+      visible.length,
+      PAGE_SIZE_TESTS,
+      page,
+      (nextPage) => {
+        state.graphsMatchPage = nextPage;
+        drawMatchPage();
+        scrollIntoViewIfAbove(box);
+      },
+      'tests',
+    );
+    if (pager) body.append(pager);
+  };
+
+  drawMatchPage();
+  box.append(head, body);
+  return box;
+}
 
 /** Build a compact page list such as [1, '…', 4, 5, 6, '…', 12]. */
 function pageWindow(current: number, totalPages: number): (number | '…')[] {
@@ -1087,6 +1201,8 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 } {
   const wrap = document.createElement('div');
   wrap.className = 'alt-view';
+  const scope = renderFilterScope(visible, false);
+  if (scope) wrap.append(scope);
 
   const cleanups: (() => void)[] = [];
   const timed = visible
@@ -1160,8 +1276,9 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     wth2.textContent = 'Tests over time';
     const wtSub = document.createElement('span');
     wtSub.className = 'card-sub';
+    const axisBase = 'Blocks above each other ran at the same time. Select one to open its test.';
     wtSub.textContent =
-      'Blocks above each other ran at the same time. Select one to open its test.';
+      untimed.length > 0 ? `${axisBase} ${untimedNote(untimed, 'axis')}` : axisBase;
     wtHead.append(wth2, wtSub);
 
     const lanesEl = document.createElement('div');
@@ -1670,35 +1787,87 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     wrap.append(card);
   }
 
-  // Second compact card: Slowest tests (paginated, grounded strictly in duration_s).
-  const withDuration = visible.filter((t) => t.duration !== null);
-  if (withDuration.length > 0) {
+  // Slowest tests: top N by default, expandable to all matching tests (including untimed/skipped).
+  if (visible.length > 0) {
+    const withDuration = visible
+      .filter((t) => t.duration !== null)
+      .toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
+    const withoutDuration = visible
+      .filter((t) => t.duration === null)
+      .toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
+    const ordered = [...withDuration, ...withoutDuration];
+    const maxDur = Math.max(0.1, withDuration[0]?.duration ?? 0.1);
+    const previewCount =
+      withDuration.length > 0
+        ? Math.min(TOP_SLOW, withDuration.length)
+        : Math.min(TOP_SLOW, ordered.length);
+    const canExpand = ordered.length > TOP_SLOW;
+
     const slowCard = document.createElement('section');
     slowCard.className = 'slow-card';
 
     const slowHead = document.createElement('div');
     slowHead.className = 'slow-head';
+    const slowHeadText = document.createElement('div');
+    slowHeadText.className = 'slow-head-text';
     const sh2 = document.createElement('h2');
     sh2.textContent = 'Slowest tests';
-    slowHead.append(sh2);
+    const slowSub = document.createElement('p');
+    slowSub.className = 'card-sub';
+    slowHeadText.append(sh2, slowSub);
+    slowHead.append(slowHeadText);
 
-    const sorted = [...withDuration].toSorted((a, b) => (b.duration ?? 0) - (a.duration ?? 0));
-    const maxDur = Math.max(0.1, sorted[0]?.duration ?? 0.1);
     const listWrap = document.createElement('div');
     listWrap.className = 'tl-list';
 
-    const drawSlowPage = (): void => {
+    const drawSlow = (): void => {
       listWrap.replaceChildren();
       one('[data-pager]', slowCard)?.remove();
-      const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE_SLOW));
-      const page = Math.min(totalPages, Math.max(1, state.slowPage));
-      state.slowPage = page;
-      const start = (page - 1) * PAGE_SIZE_SLOW;
-      const slice = sorted.slice(start, start + PAGE_SIZE_SLOW);
+      for (const old of all('[data-slow-toggle]', slowCard)) old.remove();
+
+      const untimedSuffix =
+        withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
+      if (withDuration.length === 0) {
+        slowSub.textContent = `No duration recorded for ${ordered.length === 1 ? 'this test' : `these ${String(ordered.length)} tests`}`;
+      } else if (!canExpand) {
+        slowSub.textContent = `${String(ordered.length)} ${ordered.length === 1 ? 'test' : 'tests'}, longest first${untimedSuffix}`;
+      } else if (!state.slowAll) {
+        slowSub.textContent = `Top ${String(previewCount)} of ${String(ordered.length)} tests${untimedSuffix}`;
+      } else {
+        slowSub.textContent = `All ${String(ordered.length)} tests, longest first${untimedSuffix}`;
+      }
+
+      if (canExpand && state.slowAll) {
+        const collapseBtn = document.createElement('button');
+        collapseBtn.type = 'button';
+        collapseBtn.className = 'slow-toggle';
+        collapseBtn.dataset['slowToggle'] = '';
+        collapseBtn.textContent = `Show top ${String(previewCount)}`;
+        collapseBtn.addEventListener('click', () => {
+          state.slowAll = false;
+          state.slowPage = 1;
+          drawSlow();
+          writeAddress(false);
+        });
+        slowHead.append(collapseBtn);
+      }
+
+      let slice: TestEntry[];
+      let page = 1;
+      if (canExpand && !state.slowAll) {
+        slice = ordered.slice(0, previewCount);
+      } else {
+        const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE_SLOW));
+        page = Math.min(totalPages, Math.max(1, state.slowPage));
+        state.slowPage = page;
+        const start = (page - 1) * PAGE_SIZE_SLOW;
+        slice = ordered.slice(start, start + PAGE_SIZE_SLOW);
+      }
 
       for (const t of slice) {
+        const untimedRow = t.duration === null;
         const row = document.createElement('details');
-        row.className = `tl-row is-${accentOf(t)}`;
+        row.className = `tl-row is-${accentOf(t)}${untimedRow ? ' is-untimed' : ''}`;
         const head = document.createElement('summary');
         const top = document.createElement('div');
         top.className = 'tl-top';
@@ -1706,8 +1875,12 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         name.className = 'tl-name';
         name.append(...nameNodes(t));
         const dur = document.createElement('span');
-        dur.className = 'tl-dur';
-        dur.textContent = t.tookText || 'Unknown';
+        dur.className = untimedRow ? 'tl-dur is-muted' : 'tl-dur';
+        dur.textContent = untimedRow
+          ? t.status === 'skipped'
+            ? 'Skipped'
+            : 'No duration'
+          : t.tookText || 'Unknown';
         const right = document.createElement('div');
         right.className = 'row-right';
         right.append(dur, chevron());
@@ -1715,39 +1888,59 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
         const meta = document.createElement('span');
         meta.className = 'tl-meta';
-        meta.textContent = `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
+        meta.textContent =
+          untimedRow && t.status === 'skipped'
+            ? `Did not run · ${t.campaign} › ${t.suite}`
+            : `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
 
-        const track = document.createElement('div');
-        track.className = 'tl-track';
-        const barEl = document.createElement('div');
-        barEl.className = 'tl-bar';
-        const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
-        barEl.style.left = '0';
-        barEl.style.width = `${String(pct)}%`;
-        track.append(barEl);
-
-        head.append(top, meta, track);
+        head.append(top, meta);
+        if (!untimedRow) {
+          const track = document.createElement('div');
+          track.className = 'tl-track';
+          const barEl = document.createElement('div');
+          barEl.className = 'tl-bar';
+          const pct = Math.max(2, Math.round(((t.duration ?? 0) / maxDur) * 100));
+          barEl.style.left = '0';
+          barEl.style.width = `${String(pct)}%`;
+          track.append(barEl);
+          head.append(track);
+        }
         row.append(head);
         opensInPlace(row, t);
         listWrap.append(row);
       }
 
-      const pager = createPager(
-        sorted.length,
-        PAGE_SIZE_SLOW,
-        page,
-        (nextPage) => {
-          state.slowPage = nextPage;
-          drawSlowPage();
-          scrollIntoViewIfAbove(slowCard);
-        },
-        'tests',
-      );
-      if (pager) slowCard.append(pager);
+      if (canExpand && !state.slowAll) {
+        const expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.className = 'slow-toggle';
+        expandBtn.dataset['slowToggle'] = '';
+        expandBtn.textContent = `Show all ${String(ordered.length)} tests`;
+        expandBtn.addEventListener('click', () => {
+          state.slowAll = true;
+          state.slowPage = 1;
+          drawSlow();
+          writeAddress(false);
+        });
+        slowCard.append(expandBtn);
+      } else {
+        const pager = createPager(
+          ordered.length,
+          PAGE_SIZE_SLOW,
+          page,
+          (nextPage) => {
+            state.slowPage = nextPage;
+            drawSlow();
+            scrollIntoViewIfAbove(slowCard);
+          },
+          'tests',
+        );
+        if (pager) slowCard.append(pager);
+      }
     };
 
     slowCard.append(slowHead, listWrap);
-    drawSlowPage();
+    drawSlow();
     wrap.append(slowCard);
   }
 
@@ -1766,8 +1959,14 @@ const fmtSec = (s: number): string =>
 
 /** Pure-SVG Graphs view grounded strictly in Ocarina's manifest fields. */
 function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
+  const outer = document.createElement('div');
+  outer.className = 'alt-view';
+  const scope = renderFilterScope(visible, true);
+  if (scope) outer.append(scope);
+
   const grid = document.createElement('div');
   grid.className = 'graphs-grid';
+  const withoutDuration = visible.filter((t) => t.duration === null);
 
   const total = visible.length;
   const passed = visible.filter((t) => t.status === 'passed').length;
@@ -1833,7 +2032,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       y: '95',
       'text-anchor': 'middle',
     });
-    subText.textContent = `of ${String(total)} tests`;
+    subText.textContent = `of ${String(total)} ${total === 1 ? 'test' : 'tests'}`;
     svg.append(pctText, subText);
 
     const legend = document.createElement('div');
@@ -1946,14 +2145,19 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     if (durations.length === 0) {
       const p = document.createElement('p');
       p.className = 'muted';
-      p.textContent = 'No duration recorded.';
+      p.textContent =
+        withoutDuration.length > 0 && withoutDuration.every((t) => t.status === 'skipped')
+          ? 'No duration recorded (skipped without running).'
+          : 'No duration recorded.';
       card.append(head, p);
     } else {
       const median = durations[Math.floor(durations.length / 2)] ?? 0;
       const maxDur = durations.at(-1) ?? 0;
       const sub = document.createElement('span');
       sub.className = 'card-sub';
-      sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}`;
+      const extra =
+        withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
+      sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}${extra}`;
       head.append(sub);
 
       const buckets: { label: string; min: number; max: number; count: number }[] = [
@@ -2003,7 +2207,10 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     const historyRows = all<HTMLTableRowElement>('#history tbody tr');
     const card = document.createElement('section');
     card.className = 'graph-card';
+    const head = document.createElement('div');
+    head.className = 'card-title-row';
     const h2 = document.createElement('h2');
+    head.append(h2);
 
     if (historyRows.length >= 2) {
       h2.textContent = 'Run history trend';
@@ -2018,6 +2225,13 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         })
         .toReversed()
         .slice(-10);
+      const sub = document.createElement('span');
+      sub.className = 'card-sub';
+      sub.textContent =
+        activeFilterCriteria() !== ''
+          ? `All tests across last ${String(parsed.length)} runs · not filtered`
+          : `All tests across last ${String(parsed.length)} runs`;
+      head.append(sub);
       const maxTotal = Math.max(1, ...parsed.map((r) => r.total));
       const hist = document.createElement('div');
       hist.className = 'hist-grid';
@@ -2050,45 +2264,59 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         col.append(cnt, barWrap, lab);
         hist.append(col);
       }
-      card.append(h2, hist);
+      card.append(head, hist);
     } else {
       h2.textContent = 'Time by campaign';
+      if (withoutDuration.length > 0) {
+        const sub = document.createElement('span');
+        sub.className = 'card-sub';
+        sub.textContent = untimedNote(withoutDuration, 'duration');
+        head.append(sub);
+      }
       const byCampDur = new Map<string, number>();
       for (const t of visible) {
         if (t.duration === null) continue;
         byCampDur.set(t.campaign, (byCampDur.get(t.campaign) ?? 0) + t.duration);
       }
       const ordered = [...byCampDur.entries()].toSorted(([, a], [, b]) => b - a);
-      const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
-      const list = document.createElement('div');
-      list.className = 'hbar-list';
-      for (const [name, sec] of ordered) {
-        const item = document.createElement('div');
-        item.className = 'hbar-item';
-        const top = document.createElement('div');
-        top.className = 'hbar-top';
-        const nm = document.createElement('span');
-        nm.className = 'hbar-name';
-        nm.textContent = name;
-        const val = document.createElement('span');
-        val.className = 'hbar-val';
-        val.textContent = fmtSec(sec);
-        top.append(nm, val);
-        const track = document.createElement('div');
-        track.className = 'hbar-track';
-        const seg = document.createElement('span');
-        seg.className = 'hbar-seg is-accent';
-        seg.style.width = `${String(Math.max(4, Math.round((sec / maxDur) * 100)))}%`;
-        track.append(seg);
-        item.append(top, track);
-        list.append(item);
+      if (ordered.length === 0) {
+        const p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = 'No duration recorded.';
+        card.append(head, p);
+      } else {
+        const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
+        const list = document.createElement('div');
+        list.className = 'hbar-list';
+        for (const [name, sec] of ordered) {
+          const item = document.createElement('div');
+          item.className = 'hbar-item';
+          const top = document.createElement('div');
+          top.className = 'hbar-top';
+          const nm = document.createElement('span');
+          nm.className = 'hbar-name';
+          nm.textContent = name;
+          const val = document.createElement('span');
+          val.className = 'hbar-val';
+          val.textContent = fmtSec(sec);
+          top.append(nm, val);
+          const track = document.createElement('div');
+          track.className = 'hbar-track';
+          const seg = document.createElement('span');
+          seg.className = 'hbar-seg is-accent';
+          seg.style.width = `${String(Math.max(4, Math.round((sec / maxDur) * 100)))}%`;
+          track.append(seg);
+          item.append(top, track);
+          list.append(item);
+        }
+        card.append(head, list);
       }
-      card.append(h2, list);
     }
     grid.append(card);
   }
 
-  return grid;
+  outer.append(grid);
+  return outer;
 }
 
 /** Flat sorted & paginated list when user chooses a custom sort (Slowest / Fastest / Name / Execution order) in Tests list view. */
@@ -2375,7 +2603,15 @@ function show(): void {
     const count = one('.pill-n', button);
     if (count) count.textContent = String(listed);
   }
-  if (search && search.value !== state.q) search.value = state.q;
+  if (search) {
+    if (search.value !== state.q) search.value = state.q;
+    search.placeholder =
+      state.mode === 'graphs'
+        ? 'Filter charts by test, campaign, suite, or error…'
+        : state.mode === 'timeline'
+          ? 'Filter timeline by test, campaign, suite, or error…'
+          : 'Tests, campaigns, suites, or errors…';
+  }
   drawTags((tag) => already + (added.get(tag) ?? 0));
   if (sortSelect) sortSelect.value = state.sort;
   // Disabled, not hidden: nothing moves in the bar.
@@ -2514,6 +2750,7 @@ const badgeOf = (event: Event): HTMLElement | null =>
 function pagesNow(): [string, number][] {
   if (state.mode === 'campaigns') return pagesOf(suitePages);
   if (state.mode === 'screens') return [['page', state.screensPage]];
+  if (state.mode === 'graphs') return [['page', state.graphsMatchPage]];
   if (state.mode !== 'tests') return [['page', state.slowPage]];
   if (useSplitNow()) return [['page', state.splitPage]];
   return state.sort === 'status' ? pagesOf(groupPages) : [['page', state.sortedListPage]];
@@ -2612,7 +2849,8 @@ function follow(arriving = false): void {
   state.selectedId = given.get('test') ?? '';
   const page = pageOf('page');
   state.splitPage = given.has('page') ? page : 0;
-  state.sortedListPage = state.screensPage = state.slowPage = page;
+  state.sortedListPage = state.screensPage = state.slowPage = state.graphsMatchPage = page;
+  state.slowAll = state.mode === 'timeline' && page > 1;
   for (const name of given.keys()) {
     if (!name.startsWith('page.')) continue;
     (state.mode === 'campaigns' ? suitePages : groupPages).set(name.slice(5), pageOf(name));

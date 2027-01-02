@@ -10,6 +10,21 @@ const fluid = (min: number, max: number): string => {
 const soft = (token: string, pct = 9): string =>
   `color-mix(in srgb,var(--oc-${token}) ${String(pct)}%,var(--oc-surface))`;
 
+/** An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
+const compactCopyCallout = (scope = ''): string => {
+  const pre = scope ? `${scope} ` : '';
+  return [
+    `${pre}.fail-callout{position:relative;grid-template-columns:minmax(0,1fr)}`,
+    `${pre}.fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}`,
+    /* The wide layout puts the button in column 2. Left there, a narrow card would size that column from its padding, and max-width:100% would shrink the icon to nothing. */
+    `${pre}.fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}`,
+    `${pre}.copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}`,
+    `${pre}.copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}`,
+    `${pre}.copy-btn[data-state=copied]{color:var(--oc-accent)}`,
+    `${pre}.copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}`,
+  ].join('\n');
+};
+
 export const STYLE = `
 *{box-sizing:border-box}
 html{--top-h:56px;scroll-padding-top:calc(var(--top-h) + 16px);scrollbar-gutter:stable}
@@ -438,6 +453,7 @@ main>*{min-width:0}
 .compared>div{display:grid;align-content:start;gap:4px;padding:10px 12px;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .compared dt{font-size:.8125rem;color:var(--oc-muted)}
 .compared dd{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.875rem;color:var(--oc-ink)}
+.split-view .compared{grid-template-columns:minmax(0,1fr)}
 @media(max-width:1000px){.compared{grid-template-columns:minmax(0,1fr)}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px 16px;font-size:.875rem}
 .facts>div{display:grid;gap:2px}
@@ -597,10 +613,27 @@ main>*{min-width:0}
 .pipe-running-item span{font-size:.8125rem;color:var(--oc-muted)}
 .pipe-tip{position:fixed;z-index:40;pointer-events:none;max-width:300px;padding:7px 11px;background:var(--oc-ink);color:var(--oc-bg);border-radius:var(--oc-radius);font-size:.84rem;line-height:1.35;box-shadow:0 4px 12px color-mix(in srgb,var(--oc-shadow) calc(25%*var(--oc-shadow-strength)),transparent)}
 
-.slow-head{display:grid;gap:2px}
+/* Active filter summary on Graphs & Timeline */
+.filter-scope{background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius);overflow:hidden}
+.filter-scope-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:12px 16px;min-height:48px;font-size:.9rem;color:var(--oc-ink-soft)}
+.filter-scope-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.filter-scope-text strong{color:var(--oc-ink);font-weight:600}
+.filter-scope-criteria{font-size:.875rem;color:var(--oc-muted);overflow-wrap:anywhere}
+details.filter-scope>summary{cursor:pointer;list-style:none}
+details.filter-scope>summary::-webkit-details-marker{display:none}
+details.filter-scope[open]>summary{border-bottom:1px solid var(--oc-border);background:var(--oc-surface-alt)}
+details.filter-scope:not([open])>summary .when-open,details.filter-scope[open]>summary .when-closed{display:none}
+details.filter-scope[open]>summary .chev{transform:rotate(90deg)}
+.filter-scope-action{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:var(--oc-ink-soft);white-space:nowrap}
+.filter-scope-body{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px;background:var(--oc-bg)}
+
+.slow-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.slow-head-text{display:grid;gap:2px;min-width:0}
+.slow-toggle{min-height:44px;padding:0 14px;font-size:.875rem;font-weight:600;background:var(--oc-surface);justify-self:start}
 .tl-list{display:grid;gap:10px}
 .tl-row{min-width:0;background:var(--oc-bg);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 .tl-row>summary{display:grid;grid-template-rows:auto 1fr auto;gap:7px;padding:12px 16px;cursor:pointer;list-style:none}
+.tl-row.is-untimed>summary{grid-template-rows:auto auto;align-content:start}
 .tl-row>summary::-webkit-details-marker{display:none}
 .tl-row[open]{background:var(--oc-surface)}
 .tl-row[open]>summary{border-bottom:1px solid var(--oc-border)}
@@ -609,6 +642,7 @@ main>*{min-width:0}
 .tl-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .tl-name{font-weight:600;font-size:.95rem;overflow-wrap:break-word}
 .tl-dur{font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-dur.is-muted{color:var(--oc-muted);font-weight:600}
 .tl-meta{font-size:.84rem;color:var(--oc-ink-soft)}
 .tl-track{position:relative;height:7px;border-radius:99px;background:var(--oc-surface-alt);overflow:hidden}
 .tl-bar{position:absolute;top:0;bottom:0;min-width:6px;border-radius:99px;background:var(--oc-ink)}
@@ -670,6 +704,7 @@ main>*{min-width:0}
 /* History */
 /* About the other runs, not this one: well apart from the rest of the page. */
 .history{display:grid;gap:14px;margin-top:calc(var(--block-gap) - ${fluid(18, 24)})}
+.history>.pager{padding-top:0;margin-top:-4px}
 .history>.subhead{margin-top:calc(var(--block-gap) - 14px)}
 .scroll{overflow-x:auto;background:var(--oc-surface);border:1px solid var(--oc-border);border-radius:var(--oc-radius)}
 table{width:100%;border-collapse:collapse}
@@ -752,6 +787,9 @@ html:has(.zoom[open]){overflow:hidden}
   /* An open test and its neighbour go one above the other. No other pair changes. */
   :is(.suite-rows,.tl-list)>:is([open],:nth-child(odd):has(+[open]),[open]:nth-child(odd)+*){flex-basis:100%}
 }
+@media(max-width:1200px){
+  ${compactCopyCallout(':where(.split-view)')}
+}
 @media(max-width:900px){
   /* Said, not shown: the title needs the room. */
   .sim-to{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -769,8 +807,7 @@ html:has(.zoom[open]){overflow:hidden}
   .test>details>summary{padding:13px 14px}
   .story{padding:14px}
   .suite-mini{display:none}
-  .suite-body{padding:8px}
-  .fail-callout{grid-template-columns:minmax(0,1fr)}
+  .suite-body,.filter-scope-body{padding:8px}
   /* The buttons first, with the cross at the end of their line, whatever the title below. */
   .zoom-head{flex-wrap:wrap}
   .zoom-head h2{order:2;flex-basis:100%}
@@ -779,15 +816,7 @@ html:has(.zoom[open]){overflow:hidden}
   .zoom-sim{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:1;min-height:0;margin:0;border-radius:99px;background:var(--oc-bg);pointer-events:none}
   .zoom-sim .frame-sim{display:block}
   .zoom-sim .sim-room{display:none}
-  /* An icon in the top right corner of the card, as the copy button of a code block: the words stay for a screen reader. */
-  .fail-callout{position:relative}
-  .fail-callout>:is(.fail-callout-top,.story-plain){padding-inline-end:36px}
-  /* The wide layout puts the button in column 2. Left there, a narrow card would size that column from its padding, and max-width:100% would shrink the icon to nothing. */
-  .fail-callout>.copy-btn{grid-column:auto;grid-row:auto;position:absolute;inset-block-start:8px;inset-inline-end:8px;width:32px;height:32px;max-width:none;min-height:0;padding:0;color:var(--oc-muted);background:var(--oc-bg)}
-  .copy-btn .copy-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-  .copy-btn::before{content:'';position:absolute;inset:7px;background:currentColor;-webkit-mask:var(--oc-icon-copy) center/contain no-repeat;mask:var(--oc-icon-copy) center/contain no-repeat}
-  .copy-btn[data-state=copied]{color:var(--oc-accent)}
-  .copy-btn[data-state=copied]::before{-webkit-mask-image:var(--oc-icon-check);mask-image:var(--oc-icon-check)}
+  ${compactCopyCallout()}
   .flaky-list li{grid-template-columns:minmax(0,1fr)}
   .flaky-list li>:nth-child(3){text-align:start}
   .wt-card,.flow-card,.slow-card,.graph-card{padding:14px}
@@ -800,7 +829,7 @@ html:has(.zoom[open]){overflow:hidden}
   .field :is(input,select,.tag-btn):not(:disabled,:focus-visible,.is-on):hover{border-color:var(--oc-muted)}
   .tag-option:hover,.tag-clear:not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--oc-ink) 9%,var(--oc-surface))}
   .icon-btn:hover,.toast-close:hover{background:var(--oc-surface-alt);color:var(--oc-ink)}
-  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
+  .views button:not([aria-pressed=true],[aria-disabled=true]):hover,.reset-btn:not([aria-disabled=true]):hover,.pager-btn:not([aria-current=page]):not([aria-disabled=true]):hover,.slow-toggle:hover,.pipe-controls button:not(.pipe-play):not([aria-disabled=true]):hover,.split-nav button:not([aria-disabled=true]):hover,.clear-btn:hover,.copy-btn:hover,.raw-json:hover{background:var(--oc-surface-alt);border-color:var(--oc-muted)}
   @media(max-width:640px){.views button:not([aria-pressed=true],[aria-disabled=true]):hover{background:none;color:var(--oc-ink);box-shadow:inset 0 -3px var(--oc-muted)}}
   .test:hover,.split-item:hover{border-color:var(--oc-muted);box-shadow:0 2px 6px color-mix(in srgb,var(--oc-shadow) calc(6%*var(--oc-shadow-strength)),transparent)}
   .suite-row:hover,.tl-row:hover,.gal-card:hover,.pipe-running-item:hover{border-color:var(--oc-muted)}

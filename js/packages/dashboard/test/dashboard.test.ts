@@ -285,9 +285,14 @@ describe('page', () => {
       page,
       /\.compared\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
     );
+    assert.match(page, /\.split-view \.compared\{grid-template-columns:minmax\(0,1fr\)\}/);
     assert.match(
       page,
       /@media\(max-width:1000px\)\{\.compared\{grid-template-columns:minmax\(0,1fr\)\}\}/,
+    );
+    assert.match(
+      page,
+      /@media\(max-width:1200px\)\{[\s\S]*:where\(\.split-view\) \.fail-callout>\.copy-btn\{grid-column:auto;grid-row:auto;position:absolute;[^}]*width:32px;height:32px;max-width:none/,
     );
     assert.match(
       page,
@@ -297,6 +302,17 @@ describe('page', () => {
     const plain = aTest('u', { status: 'failed', error_type: 'E', error_message: 'no' });
     await buildDashboard({ inputs: [await save(aRun('s', [plain]))], output });
     assert.doesNotMatch(await read('index.html'), /<dl class="compared">/);
+  });
+
+  it('tightens the history pager gap and explains filters and counts on Graphs and Timeline', async () => {
+    await buildDashboard({ inputs: [await save(aRun('r', [aTest('t')]))], output });
+    const page = await read('index.html');
+    assert.match(page, /\.history>\.pager\{padding-top:0;margin-top:-4px\}/);
+    assert.match(page, /TOP_SLOW = 5/);
+    assert.match(page, /Show all \$\{String\(ordered\.length\)\} tests/);
+    assert.match(page, /Show matching tests/);
+    assert.match(page, /All tests across last \$\{String\(parsed\.length\)\} runs · not filtered/);
+    assert.match(page, /Did not run · /);
   });
 
   it('says what the test was doing on the screenshot that stands for it', async () => {
