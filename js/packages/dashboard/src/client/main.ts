@@ -231,7 +231,10 @@ const search = one<HTMLInputElement>('[name=q]');
 const tagField = one<HTMLElement>('[data-tag-field]');
 const tagButton = one<HTMLButtonElement>('[data-tag-toggle]');
 const tagPanel = one<HTMLElement>('#tag-panel');
-const tagHint = one<HTMLElement>('[data-tag-hint]');
+const tagSelectedGroup = one<HTMLElement>('[data-tag-selected]');
+const tagSelectedList = one<HTMLElement>('[data-tag-selected-list]');
+const tagAddTitle = one<HTMLElement>('[data-tag-add-title]');
+const tagRestList = one<HTMLElement>('[data-tag-rest-list]');
 const tagSearch = one<HTMLInputElement>('[data-tag-search]');
 const tagBoxes = all<HTMLInputElement>('[data-tag]');
 const tagClear = one<HTMLButtonElement>('[data-tag-clear]');
@@ -2613,18 +2616,32 @@ let drawRuns: (() => void) | null = null;
  * current search and status filter. Once at least one tag is checked, checked tags keep their own
  * count while unchecked tags show the `+N` tests they would add (`+0` muted when already covered).
  */
+function syncTagGroupVisibility(): void {
+  const hasTags = state.tags.length > 0;
+  if (tagSelectedGroup) {
+    tagSelectedGroup.hidden = !hasTags || !one('.tag-option:not([hidden])', tagSelectedList ?? tagSelectedGroup);
+  }
+  if (tagAddTitle) {
+    tagAddTitle.hidden = !hasTags || !one('.tag-option:not([hidden])', tagRestList ?? document);
+  }
+}
+
 function drawTags(own: ReadonlyMap<string, number>, added: ReadonlyMap<string, number>): void {
   if (!tagButton) return;
   const hasTags = state.tags.length > 0;
   tagButton.textContent = hasTags ? state.tags.join(', ') : msg('filters.tagsAny');
   tagButton.classList.toggle('is-on', hasTags);
   tagClear?.setAttribute('aria-disabled', String(!hasTags));
-  if (tagHint) tagHint.hidden = !hasTags;
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const selectedRows: HTMLElement[] = [];
+  const restRows: HTMLElement[] = [];
   for (const box of tagBoxes) {
     const tag = box.dataset['tag'] ?? '';
     const checked = state.tags.includes(tag);
     box.checked = checked;
-    const count = box.closest('.tag-option')?.querySelector('.tag-n');
+    const row = box.closest<HTMLElement>('.tag-option');
+    if (row) (checked ? selectedRows : restRows).push(row);
+    const count = row?.querySelector('.tag-n');
     if (!count) continue;
     const visual = document.createElement('span');
     visual.setAttribute('aria-hidden', 'true');
@@ -2643,6 +2660,12 @@ function drawTags(own: ReadonlyMap<string, number>, added: ReadonlyMap<string, n
     }
     count.replaceChildren(visual, sr);
   }
+  if (tagSelectedList && tagRestList) {
+    tagSelectedList.replaceChildren(...selectedRows);
+    tagRestList.replaceChildren(...restRows);
+    if (focused && tagPanel?.contains(focused)) focused.focus();
+  }
+  syncTagGroupVisibility();
 }
 
 function show(): void {
@@ -3005,6 +3028,7 @@ search?.addEventListener('input', () => {
     }
     const none = one<HTMLElement>('.tag-none', tagPanel ?? document);
     if (none) none.hidden = found > 0;
+    syncTagGroupVisibility();
   };
   const choose = (tags: string[]): void => {
     resetPages();

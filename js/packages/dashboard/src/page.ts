@@ -1466,15 +1466,23 @@ const filters = (manifest: Manifest, summary: Summary, i18n: I18n): Html => {
                       /></label>`
                     : null
                 }
-                <p class="tag-hint" data-tag-hint hidden>${t('filters.tagsDeltaHint')}</p>
                 <div class="tag-options">
-                  ${tags.map(
-                    (tag) =>
-                      html`<label class="tag-option"
-                        ><input type="checkbox" data-tag="${tag}" />
-                        <span class="tag-name">${tag}</span> <span class="tag-n"></span
-                      ></label>`,
-                  )}
+                  <div class="tag-group" data-tag-selected hidden>
+                    <p class="tag-group-title">${t('filters.tagsSelected')}</p>
+                    <div class="tag-group-list" data-tag-selected-list></div>
+                  </div>
+                  <p class="tag-group-title tag-group-add" data-tag-add-title hidden>
+                    ${t('filters.tagsAdd')}
+                  </p>
+                  <div class="tag-group-list" data-tag-rest-list>
+                    ${tags.map(
+                      (tag) =>
+                        html`<label class="tag-option"
+                          ><input type="checkbox" data-tag="${tag}" />
+                          <span class="tag-name">${tag}</span> <span class="tag-n"></span
+                        ></label>`,
+                    )}
+                  </div>
                   <p class="tag-none" hidden>${t('filters.tagsNone')}</p>
                 </div>
                 <button type="button" class="tag-clear" data-tag-clear aria-disabled="true">

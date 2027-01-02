@@ -147,8 +147,9 @@ main>*{min-width:0}
 .tag-find input{width:100%;font-size:.9rem}
 /* It has the focus as soon as the list opens: a thin line is enough, inside the field. */
 .tag-panel [type=search]:focus-visible{border-color:var(--oc-ink-soft);outline:1px solid var(--oc-ink-soft);outline-offset:-2px}
-.tag-hint{margin:2px 0 4px;padding:4px 10px 6px;border-bottom:1px solid var(--oc-border);color:var(--oc-ink-soft);font-size:.8125rem}
 .tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
+.tag-group-title{margin:2px 0;padding:4px 10px 2px;color:var(--oc-ink-soft);font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.tag-group-add{margin-top:6px;padding-top:8px;border-top:1px solid var(--oc-border)}
 .tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
 .tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
 .tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1098,54 +1099,62 @@ html:has(.zoom[open]){overflow:hidden}
                         ><span class="field-label">Find a tag</span>
                         <input type="search" data-tag-search autocomplete="off"
                       /></label>
-                <p class="tag-hint" data-tag-hint hidden>+N = tests added</p>
                 <div class="tag-options">
-                  <label class="tag-option"
-                        ><input type="checkbox" data-tag="auth" />
-                        <span class="tag-name">auth</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="booking" />
-                        <span class="tag-name">booking</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="history" />
-                        <span class="tag-name">history</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="journey" />
-                        <span class="tag-name">journey</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="profile" />
-                        <span class="tag-name">profile</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-02" />
-                        <span class="tag-name">RI-02</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-03" />
-                        <span class="tag-name">RI-03</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-05" />
-                        <span class="tag-name">RI-05</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-06" />
-                        <span class="tag-name">RI-06</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-07" />
-                        <span class="tag-name">RI-07</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-08" />
-                        <span class="tag-name">RI-08</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-09" />
-                        <span class="tag-name">RI-09</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="RI-10" />
-                        <span class="tag-name">RI-10</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="session" />
-                        <span class="tag-name">session</span> <span class="tag-n"></span
-                      ></label><label class="tag-option"
-                        ><input type="checkbox" data-tag="smoke" />
-                        <span class="tag-name">smoke</span> <span class="tag-n"></span
-                      ></label>
+                  <div class="tag-group" data-tag-selected hidden>
+                    <p class="tag-group-title">Selected</p>
+                    <div class="tag-group-list" data-tag-selected-list></div>
+                  </div>
+                  <p class="tag-group-title tag-group-add" data-tag-add-title hidden>
+                    Add (+N tests added)
+                  </p>
+                  <div class="tag-group-list" data-tag-rest-list>
+                    <label class="tag-option"
+                          ><input type="checkbox" data-tag="auth" />
+                          <span class="tag-name">auth</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="booking" />
+                          <span class="tag-name">booking</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="history" />
+                          <span class="tag-name">history</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="journey" />
+                          <span class="tag-name">journey</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="profile" />
+                          <span class="tag-name">profile</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-02" />
+                          <span class="tag-name">RI-02</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-03" />
+                          <span class="tag-name">RI-03</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-05" />
+                          <span class="tag-name">RI-05</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-06" />
+                          <span class="tag-name">RI-06</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-07" />
+                          <span class="tag-name">RI-07</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-08" />
+                          <span class="tag-name">RI-08</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-09" />
+                          <span class="tag-name">RI-09</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="RI-10" />
+                          <span class="tag-name">RI-10</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="session" />
+                          <span class="tag-name">session</span> <span class="tag-n"></span
+                        ></label><label class="tag-option"
+                          ><input type="checkbox" data-tag="smoke" />
+                          <span class="tag-name">smoke</span> <span class="tag-n"></span
+                        ></label>
+                  </div>
                   <p class="tag-none" hidden>No tag</p>
                 </div>
                 <button type="button" class="tag-clear" data-tag-clear aria-disabled="true">
@@ -13216,7 +13225,10 @@ const search = one('[name=q]');
 const tagField = one('[data-tag-field]');
 const tagButton = one('[data-tag-toggle]');
 const tagPanel = one('#tag-panel');
-const tagHint = one('[data-tag-hint]');
+const tagSelectedGroup = one('[data-tag-selected]');
+const tagSelectedList = one('[data-tag-selected-list]');
+const tagAddTitle = one('[data-tag-add-title]');
+const tagRestList = one('[data-tag-rest-list]');
 const tagSearch = one('[data-tag-search]');
 const tagBoxes = all('[data-tag]');
 const tagClear = one('[data-tag-clear]');
@@ -15293,6 +15305,15 @@ let drawRuns = null;
  * current search and status filter. Once at least one tag is checked, checked tags keep their own
  * count while unchecked tags show the `+N` tests they would add (`+0` muted when already covered).
  */
+function syncTagGroupVisibility() {
+    const hasTags = state.tags.length > 0;
+    if (tagSelectedGroup) {
+        tagSelectedGroup.hidden = !hasTags || !one('.tag-option:not([hidden])', tagSelectedList ?? tagSelectedGroup);
+    }
+    if (tagAddTitle) {
+        tagAddTitle.hidden = !hasTags || !one('.tag-option:not([hidden])', tagRestList ?? document);
+    }
+}
 function drawTags(own, added) {
     if (!tagButton)
         return;
@@ -15300,13 +15321,17 @@ function drawTags(own, added) {
     tagButton.textContent = hasTags ? state.tags.join(', ') : msg('filters.tagsAny');
     tagButton.classList.toggle('is-on', hasTags);
     tagClear?.setAttribute('aria-disabled', String(!hasTags));
-    if (tagHint)
-        tagHint.hidden = !hasTags;
+    const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const selectedRows = [];
+    const restRows = [];
     for (const box of tagBoxes) {
         const tag = box.dataset['tag'] ?? '';
         const checked = state.tags.includes(tag);
         box.checked = checked;
-        const count = box.closest('.tag-option')?.querySelector('.tag-n');
+        const row = box.closest('.tag-option');
+        if (row)
+            (checked ? selectedRows : restRows).push(row);
+        const count = row?.querySelector('.tag-n');
         if (!count)
             continue;
         const visual = document.createElement('span');
@@ -15327,6 +15352,13 @@ function drawTags(own, added) {
         }
         count.replaceChildren(visual, sr);
     }
+    if (tagSelectedList && tagRestList) {
+        tagSelectedList.replaceChildren(...selectedRows);
+        tagRestList.replaceChildren(...restRows);
+        if (focused && tagPanel?.contains(focused))
+            focused.focus();
+    }
+    syncTagGroupVisibility();
 }
 function show() {
     if (cleanupAltView) {
@@ -15716,6 +15748,7 @@ search?.addEventListener('input', () => {
         const none = one('.tag-none', tagPanel ?? document);
         if (none)
             none.hidden = found > 0;
+        syncTagGroupVisibility();
     };
     const choose = (tags) => {
         resetPages();

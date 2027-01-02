@@ -147,8 +147,9 @@ main>*{min-width:0}
 .tag-find input{width:100%;font-size:.9rem}
 /* It has the focus as soon as the list opens: a thin line is enough, inside the field. */
 .tag-panel [type=search]:focus-visible{border-color:var(--oc-ink-soft);outline:1px solid var(--oc-ink-soft);outline-offset:-2px}
-.tag-hint{margin:2px 0 4px;padding:4px 10px 6px;border-bottom:1px solid var(--oc-border);color:var(--oc-ink-soft);font-size:.8125rem}
 .tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
+.tag-group-title{margin:2px 0;padding:4px 10px 2px;color:var(--oc-ink-soft);font-size:.75rem;font-weight:600;letter-spacing:.02em}
+.tag-group-add{margin-top:6px;padding-top:8px;border-top:1px solid var(--oc-border)}
 .tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
 .tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
 .tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
