@@ -162,6 +162,7 @@ interface ShotView {
   failed?: boolean;
   note?: Html | null;
   number?: string;
+  numberText?: string;
   path: string | null;
   label: string;
 }
@@ -207,7 +208,7 @@ const frame = (view: ShotView, name: string, root: string, t: Translate): Html =
           >`
     }
     <span class="film-cap"
-      >${view.number ? html`<b>${view.number}</b> · ` : null}${view.caption ?? view.label}</span
+      >${view.number ? html`<b>${view.numberText ?? view.number}</b> · ` : null}${view.caption ?? view.label}</span
     >
     ${view.note ?? null}
   </li>`;
@@ -334,7 +335,7 @@ const plainName = (test: Named, t: Translate): string =>
     ? test.name
     : t('tests.copy.plain', { name: baseName(test), number: test.copy.number });
 
-const nameOf = (test: Named, t: Translate): Html =>
+const nameOf = (test: Named, i18n: I18n): Html =>
   test.copy === null
     ? html`${test.name}`
     : html`<span class="copy-badge" data-tip="tip-copy"
@@ -354,9 +355,9 @@ const nameOf = (test: Named, t: Translate): Html =>
               stroke-width="1.5"
               stroke-linecap="round"
             /></svg
-          ><span class="sr-only">${t('tests.copy.srPrefix')}</span>${test.copy.number}<span
-            class="sr-only"
-            >${t('tests.copy.srSuffix')}</span
+          ><span class="sr-only">${i18n.t('tests.copy.srPrefix')}</span
+          >${i18n.format.number(test.copy.number)}<span class="sr-only"
+            >${i18n.t('tests.copy.srSuffix')}</span
           ></span
         >${baseName(test)}`;
 
@@ -447,6 +448,7 @@ function filmstrip(
       ${shots.map((shot, i) => {
         const failed = shot === failure;
         const percent = similar[i] ?? null;
+        const shotNum = shotNumbers.get(shot);
         return frame(
           {
             path: shot.path,
@@ -456,6 +458,7 @@ function filmstrip(
                 ? time(shot.at)
                 : t('story.shots.captionStep', { step: shot.step, time: time(shot.at) }),
             number: numberOf(shot),
+            ...(shotNum === undefined ? {} : { numberText: i18n.format.number(shotNum) }),
             failed,
             note: percent === null ? null : similarityTag(percent, i18n),
           },
@@ -1062,7 +1065,7 @@ function testStory(
     ...(test.id === test.name ? [] : [[t('story.tech.testId'), test.id] as [string, string]]),
     [t('story.tech.campaign'), campaign],
     [t('story.tech.suite'), suite],
-    [t('story.tech.lastStep'), test.step ?? unknown],
+    [t('story.tech.lastStep'), test.step === null ? unknown : i18n.format.number(test.step)],
     [t('story.tech.duration'), fmtDuration(test.duration_s, i18n)],
     [t('story.tech.started'), fmtUtc(test.started_at, t)],
     [t('story.tech.finished'), fmtUtc(test.finished_at, t)],
@@ -1324,7 +1327,7 @@ function testItem(
             ${compact ? null : rowTag(test, t)}
             <span class="crumb">${campaign} › ${suite}</span>
           </div>
-          <span class="name">${nameOf(test, t)}</span>
+          <span class="name">${nameOf(test, i18n)}</span>
           ${note}
         </div>
         <div class="row-right">
@@ -1380,7 +1383,9 @@ const filters = (manifest: Manifest, summary: Summary, i18n: I18n): Html => {
           : html`<div class="views" role="group" aria-label="${t('filters.statusGroupLabel')}">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
                 ${t('filters.all')}
-                <span class="pill-n" data-widest="${summary.total}">${summary.total}</span>
+                <span class="pill-n" data-widest="${i18n.format.number(summary.total)}"
+                  >${i18n.format.number(summary.total)}</span
+                >
               </button>
               ${activeViews.map(
                 ([view, labelKey]) =>
@@ -1392,7 +1397,9 @@ const filters = (manifest: Manifest, summary: Summary, i18n: I18n): Html => {
                     aria-describedby="tip-${view}"
                   >
                     ${t(labelKey)}
-                    <span class="pill-n" data-widest="${summary[view]}">${summary[view]}</span>
+                    <span class="pill-n" data-widest="${i18n.format.number(summary[view])}"
+                      >${i18n.format.number(summary[view])}</span
+                    >
                   </button>`,
               )}
               ${['all', ...activeViews.map(([view]) => view)].map(
@@ -1609,7 +1616,7 @@ function testSections(
               <div class="block-head">
                 <h2>
                   ${t('tests.group.failed')}
-                  <span class="count" data-group-count>${failed.length}</span>
+                  <span class="count" data-group-count>${i18n.format.number(failed.length)}</span>
                 </h2>
               </div>
               <ul class="test-list">
@@ -1623,7 +1630,10 @@ function testSections(
           : html`<div class="block block-attention" data-group="attention">
               <div class="block-head">
                 <h2>
-                  ${attentionTitle} <span class="count" data-group-count>${attention.length}</span>
+                  ${attentionTitle}
+                  <span class="count" data-group-count
+                    >${i18n.format.number(attention.length)}</span
+                  >
                 </h2>
               </div>
               <ul class="test-list">
@@ -1659,7 +1669,7 @@ function testSections(
                     html`<div class="passed-campaign" data-subgroup>
                       <h3>
                         ${camp.name}
-                        <span class="muted">(${camp.items.length})</span>
+                        <span class="muted">(${i18n.format.number(camp.items.length)})</span>
                       </h3>
                       <ul class="test-list">
                         ${camp.items.map((item) => testItem(item, root, i18n, true, fingerprints))}
@@ -1726,7 +1736,7 @@ function verdictSummarySentence(manifest: Manifest, summary: Summary, i18n: I18n
     if (failedCampaigns.length === 1 && failedCampaigns[0]) {
       parts.push(t('verdict.summary.failedOneCampaign', { campaign: failedCampaigns[0].name }));
     } else if (failedCampaigns.length > 1) {
-      const names = failedCampaigns.map((c) => `${c.name} (${String(c.count)})`);
+      const names = failedCampaigns.map((c) => `${c.name} (${i18n.format.number(c.count)})`);
       const campaigns = i18n.format.list(names);
       parts.push(t('verdict.summary.failedManyCampaigns', { campaigns }));
     }
@@ -1974,12 +1984,21 @@ const history = ({ runs, flaky, manifest, root }: PageOptions, i18n: I18n): Html
                 }
               </td>
               <td>${bar(run.summary, t)}</td>
-              <td class="n${run.summary.failed > 0 ? ' num-failed' : ''}">${run.summary.failed}</td>
-              <td class="n num-passed">${run.summary.passed}</td>
-              <td class="n">${run.summary.skipped}</td>
-              <td class="n">${run.summary.flaky}</td>
-              <td class="n">${run.summary.crashed}</td>
-              <td class="n">${run.summary.warned}</td>
+              <td
+                class="n${run.summary.failed > 0 ? ' num-failed' : ''}"
+                data-n="${run.summary.failed}"
+              >
+                ${i18n.format.number(run.summary.failed)}
+              </td>
+              <td class="n num-passed" data-n="${run.summary.passed}">
+                ${i18n.format.number(run.summary.passed)}
+              </td>
+              <td class="n" data-n="${run.summary.skipped}">
+                ${i18n.format.number(run.summary.skipped)}
+              </td>
+              <td class="n">${i18n.format.number(run.summary.flaky)}</td>
+              <td class="n">${i18n.format.number(run.summary.crashed)}</td>
+              <td class="n">${i18n.format.number(run.summary.warned)}</td>
               <td class="n">${fmtDuration(run.duration_s, i18n)}</td>
             </tr>`;
           })}
@@ -1994,7 +2013,7 @@ const history = ({ runs, flaky, manifest, root }: PageOptions, i18n: I18n): Html
               ${flaky.map(
                 (entry) =>
                   html`<li>
-                    <span class="name">${nameOf(entry, t)}</span>
+                    <span class="name">${nameOf(entry, i18n)}</span>
                     <span class="muted">${entry.campaign} › ${entry.suite}</span>
                     <span>${t('history.flakyIn', { flaky: entry.flaky, runs: entry.runs })}</span>
                   </li>`,
@@ -2142,7 +2161,7 @@ export function renderPage(options: PageOptions): string {
           </div>
         </footer>
         <script type="module">
-          ${raw(script.replaceAll('</script', '<\\/script'))};
+          ${raw(script.replaceAll(/<\/script/gi, String.raw`<\/script`))};
         </script>
       </body>
     </html> `.text;

@@ -193,7 +193,9 @@ export function formatIcuNodes(
       out += pluralValue === undefined ? '#' : formatNumber(pluralValue);
     } else if (node.kind === 'var') {
       const value = params[node.name];
-      if (value !== undefined) out += String(value);
+      if (value !== undefined) {
+        out += typeof value === 'number' ? formatNumber(value) : value;
+      }
     } else if (node.kind === 'plural') {
       const raw = params[node.name];
       const num = typeof raw === 'number' ? raw : Number(raw ?? 0);

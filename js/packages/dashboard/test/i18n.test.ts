@@ -420,6 +420,53 @@ describe('i18n catalog and strict validation', () => {
     assert.match(bodyOnly, /Ran in firefox via playwright, 2 workers, headless\./);
     assert.doesNotMatch(bodyOnly, /\{[a-z_]+(?:,\s*(?:plural|select))?[^}]*\}/);
   });
+
+  it('formats numbers via Intl in ICU variables and non-Latin digit locales while preserving data-n', () => {
+    const arEg = validateCatalog('ar-EG', makeLocaleCatalog('ar-EG'), 'ar-EG.json');
+    assert.equal(arEg.t('filters.shown', { shown: 12, total: 1200 }), '١٢ of ١٬٢٠٠ shown');
+
+    const manifest = parseManifest(sampleRun('run-2'));
+    const html = renderPage({
+      manifest,
+      theme: resolveTheme(),
+      root: './',
+      runs: [
+        {
+          run_id: 'run-2',
+          started_at: at(0),
+          duration_s: 10,
+          summary: {
+            total: 1200,
+            passed: 1198,
+            failed: 2,
+            skipped: 0,
+            flaky: 0,
+            warned: 0,
+            crashed: 0,
+          },
+        },
+        {
+          run_id: 'run-1',
+          started_at: at(0),
+          duration_s: 12,
+          summary: {
+            total: 1200,
+            passed: 1200,
+            failed: 0,
+            skipped: 0,
+            flaky: 0,
+            warned: 0,
+            crashed: 0,
+          },
+        },
+      ],
+      flaky: [],
+      script: '',
+      i18n: arEg,
+    });
+    assert.match(html, /data-n="1198"[^>]*>\s*١٬١٩٨\s*<\/td>/);
+    assert.match(html, /data-n="2"[^>]*>\s*٢\s*<\/td>/);
+  });
 });
 
 describe('build and CLI locale integration', () => {

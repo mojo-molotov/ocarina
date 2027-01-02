@@ -648,7 +648,7 @@ function createPager(
       gap.textContent = '…';
       nav.append(gap);
     } else {
-      nav.append(mkBtn(String(item), item, false, item === page));
+      nav.append(mkBtn(fmt.number(item), item, false, item === page));
     }
   }
   nav.append(mkBtn(msg('pager.next'), page + 1, page >= totalPages));
@@ -907,7 +907,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     nav.className = 'split-nav';
     const pos = document.createElement('span');
     pos.className = 'split-nav-pos';
-    pos.textContent = `${String(selectedIdx + 1)} / ${String(visible.length)}`;
+    pos.textContent = `${fmt.number(selectedIdx + 1)} / ${fmt.number(visible.length)}`;
 
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
@@ -1203,7 +1203,7 @@ const makeStage = (
   nameSpan.textContent = titleText;
   const countSpan = document.createElement('span');
   countSpan.className = 'pipe-count';
-  countSpan.textContent = String(count);
+  countSpan.textContent = fmt.number(count);
   h3.append(nameSpan, countSpan);
   if (content.length === 0) {
     const emptyP = document.createElement('p');
@@ -2127,7 +2127,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       key.append(dot, label);
       const val = document.createElement('span');
       val.className = 'graph-legend-val';
-      val.textContent = String(count);
+      val.textContent = fmt.number(count);
       row.append(key, val);
       legend.append(row);
     }
@@ -2257,7 +2257,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         col.className = 'hist-col';
         const cnt = document.createElement('span');
         cnt.className = 'hist-count';
-        cnt.textContent = String(b.count);
+        cnt.textContent = fmt.number(b.count);
         const barWrap = document.createElement('div');
         barWrap.className = 'hist-bar-wrap';
         if (b.count > 0) {
@@ -2292,10 +2292,10 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       const parsed = historyRows
         .map((tr) => {
           const label = one('th a', tr)?.textContent?.trim().slice(5, 16) ?? '';
-          const tds = all('td', tr);
-          const f = Number(tds[2]?.textContent?.trim() ?? '0') || 0;
-          const p = Number(tds[3]?.textContent?.trim() ?? '0') || 0;
-          const s = Number(tds[4]?.textContent?.trim() ?? '0') || 0;
+          const tds = all<HTMLElement>('td', tr);
+          const f = Number(tds[2]?.dataset['n'] ?? tds[2]?.textContent?.trim() ?? '0') || 0;
+          const p = Number(tds[3]?.dataset['n'] ?? tds[3]?.textContent?.trim() ?? '0') || 0;
+          const s = Number(tds[4]?.dataset['n'] ?? tds[4]?.textContent?.trim() ?? '0') || 0;
           return { label, f, p, s, total: f + p + s };
         })
         .toReversed()
@@ -2315,7 +2315,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
         col.className = 'hist-col';
         const cnt = document.createElement('span');
         cnt.className = 'hist-count';
-        cnt.textContent = r.f > 0 ? `${String(r.f)}✕` : `${String(r.p)}✓`;
+        cnt.textContent = r.f > 0 ? `${fmt.number(r.f)}✕` : `${fmt.number(r.p)}✓`;
         const barWrap = document.createElement('div');
         barWrap.className = 'hist-bar-wrap';
         const stack = document.createElement('div');
@@ -2546,7 +2546,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
         const head = document.createElement('div');
         head.className = `gal-head is-${key}`;
         const h2 = document.createElement('h2');
-        h2.textContent = `${msg(titleKey)} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
+        h2.textContent = `${msg(titleKey)} ${fmt.number(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
         head.append(h2);
         group.append(head, makeGrid(here));
         wrap.append(group);
@@ -2617,7 +2617,7 @@ function drawTags(countOf: (tag: string) => number): void {
     const tag = box.dataset['tag'] ?? '';
     box.checked = state.tags.includes(tag);
     const count = box.closest('.tag-option')?.querySelector('.tag-n');
-    if (count) count.textContent = String(countOf(tag));
+    if (count) count.textContent = fmt.number(countOf(tag));
   }
 }
 
@@ -2660,7 +2660,7 @@ function show(): void {
       passedCount.textContent = msg('tests.group.passedTitle', { count: visibleInGroup });
     } else {
       const count = one('[data-group-count]', group);
-      if (count) count.textContent = String(visibleInGroup);
+      if (count) count.textContent = fmt.number(visibleInGroup);
     }
   }
   if (passedGroup) {
@@ -2683,7 +2683,7 @@ function show(): void {
     // Marked, never disabled: a disabled button would lose the focus.
     button.setAttribute('aria-disabled', String(listed === 0));
     const count = one('.pill-n', button);
-    if (count) count.textContent = String(listed);
+    if (count) count.textContent = fmt.number(listed);
   }
   if (search) {
     if (search.value !== state.q) search.value = state.q;
@@ -3372,8 +3372,8 @@ function zoom(
     number.className = 'zoom-number';
     number.setAttribute('aria-hidden', 'true');
     const total = document.createElement('span');
-    total.textContent = ` / ${String(group.length)}`;
-    number.append(String(index + 1), total);
+    total.textContent = ` / ${fmt.number(group.length)}`;
+    number.append(fmt.number(index + 1), total);
     number.addEventListener('animationend', () => {
       number.remove();
     });
