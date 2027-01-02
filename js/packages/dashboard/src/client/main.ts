@@ -2,6 +2,7 @@
 
 const root = document.documentElement;
 root.classList.add('js');
+const msg = ocarinaI18n.t;
 
 const all = <T extends Element>(selector: string, from: ParentNode = document): T[] => [
   ...from.querySelectorAll<T>(selector),
@@ -68,7 +69,7 @@ const nameToggle = (): void => {
   if (!toggle) return;
   const dark = isDark();
   toggle.innerHTML = dark ? SUN_SVG : MOON_SVG;
-  const label = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  const label = dark ? msg('nav.switchToLight') : msg('nav.switchToDark');
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
   nameTips();
@@ -177,13 +178,13 @@ function wireStoryInteractive(scope: ParentNode): void {
       navigator.clipboard
         ?.writeText(text)
         .then(() => {
-          setLabel('Copied', 'copied');
+          setLabel(msg('story.copy.copied'), 'copied');
           setTimeout(() => {
-            setLabel('Copy error', null);
+            setLabel(msg('story.copy.error'), null);
           }, 1600);
         })
         .catch(() => {
-          setLabel('Copy failed', null);
+          setLabel(msg('story.copy.failed'), null);
         });
     });
   }
@@ -285,7 +286,7 @@ function namesOf(element: HTMLElement): Pick<TestEntry, 'name' | 'baseName' | 'b
   const baseName = element.dataset['name'] ?? '';
   const copy = element.dataset['copyNumber'] ?? '';
   return {
-    name: copy === '' ? baseName : `${baseName} (copy ${copy})`,
+    name: copy === '' ? baseName : msg('tests.copy.plain', { name: baseName, number: copy }),
     baseName,
     badge: one('.copy-badge', element),
   };
@@ -421,7 +422,7 @@ const syncLayoutButton = (): void => {
   if (!layoutToggle) return;
   const active = state.layout === 'split';
   layoutToggle.innerHTML = active ? LIST_SVG : SPLIT_SVG;
-  const label = active ? 'Switch to single-column list' : 'Switch to split view';
+  const label = active ? msg('nav.switchToList') : msg('nav.switchToSplit');
   layoutToggle.setAttribute('aria-label', label);
   layoutToggle.title = label;
   nameTips();
@@ -437,43 +438,49 @@ const accentOf = (t: TestEntry): string => {
 };
 
 const statusLabelOf = (t: TestEntry): string => {
-  if (t.status === 'failed') return 'Failed';
-  if (t.status === 'skipped') return 'Skipped';
-  if (t.views.includes('flaky')) return 'Passed · Flaky';
-  if (t.views.includes('crashed')) return 'Passed · Browser crash';
-  if (t.views.includes('warned')) return 'Passed · Warning';
-  return 'Passed';
+  if (t.status === 'failed') return msg('status.failed');
+  if (t.status === 'skipped') return msg('status.skipped');
+  if (t.views.includes('flaky')) return msg('status.passedFlaky');
+  if (t.views.includes('crashed')) return msg('status.passedCrash');
+  if (t.views.includes('warned')) return msg('status.passedWarning');
+  return msg('status.passed');
 };
 
-const VIEW_LABELS: Record<string, string> = {
-  failed: 'Failed',
-  flaky: 'Flaky',
-  crashed: 'Browser crash',
-  warned: 'Warnings',
-  skipped: 'Skipped',
-  passed: 'Passed',
+const viewLabelOf = (view: string): string => {
+  if (view === 'failed') return msg('common.failed');
+  if (view === 'flaky') return msg('common.flaky');
+  if (view === 'crashed') return msg('common.browserCrash');
+  if (view === 'warned') return msg('common.warnings');
+  if (view === 'skipped') return msg('common.skipped');
+  if (view === 'passed') return msg('common.passed');
+  return view;
 };
 
 function activeFilterCriteria(): string {
   const parts: string[] = [];
-  if (state.view !== '') parts.push(`status: ${VIEW_LABELS[state.view] ?? state.view}`);
-  if (state.tags.length === 1) parts.push(`tag: ${state.tags[0] ?? ''}`);
-  else if (state.tags.length > 1) parts.push(`tags: ${state.tags.join(', ')}`);
+  if (state.view !== '')
+    parts.push(msg('filters.scope.status', { value: viewLabelOf(state.view) }));
+  if (state.tags.length === 1) parts.push(msg('filters.scope.tag', { value: state.tags[0] ?? '' }));
+  else if (state.tags.length > 1) {
+    parts.push(msg('filters.scope.tags', { value: state.tags.join(', ') }));
+  }
   const q = state.q.trim();
-  if (q !== '') parts.push(`search: “${q}”`);
+  if (q !== '') parts.push(msg('filters.scope.search', { value: q }));
   return parts.join(' · ');
 }
 
 function untimedNote(list: readonly TestEntry[], context: 'duration' | 'axis'): string {
-  const n = list.length;
-  if (n === 0) return '';
+  const count = list.length;
+  if (count === 0) return '';
   const allSkipped = list.every((t) => t.status === 'skipped');
   if (context === 'duration') {
-    return allSkipped ? `${String(n)} skipped (no duration)` : `${String(n)} without duration`;
+    return allSkipped
+      ? msg('timeline.slow.untimedSkipped', { count })
+      : msg('timeline.slow.untimedGeneric', { count });
   }
   return allSkipped
-    ? `${String(n)} skipped ${n === 1 ? 'test' : 'tests'} never started and ${n === 1 ? 'is' : 'are'} not on the axis.`
-    : `${String(n)} ${n === 1 ? 'test has' : 'tests have'} no start time and ${n === 1 ? 'is' : 'are'} not on the axis.`;
+    ? msg('timeline.axis.untimedSkipped', { count })
+    : msg('timeline.axis.untimedGeneric', { count });
 }
 
 /** Compact summary shown above Graphs and Timeline whenever a filter is active. */
@@ -484,7 +491,10 @@ function renderFilterScope(visible: readonly TestEntry[], expandable: boolean): 
   const text = document.createElement('div');
   text.className = 'filter-scope-text';
   const strong = document.createElement('strong');
-  strong.textContent = `Filtered to ${String(visible.length)} of ${String(tests.length)} ${tests.length === 1 ? 'test' : 'tests'}`;
+  strong.textContent = msg('filters.scope.filtered', {
+    shown: visible.length,
+    total: tests.length,
+  });
   const detail = document.createElement('span');
   detail.className = 'filter-scope-criteria';
   detail.textContent = ` · ${criteria}`;
@@ -509,10 +519,10 @@ function renderFilterScope(visible: readonly TestEntry[], expandable: boolean): 
   action.className = 'filter-scope-action';
   const closed = document.createElement('span');
   closed.className = 'when-closed';
-  closed.textContent = 'Show matching tests';
+  closed.textContent = msg('filters.scope.showMatching');
   const open = document.createElement('span');
   open.className = 'when-open';
-  open.textContent = 'Hide matching tests';
+  open.textContent = msg('filters.scope.hideMatching');
   action.append(closed, open, chevron());
   head.append(text, action);
 
@@ -573,7 +583,7 @@ function createPager(
   pageSize: number,
   currentPage: number,
   onChange: (page: number) => void,
-  noun = 'items',
+  noun: 'tests' | 'runs' = 'tests',
 ): HTMLElement | null {
   if (totalItems <= pageSize) return null;
   const totalPages = Math.ceil(totalItems / pageSize);
@@ -587,11 +597,15 @@ function createPager(
 
   const info = document.createElement('span');
   info.className = 'pager-info';
-  info.textContent = `Showing ${String(first)}–${String(last)} of ${String(totalItems)} ${noun}`;
+  info.textContent = msg(noun === 'runs' ? 'pager.runs' : 'pager.tests', {
+    first,
+    last,
+    total: totalItems,
+  });
 
   const nav = document.createElement('nav');
   nav.className = 'pager-nav';
-  nav.setAttribute('aria-label', 'Pagination');
+  nav.setAttribute('aria-label', msg('pager.ariaLabel'));
 
   const mkBtn = (
     label: string,
@@ -613,7 +627,7 @@ function createPager(
     return btn;
   };
 
-  nav.append(mkBtn('Previous', page - 1, page <= 1));
+  nav.append(mkBtn(msg('pager.previous'), page - 1, page <= 1));
   for (const item of pageWindow(page, totalPages)) {
     if (item === '…') {
       const gap = document.createElement('span');
@@ -625,7 +639,7 @@ function createPager(
       nav.append(mkBtn(String(item), item, false, item === page));
     }
   }
-  nav.append(mkBtn('Next', page + 1, page >= totalPages));
+  nav.append(mkBtn(msg('pager.next'), page + 1, page >= totalPages));
 
   bar.append(info, nav);
   return bar;
@@ -886,7 +900,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.textContent = '↑';
-    prevBtn.setAttribute('aria-label', 'Previous test');
+    prevBtn.setAttribute('aria-label', msg('split.previousTest'));
     if (selectedIdx <= 0) prevBtn.setAttribute('aria-disabled', 'true');
     prevBtn.addEventListener('click', () => {
       if (selectedIdx <= 0) return;
@@ -896,7 +910,7 @@ function renderSplitView(visible: readonly TestEntry[]): HTMLElement {
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.textContent = '↓';
-    nextBtn.setAttribute('aria-label', 'Next test');
+    nextBtn.setAttribute('aria-label', msg('split.nextTest'));
     if (selectedIdx >= visible.length - 1) nextBtn.setAttribute('aria-disabled', 'true');
     nextBtn.addEventListener('click', () => {
       if (selectedIdx >= visible.length - 1) return;
@@ -1034,8 +1048,8 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
     campSummary.className = 'muted';
     campSummary.textContent =
       campFail > 0
-        ? `${String(campFail)} failed · ${String(campTests.length)} tests`
-        : `${String(campTests.length)} ${campTests.length === 1 ? 'test' : 'tests'}`;
+        ? msg('campaigns.summaryFailed', { failed: campFail, total: campTests.length })
+        : msg('campaigns.summaryCount', { total: campTests.length });
     campHead.append(h2, campSummary);
     campBlock.append(campHead);
 
@@ -1068,16 +1082,16 @@ function renderCampaignsView(visible: readonly TestEntry[]): HTMLElement {
       if (failed > 0) {
         const bad = document.createElement('span');
         bad.className = 'bad';
-        bad.textContent = `${String(failed)} failed`;
+        bad.textContent = msg('campaigns.suiteFailed', { count: failed });
         counts.append(bad);
-        if (passed > 0) counts.append(` · ${String(passed)} passed`);
-        if (skipped > 0) counts.append(` · ${String(skipped)} skipped`);
+        if (passed > 0) counts.append(` · ${msg('campaigns.suitePassed', { count: passed })}`);
+        if (skipped > 0) counts.append(` · ${msg('campaigns.suiteSkipped', { count: skipped })}`);
       } else {
         const good = document.createElement('span');
         good.className = 'good';
-        good.textContent = `${String(passed)} passed`;
+        good.textContent = msg('campaigns.suitePassed', { count: passed });
         counts.append(good);
-        if (skipped > 0) counts.append(` · ${String(skipped)} skipped`);
+        if (skipped > 0) counts.append(` · ${msg('campaigns.suiteSkipped', { count: skipped })}`);
       }
 
       const mini = document.createElement('span');
@@ -1273,10 +1287,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const wtHead = document.createElement('div');
     wtHead.className = 'card-title-row';
     const wth2 = document.createElement('h2');
-    wth2.textContent = 'Tests over time';
+    wth2.textContent = msg('timeline.axis.title');
     const wtSub = document.createElement('span');
     wtSub.className = 'card-sub';
-    const axisBase = 'Blocks above each other ran at the same time. Select one to open its test.';
+    const axisBase = msg('timeline.axis.sub');
     wtSub.textContent =
       untimed.length > 0 ? `${axisBase} ${untimedNote(untimed, 'axis')}` : axisBase;
     wtHead.append(wth2, wtSub);
@@ -1300,11 +1314,16 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         seg.dataset['opens'] = t.id;
         seg.style.left = `${leftPct.toFixed(2)}%`;
         seg.style.width = `${widthPct.toFixed(2)}%`;
+        const durText = t.tookText || msg('common.unknown');
         seg.setAttribute(
           'aria-label',
-          `${t.name} (${statusLabelOf(t)}, ${t.tookText || 'Unknown'})`,
+          msg('timeline.axis.ariaLabel', {
+            name: t.name,
+            status: statusLabelOf(t),
+            duration: durText,
+          }),
         );
-        const tipLabel = `${t.name} · ${statusLabelOf(t)} · ${t.tookText || 'Unknown'}`;
+        const tipLabel = `${t.name} · ${statusLabelOf(t)} · ${durText}`;
         seg.addEventListener('pointermove', (event) => {
           showTip(event, tipLabel);
         });
@@ -1334,12 +1353,12 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const legend = document.createElement('div');
     legend.className = 'wt-legend';
     for (const [key, label] of [
-      ['passed', 'Passed'],
-      ['failed', 'Failed'],
-      ['flaky', 'Flaky'],
-      ['warning', 'Warning'],
-      ['crash', 'Browser crash'],
-      ['skipped', 'Skipped'],
+      ['passed', msg('common.passed')],
+      ['failed', msg('common.failed')],
+      ['flaky', msg('common.flaky')],
+      ['warning', msg('common.warning')],
+      ['crash', msg('common.browserCrash')],
+      ['skipped', msg('common.skipped')],
     ] as const) {
       if (!presentAccents.has(key)) continue;
       const item = document.createElement('span');
@@ -1405,7 +1424,9 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const activeCounts = snapshots.map((s) => s.running.length);
     const peak = Math.max(1, ...activeCounts);
     const hasSkipped = visible.some((t) => t.status === 'skipped');
-    const issueStageTitle = hasSkipped ? 'Failed & skipped' : 'Failed';
+    const issueStageTitle = hasSkipped
+      ? msg('timeline.flow.stage.failedAndSkipped')
+      : msg('timeline.flow.stage.failed');
 
     let seen = new Set<string>();
     let currentVisible = new Set<string>();
@@ -1429,14 +1450,14 @@ function renderTimelineView(visible: readonly TestEntry[]): {
 
     const previous = document.createElement('button');
     previous.type = 'button';
-    previous.textContent = 'Previous';
+    previous.textContent = msg('timeline.flow.previous');
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'pipe-play';
-    play.textContent = 'Replay';
+    play.textContent = msg('timeline.flow.replay');
     const next = document.createElement('button');
     next.type = 'button';
-    next.textContent = 'Next';
+    next.textContent = msg('timeline.flow.next');
 
     // The curve, its cursor and the slider share one scale: milliseconds since the first test.
     const atMs = (index: number): number => (events[index]?.ms ?? firstMs) - firstMs;
@@ -1542,7 +1563,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         window.clearInterval(timer);
         timer = 0;
       }
-      play.textContent = current >= last ? 'Replay' : 'Play';
+      play.textContent = current >= last ? msg('timeline.flow.replay') : msg('timeline.flow.play');
     };
     cleanups.push(stop);
 
@@ -1559,7 +1580,14 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       const queuedContent =
         snap.queued.length === 0
           ? []
-          : [makeGroup('queued', `Waiting (${String(snap.queued.length)})`, snap.queued, 'queued')];
+          : [
+              makeGroup(
+                'queued',
+                msg('timeline.flow.stage.waiting', { count: snap.queued.length }),
+                snap.queued,
+                'queued',
+              ),
+            ];
 
       // 2. Running — directly lists active tests so playback shows parallel workers live
       const runningContent: HTMLElement[] = [];
@@ -1613,14 +1641,34 @@ function renderTimelineView(visible: readonly TestEntry[]): {
             ];
 
       stages.append(
-        makeStage('Queued', 'queued', snap.queued.length, 'All tests started', queuedContent),
-        makeStage('Running', 'running', snap.running.length, 'Nothing running', runningContent),
-        makeStage('Passed', 'passed', snap.passed.length, 'None passed yet', passedContent),
+        makeStage(
+          msg('timeline.flow.stage.queued'),
+          'queued',
+          snap.queued.length,
+          msg('timeline.flow.stage.queuedEmpty'),
+          queuedContent,
+        ),
+        makeStage(
+          msg('timeline.flow.stage.running'),
+          'running',
+          snap.running.length,
+          msg('timeline.flow.stage.runningEmpty'),
+          runningContent,
+        ),
+        makeStage(
+          msg('timeline.flow.stage.passed'),
+          'passed',
+          snap.passed.length,
+          msg('timeline.flow.stage.passedEmpty'),
+          passedContent,
+        ),
         makeStage(
           issueStageTitle,
           'failed',
           snap.issues.length,
-          hasSkipped ? 'No failures or skips' : 'No failures',
+          hasSkipped
+            ? msg('timeline.flow.stage.failedAndSkippedEmpty')
+            : msg('timeline.flow.stage.failedEmpty'),
           issuesContent,
         ),
       );
@@ -1635,33 +1683,44 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       date.replaceChildren();
       const leadStrong = document.createElement('strong');
       if (isEnd) {
-        leadStrong.textContent = `End of run · ${utcClock(ev.ms)}`;
+        leadStrong.textContent = msg('timeline.flow.endOfRun', { time: utcClock(ev.ms) });
         const doneCount = snap.passed.length + snap.issues.length;
         const summaryNote =
           untimed.length > 0
-            ? ` · ${String(timed.length)} started, ${String(untimed.length)} never started`
-            : ` · ${String(doneCount)} of ${String(visible.length)} finished`;
+            ? msg('timeline.flow.endSummaryUntimed', {
+                started: timed.length,
+                neverStarted: untimed.length,
+              })
+            : msg('timeline.flow.endSummaryFinished', {
+                done: doneCount,
+                total: visible.length,
+              });
         date.append(leadStrong, summaryNote);
       } else {
         leadStrong.textContent = utcClock(ev.ms);
         const verb =
           ev.kind === 'start'
-            ? 'Started'
+            ? msg('timeline.flow.verb.started')
             : ev.test.status === 'failed'
-              ? 'Failed'
+              ? msg('timeline.flow.verb.failed')
               : ev.test.status === 'skipped'
-                ? 'Skipped'
-                : 'Passed';
+                ? msg('timeline.flow.verb.skipped')
+                : msg('timeline.flow.verb.passed');
         date.append(leadStrong, ` · ${verb}: ${ev.test.name} (${ev.test.campaign})`);
       }
 
       range.setAttribute(
         'aria-valuetext',
-        `${date.textContent ?? ''}, ${String(snap.running.length)} running`,
+        msg('timeline.flow.valueText', {
+          date: date.textContent ?? '',
+          running: snap.running.length,
+        }),
       );
       previous.setAttribute('aria-disabled', String(at <= 0));
       next.setAttribute('aria-disabled', String(at >= last));
-      if (timer === 0) play.textContent = isEnd ? 'Replay' : 'Play';
+      if (timer === 0) {
+        play.textContent = isEnd ? msg('timeline.flow.replay') : msg('timeline.flow.play');
+      }
     };
 
     const step = (delta: number): void => {
@@ -1689,7 +1748,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         at = 0;
         draw(at);
       }
-      play.textContent = 'Pause';
+      play.textContent = msg('timeline.flow.pause');
       timer = window.setInterval(() => {
         at += 1;
         draw(at);
@@ -1717,10 +1776,10 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const headText = document.createElement('div');
     headText.className = 'flow-head-text';
     const h2 = document.createElement('h2');
-    h2.textContent = 'Run flow';
+    h2.textContent = msg('timeline.flow.title');
     const note = document.createElement('p');
     note.className = 'card-sub';
-    note.textContent = 'Scrub or replay how tests moved through the run.';
+    note.textContent = msg('timeline.flow.sub');
     headText.append(h2, note);
     head.append(headText);
     if (last > 0) {
@@ -1734,11 +1793,11 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     timeBox.className = 'pipe-time';
     const cap = document.createElement('p');
     cap.className = 'pipe-time-cap';
-    const workerNote =
-      runWorkers !== null
-        ? ` (${String(runWorkers)} ${runWorkers === 1 ? 'worker' : 'workers'})`
-        : '';
-    cap.textContent = `Running at once: up to ${String(peak)} ${peak === 1 ? 'test' : 'tests'}${workerNote}`;
+    cap.textContent = msg('timeline.flow.runningAtOnce', {
+      peak,
+      hasWorkers: runWorkers !== null ? 'yes' : 'no',
+      workers: runWorkers ?? 0,
+    });
     const bounds = document.createElement('div');
     bounds.className = 'pipe-bounds';
     const firstEv = events[0];
@@ -1750,7 +1809,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const rangeLabel = document.createElement('label');
     rangeLabel.className = 'field-label';
     rangeLabel.htmlFor = range.id;
-    rangeLabel.textContent = 'Run moment';
+    rangeLabel.textContent = msg('timeline.flow.runMoment');
     bounds.append(startBound, rangeLabel, endBound);
     timeBox.append(cap, area, range, bounds);
 
@@ -1811,7 +1870,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
     const slowHeadText = document.createElement('div');
     slowHeadText.className = 'slow-head-text';
     const sh2 = document.createElement('h2');
-    sh2.textContent = 'Slowest tests';
+    sh2.textContent = msg('timeline.slow.title');
     const slowSub = document.createElement('p');
     slowSub.className = 'card-sub';
     slowHeadText.append(sh2, slowSub);
@@ -1828,13 +1887,13 @@ function renderTimelineView(visible: readonly TestEntry[]): {
       const untimedSuffix =
         withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
       if (withDuration.length === 0) {
-        slowSub.textContent = `No duration recorded for ${ordered.length === 1 ? 'this test' : `these ${String(ordered.length)} tests`}`;
+        slowSub.textContent = msg('timeline.slow.noDuration', { count: ordered.length });
       } else if (!canExpand) {
-        slowSub.textContent = `${String(ordered.length)} ${ordered.length === 1 ? 'test' : 'tests'}, longest first${untimedSuffix}`;
+        slowSub.textContent = `${msg('timeline.slow.countLongest', { count: ordered.length })}${untimedSuffix}`;
       } else if (!state.slowAll) {
-        slowSub.textContent = `Top ${String(previewCount)} of ${String(ordered.length)} tests${untimedSuffix}`;
+        slowSub.textContent = `${msg('timeline.slow.topOf', { top: previewCount, total: ordered.length })}${untimedSuffix}`;
       } else {
-        slowSub.textContent = `All ${String(ordered.length)} tests, longest first${untimedSuffix}`;
+        slowSub.textContent = `${msg('timeline.slow.allOf', { total: ordered.length })}${untimedSuffix}`;
       }
 
       if (canExpand && state.slowAll) {
@@ -1842,7 +1901,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         collapseBtn.type = 'button';
         collapseBtn.className = 'slow-toggle';
         collapseBtn.dataset['slowToggle'] = '';
-        collapseBtn.textContent = `Show top ${String(previewCount)}`;
+        collapseBtn.textContent = msg('timeline.slow.showTop', { count: previewCount });
         collapseBtn.addEventListener('click', () => {
           state.slowAll = false;
           state.slowPage = 1;
@@ -1878,9 +1937,9 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         dur.className = untimedRow ? 'tl-dur is-muted' : 'tl-dur';
         dur.textContent = untimedRow
           ? t.status === 'skipped'
-            ? 'Skipped'
-            : 'No duration'
-          : t.tookText || 'Unknown';
+            ? msg('common.skipped')
+            : msg('timeline.slow.noDurationLabel')
+          : t.tookText || msg('common.unknown');
         const right = document.createElement('div');
         right.className = 'row-right';
         right.append(dur, chevron());
@@ -1890,7 +1949,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         meta.className = 'tl-meta';
         meta.textContent =
           untimedRow && t.status === 'skipped'
-            ? `Did not run · ${t.campaign} › ${t.suite}`
+            ? msg('timeline.slow.didNotRun', { where: `${t.campaign} › ${t.suite}` })
             : `${statusLabelOf(t)} · ${t.campaign} › ${t.suite}`;
 
         head.append(top, meta);
@@ -1915,7 +1974,7 @@ function renderTimelineView(visible: readonly TestEntry[]): {
         expandBtn.type = 'button';
         expandBtn.className = 'slow-toggle';
         expandBtn.dataset['slowToggle'] = '';
-        expandBtn.textContent = `Show all ${String(ordered.length)} tests`;
+        expandBtn.textContent = msg('timeline.slow.showAll', { count: ordered.length });
         expandBtn.addEventListener('click', () => {
           state.slowAll = true;
           state.slowPage = 1;
@@ -1981,17 +2040,14 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     const card = document.createElement('section');
     card.className = 'graph-card';
     const h2 = document.createElement('h2');
-    h2.textContent = 'Status breakdown';
+    h2.textContent = msg('graphs.status.title');
 
     const wrap = document.createElement('div');
     wrap.className = 'graph-donut-wrap';
     const r = 56;
     const circ = 2 * Math.PI * r;
     const svg = svgEl('svg', { class: 'donut-svg', viewBox: '0 0 148 148', role: 'img' });
-    svg.setAttribute(
-      'aria-label',
-      `${String(passed)} passed, ${String(failed)} failed, ${String(skipped)} skipped`,
-    );
+    svg.setAttribute('aria-label', msg('verdict.meter.barLabel', { passed, failed, skipped }));
     svg.append(svgEl('circle', { class: 'donut-track', cx: '74', cy: '74', r: String(r) }));
 
     let offset = 0;
@@ -2032,18 +2088,18 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       y: '95',
       'text-anchor': 'middle',
     });
-    subText.textContent = `of ${String(total)} ${total === 1 ? 'test' : 'tests'}`;
+    subText.textContent = msg('graphs.status.ofTotal', { total });
     svg.append(pctText, subText);
 
     const legend = document.createElement('div');
     legend.className = 'graph-legend';
     for (const [cls, label, count] of [
-      ['is-passed', 'Passed', passed],
-      ['is-failed', 'Failed', failed],
-      ['is-skipped', 'Skipped', skipped],
-      ['is-flaky', 'Flaky (counted as passed)', flaky],
-      ['is-crash', 'Browser crash (retried)', crashed],
-      ['is-warning', 'With warnings', warned],
+      ['is-passed', msg('common.passed'), passed],
+      ['is-failed', msg('common.failed'), failed],
+      ['is-skipped', msg('common.skipped'), skipped],
+      ['is-flaky', msg('graphs.status.legendFlaky'), flaky],
+      ['is-crash', msg('graphs.status.legendCrash'), crashed],
+      ['is-warning', msg('graphs.status.legendWarned'), warned],
     ] as const) {
       if (count === 0 && cls !== 'is-passed' && cls !== 'is-failed') continue;
       const row = document.createElement('div');
@@ -2070,7 +2126,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     const card = document.createElement('section');
     card.className = 'graph-card';
     const h2 = document.createElement('h2');
-    h2.textContent = 'Results by campaign';
+    h2.textContent = msg('graphs.campaign.title');
 
     const byCamp = new Map<
       string,
@@ -2101,9 +2157,9 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       const val = document.createElement('span');
       val.className = 'hbar-val';
       const parts: string[] = [];
-      if (c.failed > 0) parts.push(`${String(c.failed)} failed`);
-      if (c.passed > 0) parts.push(`${String(c.passed)} passed`);
-      if (c.skipped > 0) parts.push(`${String(c.skipped)} skipped`);
+      if (c.failed > 0) parts.push(msg('campaigns.suiteFailed', { count: c.failed }));
+      if (c.passed > 0) parts.push(msg('campaigns.suitePassed', { count: c.passed }));
+      if (c.skipped > 0) parts.push(msg('campaigns.suiteSkipped', { count: c.skipped }));
       val.textContent = parts.join(' · ');
       top.append(nm, val);
 
@@ -2139,7 +2195,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     const head = document.createElement('div');
     head.className = 'card-title-row';
     const h2 = document.createElement('h2');
-    h2.textContent = 'Test duration';
+    h2.textContent = msg('graphs.duration.title');
     head.append(h2);
 
     if (durations.length === 0) {
@@ -2147,8 +2203,8 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       p.className = 'muted';
       p.textContent =
         withoutDuration.length > 0 && withoutDuration.every((t) => t.status === 'skipped')
-          ? 'No duration recorded (skipped without running).'
-          : 'No duration recorded.';
+          ? msg('graphs.duration.noneSkipped')
+          : msg('graphs.duration.none');
       card.append(head, p);
     } else {
       const median = durations[Math.floor(durations.length / 2)] ?? 0;
@@ -2157,7 +2213,10 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       sub.className = 'card-sub';
       const extra =
         withoutDuration.length > 0 ? ` · ${untimedNote(withoutDuration, 'duration')}` : '';
-      sub.textContent = `Median ${fmtSec(median)} · Max ${fmtSec(maxDur)}${extra}`;
+      sub.textContent = `${msg('graphs.duration.stats', {
+        median: fmtSec(median),
+        max: fmtSec(maxDur),
+      })}${extra}`;
       head.append(sub);
 
       const buckets: { label: string; min: number; max: number; count: number }[] = [
@@ -2213,7 +2272,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
     head.append(h2);
 
     if (historyRows.length >= 2) {
-      h2.textContent = 'Run history trend';
+      h2.textContent = msg('graphs.trend.title');
       const parsed = historyRows
         .map((tr) => {
           const label = one('th a', tr)?.textContent?.trim().slice(5, 16) ?? '';
@@ -2229,8 +2288,8 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       sub.className = 'card-sub';
       sub.textContent =
         activeFilterCriteria() !== ''
-          ? `All tests across last ${String(parsed.length)} runs · not filtered`
-          : `All tests across last ${String(parsed.length)} runs`;
+          ? msg('graphs.trend.subNotFiltered', { count: parsed.length })
+          : msg('graphs.trend.sub', { count: parsed.length });
       head.append(sub);
       const maxTotal = Math.max(1, ...parsed.map((r) => r.total));
       const hist = document.createElement('div');
@@ -2266,7 +2325,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       }
       card.append(head, hist);
     } else {
-      h2.textContent = 'Time by campaign';
+      h2.textContent = msg('graphs.timeByCampaign.title');
       if (withoutDuration.length > 0) {
         const sub = document.createElement('span');
         sub.className = 'card-sub';
@@ -2282,7 +2341,7 @@ function renderGraphsView(visible: readonly TestEntry[]): HTMLElement {
       if (ordered.length === 0) {
         const p = document.createElement('p');
         p.className = 'muted';
-        p.textContent = 'No duration recorded.';
+        p.textContent = msg('graphs.duration.none');
         card.append(head, p);
       } else {
         const maxDur = Math.max(0.1, ordered[0]?.[1] ?? 0.1);
@@ -2360,9 +2419,9 @@ function renderSortedTestsView(visible: readonly TestEntry[]): HTMLElement {
 }
 
 const SCREEN_GROUPS = [
-  { key: 'failed', title: 'Failed' },
-  { key: 'look', title: 'Worth a look' },
-  { key: 'passed', title: 'Passed' },
+  { key: 'failed', titleKey: 'screens.group.failed' },
+  { key: 'look', titleKey: 'screens.group.look' },
+  { key: 'passed', titleKey: 'screens.group.passed' },
 ] as const;
 
 const screenGroupOf = (t: TestEntry): (typeof SCREEN_GROUPS)[number]['key'] =>
@@ -2374,7 +2433,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
   if (withScreens.length === 0) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = 'No screenshots captured for the matching tests.';
+    p.textContent = msg('screens.empty');
     return p;
   }
   const ordered =
@@ -2426,7 +2485,9 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     imgBtn.type = 'button';
     imgBtn.className = 'gal-img-btn';
     const count =
-      t.gallery.length > 1 ? `See all ${String(t.gallery.length)} screenshots` : 'Enlarge';
+      t.gallery.length > 1
+        ? msg('screens.seeAll', { count: t.gallery.length })
+        : msg('screens.enlarge');
     imgBtn.setAttribute('aria-label', `${count}: ${t.name}`);
     const img = document.createElement('img');
     img.src = t.hero;
@@ -2461,7 +2522,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
     const slice = ordered.slice(start, start + PAGE_SIZE_SCREENS);
 
     if (state.sort === 'status') {
-      for (const { key, title } of SCREEN_GROUPS) {
+      for (const { key, titleKey } of SCREEN_GROUPS) {
         const here = slice.filter((t) => screenGroupOf(t) === key);
         if (here.length === 0) continue;
         const group = document.createElement('section');
@@ -2469,7 +2530,7 @@ function renderScreensView(visible: readonly TestEntry[]): HTMLElement {
         const head = document.createElement('div');
         head.className = `gal-head is-${key}`;
         const h2 = document.createElement('h2');
-        h2.textContent = `${title} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
+        h2.textContent = `${msg(titleKey)} ${String(ordered.filter((t) => screenGroupOf(t) === key).length)}`;
         head.append(h2);
         group.append(head, makeGrid(here));
         wrap.append(group);
@@ -2533,7 +2594,7 @@ let drawRuns: (() => void) | null = null;
 /** The button names the chosen tags. The number of a tag is what the list would hold with it checked too. */
 function drawTags(countOf: (tag: string) => number): void {
   if (!tagButton) return;
-  tagButton.textContent = state.tags.length === 0 ? 'Any' : state.tags.join(', ');
+  tagButton.textContent = state.tags.length === 0 ? msg('filters.tagsAny') : state.tags.join(', ');
   tagButton.classList.toggle('is-on', state.tags.length > 0);
   tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
   for (const box of tagBoxes) {
@@ -2578,8 +2639,13 @@ function show(): void {
   for (const group of all<HTMLElement>('[data-group]')) {
     const visibleInGroup = all('.test:not([hidden])', group).length;
     group.hidden = visibleInGroup === 0;
-    const count = one('[data-group-count]', group);
-    if (count) count.textContent = String(visibleInGroup);
+    const passedCount = one('[data-passed-count]', group);
+    if (passedCount) {
+      passedCount.textContent = msg('tests.group.passedTitle', { count: visibleInGroup });
+    } else {
+      const count = one('[data-group-count]', group);
+      if (count) count.textContent = String(visibleInGroup);
+    }
   }
   if (passedGroup) {
     passedGroup.open = filtering ? !passedGroup.hidden : passedDefaultOpen;
@@ -2607,10 +2673,10 @@ function show(): void {
     if (search.value !== state.q) search.value = state.q;
     search.placeholder =
       state.mode === 'graphs'
-        ? 'Filter charts by test, campaign, suite, or error…'
+        ? msg('filters.searchPlaceholderGraphs')
         : state.mode === 'timeline'
-          ? 'Filter timeline by test, campaign, suite, or error…'
-          : 'Tests, campaigns, suites, or errors…';
+          ? msg('filters.searchPlaceholderTimeline')
+          : msg('filters.searchPlaceholder');
   }
   drawTags((tag) => already + (added.get(tag) ?? 0));
   if (sortSelect) sortSelect.value = state.sort;
@@ -2619,13 +2685,14 @@ function show(): void {
   const pristine = !filtering && state.sort === 'status';
   resetButton?.setAttribute('aria-disabled', String(pristine));
   if (resetTip) {
-    resetTip.textContent = pristine
-      ? 'Nothing to reset: every test is shown.'
-      : 'Reset: shows every test again, without search, filter or sort.';
+    resetTip.textContent = pristine ? msg('filters.resetNone') : msg('filters.resetReady');
   }
   const status = one('.shown [role=status]');
   if (status) {
-    status.textContent = `${String(visibleTests.length)} of ${String(tests.length)} shown`;
+    status.textContent = msg('filters.shown', {
+      shown: visibleTests.length,
+      total: tests.length,
+    });
   }
 
   if (testsPanel && altPanel && splitPanel) {
@@ -3124,7 +3191,7 @@ document.addEventListener(
     if (!(image instanceof HTMLImageElement)) return;
     const missing = document.createElement('span');
     missing.className = 'missing';
-    missing.textContent = 'Screenshot missing';
+    missing.textContent = msg('story.shots.missing');
     image.closest('.shot')?.replaceWith(missing);
   },
   true,
@@ -3138,8 +3205,8 @@ interface Reason {
 /** Why the viewer opens on the screenshot that stands for the test, and not on the first one. */
 const whyHere = (t: TestEntry): Reason =>
   t.status === 'failed'
-    ? { failed: true, text: 'This is the page when the test failed.' }
-    : { failed: false, text: 'This is the last page of the test.' };
+    ? { failed: true, text: msg('zoom.whyFailed') }
+    : { failed: false, text: msg('zoom.whyLast') };
 
 /** Opens the viewer on the screenshot that was selected, among all those of its test. */
 function zoomFrom(opener: HTMLAnchorElement): void {
@@ -3190,10 +3257,10 @@ function spring(from: number, to: number, speed: number, stiffness: number): num
 const pillOf = (percent: number): HTMLElement => {
   const to = document.createElement('span');
   to.className = 'sim-to';
-  to.textContent = ' to the one before';
+  to.textContent = msg('story.shots.simToBefore');
   const pill = document.createElement('span');
   pill.className = 'frame-sim';
-  pill.append(`${String(percent)}% similar`, to);
+  pill.append(msg('story.shots.simBadge', { percent }), to);
   return pill;
 };
 
@@ -3228,7 +3295,7 @@ function zoom(
   stage.className = 'zoom-stage';
   stage.tabIndex = 0;
   stage.setAttribute('role', 'region');
-  stage.setAttribute('aria-label', 'Screenshot');
+  stage.setAttribute('aria-label', msg('zoom.stageLabel'));
   const image = document.createElement('img');
   stage.append(image);
   const score = document.createElement('p');
@@ -3244,7 +3311,9 @@ function zoom(
     if (!shot) return;
     const name = testName ? `${testName}: ${shot.label}` : shot.label;
     title.textContent =
-      group.length > 1 ? `${String(index + 1)} of ${String(group.length)} · ${name}` : name;
+      group.length > 1
+        ? msg('zoom.titleCounter', { index: index + 1, total: group.length, name })
+        : name;
     dialog.setAttribute('aria-label', name);
     // Its place in the bar is kept: from one screenshot to the next, no button moves.
     score.classList.toggle('is-none', shot.similar === null);
@@ -3320,19 +3389,19 @@ function zoom(
   };
   /** The arrows change the screenshot, unless they are needed to move inside it. */
   const turns = (): boolean => stage.scrollWidth <= stage.clientWidth;
-  const previous = makeButton('Previous screenshot', '←', () => {
+  const previous = makeButton(msg('zoom.previous'), '←', () => {
     go(-1);
   });
-  const next = makeButton('Next screenshot', '→', () => {
+  const next = makeButton(msg('zoom.next'), '→', () => {
     go(1);
   });
-  const out = makeButton('Zoom out', '−', () => {
+  const out = makeButton(msg('zoom.zoomOut'), '−', () => {
     scale(1 / 1.5);
   });
-  const more = makeButton('Zoom in', '+', () => {
+  const more = makeButton(msg('zoom.zoomIn'), '+', () => {
     scale(1.5);
   });
-  const close = makeButton('Close', '×', () => {
+  const close = makeButton(msg('zoom.close'), '×', () => {
     dialog.close();
   });
   close.className = 'zoom-close';
@@ -3601,14 +3670,14 @@ function zoom(
     const said = document.createElement('div');
     said.className = 'toast-text';
     said.setAttribute('role', 'status');
-    const dismiss = makeButton('Dismiss', '×', () => {
+    const dismiss = makeButton(msg('zoom.dismiss'), '×', () => {
       toast.classList.add('is-leaving');
     });
     dismiss.className = 'toast-close';
     toast.append(mark, said, dismiss);
     dialog.append(toast);
     const lead = document.createElement('strong');
-    lead.textContent = `Opened on screenshot ${String(first + 1)} of ${String(group.length)}`;
+    lead.textContent = msg('zoom.openedOn', { index: first + 1, total: group.length });
     const reason = document.createElement('span');
     reason.textContent = why.text;
     said.append(lead, ' ', reason);

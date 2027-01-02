@@ -1,7 +1,8 @@
 /** One run as a page. It reads without JavaScript; `client/main.ts` adds the views, filters, theme and zoom. */
 
 import { createHash } from 'node:crypto';
-import { duration, html, type Html, plural, raw, seconds, utc } from './html.ts';
+import { duration, html, type Html, raw, seconds, utc } from './html.ts';
+import { defaultI18n, type I18n, type MessageKey } from './i18n.ts';
 import {
   type Cause,
   hasCrash,
@@ -49,7 +50,15 @@ export interface PageOptions {
   /** Optional fingerprints (see `similarity.ts`) keyed by screenshot site path. */
   fingerprints?: ReadonlyMap<string, Uint8Array>;
   note?: string | undefined;
+  i18n?: I18n;
 }
+
+type Translate = I18n['t'];
+
+const fmtUtc = (iso: string | null, t: Translate): string =>
+  iso === null ? t('common.unknown') : utc(iso);
+const fmtDuration = (value: number | null, t: Translate): string =>
+  value === null ? t('common.unknown') : duration(value);
 
 interface IndexedTest {
   campaign: string;
@@ -58,8 +67,8 @@ interface IndexedTest {
 }
 
 /** Only a crash of the browser is worth a label: the other cause means "anything else". */
-const causeLabel = (cause: Cause | null): string | null =>
-  cause === 'infra_crash' ? 'Browser crash (not an app bug)' : null;
+const causeLabel = (cause: Cause | null, t: Translate): string | null =>
+  cause === 'infra_crash' ? t('story.cause.infraCrash') : null;
 
 export const testAnchor = (campaign: string, suite: string, test: string): string =>
   `t-${createHash('sha256')
@@ -118,19 +127,20 @@ function terminalLog(
   attempt: number | null,
   excerpt: string | null,
   entries: readonly LogEntry[],
+  t: Translate,
 ): Html | null {
   const whole = test.attempt_logs?.find((log) => attempt === null || log.attempt === attempt)?.text;
   const text = whole ?? excerpt ?? terminalText(entries);
   if (text === '') return null;
   const origin =
     whole !== undefined
-      ? 'As printed'
+      ? t('story.log.asPrinted')
       : excerpt !== null
-        ? 'As printed, last lines'
-        : 'Rebuilt from the recorded messages, without tracebacks';
+        ? t('story.log.lastLines')
+        : t('story.log.rebuilt');
   return html`<details class="log">
     <summary>
-      <span>Terminal log</span>
+      <span>${t('story.log.title')}</span>
       <span class="muted">${origin}</span>
     </summary>
     <pre tabindex="0">${logLines(text.trimEnd())}</pre>
@@ -156,14 +166,12 @@ interface ShotView {
   label: string;
 }
 
-const shotLabel = (shot: Screenshot, atFailure = false): string => {
-  const stepPart =
-    shot.step === null
-      ? ''
-      : atFailure
-        ? `Step ${String(shot.step)} (at failure), `
-        : `Step ${String(shot.step)}, `;
-  return `${stepPart}${time(shot.at)} UTC`;
+const shotLabel = (shot: Screenshot, atFailure: boolean, t: Translate): string => {
+  const at = time(shot.at);
+  if (shot.step === null) return t('story.shots.labelTime', { time: at });
+  return atFailure
+    ? t('story.shots.labelStepFailure', { step: shot.step, time: at })
+    : t('story.shots.labelStep', { step: shot.step, time: at });
 };
 
 const lazyImg = (src: string, alt: string): Html =>
@@ -181,18 +189,20 @@ const numberShots = (test: TestCase): Screenshot[] => {
 };
 const numberOf = (shot: Screenshot): string => String(shotNumbers.get(shot) ?? '');
 
-const frame = (view: ShotView, name: string, root: string): Html =>
+const frame = (view: ShotView, name: string, root: string, t: Translate): Html =>
   html`<li class="film-frame${view.failed ? ' is-fail' : ''}">
     ${
       view.path === null
-        ? html`<span class="missing">Screenshot missing</span>`
+        ? html`<span class="missing">${t('story.shots.missing')}</span>`
         : html`<a
             class="shot"
             href="${root}${view.path}"
             data-title="${name}: ${view.label}"
             data-shot="${view.number ?? ''}"
             >${lazyImg(`${root}${view.path}`, view.label)}${
-              view.failed ? html`<span class="film-flag">✕ Failed here</span>` : null
+              view.failed
+                ? html`<span class="film-flag">${t('story.shots.failedHere')}</span>`
+                : null
             }</a
           >`
     }
@@ -203,11 +213,16 @@ const frame = (view: ShotView, name: string, root: string): Html =>
   </li>`;
 
 /** What a watcher saw: in the same frames as the screenshots of the test. */
-const thumbGrid = (list: readonly ShotView[], name: string, root: string): Html | null =>
+const thumbGrid = (
+  list: readonly ShotView[],
+  name: string,
+  root: string,
+  t: Translate,
+): Html | null =>
   list.length === 0
     ? null
     : html`<ul class="film-strip">
-        ${list.map((view) => frame(view, name, root))}
+        ${list.map((view) => frame(view, name, root, t))}
       </ul>`;
 
 interface AttemptView {
@@ -222,20 +237,24 @@ interface AttemptView {
   log: string | null;
 }
 
-const comparedValue = (text: string | null): string =>
-  text === null ? 'Not recorded' : text === '' ? '(empty)' : withoutAnsi(text);
+const comparedValue = (text: string | null, t: Translate): string =>
+  text === null
+    ? t('story.compared.notRecorded')
+    : text === ''
+      ? t('story.compared.empty')
+      : withoutAnsi(text);
 
 /** What a check expected and what it saw, side by side. */
-function compared(expected: string | null, actual: string | null): Html | null {
+function compared(expected: string | null, actual: string | null, t: Translate): Html | null {
   if (expected === null && actual === null) return null;
   return html`<dl class="compared">
     <div>
-      <dt>Expected</dt>
-      <dd>${comparedValue(expected)}</dd>
+      <dt>${t('story.compared.expected')}</dt>
+      <dd>${comparedValue(expected, t)}</dd>
     </div>
     <div>
-      <dt>Actual</dt>
-      <dd>${comparedValue(actual)}</dd>
+      <dt>${t('story.compared.actual')}</dt>
+      <dd>${comparedValue(actual, t)}</dd>
     </div>
   </dl>`;
 }
@@ -310,13 +329,12 @@ const baseName = ({ name, copy }: Named): string =>
   copy === null ? name : name.slice(copy.indicator.length).trimStart();
 
 /** The name where only text can go. */
-const plainName = (test: Named): string =>
-  test.copy === null ? test.name : `${baseName(test)} (copy ${String(test.copy.number)})`;
+const plainName = (test: Named, t: Translate): string =>
+  test.copy === null
+    ? test.name
+    : t('tests.copy.plain', { name: baseName(test), number: test.copy.number });
 
-const COPY_TIP =
-  'A copy of the test. Ocarina adds some when there are more workers than tests in a suite.';
-
-const nameOf = (test: Named): Html =>
+const nameOf = (test: Named, t: Translate): Html =>
   test.copy === null
     ? html`${test.name}`
     : html`<span class="copy-badge" data-tip="tip-copy"
@@ -336,37 +354,32 @@ const nameOf = (test: Named): Html =>
               stroke-width="1.5"
               stroke-linecap="round"
             /></svg
-          ><span class="sr-only">Copy </span>${test.copy.number}<span class="sr-only">
-            of
-          </span></span
+          ><span class="sr-only">${t('tests.copy.srPrefix')}</span>${test.copy.number}<span
+            class="sr-only"
+            >${t('tests.copy.srSuffix')}</span
+          ></span
         >${baseName(test)}`;
 
 const SIMILARITY_THRESHOLD = 98;
 
 /** Images that are the same need no second look. Those that only look alike do. */
-const similarityNote = (similar: number, total: number, identical: boolean): Html =>
+const similarityNote = (similar: number, total: number, identical: boolean, t: Translate): Html =>
   html`<div class="sim-warning">
     <span class="sim-icon" aria-hidden="true">⚠️</span>
     <div>
       <p class="sim-title">
         ${
           identical
-            ? `${String(similar)} of ${String(total)} screenshots ${similar === 1 ? 'is' : 'are'} identical to the one before`
-            : `${String(similar)} of ${String(total)} screenshots ${similar === 1 ? 'looks' : 'look'} almost the same as the one before`
+            ? t('story.shots.simIdentical', { similar, total })
+            : t('story.shots.simAlmost', { similar, total })
         }
       </p>
-      <p>
-        ${
-          identical
-            ? 'Often normal when they are taken in a burst.'
-            : 'Often normal when they are taken in a burst. Open them to be sure: a small change can hide in a large page.'
-        }
-      </p>
+      <p>${identical ? t('story.shots.simHintIdentical') : t('story.shots.simHintAlmost')}</p>
     </div>
   </div>`;
 
-const similarityTag = (percent: number): Html =>
-  html`<span class="frame-sim">${percent}% similar</span>`;
+const similarityTag = (percent: number, t: Translate): Html =>
+  html`<span class="frame-sim">${t('story.shots.simBadge', { percent })}</span>`;
 
 /** The score that a strip shows beside a screenshot: the viewer shows the same one. */
 const shownSimilarity = new WeakMap<Screenshot, number>();
@@ -402,7 +415,8 @@ function filmstrip(
   test: TestCase,
   root: string,
   fingerprints: ReadonlyMap<string, Uint8Array> | undefined,
-  title = 'Screenshots',
+  t: Translate,
+  title = t('story.shots.title'),
 ): Html | null {
   if (shots.length === 0) return null;
   const similar = consecutiveSimilarities(shots, fingerprints).map((percent) =>
@@ -415,7 +429,7 @@ function filmstrip(
   });
   const similarCount = similar.filter((percent) => percent !== null).length;
   return html`<section class="film">
-    <h3 class="steps-title">${title} (${shots.length})</h3>
+    <h3 class="steps-title">${t('story.shots.heading', { title, count: shots.length })}</h3>
     ${
       similarCount === 0
         ? null
@@ -423,6 +437,7 @@ function filmstrip(
             similarCount,
             shots.length,
             similar.every((percent) => percent === null || percent === 100),
+            t,
           )
     }
     <ul class="film-strip">
@@ -432,35 +447,50 @@ function filmstrip(
         return frame(
           {
             path: shot.path,
-            label: shotLabel(shot, failed),
-            caption: `${shot.step === null ? '' : `Step ${String(shot.step)} · `}${time(shot.at)}`,
+            label: shotLabel(shot, failed, t),
+            caption:
+              shot.step === null
+                ? time(shot.at)
+                : t('story.shots.captionStep', { step: shot.step, time: time(shot.at) }),
             number: numberOf(shot),
             failed,
-            note: percent === null ? null : similarityTag(percent),
+            note: percent === null ? null : similarityTag(percent, t),
           },
-          plainName(test),
+          plainName(test, t),
           root,
+          t,
         );
       })}
     </ul>
   </section>`;
 }
 
-function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root: string): Html {
+function attemptBlock(
+  test: TestCase,
+  attempt: AttemptView,
+  last: boolean,
+  root: string,
+  t: Translate,
+): Html {
   const mine = (item: { attempt: number | null }): boolean => item.attempt === attempt.index;
   const warnings = (test.warnings ?? []).filter(mine);
   const emissions = (test.watcher_emissions ?? []).filter(mine);
   const outcomeText =
-    last && test.status === 'skipped' ? 'Skipped' : attempt.passed ? 'Passed' : 'Failed';
+    last && test.status === 'skipped'
+      ? t('common.skipped')
+      : attempt.passed
+        ? t('common.passed')
+        : t('common.failed');
   const outcomeClass =
     last && test.status === 'skipped' ? 'skipped' : attempt.passed ? 'passed' : 'failed';
+  const cause = causeLabel(attempt.cause, t);
   return html`<li class="attempt">
     <h4 class="attempt-head">
-      <span>Attempt ${attempt.index}</span>
+      <span>${t('story.attempts.heading', { index: attempt.index ?? '' })}</span>
       <span class="state is-${outcomeClass}">${outcomeText}</span>
-      ${causeLabel(attempt.cause) === null ? null : html`<span class="muted">${causeLabel(attempt.cause)}</span>`}
-      ${attempt.took === null ? null : html`<span class="muted">${duration(attempt.took)}</span>`}
-      ${last ? null : html`<span class="muted">retried</span>`}
+      ${cause === null ? null : html`<span class="muted">${cause}</span>`}
+      ${attempt.took === null ? null : html`<span class="muted">${fmtDuration(attempt.took, t)}</span>`}
+      ${last ? null : html`<span class="muted">${t('story.attempts.retried')}</span>`}
     </h4>
     ${
       attempt.error === null
@@ -470,7 +500,7 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
             tabindex="0"
           ><b>${attempt.error}</b>${'\n'}${attempt.message}</pre>`
     }
-    ${compared(attempt.expected, attempt.actual)}
+    ${compared(attempt.expected, attempt.actual, t)}
     ${
       warnings.length === 0
         ? null
@@ -478,21 +508,28 @@ function attemptBlock(test: TestCase, attempt: AttemptView, last: boolean, root:
             ${warnings.map(
               (warning) =>
                 html`<li>
-                  <b>Warning · ${time(warning.at)} UTC</b>
+                  <b>${t('story.warning.heading', { time: time(warning.at) })}</b>
                   <p>${withoutAnsi(warning.message)}</p>
                 </li>`,
             )}
           </ul>`
     }
-    ${terminalLog(test, attempt.index, attempt.log, [])}
+    ${terminalLog(test, attempt.index, attempt.log, [], t)}
     ${emissions.map(
       (emission) =>
         html`<div class="emission">
-          <p><b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC: ${emission.message}</p>
+          <p>
+            <b>${emission.watcher}</b>
+            ${t('story.watcher.noticed', { time: time(emission.at), message: emission.message })}
+          </p>
           ${thumbGrid(
-            emission.screenshots.map((path) => ({ path, label: `Seen by ${emission.watcher}` })),
-            plainName(test),
+            emission.screenshots.map((path) => ({
+              path,
+              label: t('story.shots.seenBy', { watcher: emission.watcher }),
+            })),
+            plainName(test, t),
             root,
+            t,
           )}
         </div>`,
     )}
@@ -507,88 +544,104 @@ const viewsOf = (test: TestCase): string[] => [
 ];
 
 /** Plain-language 1-line summary right under the test name when collapsed. */
-function rowNote(test: TestCase, attempts: readonly AttemptView[]): Html | null {
+function rowNote(test: TestCase, attempts: readonly AttemptView[], t: Translate): Html | null {
   if (test.status === 'failed') {
     const { lead } = splitMessage(test.error_message);
-    const why = lead || test.error_type || 'Did not match what was expected';
+    const why = lead || test.error_type || t('tests.row.defaultFailed');
     return html`<p class="row-why is-failed">${why}</p>`;
   }
   if (test.status === 'skipped') {
-    if (attempts.length === 0) return html`<p class="row-why">Did not run.</p>`;
+    if (attempts.length === 0) return html`<p class="row-why">${t('tests.row.didNotRun')}</p>`;
     const { lead } = splitMessage(test.error_message);
     return html`<p class="row-why">
-      Setup failed after ${plural(attempts.length, 'attempt')}${lead ? `: ${lead}` : ''}.
+      ${t('tests.row.setupFailed', {
+        attempts: attempts.length,
+        hasLead: lead ? 'yes' : 'no',
+        lead,
+      })}
     </p>`;
   }
   if (test.flaky) {
     const first = test.retries[0];
     const { lead } = splitMessage(first?.error_message);
-    const why = lead || first?.error_type;
+    const why = lead || first?.error_type || '';
     return html`<p class="row-why is-flaky">
-      Passed on attempt ${attempts.length} after
-      ${test.retries.length > 1 ? `${String(test.retries.length)} failed attempts` : 'attempt 1 failed'}${why ? ` (${why})` : ''}.
+      ${t('tests.row.flaky', {
+        attempt: attempts.length,
+        retries: test.retries.length,
+        hasWhy: why ? 'yes' : 'no',
+        why,
+      })}
     </p>`;
   }
   if (hasCrash(test)) {
     return html`<p class="row-why is-crash">
-      Browser closed on attempt 1 (not an app bug), then passed on attempt ${attempts.length}.
+      ${t('tests.row.crash', { attempt: attempts.length })}
     </p>`;
   }
   if (test.warnings?.length) {
     const { lead } = splitMessage(test.warnings[0]?.message);
     return html`<p class="row-why is-warning">
-      ${lead || plural(test.warnings.length, 'warning')}
+      ${lead || t('tests.row.warningCount', { count: test.warnings.length })}
     </p>`;
   }
   return null;
 }
 
 /** What each word means. A test can be in several filters: each text says where it is counted too. */
-const STATUS_TIP: Record<string, string> = {
-  all: 'Every test of this run. A test can be in several filters: a flaky test is also in Passed.',
-  failed: 'The test ended in failure, even if it was tried again. Start here.',
-  flaky:
-    'The test failed, then passed when it was tried again. The app or the test is unstable. Also counted in Passed.',
-  crashed:
-    'The browser itself stopped working during the test. The browser or the machine is the cause, not the app.',
-  warned:
-    'The test reported something unusual, such as a slow page. A warning alone never makes a test fail.',
-  skipped: 'The test never ran, or its setup failed before it could start.',
-  passed: 'The test ended well, on the first attempt or on a later one.',
+const STATUS_TIP_KEYS: Record<string, MessageKey> = {
+  all: 'filters.tip.all',
+  failed: 'filters.tip.failed',
+  flaky: 'filters.tip.flaky',
+  crashed: 'filters.tip.crashed',
+  warned: 'filters.tip.warned',
+  skipped: 'filters.tip.skipped',
+  passed: 'filters.tip.passed',
 };
 
-function rowTag(test: TestCase): Html | null {
+const statusTip = (view: string, t: Translate): string => {
+  const key = STATUS_TIP_KEYS[view];
+  return key ? t(key) : '';
+};
+
+function rowTag(test: TestCase, t: Translate): Html | null {
   if (test.status === 'failed') {
-    return html`<span class="row-status is-failed" title="${STATUS_TIP['failed'] ?? ''}"
-      ><span class="ic" aria-hidden="true">✕</span>Failed${
-        test.step === null ? null : html`<span class="row-step"> · Step ${String(test.step)}</span>`
+    return html`<span class="row-status is-failed" title="${statusTip('failed', t)}"
+      ><span class="ic" aria-hidden="true">✕</span>${t('common.failed')}${
+        test.step === null
+          ? null
+          : html`<span class="row-step">${t('tests.row.step', { step: test.step })}</span>`
       }</span
     >`;
   }
   if (test.status === 'skipped') {
-    return html`<span class="row-status is-skipped" title="${STATUS_TIP['skipped'] ?? ''}"
-      ><span class="ic" aria-hidden="true">–</span>Skipped</span
+    return html`<span class="row-status is-skipped" title="${statusTip('skipped', t)}"
+      ><span class="ic" aria-hidden="true">–</span>${t('common.skipped')}</span
     >`;
   }
   if (test.flaky) {
     return html`<span class="row-status is-passed"
-        ><span class="ic" aria-hidden="true">✓</span>Passed</span
-      ><span class="row-flag is-flaky" title="${STATUS_TIP['flaky'] ?? ''}">Flaky</span>`;
+        ><span class="ic" aria-hidden="true">✓</span>${t('common.passed')}</span
+      ><span class="row-flag is-flaky" title="${statusTip('flaky', t)}"
+        >${t('common.flaky')}</span
+      >`;
   }
   if (hasCrash(test)) {
     return html`<span class="row-status is-passed"
-        ><span class="ic" aria-hidden="true">✓</span>Passed</span
-      ><span class="row-flag is-crash" title="${STATUS_TIP['crashed'] ?? ''}">Browser crash</span>`;
+        ><span class="ic" aria-hidden="true">✓</span>${t('common.passed')}</span
+      ><span class="row-flag is-crash" title="${statusTip('crashed', t)}"
+        >${t('common.browserCrash')}</span
+      >`;
   }
   if (test.warnings?.length) {
     return html`<span class="row-status is-passed"
-        ><span class="ic" aria-hidden="true">✓</span>Passed</span
-      ><span class="row-flag is-warning" title="${STATUS_TIP['warned'] ?? ''}"
-        >${plural(test.warnings.length, 'warning')}</span
+        ><span class="ic" aria-hidden="true">✓</span>${t('common.passed')}</span
+      ><span class="row-flag is-warning" title="${statusTip('warned', t)}"
+        >${t('tests.row.warningCount', { count: test.warnings.length })}</span
       >`;
   }
   return html`<span class="row-status is-passed"
-    ><span class="ic" aria-hidden="true">✓</span>Passed</span
+    ><span class="ic" aria-hidden="true">✓</span>${t('common.passed')}</span
   >`;
 }
 
@@ -635,6 +688,7 @@ function renderStepStory(
     recoveredStep: number | null;
     topErrorMessage?: string | null;
   },
+  t: Translate,
 ): Html {
   const { quietPrior, recoveredStep, topErrorMessage = null } = options;
   const normTopErr = topErrorMessage ? withoutAnsi(topErrorMessage).trim() : '';
@@ -671,7 +725,9 @@ function renderStepStory(
         <div class="step-head">
           <span class="step-badge ${stepIcon.cls}">
             <span class="ic" aria-hidden="true">${stepIcon.icon}</span>${
-              group.step === null ? 'Event' : `Step ${String(group.step)}`
+              group.step === null
+                ? t('story.steps.event')
+                : t('story.steps.step', { step: group.step })
             }
           </span>
           ${
@@ -684,7 +740,9 @@ function renderStepStory(
                         class="step-msg${singleEntry.kind === 'debug' || singleEntry.kind === 'raw' ? ' is-mono' : ''}"
                         >${lead}</span
                       >
-                      <span class="step-at">${time(singleEntry.at)} UTC</span>
+                      <span class="step-at"
+                        >${t('story.shots.labelTime', { time: time(singleEntry.at) })}</span
+                      >
                     </div>
                     ${rest ? html`<p class="step-extra">${rest}</p>` : null}
                     ${
@@ -708,7 +766,9 @@ function renderStepStory(
                           >
                             <span class="ic ${k.cls}" aria-hidden="true">${k.icon}</span>${lead}
                           </span>
-                          <span class="step-at">${time(entry.at)} UTC</span>
+                          <span class="step-at"
+                            >${t('story.shots.labelTime', { time: time(entry.at) })}</span
+                          >
                         </div>
                         ${rest ? html`<p class="step-extra">${rest}</p>` : null}
                         ${
@@ -733,6 +793,7 @@ function renderLoggedStory(
   test: TestCase,
   attempts: readonly AttemptView[],
   root: string,
+  t: Translate,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
   const entries = test.log ?? [];
@@ -781,14 +842,18 @@ function renderLoggedStory(
       const emissions = (test.watcher_emissions ?? []).filter((e) => e.attempt === attempt.index);
       const mineWarnings = extraWarnings.filter((w) => w.attempt === attempt.index);
       const outcomeText =
-        isLast && test.status === 'skipped' ? 'Skipped' : attempt.passed ? 'Passed' : 'Failed';
+        isLast && test.status === 'skipped'
+          ? t('common.skipped')
+          : attempt.passed
+            ? t('common.passed')
+            : t('common.failed');
       const outcomeClass =
         isLast && test.status === 'skipped' ? 'skipped' : attempt.passed ? 'passed' : 'failed';
 
       return html`<section class="attempt-card is-${outcomeClass}">
         <header class="attempt-card-head">
           <div class="attempt-head">
-            <h4>Attempt ${attempt.index}</h4>
+            <h4>${t('story.attempts.heading', { index: attempt.index ?? '' })}</h4>
             <span class="state is-${outcomeClass}">
               <span class="ic" aria-hidden="true"
                 >${outcomeClass === 'passed' ? '✓' : outcomeClass === 'failed' ? '✕' : '–'}</span
@@ -796,20 +861,27 @@ function renderLoggedStory(
             </span>
           </div>
           <p class="attempt-sub muted">
-            ${[causeLabel(attempt.cause), attempt.took !== null ? duration(attempt.took) : null]
+            ${[
+              causeLabel(attempt.cause, t),
+              attempt.took !== null ? fmtDuration(attempt.took, t) : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
           </p>
         </header>
-        ${compared(attempt.expected, attempt.actual)}
-        ${filmstrip(shots, failure, test, root, fingerprints)}
+        ${compared(attempt.expected, attempt.actual, t)}
+        ${filmstrip(shots, failure, test, root, fingerprints, t)}
         ${
           groups.length > 0
-            ? renderStepStory(groups, {
-                quietPrior: !attempt.passed,
-                recoveredStep: i > 0 && attempt.passed ? firstFailedStep : null,
-              })
-            : html`<p class="muted log-missing">No step details recorded for this attempt.</p>`
+            ? renderStepStory(
+                groups,
+                {
+                  quietPrior: !attempt.passed,
+                  recoveredStep: i > 0 && attempt.passed ? firstFailedStep : null,
+                },
+                t,
+              )
+            : html`<p class="muted log-missing">${t('story.attempts.noStepDetails')}</p>`
         }
         ${
           mineWarnings.length === 0
@@ -818,7 +890,7 @@ function renderLoggedStory(
                 ${mineWarnings.map(
                   (warning) =>
                     html`<li>
-                      <b>Warning · ${time(warning.at)} UTC</b>
+                      <b>${t('story.warning.heading', { time: time(warning.at) })}</b>
                       <p>${withoutAnsi(warning.message)}</p>
                     </li>`,
                 )}
@@ -828,34 +900,36 @@ function renderLoggedStory(
           (emission) =>
             html`<div class="emission">
               <p>
-                <b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC: ${emission.message}
+                <b>${emission.watcher}</b>
+                ${t('story.watcher.noticed', { time: time(emission.at), message: emission.message })}
               </p>
               ${thumbGrid(
                 emission.screenshots.map((path) => ({
                   path,
-                  label: `Seen by ${emission.watcher}`,
+                  label: t('story.shots.seenBy', { watcher: emission.watcher }),
                 })),
-                plainName(test),
+                plainName(test, t),
                 root,
+                t,
               )}
             </div>`,
         )}
-        ${terminalLog(test, attempt.index, attempt.log, mineEntries)}
+        ${terminalLog(test, attempt.index, attempt.log, mineEntries, t)}
       </section>`;
     });
 
     const known = new Set(attemptList.map((attempt) => attempt.index));
     const otherShots = allShots.filter((s) => !known.has(s.attempt));
     return html`<div class="logged-story">
-      <h3 class="steps-title">Attempts (${attemptList.length})</h3>
+      <h3 class="steps-title">${t('story.attempts.title', { count: attemptList.length })}</h3>
       <div
         class="attempt-compare"
         role="region"
-        aria-label="${plural(attemptList.length, 'attempt')}"
+        aria-label="${t('story.attempts.ariaLabel', { count: attemptList.length })}"
       >
         ${cards}
       </div>
-      ${filmstrip(otherShots, null, test, root, fingerprints, 'Other screenshots')}
+      ${filmstrip(otherShots, null, test, root, fingerprints, t, t('story.shots.otherTitle'))}
     </div>`;
   }
 
@@ -866,11 +940,15 @@ function renderLoggedStory(
   const hasWarn = !isFailure && (logHasWarnings || extraWarnings.length > 0);
   const isClean = isCleanPass(test) && !hasWarn;
 
-  const stepList = renderStepStory(groups, {
-    quietPrior: isFailure || hasWarn,
-    recoveredStep: null,
-    topErrorMessage: isFailure ? test.error_message : null,
-  });
+  const stepList = renderStepStory(
+    groups,
+    {
+      quietPrior: isFailure || hasWarn,
+      recoveredStep: null,
+      topErrorMessage: isFailure ? test.error_message : null,
+    },
+    t,
+  );
 
   const strip = filmstrip(
     allShots,
@@ -878,6 +956,7 @@ function renderLoggedStory(
     test,
     root,
     fingerprints,
+    t,
   );
 
   const extraBlocks = html`${
@@ -887,7 +966,7 @@ function renderLoggedStory(
           ${extraWarnings.map(
             (warning) =>
               html`<li>
-                <b>Warning · ${time(warning.at)} UTC</b>
+                <b>${t('story.warning.heading', { time: time(warning.at) })}</b>
                 <p>${withoutAnsi(warning.message)}</p>
               </li>`,
           )}
@@ -895,11 +974,18 @@ function renderLoggedStory(
   }${emissions.map(
     (emission) =>
       html`<div class="emission">
-        <p><b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC: ${emission.message}</p>
+        <p>
+          <b>${emission.watcher}</b>
+          ${t('story.watcher.noticed', { time: time(emission.at), message: emission.message })}
+        </p>
         ${thumbGrid(
-          emission.screenshots.map((path) => ({ path, label: `Seen by ${emission.watcher}` })),
-          plainName(test),
+          emission.screenshots.map((path) => ({
+            path,
+            label: t('story.shots.seenBy', { watcher: emission.watcher }),
+          })),
+          plainName(test, t),
           root,
+          t,
         )}
       </div>`,
   )}`;
@@ -910,12 +996,12 @@ function renderLoggedStory(
       ${strip}
       <details class="steps-fold">
         <summary>
-          <span>Steps (${groups.length})</span>
-          <span class="muted">All ${plural(groups.length, 'step')} passed</span>
+          <span>${t('story.steps.title', { count: groups.length })}</span>
+          <span class="muted">${t('story.steps.allPassed', { count: groups.length })}</span>
         </summary>
         <div class="steps-fold-body">${stepList}${extraBlocks}</div>
       </details>
-      ${terminalLog(test, null, null, entries)}
+      ${terminalLog(test, null, null, entries, t)}
     </div>`;
   }
 
@@ -924,16 +1010,15 @@ function renderLoggedStory(
     ${strip}
     <div class="steps-section">
       <h3 class="steps-title">
-        Steps
-        (${groups.length})${
+        ${t('story.steps.title', { count: groups.length })}${
           isFailure && test.step !== null
-            ? html` <span class="muted">· stopped at step ${String(test.step)}</span>`
+            ? html` <span class="muted">${t('story.steps.stoppedAt', { step: test.step })}</span>`
             : null
         }
       </h3>
       ${stepList}
     </div>
-    ${extraBlocks} ${terminalLog(test, null, null, entries)}
+    ${extraBlocks} ${terminalLog(test, null, null, entries, t)}
   </div>`;
 }
 
@@ -953,6 +1038,7 @@ function testStory(
   test: TestCase,
   attempts: readonly AttemptView[],
   root: string,
+  t: Translate,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
   const { lead, rest: extraLines } = splitMessage(test.error_message);
@@ -963,25 +1049,35 @@ function testStory(
       ? (test.warnings ?? [])
       : [];
   const topEmissions = !hasLog && attempts.length === 1 ? (test.watcher_emissions ?? []) : [];
+  const unknown = t('common.unknown');
+  const cause = causeLabel(test.cause, t);
 
   const facts: [string, string | number][] = [
-    ...(test.id === test.name ? [] : [['Test ID', test.id] as [string, string]]),
-    ['Campaign', campaign],
-    ['Suite', suite],
-    ['Last step started', test.step ?? 'Unknown'],
-    ['Duration', duration(test.duration_s)],
-    ['Started', utc(test.started_at)],
-    ['Finished', utc(test.finished_at)],
+    ...(test.id === test.name ? [] : [[t('story.tech.testId'), test.id] as [string, string]]),
+    [t('story.tech.campaign'), campaign],
+    [t('story.tech.suite'), suite],
+    [t('story.tech.lastStep'), test.step ?? unknown],
+    [t('story.tech.duration'), fmtDuration(test.duration_s, t)],
+    [t('story.tech.started'), fmtUtc(test.started_at, t)],
+    [t('story.tech.finished'), fmtUtc(test.finished_at, t)],
   ];
 
   const copyPayload = isFailure
     ? [
         `${campaign} › ${suite} › ${test.name}`,
-        test.step === null ? 'Failed' : `Stopped at step ${String(test.step)}`,
-        `${test.error_type ?? 'Error'}: ${test.error_message ?? ''}`.trim(),
-        ...(test.expected === null ? [] : [`Expected: ${test.expected}`]),
-        ...(test.actual === null ? [] : [`Actual: ${test.actual}`]),
+        test.step === null
+          ? t('story.copy.payloadFailed')
+          : t('story.copy.payloadStoppedAtStep', { step: test.step }),
+        `${test.error_type ?? t('story.copy.payloadDefaultError')}: ${test.error_message ?? ''}`.trim(),
+        ...(test.expected === null
+          ? []
+          : [t('story.copy.payloadExpected', { value: test.expected })]),
+        ...(test.actual === null ? [] : [t('story.copy.payloadActual', { value: test.actual })]),
       ].join('\n')
+    : '';
+
+  const firstRetryLead = test.retries[0]?.error_message
+    ? splitMessage(test.retries[0].error_message).lead
     : '';
 
   return html`<div class="story">
@@ -990,18 +1086,22 @@ function testStory(
         ? html`<div class="fail-callout">
             <div class="fail-callout-top">
               <span class="story-step">
-                ${test.step === null ? 'Failed (step unknown)' : `Stopped at step ${String(test.step)}`}
+                ${
+                  test.step === null
+                    ? t('story.fail.stepUnknown')
+                    : t('story.fail.stoppedAtStep', { step: test.step })
+                }
               </span>
               <span class="fail-meta">
                 ${test.error_type ? html`<code>${test.error_type}</code>` : null}
-                ${causeLabel(test.cause) === null ? null : html`<span>${causeLabel(test.cause)}</span>`}
+                ${cause === null ? null : html`<span>${cause}</span>`}
               </span>
             </div>
-            <p class="story-plain">${lead || test.error_type || 'Test failed'}</p>
+            <p class="story-plain">${lead || test.error_type || t('story.fail.defaultTitle')}</p>
             <button type="button" class="copy-btn js-only" data-copy="${copyPayload}">
-              <span class="copy-label">Copy error</span>
+              <span class="copy-label">${t('story.copy.error')}</span>
             </button>
-            ${compared(test.expected, test.actual)}
+            ${compared(test.expected, test.actual, t)}
             ${extraLines ? html`<pre class="story-extra" tabindex="0">${extraLines}</pre>` : null}
           </div>`
         : test.status === 'skipped'
@@ -1009,44 +1109,48 @@ function testStory(
               <p class="story-plain">
                 ${
                   attempts.length === 0
-                    ? 'This test did not run.'
-                    : `Skipped — setup failed after ${plural(attempts.length, 'attempt')}${lead ? `: ${lead}` : ''}.`
+                    ? t('story.skipped.didNotRun')
+                    : t('story.skipped.setupFailed', {
+                        attempts: attempts.length,
+                        hasLead: lead ? 'yes' : 'no',
+                        lead,
+                      })
                 }
               </p>
             </div>`
           : test.flaky
             ? html`<div class="note-callout is-passed">
-                <p class="story-step is-passed">✓ Passed on attempt ${attempts.length} (flaky)</p>
+                <p class="story-step is-passed">
+                  ${t('story.flaky.heading', { attempt: attempts.length })}
+                </p>
                 <p class="story-plain">
-                  ${
-                    test.retries.length > 1
-                      ? `The first ${String(test.retries.length)} attempts failed`
-                      : 'Attempt 1 failed'
-                  }${test.retries[0]?.error_message ? ` (“${splitMessage(test.retries[0].error_message).lead}”)` : ''},
-                  then attempt ${attempts.length} passed. Counted as passed.
+                  ${t('story.flaky.body', {
+                    retries: test.retries.length,
+                    attempt: attempts.length,
+                    hasLead: firstRetryLead ? 'yes' : 'no',
+                    lead: firstRetryLead,
+                  })}
                 </p>
               </div>`
             : hasCrash(test)
               ? html`<div class="note-callout is-passed">
                   <p class="story-step is-passed">
-                    ✓ Passed on attempt ${attempts.length} after a browser crash
+                    ${t('story.crash.heading', { attempt: attempts.length })}
                   </p>
-                  <p class="story-plain">
-                    The browser closed unexpectedly during attempt 1 (test-environment issue, not an
-                    app bug), then attempt ${attempts.length} passed.
-                  </p>
+                  <p class="story-plain">${t('story.crash.body', { attempt: attempts.length })}</p>
                 </div>`
               : null
     }
     ${
       hasLog
-        ? renderLoggedStory(test, attempts, root, fingerprints)
+        ? renderLoggedStory(test, attempts, root, t, fingerprints)
         : html`${filmstrip(
             test.screenshots ?? [],
             isFailure ? splitKeyScreenshot(test, attempts).key : null,
             test,
             root,
             fingerprints,
+            t,
           )}${
             topWarnings.length === 0
               ? null
@@ -1054,7 +1158,7 @@ function testStory(
                   ${topWarnings.map(
                     (warning) =>
                       html`<li>
-                        <b>Warning · ${time(warning.at)} UTC</b>
+                        <b>${t('story.warning.heading', { time: time(warning.at) })}</b>
                         <p>${withoutAnsi(warning.message)}</p>
                       </li>`,
                   )}
@@ -1063,50 +1167,56 @@ function testStory(
             (emission) =>
               html`<div class="emission">
                 <p>
-                  <b>${emission.watcher}</b> noticed at ${time(emission.at)} UTC:
-                  ${emission.message}
+                  <b>${emission.watcher}</b>
+                  ${t('story.watcher.noticed', {
+                    time: time(emission.at),
+                    message: emission.message,
+                  })}
                 </p>
                 ${thumbGrid(
                   emission.screenshots.map((path) => ({
                     path,
-                    label: `Seen by ${emission.watcher}`,
+                    label: t('story.shots.seenBy', { watcher: emission.watcher }),
                   })),
-                  plainName(test),
+                  plainName(test, t),
                   root,
+                  t,
                 )}
               </div>`,
           )}${
             attempts.length > 1
               ? html`<div class="attempts-wrap">
-                  <h3 class="attempts-title">Attempts (${attempts.length})</h3>
+                  <h3 class="attempts-title">
+                    ${t('story.attempts.title', { count: attempts.length })}
+                  </h3>
                   <ol class="attempts">
                     ${attempts.map((attempt, i) =>
-                      attemptBlock(test, attempt, i === attempts.length - 1, root),
+                      attemptBlock(test, attempt, i === attempts.length - 1, root, t),
                     )}
                   </ol>
                 </div>`
-              : terminalLog(test, null, null, [])
+              : terminalLog(test, null, null, [], t)
           }${
             attempts.length > 0
               ? html`<p class="muted log-missing">
-                  ${
-                    test.log === null
-                      ? 'No step-by-step log was recorded for this run.'
-                      : 'No step details were recorded for this test.'
-                  }
+                  ${test.log === null ? t('story.log.missingRun') : t('story.log.missingTest')}
                 </p>`
               : null
           }`
     }
-    ${attempts.length > 0 && test.screenshots === null ? html`<p class="muted">This run did not record its screenshots.</p>` : null}
+    ${attempts.length > 0 && test.screenshots === null ? html`<p class="muted">${t('story.shots.missingRun')}</p>` : null}
     ${
       attempts.length === 0 && test.tags.length === 0
         ? null
         : html`<details class="tech">
             <summary>
-              <span>Run details &amp; timestamps</span>
+              <span>${t('story.tech.title')}</span>
               <span class="muted">
-                ${test.tags.length > 0 ? `${plural(test.tags.length, 'tag')} · ` : ''}${duration(test.duration_s)}
+                ${
+                  test.tags.length > 0
+                    ? t('story.tech.tagsPrefix', { count: test.tags.length })
+                    : ''
+                }${fmtDuration(test.duration_s, t)}
               </span>
             </summary>
             <div class="tech-body">
@@ -1137,7 +1247,7 @@ function testStory(
 }
 
 /** What the test was doing when `shot` was taken: the last line logged at that step. */
-function shotContext(test: TestCase, shot: Screenshot | null): string {
+function shotContext(test: TestCase, shot: Screenshot | null, t: Translate): string {
   if (shot === null || shot.step === null) return '';
   const said = (test.log ?? [])
     .filter(
@@ -1148,23 +1258,28 @@ function shotContext(test: TestCase, shot: Screenshot | null): string {
     )
     .at(-1);
   const text = said ? splitMessage(said.message).lead : '';
-  return `Step ${String(shot.step)}${text ? `: ${text}` : ''}`;
+  return t('story.steps.stepContext', {
+    step: shot.step,
+    hasText: text ? 'yes' : 'no',
+    text,
+  });
 }
 
 function testItem(
   { campaign, suite, test }: IndexedTest,
   root: string,
+  t: Translate,
   compact = false,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
   const attempts = attemptsOf(test);
-  const note = compact ? null : rowNote(test, attempts);
+  const note = compact ? null : rowNote(test, attempts, t);
   const { key } = splitKeyScreenshot(test, attempts);
   // Before the gallery: its strips say which screenshots are similar.
-  const story = testStory(campaign, suite, test, attempts, root, fingerprints);
+  const story = testStory(campaign, suite, test, attempts, root, t, fingerprints);
   const gallery = numberShots(test).map((shot) => [
     `${root}${String(shot.path)}`,
-    shotLabel(shot, test.status === 'failed' && shot === key),
+    shotLabel(shot, test.status === 'failed' && shot === key, t),
     shownSimilarity.get(shot) ?? null,
   ]);
   const accent =
@@ -1190,23 +1305,25 @@ function testItem(
     data-finished="${test.finished_at ?? ''}"
     data-duration="${test.duration_s === null ? '' : String(test.duration_s)}"
     data-hero="${key?.path ? `${root}${key.path}` : ''}"
-    data-hero-context="${key?.path ? shotContext(test, key) : ''}"
+    data-hero-context="${key?.path ? shotContext(test, key, t) : ''}"
     data-hero-number="${key ? numberOf(key) : ''}"
     data-gallery="${JSON.stringify(gallery)}"
-    data-hero-label="${key?.path ? shotLabel(key, test.status === 'failed') : ''}"
+    data-hero-label="${key?.path ? shotLabel(key, test.status === 'failed', t) : ''}"
   >
     <details id="${testAnchor(campaign, suite, test.name)}">
       <summary>
         <div class="row-left">
           <div class="row-top">
-            ${compact ? null : rowTag(test)}
+            ${compact ? null : rowTag(test, t)}
             <span class="crumb">${campaign} › ${suite}</span>
           </div>
-          <span class="name">${nameOf(test)}</span>
+          <span class="name">${nameOf(test, t)}</span>
           ${note}
         </div>
         <div class="row-right">
-          <span class="took">${test.duration_s === null ? '' : duration(test.duration_s)}</span>
+          <span class="took"
+            >${test.duration_s === null ? '' : fmtDuration(test.duration_s, t)}</span
+          >
           <span class="chev" aria-hidden="true">›</span>
         </div>
       </summary>
@@ -1228,33 +1345,35 @@ function attentionRank(test: TestCase): number {
 }
 
 const VIEWS = [
-  ['failed', 'Failed'],
-  ['flaky', 'Flaky'],
-  ['crashed', 'Browser crash'],
-  ['warned', 'Warnings'],
-  ['skipped', 'Skipped'],
-  ['passed', 'Passed'],
+  ['failed', 'common.failed'],
+  ['flaky', 'common.flaky'],
+  ['crashed', 'common.browserCrash'],
+  ['warned', 'common.warnings'],
+  ['skipped', 'common.skipped'],
+  ['passed', 'common.passed'],
 ] as const;
 
-const filters = (manifest: Manifest, summary: Summary): Html => {
+const filters = (manifest: Manifest, summary: Summary, t: Translate): Html => {
   const tags = [...new Set(testsOf(manifest).flatMap((test) => test.tags))].toSorted();
   const activeViews = VIEWS.filter(([view]) => summary[view] > 0 && summary[view] < summary.total);
+  const shownAll = t('filters.shown', { shown: summary.total, total: summary.total });
   return html`<form
     class="filters js-only"
     data-count="${activeViews.some(([view]) => view !== 'passed') ? 'heading' : 'line'}"
     role="search"
-    aria-label="Filter and search tests"
+    aria-label="${t('filters.ariaLabel')}"
   >
     <div class="filter-bar status-bar">
       ${
         activeViews.length === 0
           ? null
-          : html`<div class="views" role="group" aria-label="Filter by status">
+          : html`<div class="views" role="group" aria-label="${t('filters.statusGroupLabel')}">
               <button type="button" data-view="" aria-pressed="true" aria-describedby="tip-all">
-                All <span class="pill-n" data-widest="${summary.total}">${summary.total}</span>
+                ${t('filters.all')}
+                <span class="pill-n" data-widest="${summary.total}">${summary.total}</span>
               </button>
               ${activeViews.map(
-                ([view, label]) =>
+                ([view, labelKey]) =>
                   html`<button
                     type="button"
                     data-view="${view}"
@@ -1262,24 +1381,24 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
                     class="filter-btn ${view}"
                     aria-describedby="tip-${view}"
                   >
-                    ${label}
+                    ${t(labelKey)}
                     <span class="pill-n" data-widest="${summary[view]}">${summary[view]}</span>
                   </button>`,
               )}
               ${['all', ...activeViews.map(([view]) => view)].map(
-                (view) => html`<span id="tip-${view}" hidden>${STATUS_TIP[view] ?? ''}</span>`,
+                (view) => html`<span id="tip-${view}" hidden>${statusTip(view, t)}</span>`,
               )}
             </div>`
       }
       <div class="bar-end">
-        <p class="shown" data-widest="${summary.total} of ${summary.total} shown">
-          <span role="status">${summary.total} of ${summary.total} shown</span>
+        <p class="shown" data-widest="${shownAll}">
+          <span role="status">${shownAll}</span>
         </p>
         <button
           type="button"
           class="reset-btn"
           data-reset
-          aria-label="Reset filters"
+          aria-label="${t('filters.resetLabel')}"
           aria-disabled="true"
           aria-describedby="tip-reset"
         >
@@ -1297,18 +1416,18 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
     </div>
     <div class="filter-bar">
       <label class="field search-field"
-        ><span class="field-label">Search</span>
+        ><span class="field-label">${t('filters.search')}</span>
         <input
           type="search"
           name="q"
           autocomplete="off"
-          placeholder="Tests, campaigns, suites, or errors…"
+          placeholder="${t('filters.searchPlaceholder')}"
       /></label>
       ${
         tags.length === 0
           ? null
           : html`<div class="field tag-field" data-tag-field>
-              <span class="field-label" id="tag-label">Tags</span>
+              <span class="field-label" id="tag-label">${t('filters.tags')}</span>
               <button
                 type="button"
                 class="tag-btn"
@@ -1318,14 +1437,14 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
                 aria-expanded="false"
                 aria-controls="tag-panel"
               >
-                Any
+                ${t('filters.tagsAny')}
               </button>
               <fieldset class="tag-panel" id="tag-panel" tabindex="-1" hidden>
-                <legend class="sr-only">Tags</legend>
+                <legend class="sr-only">${t('filters.tags')}</legend>
                 ${
                   tags.length > 8
                     ? html`<label class="field tag-find"
-                        ><span class="field-label">Find a tag</span>
+                        ><span class="field-label">${t('filters.tagsFind')}</span>
                         <input type="search" data-tag-search autocomplete="off"
                       /></label>`
                     : null
@@ -1338,40 +1457,40 @@ const filters = (manifest: Manifest, summary: Summary): Html => {
                         <span class="tag-name">${tag}</span> <span class="tag-n"></span
                       ></label>`,
                   )}
-                  <p class="tag-none" hidden>No tag</p>
+                  <p class="tag-none" hidden>${t('filters.tagsNone')}</p>
                 </div>
                 <button type="button" class="tag-clear" data-tag-clear aria-disabled="true">
-                  Clear tags
+                  ${t('filters.tagsClear')}
                 </button>
               </fieldset>
             </div>`
       }
       <label class="field sort-field"
-        ><span class="field-label">Sort by</span>
+        ><span class="field-label">${t('filters.sortBy')}</span>
         <select name="sort">
-          <option value="status">Status</option>
-          <option value="slowest">Slowest</option>
-          <option value="fastest">Fastest</option>
-          <option value="name">Name (A–Z)</option>
-          <option value="chrono">Execution order</option>
+          <option value="status">${t('filters.sort.status')}</option>
+          <option value="slowest">${t('filters.sort.slowest')}</option>
+          <option value="fastest">${t('filters.sort.fastest')}</option>
+          <option value="name">${t('filters.sort.name')}</option>
+          <option value="chrono">${t('filters.sort.chrono')}</option>
         </select></label
       >
     </div>
     <span id="tip-reset" hidden></span>
-    <span id="tip-copy" hidden>${COPY_TIP}</span>
+    <span id="tip-copy" hidden>${t('filters.tip.copy')}</span>
   </form>`;
 };
 
 /** Views grounded strictly in what Ocarina's manifest JSON provides. */
-const navTabs = (manifest: Manifest): Html => {
+const navTabs = (manifest: Manifest, t: Translate): Html => {
   const all = testsOf(manifest);
   const hasScreens = all.some((test) =>
     (test.screenshots ?? []).some((shot) => shot.path !== null),
   );
   const hasTiming = all.some((test) => test.started_at !== null || test.duration_s !== null);
-  return html`<nav class="nav-tabs js-only" role="tablist" aria-label="Views">
+  return html`<nav class="nav-tabs js-only" role="tablist" aria-label="${t('nav.views')}">
     <button type="button" role="tab" aria-controls="tests" data-mode="tests" aria-selected="true">
-      Tests
+      ${t('nav.tests')}
     </button>
     <button
       type="button"
@@ -1380,7 +1499,7 @@ const navTabs = (manifest: Manifest): Html => {
       data-mode="campaigns"
       aria-selected="false"
     >
-      Campaigns
+      ${t('nav.campaigns')}
     </button>
     ${
       hasTiming
@@ -1391,12 +1510,12 @@ const navTabs = (manifest: Manifest): Html => {
             data-mode="timeline"
             aria-selected="false"
           >
-            Timeline
+            ${t('nav.timeline')}
           </button>`
         : null
     }
     <button type="button" role="tab" aria-controls="tests" data-mode="graphs" aria-selected="false">
-      Graphs
+      ${t('nav.graphs')}
     </button>
     ${
       hasScreens
@@ -1407,7 +1526,7 @@ const navTabs = (manifest: Manifest): Html => {
             data-mode="screens"
             aria-selected="false"
           >
-            Screenshots
+            ${t('nav.screenshots')}
           </button>`
         : null
     }
@@ -1418,6 +1537,7 @@ function testSections(
   manifest: Manifest,
   summary: Summary,
   root: string,
+  t: Translate,
   fingerprints?: ReadonlyMap<string, Uint8Array>,
 ): Html {
   const all: IndexedTest[] = manifest.campaigns.flatMap((campaign) =>
@@ -1448,7 +1568,7 @@ function testSections(
   }
   if (attention.some(({ test }) => test.status === 'skipped')) attParts.push('skipped');
   const onlyWarnings = failed.length === 0 && attParts.length === 1 && attParts[0] === 'warnings';
-  const attentionTitle = onlyWarnings ? 'Passed with a warning' : 'Worth a look';
+  const attentionTitle = onlyWarnings ? t('tests.group.warnedOnly') : t('tests.group.attention');
 
   const cleanByCampaign = manifest.campaigns
     .map((campaign) => ({
@@ -1469,17 +1589,20 @@ function testSections(
     data-run-duration="${manifest.run.duration_s === null ? '' : String(manifest.run.duration_s)}"
     data-run-workers="${manifest.run.workers === null ? '' : String(manifest.run.workers)}"
   >
-    <div class="controls">${filters(manifest, summary)}</div>
+    <div class="controls">${filters(manifest, summary, t)}</div>
     <div class="tests-view" data-panel="tests">
       ${
         failed.length === 0
           ? null
           : html`<div class="block block-failed" data-group="failed">
               <div class="block-head">
-                <h2>Failed <span class="count" data-group-count>${failed.length}</span></h2>
+                <h2>
+                  ${t('tests.group.failed')}
+                  <span class="count" data-group-count>${failed.length}</span>
+                </h2>
               </div>
               <ul class="test-list">
-                ${failed.map((item) => testItem(item, root, false, fingerprints))}
+                ${failed.map((item) => testItem(item, root, t, false, fingerprints))}
               </ul>
             </div>`
       }
@@ -1493,7 +1616,7 @@ function testSections(
                 </h2>
               </div>
               <ul class="test-list">
-                ${attention.map((item) => testItem(item, root, false, fingerprints))}
+                ${attention.map((item) => testItem(item, root, t, false, fingerprints))}
               </ul>
             </div>`
       }
@@ -1509,11 +1632,13 @@ function testSections(
               <summary class="passed-summary">
                 <span class="passed-title">
                   <span class="ic" aria-hidden="true">✓</span>
-                  <span data-group-count>${clean.length}</span>
-                  ${clean.length === 1 ? 'test passed without issues' : 'tests passed without issues'}
+                  <span data-passed-count
+                    >${t('tests.group.passedTitle', { count: clean.length })}</span
+                  >
                 </span>
                 <span class="passed-action">
-                  <span class="when-closed">Show</span><span class="when-open">Hide</span>
+                  <span class="when-closed">${t('tests.group.show')}</span
+                  ><span class="when-open">${t('tests.group.hide')}</span>
                   <span class="chev" aria-hidden="true">›</span>
                 </span>
               </summary>
@@ -1526,7 +1651,7 @@ function testSections(
                         <span class="muted">(${camp.items.length})</span>
                       </h3>
                       <ul class="test-list">
-                        ${camp.items.map((item) => testItem(item, root, true, fingerprints))}
+                        ${camp.items.map((item) => testItem(item, root, t, true, fingerprints))}
                       </ul>
                     </div>`,
                 )}
@@ -1536,90 +1661,110 @@ function testSections(
     </div>
     <div data-panel="split" hidden></div>
     <div data-panel="alt" hidden></div>
-    <p class="empty" hidden>No test matches.</p>
+    <p class="empty" hidden>${t('tests.empty')}</p>
   </section>`;
 }
 
 /** Passed, skipped, failed: the two colors that some eyes confuse are kept apart when they can be. */
-const bar = (summary: Summary): Html =>
+const bar = (summary: Summary, t: Translate): Html =>
   html`<div
     class="bar"
     role="img"
-    aria-label="${summary.passed} passed, ${summary.skipped} skipped, ${summary.failed} failed"
+    aria-label="${t('verdict.meter.barLabel', {
+      passed: summary.passed,
+      skipped: summary.skipped,
+      failed: summary.failed,
+    })}"
   >
     ${(['passed', 'skipped', 'failed'] as const)
       .filter((status) => summary[status] > 0)
       .map((status) => html`<span class="${status}" style="flex-grow:${summary[status]}"></span>`)}
   </div>`;
 
-function verdict(summary: Summary): string {
+function verdict(summary: Summary, t: Translate): string {
   const { total, failed, passed, skipped } = summary;
-  if (failed > 0) return `${plural(failed, 'test')} failed out of ${String(total)}`;
-  if (passed === 0) return 'No test ran';
-  if (skipped > 0) return `No failure, but ${plural(skipped, 'test')} skipped`;
-  return total === 1 ? 'The test passed' : `All ${String(total)} tests passed`;
+  if (failed > 0) return t('verdict.title.failed', { failed, total });
+  if (passed === 0) return t('verdict.title.nothing');
+  if (skipped > 0) return t('verdict.title.skipped', { skipped });
+  return t('verdict.title.passed', { total });
 }
 
-function verdictMeta(summary: Summary): { cls: string; icon: string; label: string } {
-  if (summary.failed > 0) return { cls: 'is-failed', icon: '✕', label: 'Needs attention' };
-  if (summary.passed === 0) return { cls: 'is-skipped', icon: '–', label: 'Nothing ran' };
-  if (summary.flaky > 0 || summary.crashed > 0 || summary.skipped > 0) {
-    return { cls: 'is-passed', icon: '✓', label: 'Passed with a note' };
+function verdictMeta(summary: Summary, t: Translate): { cls: string; icon: string; label: string } {
+  if (summary.failed > 0) {
+    return { cls: 'is-failed', icon: '✕', label: t('verdict.eyebrow.failed') };
   }
-  return { cls: 'is-passed', icon: '✓', label: 'All clear' };
+  if (summary.passed === 0) {
+    return { cls: 'is-skipped', icon: '–', label: t('verdict.eyebrow.nothing') };
+  }
+  if (summary.flaky > 0 || summary.crashed > 0 || summary.skipped > 0) {
+    return { cls: 'is-passed', icon: '✓', label: t('verdict.eyebrow.note') };
+  }
+  return { cls: 'is-passed', icon: '✓', label: t('verdict.eyebrow.clear') };
 }
 
-function verdictSummarySentence(manifest: Manifest, summary: Summary): string {
+function verdictSummarySentence(manifest: Manifest, summary: Summary, i18n: I18n): string {
+  const { t } = i18n;
   const parts: string[] = [];
   if (summary.failed > 0) {
     const failedCampaigns = manifest.campaigns
       .map((c) => ({
         name: c.name,
-        count: c.suites.flatMap((s) => s.tests).filter((t) => t.status === 'failed').length,
+        count: c.suites.flatMap((s) => s.tests).filter((tItem) => tItem.status === 'failed').length,
       }))
       .filter((c) => c.count > 0);
     if (failedCampaigns.length === 1 && failedCampaigns[0]) {
-      parts.push(`All failures are in ${failedCampaigns[0].name}.`);
+      parts.push(t('verdict.summary.failedOneCampaign', { campaign: failedCampaigns[0].name }));
     } else if (failedCampaigns.length > 1) {
       const names = failedCampaigns.map((c) => `${c.name} (${String(c.count)})`);
-      const last = names.pop();
-      parts.push(`Failures are in ${names.join(', ')} and ${String(last)}.`);
+      const campaigns = new Intl.ListFormat(i18n.locale, {
+        style: 'long',
+        type: 'conjunction',
+      }).format(names);
+      parts.push(t('verdict.summary.failedManyCampaigns', { campaigns }));
     }
-    if (summary.passed > 0) parts.push(`${plural(summary.passed, 'other test')} passed.`);
-    if (summary.skipped > 0) parts.push(`${String(summary.skipped)} skipped.`);
+    if (summary.passed > 0) {
+      parts.push(t('verdict.summary.otherPassed', { count: summary.passed }));
+    }
+    if (summary.skipped > 0) {
+      parts.push(t('verdict.summary.skippedCount', { count: summary.skipped }));
+    }
   } else if (summary.passed > 0) {
     const notes: string[] = [];
     if (summary.flaky > 0) {
-      notes.push(`${plural(summary.flaky, 'test')} passed on a second attempt (flaky)`);
+      notes.push(t('verdict.summary.noteFlaky', { count: summary.flaky }));
     }
     if (summary.crashed > 0) {
-      notes.push(`the browser crashed in ${plural(summary.crashed, 'test')} (not an app bug)`);
+      notes.push(t('verdict.summary.noteCrash', { count: summary.crashed }));
     }
     const pureWarned = testsOf(manifest).filter(
-      (t) => t.status === 'passed' && !t.flaky && !hasCrash(t) && (t.warnings?.length ?? 0) > 0,
+      (tItem) =>
+        tItem.status === 'passed' &&
+        !tItem.flaky &&
+        !hasCrash(tItem) &&
+        (tItem.warnings?.length ?? 0) > 0,
     ).length;
     if (pureWarned > 0) {
-      const other = notes.length > 0 ? 'other ' : '';
       notes.push(
-        `${String(pureWarned)} ${other}${pureWarned === 1 ? 'test' : 'tests'} logged a warning`,
+        t('verdict.summary.noteWarned', {
+          count: pureWarned,
+          other: notes.length > 0 ? 'yes' : 'no',
+        }),
       );
     }
     if (notes.length > 0) {
-      const joined =
-        notes.length === 1 ? notes[0] : `${notes.slice(0, -1).join(', ')} and ${notes.at(-1)}`;
-      parts.push(`${String(joined).charAt(0).toUpperCase()}${String(joined).slice(1)}.`);
+      parts.push(...notes);
     } else if (summary.skipped === 0) {
-      parts.push('No failures, retries, or warnings.');
+      parts.push(t('verdict.summary.allClear'));
     }
   }
   return parts.join(' ');
 }
 
-function meterLine(summary: Summary): string {
+function meterLine(summary: Summary, t: Translate): string {
   const items: string[] = [];
-  if (summary.passed > 0) items.push(`${String(summary.passed)} passed`);
-  if (summary.skipped > 0) items.push(`${String(summary.skipped)} skipped`);
-  if (summary.failed > 0) items.push(`${String(summary.failed)} failed`);
+  if (summary.passed > 0) items.push(t('verdict.meter.passed', { count: summary.passed }));
+  if (summary.skipped > 0) items.push(t('verdict.meter.skipped', { count: summary.skipped }));
+  if (summary.failed > 0) items.push(t('verdict.meter.failed', { count: summary.failed }));
   return items.join(' · ');
 }
 
@@ -1634,58 +1779,77 @@ interface Comparison {
 }
 
 /** None of what is counted here is good news when there is more of it. */
-const change = (by: number, label: string): Comparison['changes'] =>
+const change = (
+  by: number,
+  key:
+    | 'delta.change.failed'
+    | 'delta.change.skipped'
+    | 'delta.change.flaky'
+    | 'delta.change.crash'
+    | 'delta.change.warned',
+  t: Translate,
+): Comparison['changes'] =>
   by === 0
     ? []
     : [
         {
           tone: by > 0 ? 'worse' : 'better',
-          text: `${by > 0 ? '+' : '−'}${String(Math.abs(by))} ${label}`,
+          text: t(key, { dir: by > 0 ? 'more' : 'fewer', count: Math.abs(by) }),
         },
       ];
 
-const said = (now: number, before: number, what: string): string[] =>
+const said = (
+  now: number,
+  before: number,
+  key: 'delta.said.failure' | 'delta.said.skipped',
+  t: Translate,
+): string[] =>
   now === before
     ? []
     : [
-        `${plural(Math.abs(now - before), `${now > before ? 'more' : 'fewer'} ${what}`)} (was ${String(before)}, now ${String(now)})`,
+        t(key, {
+          dir: now > before ? 'more' : 'fewer',
+          count: Math.abs(now - before),
+          before,
+          now,
+        }),
       ];
 
-function compareRuns(current: RunEntry, previous: RunEntry): Comparison {
+function compareRuns(current: RunEntry, previous: RunEntry, t: Translate): Comparison {
   const cur = current.summary;
   const prev = previous.summary;
   const durDiff =
     current.duration_s !== null && previous.duration_s !== null
       ? current.duration_s - previous.duration_s
       : null;
-  const speedNote =
+  const speed =
     durDiff === null || Math.abs(durDiff) < 0.5
       ? ''
       : durDiff < 0
-        ? ` (${duration(-durDiff)} faster)`
-        : ` (${duration(durDiff)} slower)`;
+        ? t('delta.speed.faster', { duration: fmtDuration(-durDiff, t) })
+        : t('delta.speed.slower', { duration: fmtDuration(durDiff, t) });
 
   const results = [
-    ...change(cur.failed - prev.failed, 'failed'),
-    ...change(cur.skipped - prev.skipped, 'skipped'),
+    ...change(cur.failed - prev.failed, 'delta.change.failed', t),
+    ...change(cur.skipped - prev.skipped, 'delta.change.skipped', t),
   ];
   const signals = [
-    ...change(cur.flaky - prev.flaky, 'flaky'),
-    ...change(cur.crashed - prev.crashed, 'crash'),
-    ...change(cur.warned - prev.warned, 'warned'),
+    ...change(cur.flaky - prev.flaky, 'delta.change.flaky', t),
+    ...change(cur.crashed - prev.crashed, 'delta.change.crash', t),
+    ...change(cur.warned - prev.warned, 'delta.change.warned', t),
   ];
   // The failures come first: they set the tone when several things changed.
   const [main] = results;
   if (main) {
     const details = [
-      ...said(cur.failed, prev.failed, 'failure'),
-      ...said(cur.skipped, prev.skipped, 'skipped test'),
+      ...said(cur.failed, prev.failed, 'delta.said.failure', t),
+      ...said(cur.skipped, prev.skipped, 'delta.said.skipped', t),
       ...signals.map(({ text }) => text),
     ];
     return {
       tone: main.tone,
-      headline: main.tone === 'worse' ? 'Worse than previous run' : 'Better than previous run',
-      detail: `${details.join(', ')}${speedNote}.`,
+      headline: main.tone === 'worse' ? t('delta.worse') : t('delta.better'),
+      detail: t('delta.detail.main', { details: details.join(', '), speed }),
       changes: [...results, ...signals],
     };
   }
@@ -1693,16 +1857,26 @@ function compareRuns(current: RunEntry, previous: RunEntry): Comparison {
     const worse = signals.some(({ tone }) => tone === 'worse');
     return {
       tone: worse ? 'worse' : 'better',
-      headline: worse ? 'Slightly worse than previous run' : 'Slightly better than previous run',
-      detail: `Same failures (${String(cur.failed)}), ${signals.map(({ text }) => text).join(', ')}${speedNote}.`,
+      headline: worse ? t('delta.slightlyWorse') : t('delta.slightlyBetter'),
+      detail: t('delta.detail.signals', {
+        failed: cur.failed,
+        signals: signals.map(({ text }) => text).join(', '),
+        speed,
+      }),
       changes: signals,
     };
   }
   return {
     tone: 'same',
-    headline: 'Same as previous run',
-    detail: `Still ${String(cur.failed)} failed, ${String(cur.passed)} passed${cur.skipped > 0 ? `, ${String(cur.skipped)} skipped` : ''}${speedNote}.`,
-    changes: [{ tone: 'same', text: 'Same' }],
+    headline: t('delta.same'),
+    detail: t('delta.detail.same', {
+      failed: cur.failed,
+      passed: cur.passed,
+      hasSkipped: cur.skipped > 0 ? 'yes' : 'no',
+      skipped: cur.skipped,
+      speed,
+    }),
+    changes: [{ tone: 'same', text: t('delta.sameBadge') }],
   };
 }
 
@@ -1710,6 +1884,7 @@ function comparisonLine(
   manifest: Manifest,
   summary: Summary,
   runs: readonly RunEntry[],
+  t: Translate,
 ): Html | null {
   if (runs.length < 2) return null;
   const index = runs.findIndex((entry) => entry.run_id === manifest.run.run_id);
@@ -1722,103 +1897,101 @@ function comparisonLine(
   const previous = index >= 0 ? runs[index + 1] : undefined;
   if (previous === undefined) {
     return html`<p class="delta is-same">
-      Oldest run in history — no earlier run to compare.
-      <a href="#history">See all ${runs.length} runs</a>
+      ${t('delta.oldest')}
+      <a href="#history">${t('delta.seeAllRuns', { count: runs.length })}</a>
     </p>`;
   }
-  const cmp = compareRuns(current, previous);
+  const cmp = compareRuns(current, previous, t);
   const arrow = cmp.tone === 'better' ? '▲' : cmp.tone === 'worse' ? '▼' : '●';
   return html`<p class="delta is-${cmp.tone}">
     <span class="ic" aria-hidden="true">${arrow}</span
     ><strong>${cmp.headline}:</strong> ${cmp.detail}
-    <a href="#history">Compare ${runs.length} runs</a>
+    <a href="#history">${t('delta.compareRuns', { count: runs.length })}</a>
   </p>`;
 }
 
-function environmentLine(manifest: Manifest): string {
+function environmentLine(manifest: Manifest, t: Translate): string {
   const { adapter, browser, workers, headless } = manifest.run;
   const parts = [
-    browser === null ? null : adapter === null ? browser : `${browser} via ${adapter}`,
-    workers === null ? null : plural(workers, 'worker'),
-    headless === null ? null : headless ? 'headless' : 'with a window',
+    browser === null ? null : adapter === null ? browser : t('footer.envVia', { browser, adapter }),
+    workers === null ? null : t('footer.envWorkers', { count: workers }),
+    headless === null ? null : headless ? t('footer.envHeadless') : t('footer.envWindowed'),
   ].filter((part): part is string => part !== null);
-  return parts.length === 0 ? '' : `Ran in ${parts.join(', ')}.`;
+  return parts.length === 0 ? '' : t('footer.ranIn', { env: parts.join(', ') });
 }
 
-const history = ({ runs, flaky, manifest, root }: PageOptions): Html | null =>
-  runs.length < 2
-    ? null
-    : html`<section id="history" class="history">
-        <div class="block-head">
-          <h2>Last ${runs.length} runs</h2>
-        </div>
-        <div class="scroll" tabindex="0" role="region" aria-label="Last runs">
-          <table>
-            <thead>
-              <tr>
-                <th>Run (UTC)</th>
-                <th>vs previous</th>
-                <th>Result</th>
-                <th class="n">Failed</th>
-                <th class="n">Passed</th>
-                <th class="n">Skipped</th>
-                <th class="n">Flaky</th>
-                <th class="n">Crash</th>
-                <th class="n">Warnings</th>
-                <th class="n">Duration</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${runs.map((run, i) => {
-                const prev = runs[i + 1];
-                const cmp = prev ? compareRuns(run, prev) : null;
-                const isCurrent = run.run_id === manifest.run.run_id;
-                return html`<tr ${isCurrent ? raw('aria-current="true"') : null}>
-                  <th scope="row">
-                    <a href="${root}runs/${run.run_id}/index.html"
-                      >${run.started_at === null ? run.run_id : utc(run.started_at)}</a
-                    >${isCurrent ? html` <span class="here">Viewing</span>` : null}
-                  </th>
-                  <td>
-                    ${
-                      cmp === null
-                        ? html`<span class="muted">Baseline</span>`
-                        : cmp.changes.map(
-                            ({ tone, text }) => html`<span class="trend is-${tone}">${text}</span>`,
-                          )
-                    }
-                  </td>
-                  <td>${bar(run.summary)}</td>
-                  <td class="n${run.summary.failed > 0 ? ' num-failed' : ''}">
-                    ${run.summary.failed}
-                  </td>
-                  <td class="n num-passed">${run.summary.passed}</td>
-                  <td class="n">${run.summary.skipped}</td>
-                  <td class="n">${run.summary.flaky}</td>
-                  <td class="n">${run.summary.crashed}</td>
-                  <td class="n">${run.summary.warned}</td>
-                  <td class="n">${duration(run.duration_s)}</td>
-                </tr>`;
-              })}
-            </tbody>
-          </table>
-        </div>
-        ${
-          flaky.length === 0
-            ? html`<p class="muted">No test was flaky in these runs.</p>`
-            : html`<h3 class="subhead">Recurring flaky tests</h3>
-                <ol class="flaky-list">
-                  ${flaky.map(
-                    (entry) =>
-                      html`<li>
-                        <span class="name">${nameOf(entry)}</span>
-                        <span class="muted">${entry.campaign} › ${entry.suite}</span>
-                        <span>Flaky in ${entry.flaky} of ${plural(entry.runs, 'run')}</span>
-                      </li>`,
-                  )}
-                </ol>`
-        }
-      </section>`;
+const history = ({ runs, flaky, manifest, root }: PageOptions, t: Translate): Html | null => {
+  if (runs.length < 2) return null;
+  return html`<section id="history" class="history">
+    <div class="block-head">
+      <h2>${t('history.title', { count: runs.length })}</h2>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="${t('history.tableLabel')}">
+      <table>
+        <thead>
+          <tr>
+            <th>${t('history.col.run')}</th>
+            <th>${t('history.col.vsPrevious')}</th>
+            <th>${t('history.col.result')}</th>
+            <th class="n">${t('history.col.failed')}</th>
+            <th class="n">${t('history.col.passed')}</th>
+            <th class="n">${t('history.col.skipped')}</th>
+            <th class="n">${t('history.col.flaky')}</th>
+            <th class="n">${t('history.col.crash')}</th>
+            <th class="n">${t('history.col.warnings')}</th>
+            <th class="n">${t('history.col.duration')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${runs.map((run, i) => {
+            const prev = runs[i + 1];
+            const cmp = prev ? compareRuns(run, prev, t) : null;
+            const isCurrent = run.run_id === manifest.run.run_id;
+            return html`<tr ${isCurrent ? raw('aria-current="true"') : null}>
+              <th scope="row">
+                <a href="${root}runs/${run.run_id}/index.html"
+                  >${run.started_at === null ? run.run_id : fmtUtc(run.started_at, t)}</a
+                >${isCurrent ? html` <span class="here">${t('history.viewing')}</span>` : null}
+              </th>
+              <td>
+                ${
+                  cmp === null
+                    ? html`<span class="muted">${t('history.baseline')}</span>`
+                    : cmp.changes.map(
+                        ({ tone, text }) => html`<span class="trend is-${tone}">${text}</span>`,
+                      )
+                }
+              </td>
+              <td>${bar(run.summary, t)}</td>
+              <td class="n${run.summary.failed > 0 ? ' num-failed' : ''}">${run.summary.failed}</td>
+              <td class="n num-passed">${run.summary.passed}</td>
+              <td class="n">${run.summary.skipped}</td>
+              <td class="n">${run.summary.flaky}</td>
+              <td class="n">${run.summary.crashed}</td>
+              <td class="n">${run.summary.warned}</td>
+              <td class="n">${fmtDuration(run.duration_s, t)}</td>
+            </tr>`;
+          })}
+        </tbody>
+      </table>
+    </div>
+    ${
+      flaky.length === 0
+        ? html`<p class="muted">${t('history.noFlaky')}</p>`
+        : html`<h3 class="subhead">${t('history.recurringFlaky')}</h3>
+            <ol class="flaky-list">
+              ${flaky.map(
+                (entry) =>
+                  html`<li>
+                    <span class="name">${nameOf(entry, t)}</span>
+                    <span class="muted">${entry.campaign} › ${entry.suite}</span>
+                    <span>${t('history.flakyIn', { flaky: entry.flaky, runs: entry.runs })}</span>
+                  </li>`,
+              )}
+            </ol>`
+    }
+  </section>`;
+};
 
 /**
  * Runs before anything is drawn. The page is written with its defaults: when the address or a kept choice asks for
@@ -1854,22 +2027,25 @@ function favicon(cls: string, theme: ResolvedTheme): string {
 }
 
 export function renderPage(options: PageOptions): string {
-  const { manifest, theme, root, runs, script, fingerprints } = options;
+  const { manifest, theme, root, runs, script, fingerprints, i18n = defaultI18n } = options;
+  const { t } = i18n;
   const { run } = manifest;
   const summary = summarize(manifest);
   const latest = runs[0];
-  const meta = verdictMeta(summary);
-  const subSentence = verdictSummarySentence(manifest, summary);
-  const env = environmentLine(manifest);
-  const when = `${utc(run.started_at)} · ${duration(run.duration_s)}`;
+  const meta = verdictMeta(summary, t);
+  const subSentence = verdictSummarySentence(manifest, summary, i18n);
+  const env = environmentLine(manifest, t);
+  const when = `${fmtUtc(run.started_at, t)} · ${fmtDuration(run.duration_s, t)}`;
+  const rawJsonHref = `${root}runs/${run.run_id}/data.json`;
+  const rawJsonLabel = t('verdict.rawJson');
 
   return html`<!doctype html>
-    <html lang="en">
+    <html lang="${i18n.locale}">
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <title>${verdict(summary)} · ${theme.title}</title>
+        <title>${verdict(summary, t)} · ${theme.title}</title>
         <meta name="description" content="${subSentence}" />
         <meta name="theme-color" content="${theme.light.surface}" />
         <link rel="icon" href="${favicon(meta.cls, theme)}" />
@@ -1881,15 +2057,15 @@ export function renderPage(options: PageOptions): string {
         </style>
       </head>
       <body>
-        <a class="skip-link" href="#content">Skip to the results</a>
+        <a class="skip-link" href="#content">${t('nav.skipToResults')}</a>
         <header class="top">
           <div class="top-inner">
             <p class="current-view" data-current-view></p>
             <div class="nav-panel" id="nav-panel">
-              ${navTabs(manifest)}
+              ${navTabs(manifest, t)}
               <div class="top-meta">
                 <span class="run-when">${when}</span>
-                ${runs.length >= 2 ? html`<a class="top-link" href="#history">History</a>` : null}
+                ${runs.length >= 2 ? html`<a class="top-link" href="#history">${t('nav.history')}</a>` : null}
               </div>
             </div>
             <div class="top-tools js-only">
@@ -1897,14 +2073,14 @@ export function renderPage(options: PageOptions): string {
                 type="button"
                 class="icon-btn layout-btn"
                 data-layout-toggle
-                aria-label="Switch to split view"
+                aria-label="${t('nav.switchToSplit')}"
               ></button>
               <button
                 type="button"
                 class="icon-btn theme"
                 data-theme-toggle
-                aria-label="Switch theme"
-                title="Switch theme"
+                aria-label="${t('nav.switchTheme')}"
+                title="${t('nav.switchTheme')}"
               ></button>
               <button
                 type="button"
@@ -1912,7 +2088,7 @@ export function renderPage(options: PageOptions): string {
                 data-menu-toggle
                 aria-controls="nav-panel"
                 aria-expanded="false"
-                aria-label="Menu"
+                aria-label="${t('nav.menu')}"
               ></button>
             </div>
           </div>
@@ -1923,7 +2099,7 @@ export function renderPage(options: PageOptions): string {
             latest === undefined || latest.run_id === run.run_id
               ? null
               : html`<p class="older">
-                  This is an older run. <a href="${root}index.html">See the latest one</a>
+                  ${t('banner.olderRun')} <a href="${root}index.html">${t('banner.seeLatest')}</a>
                 </p>`
           }
           <section class="verdict ${meta.cls}" aria-labelledby="run-verdict">
@@ -1932,25 +2108,26 @@ export function renderPage(options: PageOptions): string {
               <p class="eyebrow ${meta.cls}">
                 <span class="ic" aria-hidden="true">${meta.icon}</span>${meta.label}
               </p>
-              <h1 id="run-verdict">${verdict(summary)}</h1>
+              <h1 id="run-verdict">${verdict(summary, t)}</h1>
               ${subSentence ? html`<p class="verdict-sub">${subSentence}</p>` : null}
-              ${comparisonLine(manifest, summary, runs)}
+              ${comparisonLine(manifest, summary, runs, t)}
             </div>
             <div class="verdict-stats">
               ${
                 summary.total === 0
                   ? null
-                  : html`${bar(summary)} <span class="meter-text">${meterLine(summary)}</span>`
+                  : html`${bar(summary, t)}
+                      <span class="meter-text">${meterLine(summary, t)}</span>`
               }
-              <a class="raw-json" href="${root}runs/${run.run_id}/data.json">Raw JSON</a>
+              <a class="raw-json" href="${rawJsonHref}">${rawJsonLabel}</a>
             </div>
           </section>
-          ${testSections(manifest, summary, root, fingerprints)} ${history(options)}
+          ${testSections(manifest, summary, root, t, fingerprints)} ${history(options, t)}
         </main>
         <footer>
           <div class="foot-meta">
-            <p>${env ? html`${env} ` : null}Run ${run.run_id}.</p>
-            ${runs.length < 2 ? null : html`<a href="${root}reports.json">All runs</a>`}
+            <p>${env ? html`${env} ` : null}${t('footer.runId', { id: run.run_id })}</p>
+            ${runs.length < 2 ? null : html`<a href="${root}reports.json">${t('footer.allRuns')}</a>`}
           </div>
         </footer>
         <script type="module">

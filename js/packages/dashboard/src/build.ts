@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { clientScriptWithI18n, defaultI18n } from './i18n.ts';
 import { type Manifest, ManifestError, parseManifest, summarize } from './manifest.ts';
 import { type FlakyEntry, renderPage, type RunEntry } from './page.ts';
 import { FINGERPRINT_BYTES, pngFingerprint } from './similarity.ts';
@@ -323,7 +324,12 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
   if (read.length + byId.size === 0)
     throw new Error(`No manifest in: ${[...inputs, output].join(', ')}`);
 
-  const script = await readFile(new URL('./client/main.js', import.meta.url), 'utf8');
+  const i18n = defaultI18n;
+  const [icuScript, clientScript] = await Promise.all([
+    readFile(new URL('./icu.js', import.meta.url), 'utf8'),
+    readFile(new URL('./client/main.js', import.meta.url), 'utf8'),
+  ]);
+  const script = clientScriptWithI18n(icuScript, clientScript, i18n);
 
   // From here, the folder is a dashboard, even if the build is interrupted.
   await mkdir(join(output, 'runs'), { recursive: true });
@@ -360,6 +366,7 @@ export async function buildDashboard(options: BuildOptions): Promise<BuildResult
         script,
         fingerprints,
         note: options.note,
+        i18n,
       });
     return { runs, page };
   };

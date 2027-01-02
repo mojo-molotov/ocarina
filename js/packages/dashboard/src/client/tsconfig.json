@@ -3,11 +3,11 @@
   "compilerOptions": {
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": [],
-    "rootDir": ".",
-    "outDir": "../../dist/client",
+    "rootDir": "..",
+    "outDir": "../../dist",
     "declaration": false,
     "moduleDetection": "force"
   },
-  "include": ["."],
+  "include": ["./main.ts", "./i18n.d.ts"],
   "exclude": []
 }
