@@ -715,11 +715,12 @@ export function clientScriptWithI18n(
   clientMainJs: string,
   i18n: I18n,
 ): string {
+  // Escape `<` so no translation string (e.g. `</SCRIPT>` or `<!--`) can close the inline <script>.
   const payload = JSON.stringify({
     locale: i18n.locale,
     dir: i18n.dir,
     messages: clientMessagesOf(clientMainJs, i18n.messages),
-  });
+  }).replaceAll('<', String.raw`\u003c`);
   const prelude = `${inlineModule(icuRuntimeJs)}
 const ocarinaI18n = (() => {
   const { locale, dir, messages } = ${payload};

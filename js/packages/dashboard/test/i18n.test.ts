@@ -354,7 +354,7 @@ describe('i18n catalog and strict validation', () => {
     assert.match(formatLocaleReport(okCheck), /fr\.json: OK \(locale "fr", direction: ltr/);
   });
 
-  it('embeds only client-referenced keys into the browser runtime script', async () => {
+  it('embeds only client-referenced keys into the browser runtime script and escapes script tags', async () => {
     const icuJs = await readFile(new URL('../dist/icu.js', import.meta.url), 'utf8');
     const clientJs = await readFile(new URL('../dist/client/main.js', import.meta.url), 'utf8');
     const bundled = clientScriptWithI18n(icuJs, clientJs, defaultI18n);
@@ -362,6 +362,14 @@ describe('i18n catalog and strict validation', () => {
     assert.match(bundled, /"timeline\.slow\.showAll":/);
     assert.doesNotMatch(bundled, /"banner\.olderRun":/);
     assert.doesNotMatch(bundled, /"history\.recurringFlaky":/);
+
+    const xssI18n = createI18n('en', {
+      ...EN_CATALOG,
+      'filters.scope.showMatching': 'Show </SCRIPT><img src=x>',
+    });
+    const safeBundled = clientScriptWithI18n(icuJs, clientJs, xssI18n);
+    assert.doesNotMatch(safeBundled, /<\/script/i);
+    assert.match(safeBundled, /\\u003c\/SCRIPT>/);
   });
 
   it('renders an English page with lang, dir, Intl units, and no unresolved placeholders', () => {
