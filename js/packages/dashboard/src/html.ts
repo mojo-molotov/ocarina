@@ -49,6 +49,3 @@ export function duration(seconds: number | null): string {
 
 export const seconds = (from: string, to: string): number =>
   (Date.parse(to) - Date.parse(from)) / 1000;
-
-export const plural = (count: number, one: string, many = `${one}s`): string =>
-  `${String(count)} ${count === 1 ? one : many}`;

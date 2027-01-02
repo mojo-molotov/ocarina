@@ -309,10 +309,10 @@ describe('page', () => {
     const page = await read('index.html');
     assert.match(page, /\.history>\.pager\{padding-top:0;margin-top:-4px\}/);
     assert.match(page, /TOP_SLOW = 5/);
-    assert.match(page, /Show all \$\{String\(ordered\.length\)\} tests/);
+    assert.match(page, /Show all \{count\} tests/);
     assert.match(page, /Show matching tests/);
-    assert.match(page, /All tests across last \$\{String\(parsed\.length\)\} runs · not filtered/);
-    assert.match(page, /Did not run · /);
+    assert.match(page, /All tests across last \{count\} runs · not filtered/);
+    assert.match(page, /Did not run · \{where\}/);
   });
 
   it('says what the test was doing on the screenshot that stands for it', async () => {

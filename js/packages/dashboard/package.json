@@ -29,7 +29,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p src/client/tsconfig.json",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p src/client/tsconfig.json && node -e \"fs.cpSync('src/locales','dist/locales',{recursive:true})\"",
     "pretest": "npm run build",
     "test": "tsc -p test/tsconfig.json && node --test \"test/*.test.ts\""
   }
