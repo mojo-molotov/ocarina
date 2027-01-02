@@ -7,11 +7,14 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { buildDashboard } from '../dist/index.js';
 import {
+  checkLocale,
   clientScriptWithI18n,
   createI18n,
   defaultI18n,
   directionOf,
   EN_CATALOG,
+  formatLocaleReport,
+  inspectCatalog,
   LocaleError,
   type MessageKey,
   resolveLocale,
@@ -221,12 +224,15 @@ describe('i18n catalog and strict validation', () => {
     assert.deepEqual(warnings, []);
   });
 
-  it('detects text direction for LTR and RTL locales', () => {
+  it('detects text direction automatically and supports manual rtl override', () => {
     assert.equal(directionOf('en'), 'ltr');
     assert.equal(directionOf('fr'), 'ltr');
     assert.equal(directionOf('ar'), 'rtl');
     assert.equal(directionOf('he'), 'rtl');
     assert.equal(directionOf('fa'), 'rtl');
+    assert.equal(directionOf('en', true), 'rtl');
+    assert.equal(directionOf('fr', true), 'rtl');
+    assert.equal(directionOf('ar', false), 'ltr');
   });
 
   it('rejects invalid shapes, nested objects, empty strings, and partial catalogs', () => {
@@ -263,13 +269,22 @@ describe('i18n catalog and strict validation', () => {
     assert.throws(
       () => validateCatalog('en', partial, 'partial.json'),
       (err: unknown) =>
-        err instanceof LocaleError && /missing required key "nav\.graphs"/.test(err.message),
+        err instanceof LocaleError &&
+        /\[Missing keys\] \(1\)/.test(err.message) &&
+        /key "nav\.graphs": missing required key/.test(err.message),
     );
+
+    // Empty object aggregates missing keys cleanly with prefix summary.
+    const emptyReport = formatLocaleReport(inspectCatalog('en', {}, 'empty.json'));
+    assert.match(emptyReport, /\[Missing keys\]/);
+    assert.match(emptyReport, /more missing keys/);
   });
 
-  it('rejects unknown/missing variables, bad select branches, and missing plural categories', () => {
-    const broken: Record<string, string> = {
+  it('aggregates errors across all categories in a single report and suggests typo fixes', () => {
+    const broken: Record<string, unknown> = {
       ...EN_CATALOG,
+      verdict: { nested: true },
+      'nav.test': 'typo key',
       // Unknown variable + missing required variable
       'verdict.title.failed':
         '{failed, plural, one {# test failed out of {totaux}} other {# tests failed out of {totaux}}}',
@@ -280,10 +295,20 @@ describe('i18n catalog and strict validation', () => {
       // Invalid ICU syntax
       'nav.tests': 'Tests {unclosed',
     };
+    delete broken['nav.graphs'];
     assert.throws(
       () => validateCatalog('en', broken, 'broken.json'),
       (err: unknown) =>
         err instanceof LocaleError &&
+        err.issues.length >= 8 &&
+        /\[Format & structure\]/.test(err.message) &&
+        /\[Missing keys\]/.test(err.message) &&
+        /\[ICU syntax\]/.test(err.message) &&
+        /\[Variables\]/.test(err.message) &&
+        /\[Select branches\]/.test(err.message) &&
+        /\[Plural categories\]/.test(err.message) &&
+        /\[Unknown keys \(warnings\)\]/.test(err.message) &&
+        /did you mean "nav\.tests"\?/.test(err.message) &&
         /unknown variable "\{totaux\}" \(allowed: \{failed\}, \{total\}\)/.test(err.message) &&
         /missing required variable "\{total\}"/.test(err.message) &&
         /select "hasText" has unknown branch "oui" \(allowed: other, yes\)/.test(err.message) &&
@@ -305,12 +330,11 @@ describe('i18n catalog and strict validation', () => {
       () => validateCatalog('pl', EN_CATALOG, 'pl.json'),
       (err: unknown) =>
         err instanceof LocaleError &&
-        /missing required category "few" for locale "pl"/.test(err.message) &&
-        /missing required category "many" for locale "pl"/.test(err.message),
+        /missing required categories "few", "many" for locale "pl"/.test(err.message),
     );
   });
 
-  it('warns on unknown keys when everything else is valid, and rejects bad locale tags', () => {
+  it('warns on unknown keys when everything else is valid, and rejects bad locale tags', async () => {
     const warnings: string[] = [];
     const i18n = validateCatalog(
       'en',
@@ -325,6 +349,11 @@ describe('i18n catalog and strict validation', () => {
       () => validateCatalog('not_a_locale_tag!!!', EN_CATALOG, 'bad.json'),
       (err: unknown) => err instanceof LocaleError && /invalid BCP 47 locale tag/.test(err.message),
     );
+
+    const okCheck = await checkLocale('fr');
+    assert.equal(okCheck.errors.length, 0);
+    assert.equal(okCheck.dir, 'ltr');
+    assert.match(formatLocaleReport(okCheck), /fr\.json: OK \(locale "fr", direction: ltr/);
   });
 
   it('embeds only client-referenced keys into the browser runtime script', async () => {
@@ -427,10 +456,60 @@ describe('build and CLI locale integration', () => {
     assert.match(arHtml, /بيانات JSON/);
     assert.match(arHtml, /\[dir=rtl\] select,\[dir=rtl\] \.tag-btn/);
 
-    // CLI with --locale fr
+    // CLI with --locale fr and forced --rtl true / --rtl false
     const cliOut = join(folder, 'site-cli');
-    await cli(runFile, '--output', cliOut, '--locale', 'fr');
-    assert.match(await readFile(join(cliOut, 'index.html'), 'utf8'), /<html lang="fr" dir="ltr">/);
+    await cli(runFile, '--output', cliOut, '--locale', 'fr', '--rtl', 'true');
+    assert.match(await readFile(join(cliOut, 'index.html'), 'utf8'), /<html lang="fr" dir="rtl">/);
+
+    const arLtrOut = join(folder, 'site-ar-ltr');
+    await buildDashboard({ inputs: [runFile], output: arLtrOut, locale: arFile, rtl: false });
+    assert.match(
+      await readFile(join(arLtrOut, 'index.html'), 'utf8'),
+      /<html lang="ar" dir="ltr">/,
+    );
+
+    // CLI rejects invalid --rtl value
+    await assert.rejects(
+      cli(runFile, '--output', cliOut, '--rtl', 'maybe'),
+      (err: unknown) =>
+        err instanceof Error &&
+        'stderr' in err &&
+        /--rtl must be true or false/.test(String((err as { stderr: unknown }).stderr)),
+    );
+
+    // CLI --check-locale validates without building
+    const okCli = await cli('--check-locale', 'fr');
+    assert.match(okCli.stdout, /fr\.json: OK \(locale "fr", direction: ltr/);
+
+    const forcedCheck = await cli('--check-locale', arFile, '--rtl', 'false');
+    assert.match(forcedCheck.stdout, /OK \(locale "ar", direction: ltr \(forced\)/);
+
+    const brokenFile = join(folder, 'broken.json');
+    const brokenObj: Record<string, unknown> = {
+      ...EN_CATALOG,
+      'nav.test': 'typo',
+      'verdict.title.failed': '{failed, plural, one {# {bad}} other {# {bad}}}',
+    };
+    delete brokenObj['nav.graphs'];
+    await writeFile(brokenFile, JSON.stringify(brokenObj));
+    await assert.rejects(
+      cli('--check-locale', brokenFile),
+      (err: unknown) =>
+        err instanceof Error &&
+        'stderr' in err &&
+        /\[Missing keys\]/.test(String((err as { stderr: unknown }).stderr)) &&
+        /\[Variables\]/.test(String((err as { stderr: unknown }).stderr)) &&
+        /\[Unknown keys \(warnings\)\]/.test(String((err as { stderr: unknown }).stderr)) &&
+        !/at (?:Object|Module|async)/.test(String((err as { stderr: unknown }).stderr)),
+    );
+
+    // CLI --help and -h work and document all locale/RTL options
+    for (const flag of ['--help', '-h']) {
+      const helpRes = await cli(flag);
+      assert.match(helpRes.stdout, /--locale/);
+      assert.match(helpRes.stdout, /--rtl <true\|false>/);
+      assert.match(helpRes.stdout, /--check-locale/);
+    }
 
     // CLI with malformed JSON file fails cleanly without touching output
     const badFile = join(folder, 'it.json');
@@ -441,7 +520,7 @@ describe('build and CLI locale integration', () => {
       (err: unknown) =>
         err instanceof Error &&
         'stderr' in err &&
-        /it\.json is not valid JSON/.test(String((err as { stderr: unknown }).stderr)) &&
+        /not valid JSON/.test(String((err as { stderr: unknown }).stderr)) &&
         !/at (?:Object|Module|async)/.test(String((err as { stderr: unknown }).stderr)),
     );
   });

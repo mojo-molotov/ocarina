@@ -33,6 +33,8 @@ export interface BuildOptions {
   theme?: Theme;
   /** Built-in locale code ("en", "fr"), path to a JSON catalog file, or { locale, messages }. */
   locale?: LocaleInput | undefined;
+  /** Force RTL (`true`) or LTR (`false`). Default: automatic from the locale tag. */
+  rtl?: boolean | undefined;
   /** How many runs to keep. Default: what the site was last built with, or 5. */
   keep?: Limit | undefined;
   /**
@@ -305,7 +307,7 @@ const dataOf = ({ manifest, source }: KeptRun): string =>
 export async function buildDashboard(options: BuildOptions): Promise<BuildResult> {
   const { inputs, output, copyBadges = true, warn = () => undefined } = options;
   const theme = resolveTheme(options.theme);
-  const i18n = await resolveLocale(options.locale, warn);
+  const i18n = await resolveLocale(options.locale, warn, options.rtl);
 
   // Read everything first: a wrong file must not leave half a site.
   const files = (await Promise.all(inputs.map(manifestFiles))).flat();

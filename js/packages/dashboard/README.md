@@ -56,11 +56,17 @@ For any other language, copy `dist/locales/en.json` to a file named after its BC
 npx @ocarina/dashboard .reports/runs --output site --locale it.json
 ```
 
-In code: `buildDashboard({ inputs, output, locale: 'it.json' })` (or `{ locale: 'it', messages }`).
+In code: `buildDashboard({ inputs, output, locale: 'it.json', rtl })` (or `{ locale: 'it', messages, rtl }`).
+
+To validate a translation file without building a site:
+
+```bash
+npx @ocarina/dashboard --check-locale it.json
+```
 
 - **Format:** flat JSON with dotted keys and a small ICU MessageFormat subset: `{name}`, `{n, plural, …}` (with `#`), and `{x, select, …}`.
-- **Strict checks:** the file must be a flat object of non-empty strings providing every key of `en.json`, with matching variables, `select` branches, and all plural categories required by the target language (`Intl.PluralRules`). Any mistake stops the build before writing, listing every error. Unknown keys emit a warning and are ignored.
-- **Formatting & RTL:** `<html lang dir>`, numbers, percentages, durations, lists, and sorting follow the chosen locale via native `Intl`. Only the interface is translated; test names, steps, and error messages stay as recorded by the run.
+- **Strict checks:** the file must be a flat object of non-empty strings providing every key of `en.json`, with matching variables, `select` branches, and all plural categories required by the target language (`Intl.PluralRules`). All errors are aggregated by category and stop the build before writing. Unknown keys emit a warning (with close-match suggestions) and are ignored.
+- **Formatting & RTL:** `<html lang dir>`, numbers, percentages, durations, lists, and sorting follow the chosen locale via native `Intl`. Text direction is automatic by default and can be forced with `--rtl true` / `--rtl false` (or `rtl: true | false` in `buildDashboard`). Only the interface is translated; test names, steps, and error messages stay as recorded by the run.
 
 ## For your own tools
 
