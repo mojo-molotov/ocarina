@@ -2607,17 +2607,31 @@ let drawRuns: (() => void) | null = null;
   drawHistoryPage();
 })();
 
-/** The button names the chosen tags. The number of a tag is what the list would hold with it checked too. */
-function drawTags(countOf: (tag: string) => number): void {
+/**
+ * The button names the chosen tags. With no tag checked, each tag shows its own count under the
+ * current search and status filter. Once at least one tag is checked, checked tags keep their own
+ * count while unchecked tags show the `+N` tests they would add (`+0` muted when already covered).
+ */
+function drawTags(own: ReadonlyMap<string, number>, added: ReadonlyMap<string, number>): void {
   if (!tagButton) return;
-  tagButton.textContent = state.tags.length === 0 ? msg('filters.tagsAny') : state.tags.join(', ');
-  tagButton.classList.toggle('is-on', state.tags.length > 0);
-  tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
+  const hasTags = state.tags.length > 0;
+  tagButton.textContent = hasTags ? state.tags.join(', ') : msg('filters.tagsAny');
+  tagButton.classList.toggle('is-on', hasTags);
+  tagClear?.setAttribute('aria-disabled', String(!hasTags));
   for (const box of tagBoxes) {
     const tag = box.dataset['tag'] ?? '';
-    box.checked = state.tags.includes(tag);
+    const checked = state.tags.includes(tag);
+    box.checked = checked;
     const count = box.closest('.tag-option')?.querySelector('.tag-n');
-    if (count) count.textContent = fmt.number(countOf(tag));
+    if (!count) continue;
+    if (!hasTags || checked) {
+      count.textContent = fmt.number(own.get(tag) ?? 0);
+      count.classList.remove('is-zero');
+    } else {
+      const delta = added.get(tag) ?? 0;
+      count.textContent = `+${fmt.number(delta)}`;
+      count.classList.toggle('is-zero', delta === 0);
+    }
   }
 }
 
@@ -2630,8 +2644,8 @@ function show(): void {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
   const visibleTests: TestEntry[] = [];
+  const own = new Map<string, number>();
   const added = new Map<string, number>();
-  let already = 0;
   // What each status would list with this search and these tags. '' is the "All" button.
   const inView = new Map<string, number>();
   for (const test of tests) {
@@ -2643,9 +2657,13 @@ function show(): void {
     const others = found && (state.view === '' || test.views.includes(state.view));
     const chosen = others && tagged;
     const visible = chosen || (others && state.tags.length === 0);
-    // A test that a checked tag already brings is in every number; the others are in those of their tags.
-    if (chosen) already += 1;
-    else if (others) for (const tag of test.tags) added.set(tag, (added.get(tag) ?? 0) + 1);
+    // `own` is each tag's own count under search + status; `added` counts tests not already brought by a checked tag.
+    if (others) {
+      for (const tag of test.tags) {
+        own.set(tag, (own.get(tag) ?? 0) + 1);
+        if (!chosen) added.set(tag, (added.get(tag) ?? 0) + 1);
+      }
+    }
     test.element.hidden = !visible;
     if (visible) visibleTests.push(test);
   }
@@ -2694,7 +2712,7 @@ function show(): void {
           ? msg('filters.searchPlaceholderTimeline')
           : msg('filters.searchPlaceholder');
   }
-  drawTags((tag) => already + (added.get(tag) ?? 0));
+  drawTags(own, added);
   if (sortSelect) sortSelect.value = state.sort;
   // Disabled, not hidden: nothing moves in the bar.
   if (sortSelect) sortSelect.disabled = state.mode === 'timeline' || state.mode === 'graphs';

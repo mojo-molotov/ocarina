@@ -151,7 +151,8 @@ main>*{min-width:0}
 .tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
 .tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
 .tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
-.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums}
+.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.tag-n.is-zero,.tag-option:has(.tag-n.is-zero) .tag-name{color:var(--oc-muted)}
 .tag-option:has(:focus-visible){outline:3px solid var(--oc-accent);outline-offset:-3px}
 .tag-option :focus-visible{outline:none}
 .tag-none{padding:12px 10px;color:var(--oc-ink-soft);font-size:.94rem}
