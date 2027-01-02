@@ -2,7 +2,7 @@
 
 Turns the runs of [Ocarina](https://github.com/mojo-molotov/ocarina) into a static site: results, screenshots, flaky tests, browser crashes, warnings. No server, no dependency.
 
-[Live demos](https://mojo-molotov.github.io/ocarina/demos/) · [What's new in 0.4.1](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#041)
+[Live demos](https://mojo-molotov.github.io/ocarina/demos/) · [What's new in 0.4.2](https://github.com/mojo-molotov/ocarina/blob/main/js/packages/dashboard/CHANGELOG.md#042)
 
 ```bash
 npx @ocarina/dashboard .reports/runs --output site
