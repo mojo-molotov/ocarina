@@ -9,6 +9,7 @@
     python tooling/release.py check-dashboard       is the dashboard ready to go out?
     python tooling/release.py notes-dashboard       the text of its own GitHub release
     python tooling/release.py pin-links FOLDER TAG  make a built book point to a tag
+    python tooling/release.py recover TARGET VER    diagnose a failed GitHub release
 
 Standard library only: the release runs it before anything is installed.
 """
@@ -491,8 +492,135 @@ def tell_error(message: str) -> None:
         print("::error::" + message.replace("%", "%25").replace("\n", "%0A"))
 
 
-def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
-    """Run one command."""
+def local_workflows(root: Path) -> dict[str, str]:
+    """List the workflow blobs in HEAD, relative to ``.github/workflows``."""
+    done = subprocess.run(
+        ["git", "ls-tree", "-r", "HEAD:.github/workflows"],  # noqa: S607
+        cwd=root,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    if done.returncode != 0:
+        return {}
+    blobs: dict[str, str] = {}
+    for line in done.stdout.splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if len(parts) >= 3 and parts[1] == "blob" and path:  # noqa: PLR2004
+            blobs[path] = parts[2]
+    return blobs
+
+
+def main_workflows(repository: str, token: str = "") -> dict[str, str] | None:
+    """Read the workflow blobs on ``main`` from GitHub, or ``None`` on error."""
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repository}/git/trees/"
+        "main:.github/workflows?recursive=1",
+        headers=headers,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+            payload = json.loads(response.read().decode("utf-8"))
+    except OSError, ValueError:
+        return None
+    tree = payload.get("tree")
+    if not isinstance(tree, list):
+        return None
+    return {
+        entry["path"]: entry["sha"]
+        for entry in tree
+        if isinstance(entry, dict)
+        and entry.get("type") == "blob"
+        and isinstance(entry.get("path"), str)
+        and isinstance(entry.get("sha"), str)
+    }
+
+
+def workflow_drift(
+    root: Path, repository: str = REPOSITORY, token: str = ""
+) -> list[str]:
+    """List files under ``.github/workflows`` that differ between HEAD and ``main``."""
+    local = local_workflows(root)
+    remote = main_workflows(repository, token)
+    if not local or remote is None:
+        return []
+    return sorted(
+        path
+        for path in local.keys() | remote.keys()
+        if local.get(path) != remote.get(path)
+    )
+
+
+def recovery(
+    target: str, version: str, run_id: str, sha: str, drifted: list[str]
+) -> list[str]:
+    """Build the manual recovery summary for a failed GitHub release step."""
+    if drifted:
+        files = ", ".join(drifted)
+        intro = (
+            f"**`.github/workflows/` changed on `main` while this run was in "
+            f"progress** ({files}). `GITHUB_TOKEN` cannot hold `workflows: write`, "
+            f"so GitHub refuses to tag `{sha}`. Finish the release manually from "
+            f"this run's `packages` artifact:"
+        )
+    else:
+        intro = "Finish the release manually from this run's `packages` artifact:"
+    if target == "ocarina":
+        commands = [
+            f"git switch --detach {sha}",
+            f"gh run download {run_id} -n packages -D dist",
+            "python tooling/release.py notes > notes.md",
+            (
+                f'gh release create "{version}" dist/python/* --target "{sha}" '
+                f'--title "{version}" --notes-file notes.md'
+            ),
+            "gh workflow run pages.yml",
+            f'python tooling/published.py "{version}" dist',
+            "bash tooling/check-example.sh ocarina-example",
+        ]
+    else:
+        tag = f"{NPM_NAME}@{version}"
+        commands = [
+            f"git switch --detach {sha}",
+            f"gh run download {run_id} -n packages -D dist",
+            "python tooling/published.py dashboard dist",
+            "python tooling/release.py notes-dashboard > notes.md",
+            (
+                f'gh release create "{tag}" dist/npm/* --target "{sha}" '
+                f'--title "{tag}" --notes-file notes.md --latest=false'
+            ),
+            f'bash tooling/check-dashboard.sh "{tag}"',
+        ]
+    return ["### Manual release recovery", "", intro, "", "```sh", *commands, "```"]
+
+
+def report_recovery(root: Path, target: str, version: str) -> None:
+    """Diagnose a failed GitHub release step and write manual recovery steps."""
+    repository = os.environ.get("GITHUB_REPOSITORY", REPOSITORY)
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "<run-id>")
+    sha = os.environ.get("GITHUB_SHA", "<run-sha>")
+    drifted = workflow_drift(root, repository, token)
+    if drifted:
+        tell_error(
+            f".github/workflows/ changed on main while this run was in "
+            f"progress ({', '.join(drifted)}); GITHUB_TOKEN cannot tag a "
+            f"commit whose workflows differ from main (HTTP 403)."
+        )
+    lines = recovery(target, version, run_id, sha, drifted)
+    tell_github({}, lines)
+    print("\n".join(lines))
+
+
+def _parser() -> argparse.ArgumentParser:
+    """Build the command-line parser."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -507,7 +635,15 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
     pin = commands.add_parser("pin-links")
     pin.add_argument("folder", type=Path)
     pin.add_argument("tag")
-    asked = parser.parse_args(arguments)
+    rec = commands.add_parser("recover")
+    rec.add_argument("target", choices=("ocarina", "dashboard"))
+    rec.add_argument("version")
+    return parser
+
+
+def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
+    """Run one command."""
+    asked = _parser().parse_args(arguments)
 
     try:
         match asked.command:
@@ -542,6 +678,8 @@ def main(arguments: list[str] | None = None, root: Path = ROOT) -> int:
             case "pin-links":
                 count = pin_links(asked.folder, asked.tag)
                 print(f"{count} links now point to {asked.tag}.")
+            case "recover":
+                report_recovery(root, asked.target, asked.version)
     except ReleaseError as error:
         tell_error(str(error))
         return 1

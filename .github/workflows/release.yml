@@ -330,43 +330,7 @@ jobs:
         run: |
           python tooling/release.py notes > notes.md
           if ! gh release create "$VERSION" dist/python/* --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md; then
-            local_tree="$(git rev-parse HEAD:.github/workflows 2>/dev/null || true)"
-            main_tree="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main:.github/workflows" --jq .sha 2>/dev/null || true)"
-            drifted="false"
-            diff_files=""
-            if [ -n "$local_tree" ] && [ -n "$main_tree" ] && [ "$local_tree" != "$main_tree" ]; then
-              drifted="true"
-              main_entries="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main:.github/workflows?recursive=1" \
-                --jq '.tree[] | select(.type == "blob") | "\(.path)\t\(.sha)"' 2>/dev/null || true)"
-              if [ -n "$main_entries" ]; then
-                diff_files="$(
-                  comm -3 \
-                    <(git ls-tree -r HEAD:.github/workflows | awk -F'\t' '{split($1, a, " "); print $2 "\t" a[3]}' | sort) \
-                    <(printf '%s\n' "$main_entries" | sort) \
-                    | awk -F'\t' '{print ($1 == "" ? $2 : $1)}' | sort -u | paste -sd ',' - | sed 's/,/, /g'
-                )"
-              fi
-              echo "::error::.github/workflows/ changed on main while this run was in progress (${diff_files:-unknown files}); GITHUB_TOKEN cannot tag a commit whose workflows differ from main (HTTP 403)."
-            fi
-            {
-              echo "### Manual release recovery"
-              echo
-              if [ "$drifted" = "true" ]; then
-                echo "**\`.github/workflows/\` changed on \`main\` while this run was in progress** (${diff_files:-unknown files}). \`GITHUB_TOKEN\` cannot hold \`workflows: write\`, so GitHub refuses to tag \`$GITHUB_SHA\`. Finish the release manually from this run's \`packages\` artifact:"
-              else
-                echo "Finish the release manually from this run's \`packages\` artifact:"
-              fi
-              echo
-              echo '```sh'
-              echo "git switch --detach $GITHUB_SHA"
-              echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
-              echo "python tooling/release.py notes > notes.md"
-              echo "gh release create \"$VERSION\" dist/python/* --target \"$GITHUB_SHA\" --title \"$VERSION\" --notes-file notes.md"
-              echo "gh workflow run pages.yml"
-              echo "python tooling/published.py \"$VERSION\" dist"
-              echo "bash tooling/check-example.sh ocarina-example"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
+            python tooling/release.py recover ocarina "$VERSION"
             exit 1
           fi
 
@@ -396,42 +360,7 @@ jobs:
         run: |
           python tooling/release.py notes-dashboard > notes.md
           if ! gh release create "@ocarina/dashboard@$VERSION" dist/npm/* --target "$GITHUB_SHA" --title "@ocarina/dashboard@$VERSION" --notes-file notes.md --latest=false; then
-            local_tree="$(git rev-parse HEAD:.github/workflows 2>/dev/null || true)"
-            main_tree="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main:.github/workflows" --jq .sha 2>/dev/null || true)"
-            drifted="false"
-            diff_files=""
-            if [ -n "$local_tree" ] && [ -n "$main_tree" ] && [ "$local_tree" != "$main_tree" ]; then
-              drifted="true"
-              main_entries="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main:.github/workflows?recursive=1" \
-                --jq '.tree[] | select(.type == "blob") | "\(.path)\t\(.sha)"' 2>/dev/null || true)"
-              if [ -n "$main_entries" ]; then
-                diff_files="$(
-                  comm -3 \
-                    <(git ls-tree -r HEAD:.github/workflows | awk -F'\t' '{split($1, a, " "); print $2 "\t" a[3]}' | sort) \
-                    <(printf '%s\n' "$main_entries" | sort) \
-                    | awk -F'\t' '{print ($1 == "" ? $2 : $1)}' | sort -u | paste -sd ',' - | sed 's/,/, /g'
-                )"
-              fi
-              echo "::error::.github/workflows/ changed on main while this run was in progress (${diff_files:-unknown files}); GITHUB_TOKEN cannot tag a commit whose workflows differ from main (HTTP 403)."
-            fi
-            {
-              echo "### Manual release recovery"
-              echo
-              if [ "$drifted" = "true" ]; then
-                echo "**\`.github/workflows/\` changed on \`main\` while this run was in progress** (${diff_files:-unknown files}). \`GITHUB_TOKEN\` cannot hold \`workflows: write\`, so GitHub refuses to tag \`$GITHUB_SHA\`. Finish the release manually from this run's \`packages\` artifact:"
-              else
-                echo "Finish the release manually from this run's \`packages\` artifact:"
-              fi
-              echo
-              echo '```sh'
-              echo "git switch --detach $GITHUB_SHA"
-              echo "gh run download $GITHUB_RUN_ID -n packages -D dist"
-              echo "python tooling/published.py dashboard dist"
-              echo "python tooling/release.py notes-dashboard > notes.md"
-              echo "gh release create \"@ocarina/dashboard@$VERSION\" dist/npm/* --target \"$GITHUB_SHA\" --title \"@ocarina/dashboard@$VERSION\" --notes-file notes.md --latest=false"
-              echo "bash tooling/check-dashboard.sh \"@ocarina/dashboard@$VERSION\""
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
+            python tooling/release.py recover dashboard "$VERSION"
             exit 1
           fi
 

@@ -440,3 +440,82 @@ def test_the_source_package_only_takes_what_it_names() -> None:
     assert set(sdist) == {"only-include"}
     assert "uv.lock" not in sdist["only-include"]
     assert [name for name in sdist["only-include"] if not (ROOT / name).exists()] == []
+
+
+def test_workflow_drift_finds_changed_added_and_removed_files(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workflows = repo / ".github/workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "ci.yml").write_text("name: CI\n", "utf-8")
+    (workflows / "release.yml").write_text("name: Release\n", "utf-8")
+    for command in (["add", "."], ["commit", "-q", "-m", "workflows"]):
+        subprocess.run([*GIT, *command], cwd=repo, check=True)
+    local = release.local_workflows(repo)
+    assert set(local) == {"ci.yml", "release.yml"}
+
+    # Identical tree on main: no drift.
+    monkeypatch.setattr(release, "main_workflows", lambda _repo, _tok="": dict(local))
+    assert release.workflow_drift(repo) == []
+
+    # Modified ci.yml, added guard.yml on main, removed release.yml on main.
+    remote = {"ci.yml": "0" * 40, "guard.yml": "1" * 40}
+    monkeypatch.setattr(release, "main_workflows", lambda _repo, _tok="": remote)
+    assert release.workflow_drift(repo) == ["ci.yml", "guard.yml", "release.yml"]
+
+    # Network / API failure fails open.
+    monkeypatch.setattr(release, "main_workflows", lambda _repo, _tok="": None)
+    assert release.workflow_drift(repo) == []
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        ("ocarina", "1.2.0", "gh workflow run pages.yml"),
+        (
+            "dashboard",
+            "0.4.2",
+            'bash tooling/check-dashboard.sh "@ocarina/dashboard@0.4.2"',
+        ),
+    ],
+)
+def test_recover_reports_workflow_drift_and_commands(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    case: tuple[str, str, str],
+) -> None:
+    target, version, expected_cmd = case
+    summary = repo / ".summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setenv("GITHUB_RUN_ID", "53277696380")
+    monkeypatch.setenv("GITHUB_SHA", "c927c05bbde5053c5e8878d68245627345b735f4")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(
+        release, "workflow_drift", lambda _root, _repo, _tok: ["main_ci.yml"]
+    )
+    assert release.main(["recover", target, version], repo) == 0
+    captured = capsys.readouterr()
+    assert "::error::.github/workflows/ changed on main" in captured.out
+    assert "main_ci.yml" in captured.out
+    text = summary.read_text("utf-8")
+    assert "main_ci.yml" in text
+    assert "git switch --detach c927c05bbde5053c5e8878d68245627345b735f4" in text
+    assert "gh run download 53277696380 -n packages -D dist" in text
+    assert expected_cmd in text
+
+
+def test_recover_without_workflow_drift_omits_drift_error(
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    summary = repo / ".summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(release, "workflow_drift", lambda _root, _repo, _tok: [])
+    assert release.main(["recover", "dashboard", "0.4.2"], repo) == 0
+    assert "::error::" not in capsys.readouterr().out
+    text = summary.read_text("utf-8")
+    assert "Finish the release manually" in text
+    assert "changed on `main`" not in text
