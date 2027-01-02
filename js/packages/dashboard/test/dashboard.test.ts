@@ -786,8 +786,12 @@ describe('build', () => {
     assert.doesNotMatch(few, /<input\s+type="search"\s+data-tag-search/);
     const many = await pageWithTags('abcdefghi'.split(''));
     assert.match(many, /<input\s+type="search"\s+data-tag-search/);
-    assert.match(many, /\.tag-n\.is-zero,\.tag-option:has\(\.tag-n\.is-zero\) \.tag-name/);
-    assert.match(many, /count\.textContent = `\+\$\{fmt\.number\(delta\)\}`/);
+    assert.match(many, /<p class="tag-hint" data-tag-hint hidden>\+N = tests added<\/p>/);
+    assert.match(many, /\.tag-n\.is-zero\{color:var\(--oc-muted\)\}/);
+    assert.doesNotMatch(many, /\.tag-option:has\(\.tag-n\.is-zero\) \.tag-name/);
+    assert.match(many, /visual\.textContent = `\+\$\{fmt\.number\(delta\)\}`/);
+    assert.match(many, /filters\.tagsCountAdded/);
+    assert.match(many, /filters\.tagsCountOwn/);
     assert.doesNotMatch(await pageWithTags([]), /<button[^>]*data-tag-toggle/);
   });
 

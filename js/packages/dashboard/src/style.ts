@@ -147,12 +147,13 @@ main>*{min-width:0}
 .tag-find input{width:100%;font-size:.9rem}
 /* It has the focus as soon as the list opens: a thin line is enough, inside the field. */
 .tag-panel [type=search]:focus-visible{border-color:var(--oc-ink-soft);outline:1px solid var(--oc-ink-soft);outline-offset:-2px}
+.tag-hint{margin:2px 0 4px;padding:4px 10px 6px;border-bottom:1px solid var(--oc-border);color:var(--oc-ink-soft);font-size:.8125rem}
 .tag-options{max-height:min(308px,45dvh);overflow-y:auto;overscroll-behavior:contain}
 .tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
 .tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
 .tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
-.tag-n.is-zero,.tag-option:has(.tag-n.is-zero) .tag-name{color:var(--oc-muted)}
+.tag-n.is-zero{color:var(--oc-muted)}
 .tag-option:has(:focus-visible){outline:3px solid var(--oc-accent);outline-offset:-3px}
 .tag-option :focus-visible{outline:none}
 .tag-none{padding:12px 10px;color:var(--oc-ink-soft);font-size:.94rem}

@@ -1466,6 +1466,7 @@ const filters = (manifest: Manifest, summary: Summary, i18n: I18n): Html => {
                       /></label>`
                     : null
                 }
+                <p class="tag-hint" data-tag-hint hidden>${t('filters.tagsDeltaHint')}</p>
                 <div class="tag-options">
                   ${tags.map(
                     (tag) =>
