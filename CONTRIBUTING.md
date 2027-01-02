@@ -99,6 +99,17 @@ A job that still fails after that is a real problem, or a registry that is very 
 
 If a release stops halfway, use GitHub's "Re-run failed jobs" on that same run: it goes on with the very files that were checked, and skips what PyPI and npm already have.
 
+**Do not merge changes to `.github/workflows/release.yml` while a `Release` run is in progress** (for example, while waiting on npm approval). Later jobs in that run can lose write access to GitHub releases (`HTTP 403: Resource not accessible by integration`), even on re-run. If that happens after npm or PyPI is already published, finish the tag and release from the run's `packages` artifact targeting the run's commit:
+
+```sh
+gh run download <run-id> -n packages -D dist
+python tooling/published.py dashboard dist   # or <version> for Ocarina
+gh release create "@ocarina/dashboard@<version>" dist/npm/* \
+  --target <run-sha> --title "@ocarina/dashboard@<version>" \
+  --notes-file notes.md --latest=false
+bash tooling/check-dashboard.sh "@ocarina/dashboard@<version>"
+```
+
 ### A bad release
 
 **Never delete a version**: it breaks the projects that ask for it, and its number can never be used again. Withdraw it, then release a fix. The tag and the GitHub release stay: write a warning at the top of the release, with the version to use instead.
