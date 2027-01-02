@@ -151,7 +151,8 @@ main>*{min-width:0}
 .tag-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:var(--oc-radius);font-size:.94rem;cursor:pointer}
 .tag-option input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--oc-accent);cursor:inherit}
 .tag-name{flex:1;min-width:0;overflow-wrap:anywhere}
-.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums}
+.tag-n{color:var(--oc-ink-soft);font-size:.875rem;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.tag-n.is-zero,.tag-option:has(.tag-n.is-zero) .tag-name{color:var(--oc-muted)}
 .tag-option:has(:focus-visible){outline:3px solid var(--oc-accent);outline-offset:-3px}
 .tag-option :focus-visible{outline:none}
 .tag-none{padding:12px 10px;color:var(--oc-ink-soft);font-size:.94rem}
@@ -15326,19 +15327,34 @@ let drawRuns = null;
     drawRuns = drawHistoryPage;
     drawHistoryPage();
 })();
-/** The button names the chosen tags. The number of a tag is what the list would hold with it checked too. */
-function drawTags(countOf) {
+/**
+ * The button names the chosen tags. With no tag checked, each tag shows its own count under the
+ * current search and status filter. Once at least one tag is checked, checked tags keep their own
+ * count while unchecked tags show the `+N` tests they would add (`+0` muted when already covered).
+ */
+function drawTags(own, added) {
     if (!tagButton)
         return;
-    tagButton.textContent = state.tags.length === 0 ? msg('filters.tagsAny') : state.tags.join(', ');
-    tagButton.classList.toggle('is-on', state.tags.length > 0);
-    tagClear?.setAttribute('aria-disabled', String(state.tags.length === 0));
+    const hasTags = state.tags.length > 0;
+    tagButton.textContent = hasTags ? state.tags.join(', ') : msg('filters.tagsAny');
+    tagButton.classList.toggle('is-on', hasTags);
+    tagClear?.setAttribute('aria-disabled', String(!hasTags));
     for (const box of tagBoxes) {
         const tag = box.dataset['tag'] ?? '';
-        box.checked = state.tags.includes(tag);
+        const checked = state.tags.includes(tag);
+        box.checked = checked;
         const count = box.closest('.tag-option')?.querySelector('.tag-n');
-        if (count)
-            count.textContent = fmt.number(countOf(tag));
+        if (!count)
+            continue;
+        if (!hasTags || checked) {
+            count.textContent = fmt.number(own.get(tag) ?? 0);
+            count.classList.remove('is-zero');
+        }
+        else {
+            const delta = added.get(tag) ?? 0;
+            count.textContent = `+${fmt.number(delta)}`;
+            count.classList.toggle('is-zero', delta === 0);
+        }
     }
 }
 function show() {
@@ -15349,8 +15365,8 @@ function show() {
     const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     const filtering = state.view !== '' || state.q !== '' || state.tags.length > 0;
     const visibleTests = [];
+    const own = new Map();
     const added = new Map();
-    let already = 0;
     // What each status would list with this search and these tags. '' is the "All" button.
     const inView = new Map();
     for (const test of tests) {
@@ -15363,12 +15379,14 @@ function show() {
         const others = found && (state.view === '' || test.views.includes(state.view));
         const chosen = others && tagged;
         const visible = chosen || (others && state.tags.length === 0);
-        // A test that a checked tag already brings is in every number; the others are in those of their tags.
-        if (chosen)
-            already += 1;
-        else if (others)
-            for (const tag of test.tags)
-                added.set(tag, (added.get(tag) ?? 0) + 1);
+        // `own` is each tag's own count under search + status; `added` counts tests not already brought by a checked tag.
+        if (others) {
+            for (const tag of test.tags) {
+                own.set(tag, (own.get(tag) ?? 0) + 1);
+                if (!chosen)
+                    added.set(tag, (added.get(tag) ?? 0) + 1);
+            }
+        }
         test.element.hidden = !visible;
         if (visible)
             visibleTests.push(test);
@@ -15421,7 +15439,7 @@ function show() {
                     ? msg('filters.searchPlaceholderTimeline')
                     : msg('filters.searchPlaceholder');
     }
-    drawTags((tag) => already + (added.get(tag) ?? 0));
+    drawTags(own, added);
     if (sortSelect)
         sortSelect.value = state.sort;
     // Disabled, not hidden: nothing moves in the bar.
