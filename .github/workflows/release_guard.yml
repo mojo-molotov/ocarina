@@ -1,14 +1,16 @@
 name: Release guard
 
-# Merging a change to release.yml while a Release run is active can break later
-# jobs in that run (HTTP 403 when creating the GitHub release). Fail the check
-# so reviewers wait until the active release finishes.
+# Merging any change under .github/workflows/ while a Release run is active
+# makes GitHub refuse `gh release create --target "$GITHUB_SHA"` with HTTP 403
+# (GITHUB_TOKEN cannot hold `workflows: write` to tag a commit whose workflows
+# differ from main). This is a best-effort PR check: it runs on PR events, not
+# at merge time.
 on:
   pull_request:
     branches:
       - main
     paths:
-      - ".github/workflows/release.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -25,18 +27,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           active="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?per_page=20" \
-            --jq '.workflow_runs[] | select(.status != "completed") | "\(.id) (\(.status)) \(.html_url)"')"
+            --jq '.workflow_runs[] | select(.status != "completed" and (.display_title | test("^Release \\(rehearse") | not)) | "\(.id) (\(.status)) \(.display_title) \(.html_url)"')"
           if [ -n "$active" ]; then
             {
               echo "### Active Release run detected"
               echo
-              echo "Do not merge changes to \`.github/workflows/release.yml\` while a \`Release\` run is still active:"
+              echo "Do not merge changes under \`.github/workflows/\` while a \`Release\` run is still active:"
               echo
               while IFS= read -r line; do
                 echo "- $line"
               done <<< "$active"
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::An active Release run is still in progress. Wait for it to finish before merging changes to .github/workflows/release.yml."
+            echo "::error::An active Release run is still in progress. Wait for it to finish before merging changes under .github/workflows/."
             echo "$active"
             exit 1
           fi
